@@ -1,0 +1,2 @@
+/* ShinUI design tokens entrypoint (package "style" field target). */
+@import "./src/tokens.css";

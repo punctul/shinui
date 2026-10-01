@@ -1,0 +1,26 @@
+@layer components {
+  /**
+   * ShinUI ToggleGroup Stylesheet
+   * Items are real Buttons (variant/density/color come from the button
+   * styles); this file only handles the group shell and orientation.
+   */
+
+  .shin-toggle-group {
+    position: relative;
+    display: inline-flex;
+    gap: var(--shin-space-2xs);
+    padding: var(--shin-space-2xs);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-surface-secondary);
+    border: 1px solid var(--shin-border-subtle);
+  }
+
+  .shin-toggle-group[data-variant="outline"] {
+    background-color: transparent;
+  }
+
+  .shin-toggle-group[data-orientation="vertical"] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

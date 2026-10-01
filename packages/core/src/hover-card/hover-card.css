@@ -1,0 +1,100 @@
+@layer components {
+  /**
+   * ShinUI HoverCard Stylesheet
+   * Anchored rich hover preview on the floating-overlay channel.
+   */
+
+  .shin-hover-card-trigger {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--shin-primary);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.2em;
+    cursor: help;
+  }
+
+  .shin-hover-card-content {
+    border-radius: var(--shin-radius-lg);
+    box-shadow: var(--shin-shadow-xl);
+    padding: var(--shin-space-lg);
+    width: max-content;
+    max-width: min(92vw, 22rem);
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-relaxed);
+  }
+
+  /* Invisible hover bridge across `sideOffset` so moving pointer from trigger
+     to card does not drop hover prematurely. */
+  .shin-hover-card-content::before {
+    content: "";
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  .shin-hover-card-content[data-placement^="bottom"]::before {
+    inset-inline: 0;
+    bottom: 100%;
+    height: var(--shin-side-offset, var(--shin-space-sm));
+  }
+
+  .shin-hover-card-content[data-placement^="top"]::before {
+    inset-inline: 0;
+    top: 100%;
+    height: var(--shin-side-offset, var(--shin-space-sm));
+  }
+
+  .shin-hover-card-content[data-placement^="right"]::before {
+    inset-block: 0;
+    right: 100%;
+    width: var(--shin-side-offset, var(--shin-space-sm));
+  }
+
+  .shin-hover-card-content[data-placement^="left"]::before {
+    inset-block: 0;
+    left: 100%;
+    width: var(--shin-side-offset, var(--shin-space-sm));
+  }
+
+  .shin-hover-card-arrow {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: var(--shin-surface);
+    border: 1px solid transparent;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .shin-hover-card-content[data-placement^="top"] .shin-hover-card-arrow {
+    bottom: -5px;
+    left: calc(50% - 4px);
+    border-right-color: var(--shin-border);
+    border-bottom-color: var(--shin-border);
+  }
+
+  .shin-hover-card-content[data-placement^="bottom"] .shin-hover-card-arrow {
+    top: -5px;
+    left: calc(50% - 4px);
+    border-left-color: var(--shin-border);
+    border-top-color: var(--shin-border);
+  }
+
+  .shin-hover-card-content[data-placement^="left"] .shin-hover-card-arrow {
+    right: -5px;
+    top: calc(50% - 4px);
+    border-top-color: var(--shin-border);
+    border-right-color: var(--shin-border);
+  }
+
+  .shin-hover-card-content[data-placement^="right"] .shin-hover-card-arrow {
+    left: -5px;
+    top: calc(50% - 4px);
+    border-bottom-color: var(--shin-border);
+    border-left-color: var(--shin-border);
+  }
+}

@@ -1,0 +1,110 @@
+@layer components {
+  /* ShinUI DatePicker Styles - Modern Data-Attribute Hybrid Architecture */
+
+  .shin-date-picker {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .shin-date-picker-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-control-gap);
+    width: 100%;
+    padding: var(--shin-space-sm) var(--shin-control-padding-x);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .shin-date-picker-icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--shin-muted-fg);
+    flex-shrink: 0;
+  }
+
+  .shin-date-picker-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shin-date-picker-placeholder {
+    color: var(--shin-muted-fg);
+  }
+
+  /* Clear control is a sibling of the trigger (never nested inside the button). */
+  .shin-date-picker-clear {
+    position: absolute;
+    inset-inline-end: var(--shin-space-md);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: var(--shin-z-raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--shin-radius-full, 9999px);
+    background-color: var(--shin-muted);
+    color: var(--shin-muted-fg);
+    font-size: var(--shin-text-2xs);
+    cursor: pointer;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  .shin-date-picker[data-has-clear="true"] .shin-date-picker-trigger {
+    padding-inline-end: var(--shin-space-2xl);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-date-picker-clear:hover {
+      background-color: var(--shin-border);
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-date-picker-content {
+    box-shadow: var(--shin-shadow-xl);
+    border-radius: var(--shin-radius-lg, 0.75rem);
+  }
+
+  /* Avoid double border/shadow when Calendar sits directly inside DatePickerContent. */
+  .shin-date-picker-content > .shin-calendar {
+    border: none;
+    box-shadow: none;
+  }
+
+  /* Densities via data-density */
+  .shin-date-picker[data-density="compact"] .shin-date-picker-trigger {
+    min-height: var(--shin-control-height);
+    padding: var(--shin-space-2xs) var(--shin-control-padding-x);
+    font-size: var(--shin-control-font-size);
+  }
+
+  .shin-date-picker[data-density="ultra"] .shin-date-picker-trigger {
+    min-height: var(--shin-control-height);
+    padding: var(--shin-space-3xs) var(--shin-control-padding-x);
+    font-size: var(--shin-control-font-size);
+  }
+
+  /* Touch: invisible 44px target around the 18px clear control. */
+  @media (pointer: coarse) {
+    .shin-date-picker-clear::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

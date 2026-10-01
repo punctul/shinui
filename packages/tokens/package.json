@@ -1,0 +1,58 @@
+{
+  "name": "@punctul/tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "Design tokens, OKLCH color palettes, density scaling and Tailwind v4 theme for ShinUI",
+  "license": "MIT",
+  "author": "ShinUI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/punctul/shinui.git",
+    "directory": "packages/tokens"
+  },
+  "homepage": "https://github.com/punctul/shinui#readme",
+  "keywords": [
+    "css",
+    "design-tokens",
+    "oklch",
+    "tailwind",
+    "tailwindcss",
+    "theming"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "style": "./tokens.css",
+  "sideEffects": [
+    "src/tokens.css",
+    "src/tailwind.css",
+    "tokens.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./tokens.css": "./src/tokens.css",
+    "./css": "./src/tokens.css",
+    "./tailwind": "./src/tailwind.css",
+    "./tailwind.css": "./src/tailwind.css"
+  },
+  "files": [
+    "dist",
+    "src/tokens.css",
+    "src/tailwind.css",
+    "tokens.css"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "build": "rm -rf dist tsconfig.build.tsbuildinfo && bun run scripts/build.ts && tsc -p ./tsconfig.build.json --emitDeclarationOnly"
+  }
+}

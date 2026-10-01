@@ -1,0 +1,365 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core Modal Styles
+   Native HTML <dialog> with two skins: centered dialog and edge drawer.
+   ========================================================================== */
+
+  .shin-modal {
+    border: none;
+    padding: 0;
+    margin: auto;
+    position: fixed;
+    inset: 0;
+    background: transparent;
+    color: var(--shin-fg);
+    box-sizing: border-box;
+    outline: none;
+    z-index: var(--shin-z-max);
+  }
+
+  .shin-modal::backdrop {
+    background-color: var(--shin-backdrop);
+    backdrop-filter: var(--shin-backdrop-blur, blur(12px));
+    -webkit-backdrop-filter: var(--shin-backdrop-blur, blur(12px));
+    animation: shin-modal-backdrop-fade var(--shin-duration-normal) var(--shin-ease-smooth);
+    opacity: 1;
+    transition: opacity var(--shin-duration-normal) var(--shin-ease-smooth);
+  }
+
+  .shin-modal-body {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-lg);
+    background-color: var(--shin-surface);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Dialog skin ------------------------------------------------------------ */
+
+  .shin-modal[data-variant="dialog"] {
+    max-width: min(92vw, 32rem);
+    width: 100%;
+    max-height: 85vh;
+    overflow: visible;
+  }
+
+  .shin-modal[data-variant="dialog"][data-size="sm"] {
+    max-width: min(92vw, 24rem);
+  }
+
+  .shin-modal[data-variant="dialog"][data-size="lg"] {
+    max-width: min(92vw, 48rem);
+  }
+
+  .shin-modal[data-variant="dialog"][data-size="full"] {
+    max-width: 92vw;
+  }
+
+  .shin-modal[data-variant="dialog"] .shin-modal-body {
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-lg, 0.75rem);
+    box-shadow: var(--shin-shadow-xl);
+    padding: var(--shin-space-xl);
+    max-height: 85vh;
+    animation: shin-modal-scale-in var(--shin-duration-normal) var(--shin-ease-spring);
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    transition:
+      opacity var(--shin-duration-normal) var(--shin-ease-spring),
+      transform var(--shin-duration-normal) var(--shin-ease-spring);
+  }
+
+  /* Keep every modal & drawer and its backdrop in the top layer while exit plays. */
+  @supports (transition-behavior: allow-discrete) {
+    .shin-modal::backdrop {
+      animation: none;
+      opacity: 0;
+      transition:
+        opacity var(--shin-duration-fast) var(--shin-ease-out),
+        display var(--shin-duration-normal) var(--shin-ease-smooth) allow-discrete,
+        overlay var(--shin-duration-normal) var(--shin-ease-smooth) allow-discrete;
+    }
+
+    .shin-modal[open]::backdrop {
+      opacity: 1;
+      transition:
+        opacity var(--shin-duration-normal) var(--shin-ease-smooth),
+        display var(--shin-duration-normal) var(--shin-ease-smooth) allow-discrete,
+        overlay var(--shin-duration-normal) var(--shin-ease-smooth) allow-discrete;
+    }
+
+    .shin-modal[data-variant="dialog"] {
+      transition:
+        display var(--shin-duration-fast) var(--shin-ease-out) allow-discrete,
+        overlay var(--shin-duration-fast) var(--shin-ease-out) allow-discrete;
+    }
+
+    .shin-modal[data-variant="dialog"][open] {
+      transition:
+        display var(--shin-duration-normal) var(--shin-ease-spring) allow-discrete,
+        overlay var(--shin-duration-normal) var(--shin-ease-spring) allow-discrete;
+    }
+
+    .shin-modal[data-variant="dialog"] .shin-modal-body {
+      animation: none;
+      opacity: 0;
+      transform: scale(0.97) translateY(4px);
+      transition:
+        opacity var(--shin-duration-fast) var(--shin-ease-out),
+        transform var(--shin-duration-fast) var(--shin-ease-out);
+    }
+
+    .shin-modal[data-variant="dialog"][open] .shin-modal-body {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      transition:
+        opacity var(--shin-duration-normal) var(--shin-ease-spring),
+        transform var(--shin-duration-normal) var(--shin-ease-spring);
+    }
+
+    @starting-style {
+      .shin-modal[open]::backdrop {
+        opacity: 0;
+      }
+
+      .shin-modal[data-variant="dialog"][open] .shin-modal-body {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+    }
+  }
+
+  /* Drawer skin ------------------------------------------------------------ */
+
+  .shin-modal[data-variant="drawer"] {
+    margin: 0;
+    max-width: none;
+    max-height: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+  }
+
+  .shin-modal[data-variant="drawer"] .shin-modal-body {
+    padding: var(--shin-panel-padding);
+    width: 100%;
+    height: 100%;
+    box-shadow: var(--shin-shadow-xl);
+  }
+
+  .shin-modal[data-variant="drawer"][data-side="right"] .shin-modal-body {
+    border-inline-start: 1px solid var(--shin-border);
+  }
+
+  .shin-modal[data-variant="drawer"][data-side="left"] .shin-modal-body {
+    border-inline-end: 1px solid var(--shin-border);
+  }
+
+  .shin-modal[data-variant="drawer"][data-side="top"] .shin-modal-body {
+    border-block-end: 1px solid var(--shin-border);
+    padding-block-start: max(var(--shin-panel-padding), env(safe-area-inset-top));
+  }
+
+  .shin-modal[data-variant="drawer"][data-side="bottom"] .shin-modal-body {
+    border-block-start: 1px solid var(--shin-border);
+    padding-block-end: max(var(--shin-panel-padding), env(safe-area-inset-bottom));
+  }
+
+  /* Visible grab affordance for opt-in drag-to-dismiss top/bottom sheets. */
+  .shin-modal-handle {
+    width: calc(var(--shin-space-2xl) + var(--shin-space-sm));
+    height: var(--shin-space-2xs);
+    margin-inline: auto;
+    margin-block-end: var(--shin-space-2xs);
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-border-hover);
+    flex-shrink: 0;
+    position: relative;
+    /* Own the vertical gesture so the sheet can still scroll underneath. */
+    touch-action: none;
+    cursor: grab;
+  }
+
+  /* Widen the 4px visual bar into a larger touch target. */
+  .shin-modal-handle::before {
+    content: "";
+    position: absolute;
+    inset-block: calc(-1 * var(--shin-space-lg));
+    inset-inline: calc(-1 * var(--shin-space-lg));
+  }
+
+  .shin-modal-handle:active {
+    cursor: grabbing;
+  }
+
+  /* Sides */
+  .shin-modal[data-variant="drawer"][data-side="right"] {
+    inset-block: 0;
+    inset-inline-start: unset;
+    inset-inline-end: 0;
+    height: 100dvh;
+    width: var(--shin-modal-size, 24rem);
+    max-width: 100vw;
+  }
+
+  .shin-modal[data-variant="drawer"][data-side="left"] {
+    inset-block: 0;
+    inset-inline-start: 0;
+    inset-inline-end: unset;
+    height: 100dvh;
+    width: var(--shin-modal-size, 24rem);
+    max-width: 100vw;
+  }
+
+  .shin-modal[data-variant="drawer"][data-side="top"] {
+    inset-inline: 0;
+    inset-block-start: 0;
+    inset-block-end: unset;
+    width: 100%;
+    height: var(--shin-modal-size, 20rem);
+    max-height: 100dvh;
+  }
+
+  .shin-modal[data-variant="drawer"][data-side="bottom"] {
+    inset-inline: 0;
+    inset-block-start: unset;
+    inset-block-end: 0;
+    width: 100%;
+    height: var(--shin-modal-size, 20rem);
+    max-height: 100dvh;
+  }
+
+  /* Sizes */
+  .shin-modal[data-variant="drawer"][data-size="sm"] {
+    --shin-modal-size: 18rem;
+  }
+
+  .shin-modal[data-variant="drawer"][data-size="md"] {
+    --shin-modal-size: 24rem;
+  }
+
+  .shin-modal[data-variant="drawer"][data-size="lg"] {
+    --shin-modal-size: 32rem;
+  }
+
+  .shin-modal[data-variant="drawer"][data-size="full"] {
+    --shin-modal-size: 100%;
+  }
+
+  /* Slide-in/out animation for supported engines */
+  @supports (transition-behavior: allow-discrete) {
+    .shin-modal[data-variant="drawer"] {
+      transition:
+        translate var(--shin-duration-slow) var(--shin-ease-smooth),
+        overlay var(--shin-duration-slow) var(--shin-ease-smooth) allow-discrete,
+        display var(--shin-duration-slow) var(--shin-ease-smooth) allow-discrete;
+    }
+
+    .shin-modal[data-variant="drawer"][data-side="right"] {
+      translate: 100% 0;
+    }
+
+    .shin-modal[data-variant="drawer"][data-side="left"] {
+      translate: -100% 0;
+    }
+
+    .shin-modal[data-variant="drawer"][data-side="top"] {
+      translate: 0 -100%;
+    }
+
+    .shin-modal[data-variant="drawer"][data-side="bottom"] {
+      translate: 0 100%;
+    }
+
+    .shin-modal[data-variant="drawer"][open] {
+      translate: 0 0;
+    }
+
+    @starting-style {
+      .shin-modal[data-variant="drawer"][open][data-side="right"] {
+        translate: 100% 0;
+      }
+
+      .shin-modal[data-variant="drawer"][open][data-side="left"] {
+        translate: -100% 0;
+      }
+
+      .shin-modal[data-variant="drawer"][open][data-side="top"] {
+        translate: 0 -100%;
+      }
+
+      .shin-modal[data-variant="drawer"][open][data-side="bottom"] {
+        translate: 0 100%;
+      }
+    }
+  }
+
+  /* Shared parts ----------------------------------------------------------- */
+
+  .shin-modal-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+  }
+
+  /* The header is a second drag zone for top/bottom sheets; own the gesture so
+     the body can keep native vertical scrolling. */
+  .shin-modal-body[data-sheet-drag="true"] .shin-modal-header {
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .shin-modal-title {
+    margin: 0;
+    font-size: var(--shin-text-3xl);
+    font-weight: var(--shin-weight-semibold);
+    letter-spacing: var(--shin-tracking-snug);
+    color: var(--shin-fg);
+  }
+
+  .shin-modal[data-variant="drawer"] .shin-modal-title {
+    font-size: var(--shin-text-2xl);
+  }
+
+  .shin-modal-description {
+    margin: 0;
+    font-size: var(--shin-text-md);
+    color: var(--shin-fg-muted);
+    line-height: var(--shin-leading-relaxed);
+  }
+
+  .shin-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--shin-space-md);
+    margin-top: var(--shin-space-sm);
+  }
+
+  .shin-modal[data-variant="drawer"] .shin-modal-footer {
+    margin-top: auto;
+    padding-top: var(--shin-space-sm);
+  }
+
+  @keyframes shin-modal-scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes shin-modal-backdrop-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

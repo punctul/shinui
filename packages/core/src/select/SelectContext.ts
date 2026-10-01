@@ -1,0 +1,43 @@
+import type { Placement, Strategy } from "@floating-ui/dom";
+import type { RovingRegistry } from "@punctul/primitives/a11y";
+import { createContext, type RefObject, use } from "react";
+import type { SelectDensity } from "./types";
+
+export interface SelectContextValue {
+  value?: string;
+  setValue: (value: string) => void;
+  open: boolean;
+  setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
+  density: SelectDensity;
+  disabled?: boolean;
+  triggerId?: string | undefined;
+  required?: boolean | undefined;
+  isInvalid?: boolean | undefined;
+  ariaDescribedBy?: string | undefined;
+  ariaRequired?: boolean | "true" | "false" | undefined;
+  ariaErrormessage?: string | undefined;
+  triggerRef: RefObject<HTMLElement | null>;
+  contentRef: RefObject<HTMLElement | null>;
+  selectId: string;
+  placement: Placement;
+  strategy: Strategy;
+  /** Resolve a value to its latest registered/static label. */
+  getLabel: (value: string) => string;
+  /** subscribe to label registry changes (SelectValue only). */
+  subscribeLabels: (listener: () => void) => () => void;
+  /** Monotonic label-registry snapshot. */
+  getLabelVersion: () => number;
+  registerItem: (val: string, label: string) => void;
+  /** Id-based roving registry shared with menus (built on useRovingFocus). */
+  roving: RovingRegistry;
+}
+
+export const SelectContext = createContext<SelectContextValue | null>(null);
+
+export function useSelectContext(): SelectContextValue {
+  const ctx = use(SelectContext);
+  if (!ctx) {
+    throw new Error("ShinUI: Select components must be used within <Select>");
+  }
+  return ctx;
+}

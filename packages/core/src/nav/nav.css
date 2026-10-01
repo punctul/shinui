@@ -1,0 +1,126 @@
+@layer components {
+  /**
+   * ShinUI Nav Stylesheet
+   * Navigation landmark, sections, labels, and anchor links with active state.
+   * `plain` keeps the minimal treatment; `pill` adds token padding and a
+   * rounded hover/active surface for sidebars and top bars.
+   */
+
+  .shin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-nav[data-orientation="horizontal"] {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .shin-nav-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-nav-label {
+    display: block;
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--shin-tracking-wider);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-sm);
+    color: var(--shin-fg-muted);
+    text-decoration: none;
+    border-radius: var(--shin-radius-sm);
+    transition:
+      color var(--shin-duration-fast) var(--shin-ease-smooth),
+      background-color var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-nav-link:hover {
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-nav-link[data-active="true"] {
+    color: var(--shin-primary);
+    font-weight: var(--shin-weight-semibold);
+  }
+
+  /* Size scale: text and hit-area only apply to the pill treatment. */
+  .shin-nav[data-size="sm"] .shin-nav-link {
+    font-size: var(--shin-text-sm);
+  }
+
+  .shin-nav[data-size="md"] .shin-nav-link {
+    font-size: var(--shin-text-md);
+  }
+
+  .shin-nav[data-variant="pill"] .shin-nav-link {
+    padding-inline: var(--shin-space-md);
+    padding-block: var(--shin-space-xs);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-nav[data-variant="pill"] .shin-nav-link:hover {
+      background-color: var(--shin-surface-secondary);
+    }
+  }
+
+  .shin-nav[data-variant="pill"] .shin-nav-link[data-active="true"] {
+    background-color: var(--shin-primary-subtle);
+  }
+
+  .shin-nav[data-variant="pill"][data-orientation="vertical"] .shin-nav-link {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  @media (pointer: coarse) {
+    .shin-nav-link {
+      min-height: var(--shin-touch-target);
+    }
+  }
+
+  .shin-nav-skip-link {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shin-nav-skip-link:focus-visible {
+    inset-block-start: var(--shin-space-sm);
+    inset-inline-start: var(--shin-space-sm);
+    z-index: var(--shin-z-max);
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    padding: var(--shin-space-sm) var(--shin-space-lg);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-primary);
+    color: var(--shin-primary-fg);
+    box-shadow: var(--shin-shadow-lg);
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    text-decoration: none;
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
+  }
+}

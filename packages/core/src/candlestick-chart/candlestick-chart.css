@@ -1,0 +1,49 @@
+@layer components {
+  /**
+   * ShinUI CandlestickChart Styles
+   */
+
+  .shin-candlestick-chart-candle {
+    transition: opacity var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-chart-container:has(.shin-candlestick-chart-candle:hover)
+      .shin-candlestick-chart-candle:not(:hover) {
+      opacity: 0.6;
+    }
+  }
+
+  .shin-candlestick-chart-wick {
+    stroke: currentColor;
+    stroke-width: 1.5px;
+  }
+
+  .shin-candlestick-chart-wick[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-candlestick-chart-body {
+    fill: currentColor;
+    cursor: pointer;
+    transition:
+      filter var(--shin-duration-fast) var(--shin-ease-smooth),
+      fill var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-candlestick-chart-body[data-color] {
+    color: var(--shin-c);
+  }
+
+  /* Shape + color encoding: bearish bodies stay hollow so the direction is
+     readable without relying on red/green alone. */
+  .shin-candlestick-chart-candle[data-direction="bear"] .shin-candlestick-chart-body {
+    fill: var(--shin-surface);
+    stroke: currentColor;
+    stroke-width: 1.5px;
+  }
+
+  .shin-candlestick-chart-body:hover {
+    filter: brightness(1.15);
+  }
+}

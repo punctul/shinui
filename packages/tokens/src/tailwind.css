@@ -1,0 +1,160 @@
+@import "./tokens.css";
+
+/* ==========================================================================
+   TAILWIND CSS v4 @theme MAPPING FOR SHINUI
+   ========================================================================== */
+@theme {
+  --color-background: var(--shin-bg);
+  --color-surface: var(--shin-surface);
+  --color-surface-secondary: var(--shin-surface-secondary);
+  --color-overlay: var(--shin-overlay);
+
+  --color-foreground: var(--shin-fg);
+  --color-foreground-muted: var(--shin-fg-muted);
+  --color-foreground-subtle: var(--shin-fg-subtle);
+
+  --color-border: var(--shin-border);
+  --color-border-subtle: var(--shin-border-subtle);
+  --color-ring: var(--shin-ring);
+
+  --color-primary: var(--shin-primary);
+  --color-primary-foreground: var(--shin-primary-fg);
+  --color-secondary: var(--shin-secondary);
+  --color-secondary-foreground: var(--shin-secondary-fg);
+  --color-accent: var(--shin-accent);
+  --color-accent-foreground: var(--shin-accent-fg);
+  --color-success: var(--shin-success);
+  --color-success-foreground: var(--shin-success-fg);
+  --color-warning: var(--shin-warning);
+  --color-warning-foreground: var(--shin-warning-fg);
+  --color-danger: var(--shin-danger);
+  --color-danger-foreground: var(--shin-danger-fg);
+
+  --color-chart-1: var(--shin-chart-1);
+  --color-chart-2: var(--shin-chart-2);
+  --color-chart-3: var(--shin-chart-3);
+  --color-chart-4: var(--shin-chart-4);
+  --color-chart-5: var(--shin-chart-5);
+  --color-chart-6: var(--shin-chart-6);
+  --color-chart-7: var(--shin-chart-7);
+  --color-chart-8: var(--shin-chart-8);
+
+  --radius-xs: var(--shin-radius-xs);
+  --radius-sm: var(--shin-radius-sm);
+  --radius-md: var(--shin-radius-md);
+  --radius-lg: var(--shin-radius-lg);
+  --radius-full: var(--shin-radius-full);
+
+  --shadow-xs: var(--shin-shadow-xs);
+  --shadow-sm: var(--shin-shadow-sm);
+  --shadow-soft: var(--shin-shadow-soft);
+  --shadow-md: var(--shin-shadow-md);
+  --shadow-lg: var(--shin-shadow-lg);
+  --shadow-xl: var(--shin-shadow-xl);
+
+  /*
+   * Typography bridge (namespaced).
+   *
+   * Default text-* utilities stay on Tailwind's scale so existing docs pages do
+   * not reflow. Use the explicit `text-shin-*`, `leading-shin-*`, and
+   * `tracking-shin-*` utilities when you want the ShinUI type scale.
+   */
+  --text-shin-2xs: var(--shin-text-2xs);
+  --text-shin-2xs--line-height: var(--shin-leading-none);
+  --text-shin-xs: var(--shin-text-xs);
+  --text-shin-xs--line-height: var(--shin-leading-none);
+  --text-shin-sm: var(--shin-text-sm);
+  --text-shin-sm--line-height: var(--shin-leading-compact);
+  --text-shin-base: var(--shin-text-base);
+  --text-shin-base--line-height: var(--shin-leading-relaxed);
+  --text-shin-md: var(--shin-text-md);
+  --text-shin-md--line-height: var(--shin-leading-normal);
+  --text-shin-lg: var(--shin-text-lg);
+  --text-shin-lg--line-height: var(--shin-leading-normal);
+  --text-shin-xl: var(--shin-text-xl);
+  --text-shin-xl--line-height: var(--shin-leading-relaxed);
+  --text-shin-2xl: var(--shin-text-2xl);
+  --text-shin-2xl--line-height: var(--shin-leading-relaxed);
+  --text-shin-3xl: var(--shin-text-3xl);
+  --text-shin-3xl--line-height: var(--shin-leading-normal);
+  --text-shin-4xl: var(--shin-text-4xl);
+  --text-shin-4xl--line-height: var(--shin-leading-compact);
+  --text-shin-5xl: var(--shin-text-5xl);
+  --text-shin-5xl--line-height: var(--shin-leading-snug);
+  --text-shin-6xl: var(--shin-text-6xl);
+  --text-shin-6xl--line-height: var(--shin-leading-tight);
+  --text-shin-7xl: var(--shin-text-7xl);
+  --text-shin-7xl--line-height: var(--shin-leading-tight);
+  --text-shin-8xl: var(--shin-text-8xl);
+  --text-shin-8xl--line-height: var(--shin-leading-none);
+  --text-shin-9xl: var(--shin-text-9xl);
+  --text-shin-9xl--line-height: var(--shin-leading-none);
+  --text-shin-10xl: var(--shin-text-10xl);
+  --text-shin-10xl--line-height: var(--shin-leading-none);
+  --text-shin-11xl: var(--shin-text-11xl);
+  --text-shin-11xl--line-height: var(--shin-leading-tight);
+  --text-shin-display: var(--shin-text-display);
+  --text-shin-display--line-height: var(--shin-leading-tight);
+
+  --leading-shin-none: var(--shin-leading-none);
+  --leading-shin-tight: var(--shin-leading-tight);
+  --leading-shin-snug: var(--shin-leading-snug);
+  --leading-shin-compact: var(--shin-leading-compact);
+  --leading-shin-normal: var(--shin-leading-normal);
+  --leading-shin-relaxed: var(--shin-leading-relaxed);
+  --leading-shin-loose: var(--shin-leading-loose);
+  --leading-shin-display: var(--shin-leading-display);
+
+  --tracking-shin-tight: var(--shin-tracking-tight);
+  --tracking-shin-snug: var(--shin-tracking-snug);
+  --tracking-shin-normal: var(--shin-tracking-normal);
+  --tracking-shin-wide: var(--shin-tracking-wide);
+  --tracking-shin-wider: var(--shin-tracking-wider);
+
+  --spacing-0: var(--shin-space-0);
+  --spacing-3xs: var(--shin-space-3xs);
+  --spacing-2xs: var(--shin-space-2xs);
+  --spacing-xs: var(--shin-space-xs);
+  --spacing-sm: var(--shin-space-sm);
+  --spacing-md: var(--shin-space-md);
+  --spacing-lg: var(--shin-space-lg);
+  --spacing-xl: var(--shin-space-xl);
+  --spacing-2xl: var(--shin-space-2xl);
+  --spacing-3xl: var(--shin-space-3xl);
+
+  /*
+   * Semantic layout containers.
+   *
+   * Do NOT use Tailwind's named max-w scale (max-w-xs/sm/md/lg/xl/2xl/3xl)
+   * with this bridge: Tailwind v4 resolves those names from --spacing-*,
+   * which would turn max-w-2xl into 2rem. Use max-w-page, max-w-content,
+   * max-w-copy, or max-w-lead instead.
+   */
+  --container-page: var(--shin-container-page);
+  --container-shell: var(--shin-container-shell);
+  --container-wide: var(--shin-container-wide);
+  --container-hero: var(--shin-container-hero);
+  --container-content: var(--shin-container-content);
+  --container-copy: var(--shin-container-copy);
+  --container-lead: var(--shin-container-lead);
+  --container-label: var(--shin-container-label);
+
+  --ease-spring: var(--shin-ease-spring);
+  --ease-spring-bounce: var(--shin-ease-spring-bounce);
+  --ease-smooth: var(--shin-ease-smooth);
+  --ease-out: var(--shin-ease-out);
+  --ease-in-out: var(--shin-ease-in-out);
+  --ease-linear: var(--shin-ease-linear);
+  --duration-instant: var(--shin-duration-instant);
+  --duration-fast: var(--shin-duration-fast);
+  --duration-normal: var(--shin-duration-normal);
+  --duration-slow: var(--shin-duration-slow);
+  --duration-slower: var(--shin-duration-slower);
+  --duration-draw: var(--shin-duration-draw);
+  --duration-spin: var(--shin-duration-spin);
+  --duration-shimmer: var(--shin-duration-shimmer);
+  --duration-pulse: var(--shin-duration-pulse);
+  --duration-ping: var(--shin-duration-ping);
+  --duration-indeterminate: var(--shin-duration-indeterminate);
+  --duration-stagger: var(--shin-duration-stagger);
+}

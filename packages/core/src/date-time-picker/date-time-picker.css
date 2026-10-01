@@ -1,0 +1,33 @@
+@layer components {
+  /* ShinUI DateTimePicker — Calendar + time rail inside the DatePicker shell. */
+
+  .shin-date-time-picker {
+    width: 100%;
+  }
+
+  .shin-date-time-picker-content {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .shin-date-time-picker-time {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--shin-space-sm);
+    min-width: 9rem; /* optical */
+    padding: var(--shin-space-md);
+    border-inline-start: 1px solid var(--shin-border);
+  }
+
+  @media (max-width: 30rem) {
+    .shin-date-time-picker-content {
+      flex-direction: column;
+    }
+
+    .shin-date-time-picker-time {
+      border-inline-start: none;
+      border-block-start: 1px solid var(--shin-border);
+    }
+  }
+}

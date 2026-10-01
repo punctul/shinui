@@ -1,0 +1,164 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core Switch Styles
+   Native <input type="checkbox" role="switch">
+   ========================================================================== */
+
+  .shin-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-control-gap);
+    cursor: pointer;
+    user-select: none;
+    vertical-align: middle;
+    position: relative;
+  }
+
+  .shin-switch[data-disabled="true"],
+  .shin-switch:has(input:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .shin-switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px; /* optical */
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .shin-switch-track {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    border-radius: var(--shin-radius-full, 9999px);
+    background-color: var(--shin-secondary);
+    border: 1px solid var(--shin-border);
+    box-sizing: border-box;
+    width: var(--shin-switch-track-width);
+    height: var(--shin-switch-track-height);
+    padding: var(--shin-space-3xs);
+    transition:
+      background-color var(--shin-transition-fast),
+      border-color var(--shin-transition-fast);
+  }
+
+  .shin-switch-thumb {
+    --shin-switch-direction: 1;
+    width: var(--shin-switch-thumb-size);
+    height: var(--shin-switch-thumb-size);
+    border-radius: var(--shin-radius-full, 9999px);
+    background-color: var(--shin-surface);
+    box-shadow: var(--shin-shadow-sm);
+    transition:
+      transform var(--shin-duration-fast) var(--shin-ease-spring),
+      scale var(--shin-duration-fast) var(--shin-ease-spring),
+      background-color var(--shin-transition-fast);
+    transform: translateX(0);
+  }
+
+  :where(.shin-switch:not([data-disabled="true"]):active) .shin-switch-thumb {
+    scale: 0.92;
+  }
+
+  [dir="rtl"] .shin-switch-thumb {
+    --shin-switch-direction: -1;
+  }
+
+  /* Density metrics flow from Tier-2 tokens (tokens.css data-density blocks) */
+  .shin-switch[data-color] {
+    --shin-switch-color: var(--shin-c);
+    --shin-switch-fg: var(--shin-c-fg, var(--shin-primary-fg));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-switch:not([data-disabled="true"]):hover
+      .shin-switch-input:not(:checked)
+      + .shin-switch-track {
+      background-color: var(--shin-border);
+    }
+  }
+
+  /* Checked state */
+  .shin-switch-input:checked + .shin-switch-track {
+    background-color: var(--shin-switch-color, var(--shin-primary));
+    border-color: transparent;
+  }
+  .shin-switch-input:checked + .shin-switch-track .shin-switch-thumb {
+    /* travel = track − thumb − 2 × track padding − 2px border (follows density).
+       The direction flips under `dir="rtl"` so the thumb moves toward the end edge. */
+    transform: translateX(
+      calc(
+        (
+          var(--shin-switch-track-width) -
+          var(--shin-switch-thumb-size) -
+          2 *
+          var(--shin-space-3xs) -
+          2px
+        ) *
+        var(--shin-switch-direction, 1)
+      )
+    );
+    background-color: var(--shin-switch-fg, var(--shin-primary-fg));
+  }
+
+  .shin-switch:not([data-disabled="true"]):active
+    .shin-switch-input:checked
+    + .shin-switch-track
+    .shin-switch-thumb {
+    transform: translateX(
+        calc(
+          (
+            var(--shin-switch-track-width) -
+            var(--shin-switch-thumb-size) -
+            2 *
+            var(--shin-space-3xs) -
+            2px
+          ) *
+          var(--shin-switch-direction, 1)
+        )
+      )
+      scale(0.92);
+  }
+
+  /* Focus Visible */
+  .shin-switch-input:focus-visible + .shin-switch-track {
+    outline: none;
+    box-shadow: var(--shin-ring-shadow);
+  }
+
+  .shin-switch[data-invalid="true"] .shin-switch-track {
+    border-color: var(--shin-danger);
+  }
+
+  .shin-switch[data-invalid="true"] .shin-switch-input:focus-visible + .shin-switch-track {
+    box-shadow:
+      0 0 0 2px var(--shin-bg),
+      0 0 0 4px var(--shin-danger);
+  }
+
+  .shin-switch-label {
+    font-size: var(--shin-control-font-size);
+    color: var(--shin-fg);
+    font-weight: var(--shin-weight-medium);
+  }
+
+  /* Touch: invisible 44px-tall target around the 24px track + label. */
+  @media (pointer: coarse) {
+    .shin-switch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--shin-touch-target));
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

@@ -1,0 +1,203 @@
+@layer components {
+  /**
+   * ShinUI Checkbox Stylesheet
+   */
+
+  .shin-checkbox-container {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-checkbox-label-wrapper {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--shin-control-gap);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .shin-checkbox-container[data-disabled="true"] .shin-checkbox-label-wrapper {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .shin-checkbox-control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: var(--shin-space-3xs);
+  }
+
+  .shin-checkbox-input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+    z-index: var(--shin-z-raised);
+  }
+
+  .shin-checkbox-container[data-color] {
+    --shin-checkbox-color: var(--shin-c);
+    --shin-checkbox-fg: var(--shin-c-fg, var(--shin-primary-fg));
+  }
+
+  /* Visual Box */
+  .shin-checkbox-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--shin-radius-sm);
+    border: 1px solid var(--shin-border);
+    background-color: var(--shin-surface);
+    color: var(--shin-checkbox-fg, var(--shin-primary-fg));
+    transition:
+      background-color var(--shin-transition-fast),
+      border-color var(--shin-transition-fast),
+      box-shadow var(--shin-transition-fast),
+      transform var(--shin-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-checkbox-container:not([data-disabled="true"])
+      .shin-checkbox-label-wrapper:hover
+      .shin-checkbox-box {
+      border-color: var(--shin-border-hover);
+    }
+  }
+
+  :where(.shin-checkbox-container:not([data-disabled="true"]))
+    .shin-checkbox-label-wrapper:active
+    .shin-checkbox-box {
+    transform: scale(0.96);
+  }
+
+  @media (pointer: coarse) {
+    .shin-checkbox-control::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* Checked or Indeterminate State */
+  .shin-checkbox-input:checked + .shin-checkbox-box,
+  .shin-checkbox-input:indeterminate + .shin-checkbox-box {
+    background-color: var(--shin-checkbox-color, var(--shin-primary));
+    border-color: var(--shin-checkbox-color, var(--shin-primary));
+  }
+
+  /* Focus Ring */
+  .shin-checkbox-input:focus-visible + .shin-checkbox-box {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
+  }
+
+  /* Icon */
+  .shin-checkbox-icon {
+    width: 70%;
+    height: 70%;
+    opacity: 0;
+    transform: scale(0.75);
+    transition:
+      transform var(--shin-duration-fast) var(--shin-ease-spring),
+      opacity var(--shin-transition-fast);
+  }
+
+  .shin-checkbox-input:checked + .shin-checkbox-box .shin-checkbox-icon,
+  .shin-checkbox-input:indeterminate + .shin-checkbox-box .shin-checkbox-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Morph check <-> indeterminate inside a persistent SVG via stroke-dashoffset */
+  .shin-checkbox-path-check,
+  .shin-checkbox-path-indeterminate {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset var(--shin-duration-fast) var(--shin-ease-out),
+      opacity var(--shin-transition-fast);
+  }
+
+  .shin-checkbox-input:checked:not(:indeterminate) + .shin-checkbox-box .shin-checkbox-path-check {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  .shin-checkbox-input:indeterminate + .shin-checkbox-box .shin-checkbox-path-indeterminate {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* Text Content */
+  .shin-checkbox-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-3xs);
+  }
+
+  .shin-checkbox-label {
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+  }
+
+  .shin-checkbox-description {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-checkbox-error {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-danger);
+    margin-top: var(--shin-space-3xs);
+  }
+
+  /* Density Sizes */
+  .shin-checkbox-container[data-density="default"] .shin-checkbox-box {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .shin-checkbox-container[data-density="default"] .shin-checkbox-label {
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-checkbox-container[data-density="compact"] .shin-checkbox-box {
+    width: 1rem;
+    height: 1rem;
+  }
+  .shin-checkbox-container[data-density="compact"] .shin-checkbox-label {
+    font-size: var(--shin-text-base);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-checkbox-container[data-density="ultra"] .shin-checkbox-box {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  .shin-checkbox-container[data-density="ultra"] .shin-checkbox-label {
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-compact);
+  }
+
+  /* Error State */
+  .shin-checkbox-container[data-invalid="true"] .shin-checkbox-box {
+    border-color: var(--shin-danger);
+  }
+
+  .shin-checkbox-container[data-invalid="true"]
+    .shin-checkbox-input:focus-visible
+    + .shin-checkbox-box {
+    outline-color: var(--shin-danger);
+  }
+}

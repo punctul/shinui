@@ -1,0 +1,91 @@
+{
+  "name": "@punctul/primitives",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "description": "Zero-dependency performance data UI & headless utility hooks for React 19",
+  "license": "MIT",
+  "author": "ShinUI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/punctul/shinui.git",
+    "directory": "packages/primitives"
+  },
+  "homepage": "https://github.com/punctul/shinui#readme",
+  "keywords": [
+    "react",
+    "hooks",
+    "react-hooks",
+    "headless",
+    "typescript",
+    "performance",
+    "a11y",
+    "utilities"
+  ],
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./state": {
+      "types": "./dist/state/index.d.ts",
+      "import": "./dist/state/index.js",
+      "require": "./dist/cjs/state/index.cjs"
+    },
+    "./a11y": {
+      "types": "./dist/a11y/index.d.ts",
+      "import": "./dist/a11y/index.js",
+      "require": "./dist/cjs/a11y/index.cjs"
+    },
+    "./performance": {
+      "types": "./dist/performance/index.d.ts",
+      "import": "./dist/performance/index.js",
+      "require": "./dist/cjs/performance/index.cjs"
+    },
+    "./sensors": {
+      "types": "./dist/sensors/index.d.ts",
+      "import": "./dist/sensors/index.js",
+      "require": "./dist/cjs/sensors/index.cjs"
+    },
+    "./form": {
+      "types": "./dist/form/index.d.ts",
+      "import": "./dist/form/index.js",
+      "require": "./dist/cjs/form/index.cjs"
+    },
+    "./overlay": {
+      "types": "./dist/overlay/index.d.ts",
+      "import": "./dist/overlay/index.js",
+      "require": "./dist/cjs/overlay/index.cjs"
+    },
+    "./motion": {
+      "types": "./dist/motion/index.d.ts",
+      "import": "./dist/motion/index.js",
+      "require": "./dist/cjs/motion/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "@punctul/shared": "workspace:^"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "scripts": {
+    "build": "rm -rf dist tsconfig.build.tsbuildinfo && bun run scripts/build.ts && tsc -p ./tsconfig.build.json"
+  }
+}

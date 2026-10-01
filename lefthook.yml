@@ -1,0 +1,59 @@
+# Lefthook Configuration for ShinUI
+# Ultra-fast Git hooks powered by Go binary & Bun Stack
+
+pre-commit:
+  parallel: true
+  commands:
+    biome-check:
+      glob: "*.{js,ts,jsx,tsx,json,css}"
+      run: bunx biome check --write --no-errors-on-unmatched {staged_files}
+      stage_fixed: true
+    # Type-checking is intentionally pre-push: the full `tsc -b` projection is
+    # multi-second and unrelated to most staged changes, while pre-push already
+    # runs the complete verification pipeline.
+    spacing:
+      glob: "packages/core/src/**/*.css"
+      run: bun run check:spacing
+    docs:
+      glob: "**/*.md"
+      run: bun run check:docs
+    rules:
+      glob: "{AGENTS.md,docs/**/*.md,.agents/rules/**/*.md,packages/*/src/**/*.{ts,tsx,css}}"
+      run: bun run check:rules:strict
+    widths:
+      glob: "**/*.{tsx,ts,jsx,js,css}"
+      run: bun run check:widths
+    dogfood:
+      glob: "apps/docs/{app,components}/**/*.{tsx,ts,jsx,js}"
+      run: bun run check:dogfood
+    tokens:
+      glob: "**/*.{tsx,ts,jsx,js,css}"
+      run: bun run check:tokens
+
+pre-push:
+  parallel: false
+  commands:
+    build:
+      run: bun run build
+    typecheck:
+      run: bun run typecheck
+    test:
+      run: bun test
+    exports:
+      run: bun run check:exports
+    packages:
+      run: bun run check:packages
+    deps:
+      run: bun run check:deps
+    node-interop:
+      run: bun run check:node-interop
+    spacing:
+      run: bun run check:spacing
+    color:
+      run: bun run check:color
+    widths:
+      run: bun run check:widths
+    tokens:
+      run: bun run check:tokens
+    rules:
+      run: bun run check:rules:strict

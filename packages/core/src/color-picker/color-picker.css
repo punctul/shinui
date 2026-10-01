@@ -1,0 +1,93 @@
+@layer components {
+  /* ShinUI ColorPicker Styles - Modern Data-Attribute Hybrid Architecture */
+
+  .shin-color-picker {
+    --shin-color-picker-size: calc(var(--shin-control-height) * 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .shin-color-picker-label {
+    padding: 0;
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+  }
+
+  .shin-color-picker-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--shin-space-xs);
+  }
+
+  .shin-color-picker-swatch {
+    position: relative;
+    display: inline-flex;
+    width: var(--shin-color-picker-size);
+    height: var(--shin-color-picker-size);
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-full);
+    cursor: pointer;
+    transition: border-color var(--shin-transition-fast);
+  }
+
+  .shin-color-picker[data-color] {
+    --shin-color-picker-active: var(--shin-c);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-color-picker-swatch:hover:not([data-disabled="true"]) {
+      border-color: var(--shin-border-hover);
+    }
+  }
+
+  .shin-color-picker-swatch[data-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .shin-color-picker-input,
+  .shin-color-picker-color {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  .shin-color-picker-chip {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--shin-color-picker-swatch, transparent);
+    pointer-events: none;
+    transition: box-shadow var(--shin-transition-fast);
+  }
+
+  .shin-color-picker-input:checked + .shin-color-picker-chip,
+  .shin-color-picker-custom[data-active="true"] .shin-color-picker-chip {
+    box-shadow:
+      inset 0 0 0 2px var(--shin-bg),
+      0 0 0 2px var(--shin-color-picker-active, var(--shin-primary));
+  }
+
+  .shin-color-picker-input:focus-visible + .shin-color-picker-chip,
+  .shin-color-picker-color:focus-visible + .shin-color-picker-chip {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
+  }
+
+  /* Dashed rim distinguishes the custom well from the fixed presets. */
+  .shin-color-picker-custom {
+    border-style: dashed;
+  }
+}

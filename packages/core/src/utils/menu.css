@@ -1,0 +1,82 @@
+@layer components {
+  /**
+   * Shared menu surface styles for DropdownMenu, ContextMenu and Menubar.
+   * Structural identity only — roots, triggers, content positioning and
+   * entrance/exit animation stay in each component stylesheet.
+   */
+
+  .shin-menu-item {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-sm);
+    width: 100%;
+    padding: var(--shin-space-sm) var(--shin-space-md);
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-snug);
+    border-radius: var(--shin-radius-sm, 0.25rem);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    text-align: left;
+    color: var(--shin-fg);
+    outline: none;
+    user-select: none;
+    transition: background-color var(--shin-transition-fast);
+  }
+
+  .shin-menu-item[data-highlighted="true"],
+  .shin-menu-item:focus-visible {
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-menu-item:hover {
+      background-color: var(--shin-surface-secondary);
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-menu-item:active:not([data-disabled="true"]):not(:disabled) {
+    background-color: var(--shin-border);
+  }
+
+  .shin-menu-item[data-disabled="true"],
+  .shin-menu-item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .shin-menu-item-text {
+    flex: 1 1 0%;
+    text-align: left;
+  }
+
+  .shin-menu-item-slot-right {
+    margin-left: auto;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-menu-separator {
+    height: 1px;
+    border: 0;
+    background-color: var(--shin-border);
+    margin: var(--shin-space-2xs) 0;
+  }
+
+  .shin-menu-label {
+    padding: var(--shin-space-xs) var(--shin-space-md);
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--shin-tracking-wider);
+    color: var(--shin-fg-muted);
+  }
+
+  @media (pointer: coarse) {
+    .shin-menu-item {
+      min-height: var(--shin-touch-target);
+    }
+  }
+}

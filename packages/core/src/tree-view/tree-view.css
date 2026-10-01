@@ -1,0 +1,212 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core TreeView Styles
+   ========================================================================== */
+
+  .shin-tree-view {
+    display: flex;
+    flex-direction: column;
+    padding: var(--shin-space-2xs);
+    background-color: var(--shin-surface);
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-md, 0.5rem);
+    outline: none;
+  }
+
+  .shin-tree-view[data-virtualized="true"] {
+    position: relative;
+    overflow-y: auto;
+  }
+
+  .shin-tree-view-track {
+    position: relative;
+    width: 100%;
+  }
+
+  .shin-tree-view-row {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .shin-tree-view-row[data-entering="true"] {
+    animation: shin-tree-expand var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  .shin-tree-view-row-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  @keyframes shin-tree-expand {
+    from {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+    to {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+
+  .shin-tree-view-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+    min-height: 2rem;
+    padding-inline-end: var(--shin-space-sm);
+    border-radius: var(--shin-radius-sm, 0.25rem);
+    font-size: var(--shin-text-md);
+    color: var(--shin-fg);
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  /* Subtle hierarchy guide lines across ancestor indentation columns */
+  .shin-tree-view-item[data-nested="true"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--shin-tree-indent, var(--shin-space-md)) * 0.5);
+    width: calc((var(--shin-tree-level, 1) - 1) * var(--shin-tree-indent, 1rem));
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--shin-border-subtle) 0 1px,
+      transparent 1px var(--shin-tree-indent, 1rem)
+    );
+    pointer-events: none;
+  }
+
+  [dir="rtl"] .shin-tree-view-item[data-nested="true"]::before {
+    background-image: repeating-linear-gradient(
+      to left,
+      var(--shin-border-subtle) 0 1px,
+      transparent 1px var(--shin-tree-indent, 1rem)
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-tree-view-item:hover {
+      background-color: var(--shin-surface-secondary);
+    }
+  }
+
+  .shin-tree-view-item:active:not([data-disabled="true"]):not([data-selected="true"]) {
+    background-color: var(--shin-border);
+  }
+
+  .shin-tree-view-item:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: -2px;
+  }
+
+  .shin-tree-view-item[data-selected="true"] {
+    background-color: var(--shin-primary-subtle, var(--shin-surface-secondary));
+    font-weight: var(--shin-weight-medium);
+  }
+
+  .shin-tree-view-item[data-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Opt-in large-tree paint/layout skipping. */
+  .shin-tree-view[data-content-visibility="true"] .shin-tree-view-item {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--shin-tree-row-height, 2rem);
+  }
+
+  .shin-tree-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    border: none;
+    border-radius: var(--shin-radius-sm, 0.25rem);
+    background: transparent;
+    color: var(--shin-fg-muted);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-tree-view-toggle:hover {
+      background-color: var(--shin-surface-secondary);
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-tree-view-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 0.875rem;
+    height: 0.875rem;
+    line-height: var(--shin-leading-none);
+    transition: transform var(--shin-transition-fast);
+  }
+
+  .shin-tree-view-toggle-icon svg,
+  .shin-tree-view-chevron {
+    width: 100%;
+    height: 100%;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .shin-tree-view-toggle-icon[data-expanded="true"]:not([data-rotate="false"]) {
+    transform: rotate(90deg);
+  }
+
+  :dir(rtl) .shin-tree-view-toggle-icon[data-expanded="true"]:not([data-rotate="false"]) {
+    transform: rotate(-90deg);
+  }
+
+  .shin-tree-view-spacer {
+    width: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .shin-tree-view-label {
+    flex: 1 1 0%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (pointer: coarse) {
+    .shin-tree-view-item {
+      min-height: var(--shin-touch-target);
+    }
+
+    .shin-tree-view-toggle {
+      position: relative;
+    }
+
+    .shin-tree-view-toggle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-tree-view-row[data-entering="true"] {
+      animation: none;
+    }
+
+    .shin-tree-view-item,
+    .shin-tree-view-toggle-icon {
+      transition: none;
+    }
+  }
+}

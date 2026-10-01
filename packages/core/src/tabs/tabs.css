@@ -1,0 +1,238 @@
+@layer components {
+  /**
+   * ShinUI Tabs Stylesheet
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-lg);
+    width: 100%;
+  }
+
+  .shin-tabs[data-orientation="vertical"] {
+    flex-direction: row;
+  }
+
+  .shin-tabs-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    position: relative;
+    flex-shrink: 0;
+    isolation: isolate;
+  }
+
+  .shin-tabs[data-orientation="vertical"] .shin-tabs-list {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Trigger Base (density metrics flow from Tier-2 tokens in tokens.css) */
+  .shin-tabs-trigger {
+    position: relative;
+    z-index: var(--shin-z-raised);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-space-sm);
+    height: var(--shin-tab-height);
+    padding: 0 var(--shin-tab-padding-x);
+    font-size: var(--shin-control-font-size);
+    font-weight: var(--shin-weight-medium);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color var(--shin-transition-fast),
+      background-color var(--shin-transition-fast),
+      border-color var(--shin-transition-fast),
+      transform var(--shin-transition-fast);
+  }
+
+  /* Variant: Pill via data-variant */
+  .shin-tabs[data-variant="pill"] .shin-tabs-list {
+    padding: var(--shin-space-2xs);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-surface-secondary);
+    border: 1px solid var(--shin-border-subtle);
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-tabs[data-variant="pill"] .shin-tabs-trigger {
+    border-radius: var(--shin-radius-sm);
+    color: var(--shin-fg-muted);
+    border: none;
+    background: transparent;
+  }
+
+  .shin-tabs[data-variant="pill"] .shin-tabs-trigger[data-state="active"] {
+    color: var(--shin-fg);
+  }
+
+  .shin-tabs[data-color],
+  .shin-tabs-trigger[data-color] {
+    --shin-tabs-color: var(--shin-c);
+    --shin-tabs-fg: var(--shin-c-fg, var(--shin-primary-fg));
+  }
+
+  /* Variant: Line via data-variant */
+  .shin-tabs[data-variant="line"] .shin-tabs-list {
+    border-bottom: 1px solid var(--shin-border);
+    gap: var(--shin-space-xl);
+  }
+
+  .shin-tabs[data-variant="line"] .shin-tabs-trigger {
+    border: none;
+    background: transparent;
+    color: var(--shin-fg-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px; /* optical: overlap border */
+    border-radius: 0;
+  }
+
+  .shin-tabs[data-variant="line"] .shin-tabs-trigger[data-state="active"] {
+    color: var(--shin-tabs-color, var(--shin-primary));
+  }
+
+  /* Sliding indicator (horizontal pill/line): width/height are the sanctioned
+     layout animation — one absolute overlay, no sibling reflow. */
+  .shin-tabs-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--shin-z-base);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      transform var(--shin-duration-normal) var(--shin-ease-spring),
+      width var(--shin-duration-normal) var(--shin-ease-spring),
+      height var(--shin-duration-normal) var(--shin-ease-spring),
+      opacity var(--shin-transition-fast);
+  }
+
+  .shin-tabs[data-variant="pill"] .shin-tabs-indicator {
+    border-radius: var(--shin-radius-sm);
+    background-color: var(--shin-surface);
+    box-shadow: var(--shin-shadow-sm);
+  }
+
+  .shin-tabs[data-variant="line"] .shin-tabs-indicator {
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-tabs-color, var(--shin-primary));
+  }
+
+  .shin-tabs[data-variant="bordered"] .shin-tabs-indicator {
+    background-color: var(--shin-tabs-color, var(--shin-primary));
+  }
+
+  /* Variant: Bordered via data-variant */
+  .shin-tabs[data-variant="bordered"] .shin-tabs-list {
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-md);
+    /* Clip the segment background to the rounded border without cutting the
+       2px focus ring that sits outside the trigger. */
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+
+  .shin-tabs[data-variant="bordered"] .shin-tabs-trigger {
+    border: none;
+    background: transparent;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-tabs[data-variant="bordered"] .shin-tabs-trigger[data-state="active"] {
+    color: var(--shin-tabs-fg, var(--shin-primary-fg));
+  }
+
+  /* SSR pre-measurement fallback highlights so initial render never flashes unstyled. */
+  .shin-tabs[data-variant="pill"]
+    :where(.shin-tabs-list:not([data-indicator-ready="true"]))
+    .shin-tabs-trigger[data-state="active"] {
+    background-color: var(--shin-surface);
+    box-shadow: var(--shin-shadow-sm);
+  }
+
+  .shin-tabs[data-variant="bordered"]
+    :where(.shin-tabs-list:not([data-indicator-ready="true"]))
+    .shin-tabs-trigger[data-state="active"] {
+    background-color: var(--shin-tabs-color, var(--shin-primary));
+  }
+
+  .shin-tabs[data-variant="pill"][data-color] .shin-tabs-trigger[data-state="active"],
+  .shin-tabs[data-variant="pill"] .shin-tabs-trigger[data-color][data-state="active"] {
+    color: var(--shin-tabs-color, var(--shin-primary));
+  }
+
+  .shin-tabs[data-orientation="vertical"][data-variant="line"] .shin-tabs-list {
+    border-bottom: none;
+    border-inline-end: 1px solid var(--shin-border);
+  }
+
+  .shin-tabs[data-orientation="vertical"][data-variant="line"] .shin-tabs-trigger {
+    border-bottom: none;
+    border-inline-end: 2px solid transparent;
+    margin-inline-end: -1px; /* optical: overlap border */
+  }
+
+  .shin-tabs[data-variant="line"]
+    .shin-tabs-list:not([data-indicator-ready="true"])
+    .shin-tabs-trigger[data-state="active"] {
+    border-color: var(--shin-tabs-color, var(--shin-primary));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-tabs[data-variant="pill"] .shin-tabs-trigger:hover:not(:disabled),
+    .shin-tabs[data-variant="line"] .shin-tabs-trigger:hover:not(:disabled) {
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-tabs-trigger:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .shin-tabs-trigger:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Content: animate only on tab switches (skip initial SSR entrance jump) */
+  .shin-tabs-content:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .shin-tabs-content:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
+    border-radius: var(--shin-radius-sm);
+  }
+
+  .shin-tabs-content[data-animate="true"] {
+    animation: shin-tab-panel-in var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-tabs-trigger,
+    .shin-tabs-indicator {
+      transition: none;
+    }
+
+    .shin-tabs-trigger:active:not(:disabled) {
+      transform: none;
+    }
+
+    .shin-tabs-content[data-animate="true"] {
+      animation: none;
+    }
+  }
+
+  /* Touch: 44px tab rows (density tokens alone can land at 24–36px). */
+  @media (pointer: coarse) {
+    .shin-tabs-trigger {
+      min-height: var(--shin-touch-target);
+    }
+  }
+}

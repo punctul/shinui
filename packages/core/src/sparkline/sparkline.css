@@ -1,0 +1,42 @@
+@layer components {
+  /**
+   * ShinUI Sparkline Styles
+   */
+
+  .shin-chart-series[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-sparkline {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  .shin-sparkline-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke var(--shin-transition-fast);
+  }
+
+  .shin-sparkline-point {
+    fill: currentColor;
+    transition:
+      r var(--shin-transition-fast),
+      transform var(--shin-transition-fast);
+    animation: shin-fade-in var(--shin-duration-instant) var(--shin-ease-out);
+  }
+
+  /* Draw-in entrance (opt-in via the animate prop -> data-animate).
+     The line path carries pathLength="1" for the dash normalization. */
+  .shin-sparkline[data-animate="true"] .shin-sparkline-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: shin-chart-draw var(--shin-duration-draw) var(--shin-ease-spring) forwards;
+  }
+
+  .shin-sparkline[data-animate="true"] .shin-chart-area {
+    animation: shin-fade-in var(--shin-duration-draw) var(--shin-ease-spring) forwards;
+  }
+}

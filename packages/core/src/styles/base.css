@@ -1,0 +1,98 @@
+/**
+ * ShinUI Base Styles & Utilities
+ */
+
+@layer base, components;
+
+/* Lock background scroll while a native modal dialog is open. Keep the gutter
+   reserved so the page does not shift horizontally when the scrollbar leaves. */
+html:has(dialog[open]) {
+  scrollbar-gutter: stable;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@layer base {
+  /* Baseline keyboard affordance. Component styles in @layer components may
+     replace it (box-shadow or inset ring), but nothing falls back to no ring. */
+  :where(
+    a[href],
+    button,
+    input,
+    textarea,
+    select,
+    summary,
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Windows High Contrast / forced-colors: keep outside @layer base so the
+   focus outline and structural borders win over @layer components without
+   specificity overrides. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  :where(
+    .shin-button,
+    .shin-input-wrapper,
+    .shin-textarea-wrapper,
+    .shin-select-wrapper,
+    .shin-select-trigger,
+    .shin-combobox-trigger,
+    .shin-date-picker-trigger,
+    .shin-checkbox-box,
+    .shin-radio-circle,
+    .shin-switch-track,
+    .shin-card,
+    .shin-table-container,
+    .shin-popover-content,
+    .shin-dropdown-menu,
+    .shin-context-menu,
+    .shin-menubar-content,
+    .shin-tooltip-content,
+    .shin-hover-card-content,
+    .shin-select-content,
+    .shin-combobox-content,
+    .shin-date-picker-content,
+    .shin-command,
+    .shin-alert,
+    .shin-badge,
+    .shin-tabs-list,
+    .shin-toggle-group,
+    .shin-progress-track,
+    .shin-avatar,
+    .shin-modal-body,
+    .shin-toast
+  ) {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Reduced motion: tier 1 zeroes motion tokens in tokens.css (end events still
+   fire for usePresence); tier 2 below is the overlay-keyframe kill switch. */
+@media (prefers-reduced-motion: reduce) {
+  .shin-modal,
+  .shin-modal::backdrop,
+  .shin-modal-body,
+  .shin-popover-content,
+  .shin-dropdown-menu,
+  .shin-context-menu,
+  .shin-menubar-content,
+  .shin-tooltip-content,
+  .shin-hover-card-content,
+  .shin-select-content,
+  .shin-combobox-content,
+  .shin-date-picker-content,
+  .shin-toast {
+    animation: none;
+    transition: none;
+  }
+}

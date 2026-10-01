@@ -1,0 +1,77 @@
+@layer components {
+  /**
+   * ShinUI Pagination Stylesheet
+   * Accessible Navigation Primitives with RSC URL link and Client button support.
+   */
+
+  .shin-pagination {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .shin-pagination-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-space-2xs);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .shin-pagination-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--shin-control-height);
+    width: var(--shin-control-height);
+    color: var(--shin-fg-subtle);
+  }
+
+  .shin-pagination-arrow-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Inherit root color onto composed items without React context (keeps Pagination RSC-safe). */
+  .shin-pagination[data-color] {
+    --shin-pagination-color: var(--shin-c);
+    --shin-pagination-fg: var(--shin-c-fg, var(--shin-primary-fg));
+    --shin-pagination-hover: var(--shin-c-hover);
+    --shin-pagination-tint: var(--shin-c-tint);
+  }
+
+  .shin-pagination[data-color] .shin-button:not([data-color]):focus-visible {
+    box-shadow:
+      0 0 0 2px var(--shin-bg),
+      0 0 0 4px var(--shin-pagination-color);
+  }
+
+  .shin-pagination[data-color] .shin-button[data-variant="solid"]:not([data-color]) {
+    background-color: var(--shin-pagination-color);
+    color: var(--shin-pagination-fg);
+  }
+
+  .shin-pagination[data-color] .shin-button[data-variant="ghost"]:not([data-color]) {
+    color: var(--shin-pagination-color);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-pagination[data-color]
+      .shin-button[data-variant="solid"]:not([data-color]):hover:not(:disabled):not(
+        [aria-disabled="true"]
+      ) {
+      background-color: var(--shin-pagination-hover);
+    }
+
+    .shin-pagination[data-color]
+      .shin-button[data-variant="ghost"]:not([data-color]):hover:not(:disabled):not(
+        [aria-disabled="true"]
+      ) {
+      background-color: var(--shin-pagination-tint);
+    }
+  }
+}

@@ -1,0 +1,93 @@
+@layer components {
+  /**
+   * ShinUI Badge Stylesheet
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-space-xs);
+    height: var(--shin-chip-height);
+    padding: 0 var(--shin-chip-padding-x);
+    font-size: var(--shin-chip-font-size);
+    font-weight: var(--shin-weight-medium);
+    line-height: var(--shin-leading-none);
+    border-radius: var(--shin-radius-full);
+    white-space: nowrap;
+    vertical-align: middle;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  /* Intent Channel Color Bridge via data-color */
+  .shin-badge[data-color] {
+    --shin-badge-color: var(--shin-c);
+    --shin-badge-fg: var(--shin-c-fg, var(--shin-primary-fg));
+    --shin-badge-ink: color-mix(in oklch, var(--shin-c) 62%, var(--shin-fg));
+  }
+
+  /* Counter pill */
+  .shin-badge[data-counter="true"] {
+    min-width: var(--shin-chip-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Dot */
+  .shin-badge-dot {
+    width: var(--shin-chip-dot-size);
+    height: var(--shin-chip-dot-size);
+    border-radius: var(--shin-radius-full);
+    background-color: currentColor;
+    flex-shrink: 0;
+  }
+
+  .shin-badge-count-addon {
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Counter pop: the key'd span remounts on count change, replaying the keyframe */
+  .shin-badge-count {
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    animation: shin-scale-in var(--shin-duration-instant) var(--shin-ease-out);
+  }
+
+  /* Solid variant */
+  .shin-badge[data-variant="solid"] {
+    background-color: var(--shin-badge-color);
+    color: var(--shin-badge-fg);
+    border: 1px solid transparent;
+  }
+
+  /* Soft variant */
+  .shin-badge[data-variant="soft"] {
+    background-color: var(--shin-c-soft);
+    color: var(--shin-badge-ink);
+    border: 1px solid var(--shin-c-outline);
+  }
+
+  /* Outline variant */
+  .shin-badge[data-variant="outline"] {
+    background-color: transparent;
+    color: var(--shin-badge-ink);
+    border: 1px solid var(--shin-badge-color);
+  }
+
+  /* Ghost variant */
+  .shin-badge[data-variant="ghost"] {
+    background-color: var(--shin-c-tint);
+    color: var(--shin-badge-ink);
+    border: 1px solid transparent;
+  }
+
+  /* Slots */
+  .shin-badge-slot > svg {
+    width: 0.875em;
+    height: 0.875em;
+    display: block;
+  }
+}

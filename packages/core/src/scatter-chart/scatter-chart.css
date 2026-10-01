@@ -1,0 +1,75 @@
+@layer components {
+  /**
+   * ShinUI ScatterChart Styles
+   */
+
+  .shin-chart-series[data-color],
+  .shin-scatter-chart-dot[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-scatter-chart-dot {
+    fill: currentColor;
+    cursor: pointer;
+    opacity: 0.8;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform var(--shin-duration-fast) var(--shin-ease-spring-bounce),
+      opacity var(--shin-duration-fast) var(--shin-ease-smooth),
+      filter var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-scatter-chart-dot[data-dimmed="true"] {
+    opacity: 0.2;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-chart-container:has(.shin-scatter-chart-dot:hover) .shin-scatter-chart-dot:not(:hover) {
+      opacity: 0.4;
+    }
+  }
+
+  .shin-scatter-chart-dot:hover,
+  .shin-scatter-chart-dot:focus-visible {
+    transform: scale(1.3);
+    opacity: 1;
+    filter: brightness(1.18);
+  }
+
+  .shin-scatter-chart-axis-label {
+    fill: var(--shin-fg-muted);
+    font-size: var(--shin-text-xs);
+    font-weight: var(--shin-weight-medium);
+    pointer-events: none;
+  }
+
+  .shin-scatter-chart-size-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--shin-space-sm);
+    margin: var(--shin-space-sm) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--shin-text-xs);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-scatter-chart-size-legend-title {
+    font-weight: var(--shin-weight-medium);
+  }
+
+  .shin-scatter-chart-size-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-scatter-chart-size-legend-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-c, currentColor);
+  }
+}

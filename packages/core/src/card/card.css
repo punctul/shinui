@@ -1,0 +1,114 @@
+@layer components {
+  /**
+   * ShinUI Card Stylesheet
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-card {
+    position: relative;
+    background-color: var(--shin-surface);
+    color: var(--shin-fg);
+    border-radius: var(--shin-radius-lg);
+    border: 1px solid var(--shin-border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-decoration: none;
+    transition:
+      border-color var(--shin-transition-fast),
+      box-shadow var(--shin-transition-fast),
+      transform var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  /* Variants via data-variant */
+  .shin-card[data-variant="default"] {
+    background-color: var(--shin-surface);
+    border-color: var(--shin-border);
+  }
+
+  .shin-card[data-variant="elevated"] {
+    background-color: var(--shin-surface);
+    border-color: var(--shin-border-subtle);
+    box-shadow: var(--shin-shadow-soft);
+  }
+
+  .shin-card[data-variant="glass"] {
+    background-color: var(--shin-overlay);
+    backdrop-filter: var(--shin-backdrop-blur);
+    -webkit-backdrop-filter: var(--shin-backdrop-blur);
+    border-color: color-mix(in oklch, var(--shin-border) 80%, transparent);
+  }
+
+  /* Interactive Behavior Flag */
+  .shin-card[data-interactive="true"] {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-card[data-interactive="true"]:hover {
+      border-color: var(--shin-primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shin-shadow-md);
+    }
+  }
+
+  .shin-card[data-interactive="true"]:active {
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-card[data-interactive="true"]:active {
+      transform: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .shin-card[data-interactive="true"]:hover {
+        transform: none;
+      }
+    }
+  }
+
+  /* Sections */
+  .shin-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    padding: var(--shin-surface-padding) var(--shin-panel-padding);
+  }
+
+  .shin-card-title {
+    margin: 0;
+    font-size: var(--shin-card-title-font-size);
+    font-weight: var(--shin-weight-semibold);
+    line-height: var(--shin-leading-compact);
+    letter-spacing: var(--shin-tracking-snug);
+    color: var(--shin-fg);
+  }
+
+  .shin-card-description {
+    margin: 0;
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-card-content {
+    padding: var(--shin-surface-padding) var(--shin-panel-padding);
+    flex: 1 1 auto;
+  }
+
+  .shin-card-header + .shin-card-content {
+    padding-top: var(--shin-space-2xs);
+  }
+
+  .shin-card-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-md);
+    padding: var(--shin-surface-padding) var(--shin-panel-padding);
+    border-top: 1px solid var(--shin-border-subtle);
+    background-color: var(--shin-surface-secondary);
+  }
+
+  /* Density adaptations flow from Tier-2 tokens (tokens.css data-density blocks) */
+}

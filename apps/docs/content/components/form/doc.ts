@@ -1,0 +1,137 @@
+import type { DocItem } from "../../types";
+
+export const doc = {
+  slug: "form",
+  title: "Form & Validation",
+  description:
+    "Web Platform-First, progressively enhanced compound form suite with HTML5 balloon suppression, Standard Schema (Zod/Valibot) validation, and React 19 Server Actions integration.",
+  rsc: true,
+  npmImport:
+    'import { Form, FormField, FormLabel, FormControl, FormDescription, FormMessage, FormSubmit } from "@punctul/core/form";',
+  props: [
+    {
+      component: "Form",
+      name: "action",
+      type: "string | ((formData: FormData) => void | Promise<void>)",
+      defaultValue: "undefined",
+      description: "React 19 Server Action or standard HTTP POST URL for progressive enhancement",
+    },
+    {
+      component: "Form",
+      name: "schema",
+      type: "SchemaOrValidator<Record<string, unknown>>",
+      defaultValue: "undefined",
+      description:
+        "Standard Schema (Zod v3.24+, Valibot v1+, ArkType) or custom validator function",
+    },
+    {
+      component: "Form",
+      name: "serverErrors",
+      type: "Record<string, string | string[]>",
+      defaultValue: "undefined",
+      description: "Server-side field validation errors (from React 19 useActionState)",
+    },
+    {
+      component: "Form",
+      name: "density",
+      type: "'compact' | 'default' | 'ultra'",
+      defaultValue: "'default'",
+      description: "Vertical spacing density scale between fields",
+    },
+    {
+      component: "Form",
+      name: "scrollOnError",
+      type: "boolean",
+      defaultValue: "true",
+      description: "Automatically smooth scroll and focus the first invalid field upon error",
+    },
+    {
+      component: "Form",
+      name: "form",
+      type: "UseFormReturn<Record<string, unknown>>",
+      description:
+        "Optional headless form instance from useForm(); its errors, setFieldError and formRef are wired in",
+    },
+    {
+      component: "Form",
+      name: "messages",
+      type: "ConstraintValidationMessages",
+      description:
+        "Custom HTML5 constraint-validation error messages (valueMissing, typeMismatch, …)",
+    },
+    {
+      component: "Form",
+      name: "onSubmit",
+      type: "(event: SubmitEvent<HTMLFormElement>) => void | Promise<void>",
+      description: "Client-side submit callback invoked after schema and HTML5 validation pass",
+    },
+    {
+      component: "FormField",
+      name: "name",
+      type: "string",
+      required: true,
+      description: "Unique field identifier linking label, control, and validation messages",
+    },
+    {
+      component: "FormField",
+      name: "children",
+      type: "ReactNode",
+      required: true,
+      description:
+        "Field contents wiring FormLabel/FormControl/FormDescription/FormMessage via context",
+    },
+    {
+      component: "FormLabel",
+      name: "required",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Appends visual required indicator asterisk and sets aria-required",
+    },
+    {
+      component: "FormControl",
+      name: "children",
+      type: "ReactNode | ((field: FormControlFieldProps) => ReactNode)",
+      required: true,
+      description: "Input or control element injected with accessibility IDs and error attributes",
+    },
+    {
+      component: "FormDescription",
+      name: "children",
+      type: "ReactNode",
+      description: "Helper guidance text bound via aria-describedby",
+    },
+    {
+      component: "FormMessage",
+      name: "children",
+      type: "ReactNode",
+      description: "Validation error message slot bound via aria-errormessage",
+    },
+    {
+      component: "FormMessage",
+      name: "error",
+      type: "ReactNode",
+      description: "Optional manual error override; falls back to the field context error",
+    },
+    {
+      component: "FormErrorSummary",
+      name: "heading",
+      type: "ReactNode | null",
+      defaultValue: "'Please fix the following errors'",
+      description: "Summary heading; pass null to render only the list",
+    },
+    {
+      component: "FormErrorSummary",
+      name: "scrollOnClick",
+      type: "boolean",
+      defaultValue: "true",
+      description: "Focus and scroll the matching field when an error is activated",
+    },
+    {
+      component: "FormSubmit",
+      name: "loadingIndicator",
+      type: "ReactNode",
+      defaultValue: 'built-in <span className="shin-form-spinner" />',
+      description: "Custom loading indicator shown while the form submission is pending",
+    },
+  ],
+} satisfies DocItem;

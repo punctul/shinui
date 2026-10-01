@@ -1,0 +1,11 @@
+/**
+ * ShinUI AlertDialog Stylesheet
+ */
+
+@layer base, components;
+
+@layer components {
+  .shin-modal[data-variant="dialog"].shin-alert-dialog {
+    max-width: min(26rem, calc(100vw - 2rem));
+  }
+}

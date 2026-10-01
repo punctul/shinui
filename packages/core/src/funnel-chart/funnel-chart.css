@@ -1,0 +1,40 @@
+@layer components {
+  /**
+   * ShinUI FunnelChart Styles
+   */
+
+  .shin-funnel-chart-container {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+  }
+
+  .shin-funnel-chart-stage {
+    fill: currentColor;
+    transition:
+      opacity var(--shin-transition-fast),
+      fill var(--shin-transition-fast);
+    cursor: pointer;
+  }
+
+  .shin-funnel-chart-stage[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-funnel-chart-stage:hover {
+    opacity: 1;
+    filter: brightness(1.12);
+  }
+
+  .shin-funnel-chart-label {
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-medium);
+    fill: var(--shin-fg);
+  }
+
+  .shin-funnel-chart-badge {
+    font-size: var(--shin-text-xs);
+    font-weight: var(--shin-weight-semibold);
+    fill: var(--shin-fg-muted);
+  }
+}

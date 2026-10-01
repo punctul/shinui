@@ -1,0 +1,565 @@
+@layer components {
+  /**
+   * ShinUI Micro-Charts Styles
+   * Pure SVG, Hardware Accelerated & CSS Variables Themed
+   *
+   * Shared chart chrome, cartesian primitives, tooltips, legends, and
+   * cross-family motion/fit orchestration. Each chart family owns its base
+   * skin in its own co-located stylesheet; cartesian line/area/bar geometry
+   * stays here because those primitives are shared across chart families.
+   */
+
+  .shin-chart-container {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    font-family: inherit;
+    color: var(--shin-fg);
+    user-select: none;
+  }
+
+  /* Shared loading / error / empty affordance for the cartesian charts. */
+  .shin-chart-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shin-space-lg);
+    color: var(--shin-fg-muted);
+    font-size: var(--shin-text-base);
+    text-align: center;
+    background-color: var(--shin-surface-secondary);
+    border: 1px dashed var(--shin-border);
+    border-radius: var(--shin-radius-md, 0.5rem);
+  }
+
+  .shin-chart-state[data-state="loading"] {
+    animation: shin-fade-in var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-chart-state[data-state="error"] {
+    color: var(--shin-danger);
+    border-color: var(--shin-danger);
+  }
+
+  .shin-chart-row {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-sm);
+    width: 100%;
+  }
+
+  .shin-chart-stage {
+    position: relative;
+    display: block;
+    width: 100%;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .shin-chart-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    outline: none;
+    /* Vertical page scroll stays native; horizontal pointer moves inspect data. */
+    touch-action: pan-y;
+  }
+
+  .shin-chart-svg:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 4px;
+    border-radius: var(--shin-radius-sm);
+  }
+
+  .shin-chart-axis-title {
+    font-size: var(--shin-text-xs);
+    font-weight: var(--shin-weight-medium);
+    fill: var(--shin-fg-muted);
+  }
+
+  /* Opt-in data table: same semantic mirror, now readable below the plot. */
+  .shin-chart-data-table[data-visible="true"] {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    margin-block-start: var(--shin-space-sm);
+    overflow: auto;
+    clip-path: none;
+    white-space: normal;
+    border-collapse: collapse;
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-chart-data-table[data-visible="true"] caption {
+    text-align: start;
+    padding-block-end: var(--shin-space-xs);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg);
+  }
+
+  .shin-chart-data-table[data-visible="true"] th,
+  .shin-chart-data-table[data-visible="true"] td {
+    padding: var(--shin-space-3xs) var(--shin-space-sm);
+    border-block-end: 1px solid var(--shin-border-subtle);
+    text-align: start;
+  }
+
+  .shin-chart-series[data-color] {
+    color: var(--shin-c);
+  }
+
+  /* Shared circular-arc skins for Donut, RadialBar and Gauge. */
+  .shin-arc-track {
+    fill: none;
+    stroke: color-mix(in oklch, var(--shin-border) 40%, transparent);
+  }
+
+  .shin-arc-fill {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--shin-duration-draw) var(--shin-ease-spring);
+  }
+
+  /* Line & Area Charts */
+  .shin-chart-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke-width var(--shin-transition-fast);
+  }
+
+  .shin-chart-dot {
+    stroke: currentColor;
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform var(--shin-duration-fast) var(--shin-ease-spring-bounce),
+      filter var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-chart-dot[data-hovered="true"],
+  .shin-chart-dot:hover {
+    transform: scale(1.6);
+    filter: brightness(1.15);
+  }
+
+  /* Series toggle fade: hidden series stay mounted so the fade can play */
+  .shin-chart-series,
+  .shin-chart-area {
+    transition: opacity var(--shin-duration-normal) var(--shin-ease-smooth);
+  }
+
+  .shin-chart-series[data-dimmed="true"],
+  .shin-chart-area[data-dimmed="true"] {
+    opacity: 0.25;
+  }
+
+  .shin-chart-svg [data-hidden="true"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Hover a series to focus it: siblings dim (zero-JS via :has), excluding category-based bar charts */
+    .shin-chart-svg:not(:has(.shin-bar-chart-bar)):has(.shin-chart-series:hover)
+      .shin-chart-series:not(:hover) {
+      opacity: 0.35;
+    }
+  }
+
+  /* Tick labels crossfade when scale values change (keyed remount) */
+  .shin-chart-grid-text {
+    animation: shin-fade-in var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  /* Tooltip */
+  .shin-chart-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--shin-z-overlay);
+    pointer-events: none;
+    padding: var(--shin-surface-padding);
+    font-size: var(--shin-text-sm);
+    background-color: color-mix(in oklch, var(--shin-surface) 85%, transparent);
+    backdrop-filter: var(--shin-backdrop-blur);
+    -webkit-backdrop-filter: var(--shin-backdrop-blur);
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-sm);
+    box-shadow: var(--shin-shadow-md);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transform: translate(
+      calc(var(--shin-tooltip-x, 0px) - 50%),
+      calc(var(--shin-tooltip-y, 0px) - 100%)
+    );
+    margin-top: -8px; /* optical */
+    animation: shin-fade-in var(--shin-duration-fast) var(--shin-ease-smooth);
+    transition: transform var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-chart-tooltip[data-positioned="false"] {
+    opacity: 0;
+    animation: none;
+    transition: none;
+  }
+
+  .shin-chart-tooltip-title {
+    font-weight: var(--shin-weight-semibold);
+    margin-bottom: var(--shin-space-2xs);
+    color: var(--shin-fg);
+  }
+
+  .shin-chart-tooltip-item {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-chart-tooltip-badge {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .shin-chart-tooltip-badge[data-color] {
+    background-color: var(--shin-c);
+  }
+
+  /* Coordinate Grid */
+  .shin-chart-grid {
+    pointer-events: none;
+  }
+
+  .shin-chart-grid-line {
+    transition: stroke var(--shin-transition-fast);
+  }
+
+  .shin-chart-grid-text {
+    user-select: none;
+    font-family: inherit;
+  }
+
+  /* Chart Legend */
+  .shin-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    gap: var(--shin-space-lg);
+    margin-bottom: var(--shin-space-md);
+    font-size: var(--shin-text-base);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-chart-legend-li {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .shin-chart-legend[data-position="top"] {
+    margin-bottom: var(--shin-space-md);
+  }
+
+  .shin-chart-legend[data-position="bottom"] {
+    margin-top: var(--shin-space-md);
+  }
+
+  .shin-chart-legend[data-position="left"],
+  .shin-chart-legend[data-position="right"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: var(--shin-space-xs);
+    margin: 0;
+  }
+
+  .shin-chart-legend[data-align="start"] {
+    justify-content: flex-start;
+  }
+
+  .shin-chart-legend[data-align="center"] {
+    justify-content: center;
+  }
+
+  .shin-chart-legend[data-align="end"] {
+    justify-content: flex-end;
+  }
+
+  .shin-chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+    font-size: inherit;
+    font-family: inherit;
+    color: inherit;
+    cursor: default;
+    transition:
+      opacity var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  .shin-chart-legend-item[data-inactive="true"],
+  .shin-chart-legend-toggle[data-inactive="true"] {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+
+  .shin-chart-legend-indicator {
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .shin-chart-legend-indicator[data-color] {
+    background-color: var(--shin-c);
+    border-color: var(--shin-c);
+  }
+
+  .shin-chart-legend-indicator[data-indicator="dot"] {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .shin-chart-legend-indicator[data-indicator="line"] {
+    width: 14px;
+    height: 0;
+    border-top-width: 2.5px;
+    border-top-style: solid;
+  }
+
+  .shin-chart-legend-indicator[data-indicator="rect"] {
+    width: 9px;
+    height: 9px;
+    border-radius: var(--shin-radius-xs);
+  }
+
+  .shin-chart-legend-label {
+    font-weight: var(--shin-weight-medium);
+  }
+
+  .shin-chart-legend-value {
+    font-weight: var(--shin-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--shin-fg);
+    margin-left: var(--shin-space-2xs);
+  }
+
+  /* Reference / threshold lines */
+  .shin-chart-reference-label {
+    font-size: var(--shin-text-2xs);
+    font-family: inherit;
+    fill: var(--shin-fg-muted);
+  }
+
+  .shin-chart-reference-area {
+    pointer-events: none;
+  }
+
+  .shin-chart-reference-area[data-axis="x"] .shin-chart-reference-label {
+    text-anchor: start;
+  }
+
+  /* Drag-to-zoom brush overlay */
+  .shin-chart-svg[data-brush="true"] {
+    touch-action: none;
+  }
+
+  .shin-chart-brush {
+    fill: var(--shin-primary);
+    fill-opacity: 0.12;
+    stroke: var(--shin-primary);
+    stroke-opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Keyboard brush cursor */
+  .shin-chart-keyboard-cursor {
+    stroke: var(--shin-primary);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+    pointer-events: none;
+  }
+  /* Chart entrances (animate -> data-animate): pop/soft-scale/fill-in marks,
+     staggered per --shin-stagger * --shin-duration-stagger (token-gated). */
+  [data-animate="true"] .shin-scatter-chart-dot,
+  [data-animate="true"] .shin-heatmap-chart-cell,
+  [data-animate="true"] .shin-radar-chart-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: shin-chart-pop-in var(--shin-duration-slow) var(--shin-ease-spring-bounce) both;
+    animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
+  }
+
+  [data-animate="true"] .shin-donut-chart-circle,
+  [data-animate="true"] .shin-treemap-chart-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: shin-chart-soft-in var(--shin-duration-normal) var(--shin-ease-spring) both;
+    animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
+  }
+
+  [data-animate="true"] .shin-donut-chart-circle[data-ring="value"] {
+    animation:
+      shin-chart-fill-in var(--shin-duration-draw) var(--shin-ease-spring) both,
+      shin-fade-in var(--shin-duration-normal) var(--shin-ease-smooth) both;
+    animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
+  }
+
+  [data-animate="true"] .shin-gauge-chart-fill,
+  [data-animate="true"] .shin-radial-bar-chart-fill {
+    animation: shin-chart-fill-in var(--shin-duration-draw) var(--shin-ease-spring) both;
+    animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
+  }
+
+  [data-animate="true"] .shin-gauge-chart-track,
+  [data-animate="true"] .shin-radar-chart-grid {
+    animation: shin-fade-in var(--shin-duration-normal) var(--shin-ease-smooth) both;
+  }
+
+  [data-animate="true"] .shin-funnel-chart-node {
+    animation: shin-slide-in-from-top var(--shin-duration-slow) var(--shin-ease-smooth) both;
+    animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
+  }
+
+  [data-animate="true"] .shin-candlestick-chart-candle {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: shin-bar-grow var(--shin-duration-slow) var(--shin-ease-spring) both;
+    animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
+  }
+
+  [data-animate="true"] .shin-radar-chart-polygon {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation:
+      shin-chart-draw var(--shin-duration-draw) var(--shin-ease-spring) both,
+      shin-fade-in var(--shin-duration-normal) var(--shin-ease-smooth) both;
+    animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
+  }
+
+  /* Draw-in entrance (animate prop -> data-animate; line paths carry pathLength="1") */
+  .shin-chart-container[data-animate="true"] .shin-chart-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: shin-chart-draw var(--shin-duration-draw) var(--shin-ease-spring) forwards;
+  }
+
+  .shin-chart-container[data-animate="true"] .shin-chart-area {
+    animation: shin-fade-in var(--shin-duration-draw) var(--shin-ease-spring) forwards;
+  }
+
+  .shin-chart-container[data-animate="true"] .shin-bar-chart-bar {
+    transform-box: fill-box;
+    /* Per-bar inline transform-origin overrides this fallback so negative
+       values grow away from the zero baseline. */
+    transform-origin: bottom;
+    animation: shin-bar-grow var(--shin-duration-draw) var(--shin-ease-spring) both;
+  }
+
+  .shin-chart-container[data-animate="true"][data-orientation="horizontal"] .shin-bar-chart-bar {
+    animation-name: shin-bar-grow-x;
+  }
+
+  /* Full-width fluid fit. The SVG keeps its viewBox ratio (height follows
+     width) instead of staying capped at the design width. */
+  .shin-chart-container[data-fit="full"],
+  .shin-funnel-chart-container[data-fit="full"],
+  .shin-treemap-chart-container[data-fit="full"],
+  .shin-heatmap-chart-container[data-fit="full"],
+  .shin-donut-chart-container[data-fit="full"],
+  .shin-gauge-chart-container[data-fit="full"],
+  .shin-radar-chart-container[data-fit="full"],
+  .shin-radial-bar-chart-container[data-fit="full"] {
+    max-width: none;
+    width: 100%;
+  }
+
+  .shin-chart-container[data-fit="full"] .shin-chart-svg,
+  .shin-funnel-chart-container[data-fit="full"] .shin-chart-svg,
+  .shin-treemap-chart-container[data-fit="full"] .shin-chart-svg,
+  .shin-heatmap-chart-container[data-fit="full"] .shin-chart-svg,
+  .shin-gauge-chart-container[data-fit="full"] .shin-chart-svg,
+  .shin-radar-chart-container[data-fit="full"] .shin-chart-svg,
+  .shin-radial-bar-chart-container[data-fit="full"] > svg {
+    height: auto;
+  }
+
+  .shin-radial-bar-chart-container[data-fit="full"] > svg {
+    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .shin-donut-chart-container[data-fit="full"] .shin-donut-chart-ring {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+  }
+
+  .shin-donut-chart-container[data-fit="full"] .shin-donut-chart-ring > svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .shin-gauge-chart-container[data-fit="full"],
+  .shin-radar-chart-container[data-fit="full"] {
+    aspect-ratio: 1 / 1;
+  }
+
+  .shin-sparkline[data-fit="full"] {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-animate="true"] .shin-scatter-chart-dot,
+    [data-animate="true"] .shin-heatmap-chart-cell,
+    [data-animate="true"] .shin-radar-chart-dot,
+    [data-animate="true"] .shin-donut-chart-circle,
+    [data-animate="true"] .shin-treemap-chart-node,
+    [data-animate="true"] .shin-gauge-chart-track,
+    [data-animate="true"] .shin-gauge-chart-fill,
+    [data-animate="true"] .shin-radial-bar-chart-fill,
+    [data-animate="true"] .shin-funnel-chart-node,
+    [data-animate="true"] .shin-candlestick-chart-candle,
+    [data-animate="true"] .shin-radar-chart-grid,
+    [data-animate="true"] .shin-radar-chart-polygon,
+    .shin-chart-container[data-animate="true"] .shin-chart-line,
+    .shin-chart-container[data-animate="true"] .shin-chart-area,
+    .shin-chart-container[data-animate="true"] .shin-bar-chart-bar {
+      animation: none;
+      animation-delay: 0ms;
+    }
+
+    /* Path-draw lines/polygons use stroke-dashoffset: 1 → 0 to trace in.
+       Donut, Gauge, and RadialBar arcs use stroke-dashoffset to encode their
+       value ratio, so they must never be forced to 0 under reduced motion. */
+    [data-animate="true"] .shin-radar-chart-polygon,
+    .shin-chart-container[data-animate="true"] .shin-chart-line {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .shin-chart-tooltip[role="tooltip"] {
+      border-color: CanvasText;
+      background-color: Canvas;
+    }
+
+    .shin-chart-container .shin-chart-svg:focus-visible,
+    .shin-chart-legend-toggle:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}

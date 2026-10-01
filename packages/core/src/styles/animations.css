@@ -1,0 +1,166 @@
+@layer components {
+  /* ==========================================================================
+     Shared keyframe library.
+     Naming: shin-[component-]action[-direction] (see docs/css-naming.md).
+     Only composited properties (transform, opacity) — never width/height/top/left.
+     Infinite loops must set `animation-iteration-count: var(--shin-animation-iteration, infinite)`
+     so prefers-reduced-motion caps them at one iteration via tokens.css.
+     ========================================================================== */
+
+  @keyframes shin-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes shin-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes shin-scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes shin-scale-out {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes shin-floating-in {
+    from {
+      opacity: 0;
+      transform: translate3d(var(--shin-enter-x, 0px), var(--shin-enter-y, -4px), 0) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes shin-slide-in-from-top {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shin-slide-in-from-bottom {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Tab panel swap */
+  @keyframes shin-tab-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes shin-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Chart draw-in: requires pathLength="1" on the animated path. */
+  @keyframes shin-chart-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Chart bar grow: requires transform-box: fill-box on the bars. */
+  @keyframes shin-bar-grow {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* Horizontal bar grow (value axis is X). */
+  @keyframes shin-bar-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Chart entrance: pop for small marks (uses `scale` so existing transforms stay intact). */
+  @keyframes shin-chart-pop-in {
+    from {
+      opacity: 0;
+      scale: 0;
+    }
+  }
+
+  /* Chart entrance: soft scale for large marks (donut rings, treemap cells). */
+  @keyframes shin-chart-soft-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  /* Chart entrance: from-only keyframe — interpolates to the element's own
+     dash value; override start via --shin-chart-fill-from (default pathLength=1). */
+  @keyframes shin-chart-fill-in {
+    from {
+      stroke-dashoffset: var(--shin-chart-fill-from, 1);
+    }
+  }
+
+  /* Scroll reveal: progressive enhancement — only defined where the browser
+     supports scroll-driven animations and the user allows motion. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .shin-scroll-reveal {
+        animation: shin-slide-in-from-bottom both;
+        animation-timeline: view();
+        animation-range: entry 5% entry 85%;
+      }
+    }
+  }
+}

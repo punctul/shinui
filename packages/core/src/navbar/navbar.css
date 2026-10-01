@@ -1,0 +1,74 @@
+@layer components {
+  /**
+   * ShinUI Navbar Stylesheet
+   * Sticky top bar with a token-driven surface and scroll-hide behaviour.
+   */
+
+  .shin-navbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--shin-z-header);
+    display: flex;
+    align-items: center;
+    min-height: var(--shin-navbar-height);
+    background-color: var(--shin-surface);
+    border-bottom: 1px solid var(--shin-border);
+    transition:
+      transform var(--shin-duration-fast) var(--shin-ease-spring),
+      background-color var(--shin-duration-fast) var(--shin-ease-smooth),
+      border-color var(--shin-duration-fast) var(--shin-ease-smooth),
+      box-shadow var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-navbar[data-variant="blur"] {
+    background-color: color-mix(in oklab, var(--shin-surface) 80%, transparent);
+    -webkit-backdrop-filter: var(--shin-backdrop-blur);
+    backdrop-filter: var(--shin-backdrop-blur);
+  }
+
+  .shin-navbar[data-variant="transparent"] {
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  .shin-navbar[data-variant="bare"] {
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  .shin-navbar[data-variant="transparent"][data-scrolled="true"] {
+    background-color: color-mix(in oklab, var(--shin-surface) 80%, transparent);
+    -webkit-backdrop-filter: var(--shin-backdrop-blur);
+    backdrop-filter: var(--shin-backdrop-blur);
+    border-bottom-color: var(--shin-border);
+    box-shadow: var(--shin-shadow-sm);
+  }
+
+  .shin-navbar[data-scrolled="true"][data-variant="solid"],
+  .shin-navbar[data-scrolled="true"][data-variant="blur"] {
+    box-shadow: var(--shin-shadow-sm);
+  }
+
+  .shin-navbar[data-hidden="true"] {
+    transform: translateY(-100%);
+    box-shadow: none;
+  }
+
+  .shin-navbar-inner {
+    width: 100%;
+    max-width: var(--shin-container-page);
+    min-height: var(--shin-navbar-height);
+    margin-inline: auto;
+    padding-inline: var(--shin-space-xl);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--shin-space-lg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-navbar {
+      transition: none;
+    }
+  }
+}

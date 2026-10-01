@@ -1,0 +1,75 @@
+@layer components {
+  /**
+   * ShinUI DonutChart Styles
+   */
+
+  .shin-donut-chart-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-space-md);
+  }
+
+  .shin-donut-chart-container[data-legend-position="top"],
+  .shin-donut-chart-container[data-legend-position="bottom"] {
+    flex-direction: column;
+  }
+
+  .shin-donut-chart-container .shin-chart-legend {
+    margin: 0;
+  }
+
+  .shin-donut-chart-ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  /* The ring sits flush with the viewBox edge and hover scales it to 1.04, so
+     the SVG viewport would clip the outer stroke. Let it paint past its box. */
+  .shin-donut-chart-ring > svg {
+    overflow: visible;
+  }
+
+  .shin-donut-chart-circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    transition:
+      stroke-dasharray var(--shin-duration-draw) var(--shin-ease-spring),
+      stroke-dashoffset var(--shin-duration-draw) var(--shin-ease-spring),
+      stroke var(--shin-duration-slow) var(--shin-ease-smooth),
+      transform var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  .shin-donut-chart-circle[data-segmented="true"] {
+    stroke-linecap: butt;
+  }
+
+  .shin-donut-chart-circle[data-color] {
+    color: var(--shin-c);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-donut-chart-circle:hover {
+      transform: rotate(-90deg) scale(1.04);
+      cursor: pointer;
+    }
+  }
+
+  .shin-donut-chart-content {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+  }
+}

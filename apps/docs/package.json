@@ -1,0 +1,37 @@
+{
+  "name": "@punctul/docs",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build:content-registry": "bun run scripts/build-content-registry.ts",
+    "dev": "bun run build:content-registry && next dev --port 3000",
+    "build": "bun run build:content-registry && next build",
+    "start": "next start",
+    "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test e2e/smoke.spec.ts --project=desktop-chromium",
+    "test:e2e:a11y": "playwright test e2e/a11y.spec.ts --project=desktop-chromium",
+    "test:e2e:interactions": "playwright test e2e/interactions.spec.ts --project=desktop-chromium",
+    "test:e2e:perf": "playwright test e2e/perf.spec.ts --project=desktop-chromium --workers=2",
+    "test:e2e:visual": "VISUAL=1 playwright test visual.spec.ts"
+  },
+  "dependencies": {
+    "@punctul/core": "workspace:*",
+    "@punctul/primitives": "workspace:*",
+    "@punctul/shared": "workspace:*",
+    "@punctul/tokens": "workspace:*",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.0.4",
+    "@tailwindcss/postcss": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.0"
+  }
+}

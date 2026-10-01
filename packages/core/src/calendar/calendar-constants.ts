@@ -1,0 +1,2 @@
+export const CALENDAR_LEVEL_COLUMNS = 3;
+export const CALENDAR_YEARS_PER_PAGE = 12;

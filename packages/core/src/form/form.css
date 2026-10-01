@@ -1,0 +1,158 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core Form Styles
+   Web Platform First, Accessible Compound Forms & React 19 Actions
+   ========================================================================== */
+
+  .shin-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-form-gap);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Field Container */
+  .shin-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  /* Form Label */
+  .shin-form-label {
+    font-size: var(--shin-text-base);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+    display: inline-flex;
+    align-items: center;
+    user-select: none;
+    cursor: pointer;
+    transition: color var(--shin-transition-fast);
+  }
+
+  .shin-form-field[data-invalid="true"] > .shin-form-label,
+  .shin-form-field:has(.shin-form-control :user-invalid) > .shin-form-label {
+    color: var(--shin-danger);
+  }
+
+  .shin-form-required {
+    color: var(--shin-danger);
+    margin-left: var(--shin-space-2xs);
+    font-weight: var(--shin-weight-semibold);
+  }
+
+  /* Form Control */
+  .shin-form-control {
+    width: 100%;
+    display: contents;
+  }
+
+  /* Native CSS :user-invalid pseudo-class support */
+  .shin-form .shin-form-control input:user-invalid,
+  .shin-form .shin-form-control textarea:user-invalid,
+  .shin-form .shin-form-control select:user-invalid {
+    border-color: var(--shin-danger);
+  }
+
+  .shin-form
+    .shin-form-control
+    :is(.shin-input-wrapper, .shin-textarea-wrapper, .shin-select-wrapper):has(:user-invalid) {
+    border-color: var(--shin-danger);
+  }
+
+  /* Form Description / Helper Text */
+  .shin-form-description {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+    margin: 0;
+    line-height: var(--shin-leading-normal);
+  }
+
+  /* Form Error Message */
+  .shin-form-message {
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-danger);
+    margin: 0;
+    line-height: var(--shin-leading-normal);
+    animation: shin-form-message-appear var(--shin-duration-fast) var(--shin-ease-out) forwards;
+  }
+
+  @keyframes shin-form-message-appear {
+    from {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Form-level Error Summary */
+  .shin-form-error-summary {
+    padding: var(--shin-space-md) var(--shin-space-lg);
+    border: 1px solid var(--shin-danger);
+    border-radius: var(--shin-radius-md);
+    background-color: color-mix(in oklch, var(--shin-danger) 8%, var(--shin-surface));
+    color: var(--shin-fg);
+  }
+
+  .shin-form-error-summary-title {
+    margin: 0 0 var(--shin-space-xs);
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-danger);
+  }
+
+  .shin-form-error-summary-list {
+    margin: 0;
+    padding-inline-start: var(--shin-space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-3xs);
+  }
+
+  .shin-form-error-summary-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--shin-danger);
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .shin-form-error-summary-link:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
+    border-radius: var(--shin-radius-xs);
+  }
+
+  /* Form Submit Button & Spinner */
+  .shin-form-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-control-gap);
+    position: relative;
+  }
+
+  .shin-form-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: shin-spin var(--shin-duration-spin) var(--shin-ease-linear) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+}

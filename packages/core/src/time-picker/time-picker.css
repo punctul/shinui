@@ -1,0 +1,23 @@
+@layer components {
+  /* ShinUI TimePicker — native time field refinements on top of Input. */
+
+  .shin-time-picker .shin-input {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shin-time-picker .shin-input::-webkit-datetime-edit {
+    padding: 0;
+  }
+
+  .shin-time-picker .shin-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity var(--shin-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-time-picker .shin-input::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+  }
+}

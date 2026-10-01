@@ -1,0 +1,364 @@
+@layer components {
+  /**
+   * ShinUI Toast & Toaster Stylesheet
+   *
+   * Variant accents are declared once as `--shin-toast-accent*` custom
+   * properties, so the default surface, the rich background, and the action
+   * button all read from the same tokens. Rules are ordered by ascending
+   * specificity (base → parts → accents → rich → stack), so nothing is
+   * overridden by accident.
+   */
+
+  .shin-toaster {
+    position: fixed;
+    z-index: var(--shin-z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-toaster-gap, var(--shin-space-sm));
+    max-width: var(--shin-toast-max-width, 26rem);
+    width: calc(100% - var(--shin-toast-edge-gutter, 2rem));
+    pointer-events: none;
+
+    /* Component-scoped knobs — consumers can override any of these. */
+    /** Visible sliver of every card fanned behind the front one. */
+    --shin-toast-peek: var(--shin-space-md);
+    --shin-toast-max-width: 26rem;
+    --shin-toast-edge-gutter: 2rem;
+    --shin-toast-enter-y: var(--shin-space-sm);
+    --shin-toast-exit-scale: 0.96;
+    --shin-toast-stack-scale-step: 0.04;
+    --shin-toast-icon-size: 1.125rem;
+    --shin-toast-progress-height: 2px;
+    --shin-toast-accent-width: 3px;
+    --shin-toast-hover-bridge: 4px;
+  }
+
+  /* The hotkey moves focus into the region programmatically, where
+     `:focus-visible` never matches — so the ring lives on plain `:focus`. */
+  .shin-toaster:focus {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: var(--shin-space-xs);
+    border-radius: var(--shin-radius-md);
+  }
+
+  /* A top-anchored deck slides its cards in and out from above. */
+  .shin-toaster[data-position^="top"] {
+    --shin-toast-enter-y: calc(var(--shin-space-sm) * -1);
+  }
+
+  /* Individual Toast Card */
+  .shin-toast {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--shin-space-md);
+    width: 100%;
+    overflow: hidden;
+    padding: var(--shin-space-md) var(--shin-space-lg);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-surface);
+    border: 1px solid var(--shin-border);
+    color: var(--shin-fg);
+    box-shadow: var(--shin-shadow-lg);
+    animation: shin-toast-slide var(--shin-duration-normal) var(--shin-ease-spring);
+    transition:
+      transform var(--shin-transition-fast),
+      translate var(--shin-transition-fast),
+      scale var(--shin-transition-fast),
+      opacity var(--shin-transition-fast),
+      background-color var(--shin-transition-fast),
+      border-color var(--shin-transition-fast);
+  }
+
+  /* Stack wrapper: carries the FLIP stack transform and z-index ordering */
+  .shin-toast-stack {
+    position: relative;
+    pointer-events: auto;
+    z-index: calc(50 - var(--shin-toast-index, 0));
+    transition:
+      transform var(--shin-duration-normal) var(--shin-ease-spring),
+      opacity var(--shin-duration-normal) var(--shin-ease-spring);
+  }
+
+  /* Hover bridge to maintain smooth hover across gaps between toasts */
+  .shin-toast-stack::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--shin-toast-hover-bridge, 4px) * -1) 0; /* optical */
+    pointer-events: auto;
+    z-index: var(--shin-z-below);
+  }
+
+  .shin-toaster[data-position^="top"] .shin-toast {
+    transform-origin: top center;
+  }
+
+  .shin-toaster[data-position^="bottom"] .shin-toast {
+    transform-origin: bottom center;
+  }
+
+  /* ---- Parts ----------------------------------------------------------- */
+  .shin-toast-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-toast-content {
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-3xs);
+  }
+
+  .shin-toast-title {
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    line-height: var(--shin-leading-snug);
+  }
+
+  .shin-toast-description {
+    font-size: var(--shin-text-base);
+    color: var(--shin-fg-muted);
+    line-height: var(--shin-leading-normal);
+  }
+
+  /* Loading spinner shown by `toast.loading` / `toast.promise`. */
+  .shin-toast-spinner {
+    width: var(--shin-toast-icon-size, 1.125rem);
+    height: var(--shin-toast-icon-size, 1.125rem);
+    border-radius: var(--shin-radius-full);
+    border: 2px solid color-mix(in oklch, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    animation: shin-toast-spin var(--shin-duration-spin) var(--shin-ease-linear) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+  }
+
+  /* Auto-dismiss countdown bar (opt-in via <Toaster progress />). */
+  .shin-toast-progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: var(--shin-toast-progress-height, 2px);
+    background-color: var(--shin-toast-accent, var(--shin-primary));
+    transform-origin: left center;
+    animation: shin-toast-progress var(--shin-toast-duration, 4000ms) linear forwards;
+  }
+
+  /* The bar drains from the inline-start edge, which flips in RTL.
+     Attribute-based (not `:dir()`) because the build pipeline lowers `:dir()`
+     into a `:lang()` heuristic that ignores a plain `dir="rtl"` wrapper. */
+  [dir="rtl"] .shin-toast-progress {
+    transform-origin: right center;
+  }
+
+  /* Keeps the bar (and its countdown) frozen while hovered or tab-hidden. */
+  .shin-toast[data-paused="true"] .shin-toast-progress {
+    animation-play-state: paused;
+  }
+
+  /* Exit transition (useAnimatedList keeps the card mounted until it settles).
+     `translate`/`scale` are used instead of `transform` so they compose with the
+     fan-out transform below: a follower card slides out from its stacked slot
+     rather than snapping to the front first. */
+  .shin-toast[data-state="closed"] {
+    animation: none;
+    opacity: 0;
+    translate: 0 var(--shin-toast-enter-y, 8px);
+    scale: var(--shin-toast-exit-scale, 0.96);
+    pointer-events: none;
+  }
+
+  .shin-toast[data-state="closed"][data-swiped="true"] {
+    transition: none;
+  }
+
+  /* ---- Variant accents (single source of truth) ------------------------- */
+  .shin-toast[data-variant="success"] {
+    --shin-toast-accent: var(--shin-success);
+    --shin-toast-accent-text: var(--shin-success);
+    --shin-toast-accent-fg: var(--shin-success-fg);
+  }
+
+  .shin-toast[data-variant="danger"] {
+    --shin-toast-accent: var(--shin-danger);
+    --shin-toast-accent-text: var(--shin-danger);
+    --shin-toast-accent-fg: var(--shin-danger-fg);
+  }
+
+  .shin-toast[data-variant="warning"] {
+    --shin-toast-accent: var(--shin-warning);
+    --shin-toast-accent-text: var(--shin-warning-text);
+    --shin-toast-accent-fg: var(--shin-warning-fg);
+  }
+
+  .shin-toast[data-variant="info"] {
+    --shin-toast-accent: var(--shin-accent);
+    --shin-toast-accent-text: var(--shin-accent);
+    --shin-toast-accent-fg: var(--shin-accent-fg);
+  }
+
+  /* Coloured inline-start accent + tinted icon on the plain (non-rich) surface. */
+  .shin-toast:not([data-variant="default"]) {
+    border-inline-start: var(--shin-toast-accent-width, 3px) solid var(--shin-toast-accent);
+  }
+
+  .shin-toast:not([data-variant="default"]) .shin-toast-icon {
+    color: var(--shin-toast-accent-text);
+  }
+
+  /* ---- Rich colours ---------------------------------------------------- */
+  .shin-toast[data-rich="true"]:not([data-variant="default"]) {
+    background-color: color-mix(in oklch, var(--shin-toast-accent) 12%, var(--shin-surface));
+    border-color: color-mix(in oklch, var(--shin-toast-accent) 35%, transparent);
+    border-inline-start-width: 1px;
+  }
+
+  .shin-toast[data-rich="true"]:not([data-variant="default"]) .shin-toast-title,
+  .shin-toast[data-rich="true"]:not([data-variant="default"]) .shin-toast-icon {
+    color: var(--shin-toast-accent-text);
+  }
+
+  .shin-toast[data-rich="true"]:not([data-variant="default"]) .shin-toast-action-button {
+    background-color: var(--shin-toast-accent);
+    color: var(--shin-toast-accent-fg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-toast[data-rich="true"]:not([data-variant="default"])
+      .shin-toast-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: color-mix(
+        in oklch,
+        var(--shin-toast-accent) 88%,
+        var(--shin-toast-accent-fg)
+      );
+      color: var(--shin-toast-accent-fg);
+    }
+  }
+
+  /* Collapsed deck: every follower leaves the flow and is pinned to the front
+     card, so the container always keeps a single card's footprint — extra
+     toasts can never open blank space below the stack. The visible "peek" is a
+     pure transform, so it changes nothing in layout either. */
+  .shin-toaster[data-expanded="false"] .shin-toast-stack:not(:first-child) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+
+  /* Cap collapsed deck peek to 3 cards; deeper cards fade silently behind. */
+  .shin-toaster[data-expanded="false"] .shin-toast-stack:nth-child(n + 4) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Deck offsets use the independent `translate`/`scale` properties so the
+     entry keyframe and the swipe gesture can keep owning `transform` without
+     one clobbering the other. Scoping to `:not([data-state="closed"])` stops
+     an exiting follower card from snapping back before unmounting. */
+  .shin-toaster[data-expanded="false"]
+    .shin-toast-stack:not(:first-child)
+    .shin-toast:not([data-state="closed"]) {
+    translate: 0 calc(var(--shin-toast-index, 0) * var(--shin-toast-peek) * -1);
+    scale: calc(1 - var(--shin-toast-index, 0) * var(--shin-toast-stack-scale-step, 0.04));
+  }
+
+  /* Top-anchored decks fan downwards so no card leaves the viewport. */
+  .shin-toaster[data-expanded="false"][data-position^="top"]
+    .shin-toast-stack:not(:first-child)
+    .shin-toast:not([data-state="closed"]) {
+    translate: 0 calc(var(--shin-toast-index, 0) * var(--shin-toast-peek));
+    scale: calc(1 - var(--shin-toast-index, 0) * var(--shin-toast-stack-scale-step, 0.04));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-toast,
+    .shin-toast-stack,
+    .shin-toast-spinner {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  /* Positions (attribute-driven; logical insets + safe-area keep notches clear) */
+  .shin-toaster[data-position="top-left"] {
+    inset-block-start: calc(
+      var(--shin-toaster-offset, var(--shin-space-lg)) +
+      env(safe-area-inset-top, 0px)
+    );
+    inset-inline-start: var(--shin-toaster-offset, var(--shin-space-lg));
+  }
+
+  .shin-toaster[data-position="top-center"] {
+    inset-block-start: calc(
+      var(--shin-toaster-offset, var(--shin-space-lg)) +
+      env(safe-area-inset-top, 0px)
+    );
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+  }
+
+  .shin-toaster[data-position="top-right"] {
+    inset-block-start: calc(
+      var(--shin-toaster-offset, var(--shin-space-lg)) +
+      env(safe-area-inset-top, 0px)
+    );
+    inset-inline-end: var(--shin-toaster-offset, var(--shin-space-lg));
+  }
+
+  .shin-toaster[data-position="bottom-left"] {
+    inset-block-end: calc(
+      var(--shin-toaster-offset, var(--shin-space-lg)) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    inset-inline-start: var(--shin-toaster-offset, var(--shin-space-lg));
+  }
+
+  .shin-toaster[data-position="bottom-center"] {
+    inset-block-end: calc(
+      var(--shin-toaster-offset, var(--shin-space-lg)) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+  }
+
+  .shin-toaster[data-position="bottom-right"] {
+    inset-block-end: calc(
+      var(--shin-toaster-offset, var(--shin-space-lg)) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    inset-inline-end: var(--shin-toaster-offset, var(--shin-space-lg));
+  }
+
+  @keyframes shin-toast-slide {
+    from {
+      opacity: 0;
+      transform: translateY(var(--shin-toast-enter-y, 8px))
+        scale(var(--shin-toast-exit-scale, 0.96));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes shin-toast-progress {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes shin-toast-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}

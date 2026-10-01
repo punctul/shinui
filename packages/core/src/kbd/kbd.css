@@ -1,0 +1,35 @@
+@layer components {
+  /**
+   * ShinUI Kbd Stylesheet
+   */
+
+  .shin-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--shin-chip-height);
+    height: var(--shin-chip-height);
+    padding: 0 var(--shin-chip-padding-x);
+    font-size: var(--shin-chip-font-size);
+    line-height: var(--shin-leading-none);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg);
+    font-family: var(--shin-font-mono);
+    font-weight: var(--shin-weight-medium);
+    border-radius: var(--shin-radius-sm);
+    border: 1px solid var(--shin-border);
+    border-bottom: 2px solid var(--shin-kbd-edge);
+    box-shadow: var(--shin-shadow-xs);
+    user-select: none;
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+
+  .shin-kbd[data-color] {
+    --shin-kbd-color: var(--shin-c);
+    background-color: var(--shin-c-soft);
+    color: var(--shin-kbd-color);
+    border-color: var(--shin-c-outline);
+    border-bottom: 2px solid var(--shin-kbd-color);
+  }
+}

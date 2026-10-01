@@ -1,0 +1,26 @@
+@layer components {
+  /**
+   * ShinUI LineChart Styles
+   */
+
+  .shin-chart-series[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-chart-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke-width var(--shin-transition-fast);
+  }
+
+  .shin-chart-crosshair {
+    stroke: var(--shin-border);
+    stroke-width: 1px;
+    stroke-dasharray: 4 4;
+    pointer-events: none;
+    transform: translateX(var(--shin-crosshair-x, 0px));
+    transition: transform var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+}

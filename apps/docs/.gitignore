@@ -1,0 +1,10 @@
+# Next.js
+.next/
+out/
+
+# Playwright
+playwright-report/
+test-results/
+
+# Tooling caches
+tsconfig.tsbuildinfo

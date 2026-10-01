@@ -1,0 +1,32 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core Menubar Styles
+   ========================================================================== */
+
+  .shin-menubar {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-2xs);
+    width: fit-content;
+    padding: var(--shin-space-2xs);
+    background-color: var(--shin-surface);
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-md, 0.5rem);
+    box-shadow: var(--shin-shadow-sm);
+  }
+
+  .shin-menubar .shin-button {
+    white-space: nowrap;
+  }
+
+  .shin-menubar-content {
+    min-width: 12rem;
+    max-height: min(24rem, calc(100dvh - 2rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--shin-space-2xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-3xs);
+  }
+}

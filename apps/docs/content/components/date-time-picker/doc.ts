@@ -1,0 +1,200 @@
+import type { DocItem } from "../../types";
+
+export const doc = {
+  slug: "date-time-picker",
+  title: "DateTimePicker",
+  description:
+    "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes.",
+  rsc: false,
+  npmImport: 'import { DateTimePicker } from "@punctul/core/date-time-picker";',
+  props: [
+    {
+      component: "DateTimePicker",
+      name: "aria-label",
+      type: "string",
+      description: "Accessible name for the default trigger when no visible label is present",
+    },
+    {
+      component: "DateTimePicker",
+      name: "value",
+      type: "Date | undefined",
+      description: "Controlled selected local date and time",
+    },
+    {
+      component: "DateTimePicker",
+      name: "defaultValue",
+      type: "Date | undefined",
+      description: "Initial uncontrolled selected local date and time",
+    },
+    {
+      component: "DateTimePicker",
+      name: "onValueChange",
+      type: "(date: Date | undefined) => void",
+      description: "Callback fired when the selected date or time changes",
+    },
+    {
+      component: "DateTimePicker",
+      name: "placeholder",
+      type: "string",
+      defaultValue: "'Select date and time...'",
+      description: "Trigger placeholder text",
+    },
+    {
+      component: "DateTimePicker",
+      name: "formatDateTime",
+      type: "(date: Date, locale?: string, calendar?: string) => string",
+      description: "Custom trigger formatting function",
+    },
+    {
+      component: "DateTimePicker",
+      name: "minDate",
+      type: "Date",
+      description:
+        "Earliest selectable date and time. The time portion constrains the boundary day.",
+    },
+    {
+      component: "DateTimePicker",
+      name: "maxDate",
+      type: "Date",
+      description: "Latest selectable date and time. The time portion constrains the boundary day.",
+    },
+    {
+      component: "DateTimePicker",
+      name: "disabled",
+      type: "boolean | ((date: Date) => boolean)",
+      defaultValue: "false",
+      description: "Disables the trigger or individual calendar dates",
+    },
+    {
+      component: "DateTimePicker",
+      name: "required",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Forwards aria-required to the trigger button",
+    },
+    {
+      component: "DateTimePicker",
+      name: "locale",
+      type: "string",
+      defaultValue: "'default'",
+      description: "BCP 47 locale for trigger, calendar, and time labels",
+    },
+    {
+      component: "DateTimePicker",
+      name: "calendar",
+      type: "string",
+      defaultValue: "'gregory'",
+      description: "Calendar system identifier; 'auto' follows the locale",
+    },
+    {
+      component: "DateTimePicker",
+      name: "captionLayout",
+      type: "'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years' | 'level'",
+      defaultValue: "'label'",
+      description: "Calendar header layout",
+    },
+    {
+      component: "DateTimePicker",
+      name: "showTodayButton",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Show a Today shortcut inside the calendar",
+    },
+    {
+      component: "DateTimePicker",
+      name: "density",
+      type: "'compact' | 'default' | 'ultra'",
+      defaultValue: "'default'",
+      description: "Trigger, calendar, and time field density",
+    },
+    {
+      component: "DateTimePicker",
+      name: "name",
+      type: "string",
+      description:
+        "Form field name. Renders a hidden local datetime input (`YYYY-MM-DDTHH:mm[:ss]`).",
+    },
+    {
+      component: "DateTimePicker",
+      name: "step",
+      type: "number",
+      defaultValue: "60",
+      description: "Time precision in seconds; values below 60 display seconds",
+    },
+    {
+      component: "DateTimePicker",
+      name: "defaultTime",
+      type: "TimeParts",
+      description:
+        "Time applied when a date is chosen before any time exists (default: now rounded to step)",
+    },
+    {
+      component: "DateTimePicker",
+      name: "timeLabel",
+      type: "string",
+      defaultValue: "'Time'",
+      description: "Accessible label for the time field",
+    },
+    {
+      component: "DateTimePicker",
+      name: "doneLabel",
+      type: "string",
+      defaultValue: "'Done'",
+      description: "Text for the popup confirmation button",
+    },
+    {
+      component: "DateTimePicker",
+      name: "closeOnSelect",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Close the popup immediately after a day is selected",
+    },
+    {
+      component: "DateTimePicker",
+      name: "placement",
+      type: "Placement",
+      defaultValue: "'bottom-start'",
+      description: "Floating position alignment",
+    },
+    {
+      component: "DateTimePicker",
+      name: "strategy",
+      type: "'absolute' | 'fixed'",
+      defaultValue: "'absolute'",
+      description: "CSS positioning strategy for the floating popover",
+    },
+    {
+      component: "DateTimePicker",
+      name: "open",
+      type: "boolean",
+      description: "Controlled popover open state",
+    },
+    {
+      component: "DateTimePicker",
+      name: "defaultOpen",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Initial popover open state",
+    },
+    {
+      component: "DateTimePicker",
+      name: "onOpenChange",
+      type: "(open: boolean) => void",
+      description: "Callback fired when the popover opens or closes",
+    },
+    {
+      component: "DateTimePicker",
+      name: "render",
+      type: "ReactElement | (props) => ReactElement",
+      description:
+        "Replaces the default trigger element — display text and clear control (or children) are forwarded into it",
+    },
+    {
+      component: "DateTimePicker",
+      name: "children",
+      type: "ReactNode",
+      description:
+        "Custom trigger content when using render (replaces the default display text + clear control)",
+    },
+  ],
+} satisfies DocItem;

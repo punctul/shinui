@@ -1,0 +1,14 @@
+@layer components {
+  /**
+   * ShinUI AreaChart Styles
+   */
+
+  .shin-chart-series[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-chart-area {
+    stroke: none;
+    pointer-events: none;
+  }
+}

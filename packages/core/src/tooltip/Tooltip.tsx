@@ -1,0 +1,228 @@
+"use client";
+
+import { useFloatingOverlay } from "@punctul/primitives/overlay";
+import { useMergedRefs } from "@punctul/primitives/performance";
+import { cn } from "@punctul/shared/style";
+import { useCallback, useId, useMemo, useRef } from "react";
+import { Portal } from "../utils/Portal";
+import { renderTrigger } from "../utils/renderTrigger";
+import { useHoverSurface } from "../utils/use-hover-surface";
+import { TooltipContext, useTooltipContext } from "./TooltipContext";
+import type {
+  TooltipContentProps,
+  TooltipProps,
+  TooltipTriggerProps,
+  TooltipTriggerRenderProps,
+} from "./types";
+
+/** Grace period that keeps the tooltip open while the pointer moves to it. */
+const CLOSE_DELAY = 100;
+/** Shared warmup window (ms) where sibling tooltips skip their open delay. */
+const WARMUP_WINDOW_MS = 300;
+let lastTooltipCloseAt = 0;
+
+/**
+ * ShinUI Tooltip Root.
+ * Anchored floating micro-guidance overlay with hover/focus delays, a hoverable
+ * content surface and graceful close (WCAG 1.4.13).
+ */
+export function Tooltip({
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  delayDuration = 200,
+  placement = "top",
+  strategy = "absolute",
+  children,
+}: TooltipProps) {
+  const baseId = useId();
+  const tooltipId = `shin-tooltip-${baseId}`;
+
+  const shouldSkipDelay = useCallback(
+    () => lastTooltipCloseAt > 0 && Date.now() - lastTooltipCloseAt < WARMUP_WINDOW_MS,
+    [],
+  );
+  const handleClose = useCallback(() => {
+    lastTooltipCloseAt = Date.now();
+  }, []);
+
+  const {
+    open,
+    setOpen,
+    triggerRef,
+    contentRef,
+    scheduleClose,
+    cancelClose,
+    getTriggerHandlers,
+    getContentHandlers,
+  } = useHoverSurface({
+    open: controlledOpen,
+    defaultOpen,
+    onOpenChange,
+    delayDuration,
+    closeDelay: CLOSE_DELAY,
+    enterRequiresMouse: true,
+    shouldSkipDelay,
+    onClose: handleClose,
+  });
+
+  const contextValue = useMemo(
+    () => ({
+      open,
+      setOpen,
+      triggerRef,
+      contentRef,
+      tooltipId,
+      placement,
+      strategy,
+      delayDuration,
+      scheduleClose,
+      cancelClose,
+      getTriggerHandlers,
+      getContentHandlers,
+    }),
+    [
+      open,
+      setOpen,
+      triggerRef,
+      contentRef,
+      tooltipId,
+      placement,
+      strategy,
+      delayDuration,
+      scheduleClose,
+      cancelClose,
+      getTriggerHandlers,
+      getContentHandlers,
+    ],
+  );
+
+  return <TooltipContext value={contextValue}>{children}</TooltipContext>;
+}
+
+/**
+ * ShinUI TooltipTrigger.
+ * Wraps or renders the trigger button with hover and focus handlers. Focus
+ * opens instantly (keyboard users should not wait for the hover delay).
+ */
+export function TooltipTrigger({
+  render,
+  className,
+  onPointerDown,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ref: forwardedRef,
+  children,
+  ...props
+}: TooltipTriggerProps) {
+  const { open, triggerRef, tooltipId, getTriggerHandlers } = useTooltipContext();
+
+  const setTriggerRef = useCallback(
+    (element: HTMLButtonElement | null) => {
+      triggerRef.current = element;
+    },
+    [triggerRef],
+  );
+  const mergedTriggerRef = useMergedRefs<HTMLButtonElement>(forwardedRef, setTriggerRef);
+
+  const handlers = getTriggerHandlers<HTMLButtonElement>({
+    onPointerDown,
+    onPointerEnter,
+    onPointerLeave,
+    onFocus,
+    onBlur,
+  });
+
+  const triggerProps: TooltipTriggerRenderProps = {
+    ...props,
+    ref: mergedTriggerRef,
+    type: "button",
+    "data-state": open ? "open" : "closed",
+    "aria-describedby": open ? tooltipId : undefined,
+    ...handlers,
+    className,
+    children,
+  };
+
+  return renderTrigger(render, triggerProps, children, "button", {
+    className: cn("shin-tooltip-trigger", className),
+  });
+}
+
+/**
+ * ShinUI TooltipContent.
+ * Floating popup positioned via @floating-ui/dom; hoverable so users can move
+ * the pointer onto it without dismissing the tooltip.
+ */
+export function TooltipContent({
+  className,
+  sideOffset = 6,
+  showArrow = false,
+  id: _providedId,
+  style,
+  ref: forwardedRef,
+  children,
+  onPointerEnter,
+  onPointerLeave,
+  ...props
+}: TooltipContentProps) {
+  const {
+    open,
+    setOpen,
+    triggerRef,
+    contentRef,
+    tooltipId,
+    placement,
+    strategy,
+    getContentHandlers,
+  } = useTooltipContext();
+  const arrowRef = useRef<HTMLSpanElement | null>(null);
+
+  // Tooltip never steals focus on dismiss (no `restoreFocusOnEscape`).
+  const { present, surfaceRef, state } = useFloatingOverlay({
+    open,
+    onOpenChange: setOpen,
+    referenceRef: triggerRef,
+    contentRef,
+    ignoreRefs: [triggerRef],
+    // Close when focus moves into a modal dialog or elsewhere; otherwise a
+    // focused trigger can keep a tooltip open and let its Escape handler steal
+    // the key from the dialog.
+    focusOut: true,
+    placement,
+    strategy,
+    offset: sideOffset,
+    padding: 6,
+    fallbackPlacements: ["bottom", "top", "right", "left"],
+    arrowRef: showArrow ? arrowRef : undefined,
+  });
+  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
+
+  if (!present) return null;
+
+  const handlers = getContentHandlers<HTMLDivElement>({
+    onPointerEnter,
+    onPointerLeave,
+  });
+
+  return (
+    <Portal>
+      <div
+        ref={mergedSurfaceRef}
+        id={tooltipId}
+        role="tooltip"
+        className={cn("shin-tooltip-content", "shin-floating-surface", className)}
+        data-state={state}
+        inert={!open || undefined}
+        style={{ position: strategy, ...style }}
+        {...props}
+        {...handlers}
+      >
+        {children}
+        {showArrow && <span ref={arrowRef} className="shin-tooltip-arrow" aria-hidden="true" />}
+      </div>
+    </Portal>
+  );
+}

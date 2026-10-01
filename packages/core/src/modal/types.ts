@@ -1,0 +1,83 @@
+import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
+import type { TriggerRender } from "../utils/render";
+
+export type ModalVariant = "dialog" | "drawer";
+export type ModalSide = "top" | "right" | "bottom" | "left";
+export type ModalSize = "sm" | "md" | "lg" | "full";
+
+export interface ModalProps {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Surface style: centered dialog or edge drawer (default: "dialog"). */
+  variant?: ModalVariant;
+  /** Edge the drawer slides from (drawer only, default: "right"). */
+  side?: ModalSide;
+  /** Drawer thickness preset (drawer only, default: "md"). */
+  size?: ModalSize;
+  /**
+   * Drag the drawer toward its exit edge to dismiss (drawer only, opt-in,
+   * default: false). Pointer gestures translate the panel; releasing past a
+   * threshold closes.
+   */
+  dragToDismiss?: boolean;
+  /**
+   * Explicit content id override. Use when a trigger rendered outside the
+   * modal tree needs a stable `aria-controls` target. Falls back to a
+   * generated `shin-modal-*` id.
+   */
+  id?: string;
+  children: ReactNode;
+}
+
+export interface ModalTriggerRenderProps extends ComponentPropsWithRef<"button"> {
+  "data-state": "open" | "closed";
+}
+
+export interface ModalTriggerProps extends Omit<ComponentProps<"button">, "children"> {
+  /**
+   * Replaces the default `<button>` trigger. Accepts an element (`render={<Button />}`)
+   * or a function receiving the merged trigger props.
+   */
+  render?: TriggerRender<ModalTriggerRenderProps>;
+  /** Content forwarded into the rendered trigger element. */
+  children?: ReactNode;
+}
+
+export interface ModalContentProps extends ComponentProps<"dialog"> {
+  closeOnBackdropClick?: boolean;
+}
+
+export type ModalHeaderProps = ComponentProps<"div">;
+export type ModalTitleProps = ComponentProps<"h2">;
+export type ModalDescriptionProps = ComponentProps<"p">;
+export type ModalFooterProps = ComponentProps<"div">;
+
+export type ModalCloseRenderProps = ComponentPropsWithRef<"button">;
+
+export interface ModalCloseProps extends Omit<ComponentProps<"button">, "children"> {
+  /**
+   * Replaces the default close `<button>`. Accepts an element or a function
+   * receiving the merged close props.
+   */
+  render?: TriggerRender<ModalCloseRenderProps>;
+  /** Content forwarded into the rendered close element. */
+  children?: ReactNode;
+}
+
+export interface ModalContextValue {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  modalId: string;
+  titleId: string;
+  descriptionId: string;
+  variant: ModalVariant;
+  side: ModalSide;
+  size: ModalSize;
+  dragToDismiss: boolean;
+  /** Tracks whether Title/Description are actually rendered so no dangling IDREF is emitted. */
+  hasTitle: boolean;
+  hasDescription: boolean;
+  setHasTitle: (value: boolean) => void;
+  setHasDescription: (value: boolean) => void;
+}

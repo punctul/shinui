@@ -1,0 +1,155 @@
+@layer components {
+  /**
+   * ShinUI Avatar Stylesheet
+   */
+
+  .shin-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg);
+    font-weight: var(--shin-weight-semibold);
+    user-select: none;
+    overflow: visible;
+  }
+
+  .shin-avatar[data-color] {
+    --shin-avatar-color: var(--shin-c);
+    background-color: var(--shin-c-soft);
+    color: var(--shin-avatar-color);
+  }
+
+  .shin-avatar-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--shin-radius-full);
+    opacity: 0;
+    transition: opacity var(--shin-duration-normal) var(--shin-ease-smooth);
+  }
+
+  .shin-avatar-image[data-loaded="true"] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-avatar-image {
+      transition: none;
+    }
+  }
+
+  .shin-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-transform: uppercase;
+  }
+
+  /* Status Indicator Dot */
+  .shin-avatar-status {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 25%;
+    height: 25%;
+    min-width: 0.5rem;
+    min-height: 0.5rem;
+    border-radius: var(--shin-radius-full);
+    border: 2px solid var(--shin-surface);
+  }
+
+  .shin-avatar-status[data-status="online"] {
+    background-color: var(--shin-success);
+  }
+
+  .shin-avatar-status[data-status="online"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-success);
+    animation: shin-radar-ping var(--shin-duration-ping) var(--shin-ease-out) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+  }
+
+  /* Local copy so the Avatar stylesheet is self-contained when ejected. */
+  @keyframes shin-radar-ping {
+    75%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+  .shin-avatar-status[data-status="offline"] {
+    background-color: var(--shin-fg-subtle);
+  }
+  .shin-avatar-status[data-status="busy"] {
+    background-color: var(--shin-danger);
+  }
+  .shin-avatar-status[data-status="away"] {
+    background-color: var(--shin-warning);
+  }
+
+  /* Sizes via [data-size] */
+  .shin-avatar[data-size="sm"],
+  .shin-avatar-group[data-size="sm"] .shin-avatar:not([data-size-explicit="true"]) {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: var(--shin-text-sm);
+  }
+
+  .shin-avatar[data-size="md"],
+  .shin-avatar-group[data-size="md"] .shin-avatar:not([data-size-explicit="true"]) {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: var(--shin-text-md);
+  }
+
+  .shin-avatar[data-size="lg"],
+  .shin-avatar-group[data-size="lg"] .shin-avatar:not([data-size-explicit="true"]) {
+    width: 3rem;
+    height: 3rem;
+    font-size: var(--shin-text-2xl);
+  }
+
+  .shin-avatar[data-size="xl"],
+  .shin-avatar-group[data-size="xl"] .shin-avatar:not([data-size-explicit="true"]) {
+    width: 4rem;
+    height: 4rem;
+    font-size: var(--shin-text-4xl);
+  }
+
+  /* AvatarGroup */
+  .shin-avatar-group {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .shin-avatar-group .shin-avatar {
+    border: 2px solid var(--shin-surface);
+    margin-left: calc(-1 * var(--shin-space-sm));
+  }
+
+  .shin-avatar-group[data-spacing="tight"] .shin-avatar {
+    margin-left: calc(-1 * var(--shin-space-md));
+  }
+
+  .shin-avatar-group .shin-avatar:first-child,
+  .shin-avatar-group[data-spacing="tight"] .shin-avatar:first-child {
+    margin-left: 0;
+  }
+
+  .shin-avatar-overflow {
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg-muted);
+    font-weight: var(--shin-weight-semibold);
+  }
+}

@@ -1,0 +1,397 @@
+export type NavBadgeMode = "rsc" | "none";
+
+export interface OverviewNavItem {
+  href: string;
+  label: string;
+  description?: string;
+}
+
+export interface OverviewNavGroup {
+  id: string;
+  title: string;
+  items: readonly OverviewNavItem[];
+}
+
+/**
+ * Overview pages are shared between the sidebar, the command palette, and the
+ * guide pager. Keep labels short. The groups mirror the documentation learning
+ * path:
+ *
+ * start → foundations → explore → project.
+ */
+export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
+  {
+    id: "start",
+    title: "Start Here",
+    items: [
+      {
+        href: "/docs",
+        label: "Introduction",
+        description: "What ShinUI is, who it is for, and how the docs are organized.",
+      },
+      {
+        href: "/docs/getting-started",
+        label: "Getting Started",
+        description: "Install packages or eject source, then render your first component.",
+      },
+      {
+        href: "/docs/architecture",
+        label: "Architecture",
+        description: "Package boundaries, entrypoint splits, and the RSC rendering model.",
+      },
+    ],
+  },
+  {
+    id: "foundations",
+    title: "Foundations",
+    items: [
+      {
+        href: "/docs/principles",
+        label: "Design Principles",
+        description: "The four constraints behind every ShinUI API decision.",
+      },
+      {
+        href: "/docs/performance",
+        label: "Performance",
+        description: "Virtualization, data tables, chart downsampling, and budgets.",
+      },
+      {
+        href: "/docs/theming",
+        label: "Theming & Tokens",
+        description: "OKLCH tokens, density, dark mode, and the Tailwind bridge.",
+      },
+      {
+        href: "/docs/accessibility",
+        label: "Accessibility",
+        description: "Native semantics, keyboard paths, focus management, and testing.",
+      },
+    ],
+  },
+  {
+    id: "explore",
+    title: "Explore",
+    items: [
+      {
+        href: "/docs/components",
+        label: "Component Catalog",
+        description: "Every component grouped by domain, with RSC metadata.",
+      },
+      {
+        href: "/docs/hooks",
+        label: "Hook Catalog",
+        description: "Headless hooks grouped by state, a11y, performance, and more.",
+      },
+      {
+        href: "/docs/benchmarks",
+        label: "Live Benchmarks (100k)",
+        description: "Stress-test the virtual list, data table, and chart engine.",
+      },
+      {
+        href: "/docs/motion",
+        label: "Motion System",
+        description: "Token-driven animation, exit timing, and reduced motion.",
+      },
+    ],
+  },
+  {
+    id: "project",
+    title: "Project",
+    items: [
+      {
+        href: "/docs/cli",
+        label: "CLI & Distribution",
+        description: "Subpath packages, source ejection, shinui.json, and updates.",
+      },
+      {
+        href: "/docs/comparison",
+        label: "Comparison",
+        description: "Where ShinUI fits, what it trades away, and when not to use it.",
+      },
+      {
+        href: "/docs/roadmap",
+        label: "Roadmap",
+        description: "Release status, shipped milestones, and candidate next work.",
+      },
+      {
+        href: "/docs/faq",
+        label: "FAQ",
+        description: "Compatibility, RSC, styling, data UI, and maintenance answers.",
+      },
+    ],
+  },
+];
+
+/** Flat overview list for search, pagers, and active-route checks. */
+const OVERVIEW_NAV: readonly OverviewNavItem[] = OVERVIEW_GROUPS.flatMap((group) => group.items);
+
+const OVERVIEW_NAV_BY_HREF = new Map(OVERVIEW_NAV.map((item) => [item.href, item]));
+
+export interface FooterNavGroup {
+  id: string;
+  title: string;
+  items: readonly OverviewNavItem[];
+}
+
+/**
+ * Footer taxonomy. Labels and descriptions come from `OVERVIEW_NAV`; this list
+ * only decides which links share a column, so footer copy cannot drift from the
+ * sidebar/search taxonomy.
+ */
+const FOOTER_GROUP_DEFINITIONS = [
+  {
+    id: "documentation",
+    title: "Documentation",
+    hrefs: [
+      "/docs",
+      "/docs/getting-started",
+      "/docs/architecture",
+      "/docs/components",
+      "/docs/hooks",
+      "/docs/benchmarks",
+    ],
+  },
+  {
+    id: "guides",
+    title: "Guides",
+    hrefs: [
+      "/docs/principles",
+      "/docs/performance",
+      "/docs/theming",
+      "/docs/accessibility",
+      "/docs/cli",
+      "/docs/faq",
+    ],
+  },
+  {
+    id: "project",
+    title: "Project",
+    hrefs: ["/docs/comparison", "/docs/roadmap", "/docs/motion"],
+  },
+] as const;
+
+export const FOOTER_GROUPS: readonly FooterNavGroup[] = FOOTER_GROUP_DEFINITIONS.map((group) => ({
+  id: group.id,
+  title: group.title,
+  items: group.hrefs
+    .map((href) => OVERVIEW_NAV_BY_HREF.get(href))
+    .filter((item): item is OverviewNavItem => item !== undefined),
+}));
+
+/** Learning-path pages (catalog, benchmarks, and motion have their own flow). */
+const GUIDE_GROUPS: readonly OverviewNavGroup[] = OVERVIEW_GROUPS.filter(
+  (group) => group.id === "start" || group.id === "foundations" || group.id === "project",
+);
+
+export const GUIDE_NAV: readonly OverviewNavItem[] = GUIDE_GROUPS.flatMap((group) => group.items);
+
+/** Fast membership check for the primary navigation's "Docs" active state. */
+export const GUIDE_PATHS: ReadonlySet<string> = new Set(GUIDE_NAV.map((item) => item.href));
+
+export interface NavGroup {
+  id: string;
+  title: string;
+  /** Short catalog description; consumed by /docs/components. */
+  description: string;
+  /** How the trailing badge on each sidebar link is rendered. */
+  badge: NavBadgeMode;
+  showCount?: boolean;
+  slugs: string[];
+}
+
+/**
+ * Source of truth for the sidebar component navigation.
+ * Every slug in `COMPONENTS_DOCS` must appear in exactly one group — enforced by
+ * `scripts/build-content-registry.ts` so new components cannot silently miss the nav.
+ */
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    id: "perf",
+    title: "Performance Data UI",
+    description:
+      "Lists, grids, and tables optimized for large datasets. Each entry links to its live playground.",
+    badge: "none",
+    slugs: ["data-table", "virtual-grid", "virtual-list"],
+  },
+  {
+    id: "charts",
+    title: "Charts & Data Visualization",
+    description:
+      "Every chart family plus the shared engine. Zero-dependency, token-themed SVG and Canvas.",
+    badge: "rsc",
+    showCount: true,
+    slugs: [
+      "area-chart",
+      "bar-chart",
+      "candlestick-chart",
+      "chart",
+      "donut-chart",
+      "funnel-chart",
+      "gauge-chart",
+      "heatmap-chart",
+      "line-chart",
+      "radar-chart",
+      "radial-bar-chart",
+      "scatter-chart",
+      "sparkline",
+      "treemap-chart",
+    ],
+  },
+  {
+    id: "form",
+    title: "Form & Controls",
+    description: "Native controls, validation, date/time input, and the form pipeline.",
+    badge: "rsc",
+    slugs: [
+      "button",
+      "calendar",
+      "checkbox",
+      "color-picker",
+      "combobox",
+      "date-picker",
+      "date-time-picker",
+      "dropzone",
+      "form",
+      "input",
+      "progress",
+      "radio-group",
+      "select",
+      "slider",
+      "switch",
+      "textarea",
+      "time-picker",
+      "toggle-group",
+    ],
+  },
+  {
+    id: "layout",
+    title: "Layout & Surface",
+    description: "Surfaces, typography, status, feedback, and structural primitives.",
+    badge: "rsc",
+    slugs: [
+      "alert",
+      "avatar",
+      "badge",
+      "breadcrumb",
+      "card",
+      "codeblock",
+      "description-list",
+      "empty-state",
+      "icon-tile",
+      "kbd",
+      "list",
+      "resizable",
+      "scroll-area",
+      "scroll-progress",
+      "separator",
+      "skeleton",
+      "stat",
+      "status-indicator",
+      "steps",
+      "typography",
+      "visually-hidden",
+    ],
+  },
+  {
+    id: "overlay",
+    title: "Navigation & Overlays",
+    description: "Navigation, menus, modals, and transient surfaces.",
+    badge: "none",
+    slugs: [
+      "accordion",
+      "alert-dialog",
+      "command",
+      "context-menu",
+      "dropdown-menu",
+      "hover-card",
+      "menubar",
+      "modal",
+      "nav",
+      "navbar",
+      "pagination",
+      "popover",
+      "tabs",
+      "toast",
+      "tooltip",
+      "tree-view",
+    ],
+  },
+];
+
+export interface HookGroup {
+  id: string;
+  title: string;
+  description: string;
+  slugs: string[];
+}
+
+/**
+ * Headless hook taxonomy for the hook catalog. Every hook in `HOOKS_DOCS` must
+ * appear in exactly one group — enforced by `build-content-registry.ts`.
+ */
+export const HOOK_GROUPS: HookGroup[] = [
+  {
+    id: "state",
+    title: "State & Data",
+    description: "Controlled/uncontrolled state, toggles, and item collections.",
+    slugs: ["use-controllable-state", "use-item-collection", "use-toggle"],
+  },
+  {
+    id: "a11y",
+    title: "Accessibility & Interaction",
+    description: "Focus management, roving navigation, dismissal, hotkeys, and clipboard access.",
+    slugs: [
+      "use-clipboard",
+      "use-dismiss",
+      "use-hotkey",
+      "use-roving-focus",
+      "use-roving-registry",
+    ],
+  },
+  {
+    id: "performance",
+    title: "Performance & Measurement",
+    description: "Virtualization, measurement, observers, and render helpers.",
+    slugs: [
+      "use-debounce",
+      "use-hover",
+      "use-intersection-observer",
+      "use-isomorphic-layout-effect",
+      "use-measure",
+      "use-merged-refs",
+      "use-sliding-indicator",
+      "use-virtual-list",
+    ],
+  },
+  {
+    id: "sensors",
+    title: "Sensors & Browser State",
+    description: "SSR-safe subscriptions for media queries, storage, scroll, and preferences.",
+    slugs: [
+      "use-color-mode",
+      "use-local-storage",
+      "use-media-query",
+      "use-mounted",
+      "use-reduced-motion",
+      "use-scroll",
+      "use-scroll-spy",
+    ],
+  },
+  {
+    id: "overlay",
+    title: "Overlays & Dialogs",
+    description: "Positioning, light dismiss, modal metadata, and native dialog synchronization.",
+    slugs: ["use-floating", "use-floating-overlay", "use-modal-meta", "use-native-dialog"],
+  },
+  {
+    id: "form",
+    title: "Forms & Validation",
+    description: "Form state, HTML5 constraint validation, and Standard Schema integration.",
+    slugs: ["use-file-picker", "use-form"],
+  },
+  {
+    id: "motion",
+    title: "Motion & Presence",
+    description: "Presence, FLIP transitions, animated lists, and numeric tweens.",
+    slugs: ["use-animated-list", "use-animated-number", "use-flip-transition", "use-presence"],
+  },
+];

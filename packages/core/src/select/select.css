@@ -1,0 +1,229 @@
+@layer components {
+  /**
+   * ShinUI Select Stylesheet
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-select-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+  }
+
+  .shin-select-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-2xs);
+    font-size: var(--shin-text-base);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+  }
+
+  .shin-select-required {
+    color: var(--shin-danger);
+  }
+
+  .shin-select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: var(--shin-control-height);
+  }
+
+  /* Native Select Element */
+  .shin-select-native {
+    width: 100%;
+    height: 100%;
+    padding-inline-start: var(--shin-control-padding-x);
+    padding-inline-end: var(--shin-space-2xl);
+    border: none;
+    background: transparent;
+    color: var(--shin-fg);
+    font-family: inherit;
+    font-size: var(--shin-control-font-size);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+  }
+
+  .shin-select-native:focus {
+    outline: none;
+  }
+
+  .shin-select-native:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Chevron */
+  .shin-select-chevron {
+    position: absolute;
+    inset-inline-end: var(--shin-space-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    color: var(--shin-fg-muted);
+    pointer-events: none;
+    transition: transform var(--shin-transition-fast);
+  }
+
+  .shin-select-chevron svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Variants via data-variant */
+  .shin-select-wrapper[data-variant="filled"] {
+    background-color: var(--shin-surface-secondary);
+  }
+  .shin-select-wrapper[data-variant="filled"]:not([data-invalid="true"]):not(
+    :has([aria-invalid="true"])
+  ) {
+    border-color: transparent;
+  }
+
+  .shin-select-wrapper[data-variant="flush"] {
+    background-color: transparent;
+    border-radius: 0;
+    border-inline: none;
+    border-top: none;
+    border-bottom: 1px solid var(--shin-border);
+  }
+  .shin-select-wrapper[data-variant="flush"] .shin-select-native {
+    padding-inline-start: 0;
+  }
+
+  .shin-select-wrapper[data-variant="flush"]:is(
+    [data-invalid="true"],
+    :has([aria-invalid="true"])
+  ) {
+    border-bottom-color: var(--shin-danger);
+  }
+
+  .shin-select-wrapper[data-variant="filled"]:focus-within {
+    background-color: var(--shin-surface);
+    border-color: var(--shin-ring);
+  }
+  .shin-select-wrapper[data-variant="flush"]:focus-within {
+    border-bottom-color: var(--shin-ring);
+    box-shadow: 0 1px 0 0 var(--shin-ring);
+  }
+  .shin-select-wrapper[data-variant="flush"]:is(
+    [data-invalid="true"],
+    :has([aria-invalid="true"])
+  ):focus-within {
+    border-bottom-color: var(--shin-danger);
+    box-shadow: 0 1px 0 0 var(--shin-danger);
+  }
+
+  /* Error / Helper */
+  .shin-select-error {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-danger);
+  }
+
+  .shin-select-helper {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+  }
+
+  /* ========================================================================
+   2. CUSTOM ANCHORED FLOATING SELECT
+   ======================================================================== */
+  .shin-select-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: var(--shin-control-height);
+    padding-inline-start: var(--shin-control-padding-x);
+    padding-inline-end: var(--shin-space-2xl);
+    cursor: pointer;
+    user-select: none;
+    gap: var(--shin-control-gap);
+    position: relative;
+  }
+
+  .shin-select-trigger[data-state="open"]:not([data-invalid="true"]):not([aria-invalid="true"]) {
+    border-color: var(--shin-ring);
+  }
+
+  .shin-select-trigger[data-state="open"] .shin-select-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Native select: rotate while the native dropdown has focus */
+  .shin-select-native:focus ~ .shin-select-chevron {
+    transform: rotate(180deg);
+  }
+
+  .shin-select-value {
+    flex: 1 1 0%;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shin-select-placeholder {
+    color: var(--shin-fg-muted);
+  }
+
+  /* Dropdown Content */
+  .shin-select-content {
+    max-height: 18rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: var(--shin-shadow-xl);
+    padding: var(--shin-space-2xs);
+  }
+
+  /* Item */
+  .shin-select-item:focus {
+    background-color: var(--shin-surface-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-select-item:hover {
+      background-color: var(--shin-surface-secondary);
+    }
+  }
+
+  .shin-select-item[data-selected="true"] {
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-primary);
+  }
+
+  .shin-select-item-text {
+    flex: 1 1 0%;
+    text-align: left;
+  }
+
+  .shin-select-item-slot-right {
+    margin-left: auto;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-select-item-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    color: var(--shin-primary);
+    flex-shrink: 0;
+  }
+
+  .shin-select-group-label {
+    padding: var(--shin-space-xs) var(--shin-space-md) var(--shin-space-3xs) var(--shin-space-md);
+    font-size: var(--shin-text-xs);
+    font-weight: var(--shin-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--shin-tracking-wider);
+    color: var(--shin-fg-muted);
+  }
+}

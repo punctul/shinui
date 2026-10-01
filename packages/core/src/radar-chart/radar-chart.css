@@ -1,0 +1,48 @@
+@layer components {
+  /**
+   * ShinUI RadarChart Styles
+   */
+
+  .shin-chart-series[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-radar-chart-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shin-radar-chart-grid {
+    fill: none;
+    stroke: var(--shin-border);
+    stroke-dasharray: 2 2;
+    stroke-width: 1px;
+  }
+
+  .shin-radar-chart-spoke {
+    stroke: var(--shin-border);
+    stroke-width: 1px;
+  }
+
+  .shin-radar-chart-polygon {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    transition:
+      opacity var(--shin-transition-fast),
+      fill var(--shin-transition-fast);
+  }
+
+  .shin-radar-chart-dot {
+    stroke: currentColor;
+    transition: r var(--shin-transition-fast);
+  }
+
+  .shin-radar-chart-label {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-fg-muted);
+    user-select: none;
+  }
+}

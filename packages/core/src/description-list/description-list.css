@@ -1,0 +1,64 @@
+@layer components {
+  /**
+   * ShinUI DescriptionList Stylesheet
+   * Semantic key/value rows with orientation, density, and dividers.
+   */
+
+  .shin-description-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    color: var(--shin-fg);
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-relaxed);
+  }
+
+  .shin-description-list-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--shin-space-3xs);
+    padding-block: var(--shin-space-sm);
+  }
+
+  .shin-description-list-term {
+    margin: 0;
+    color: var(--shin-fg-muted);
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-medium);
+  }
+
+  .shin-description-list-description {
+    margin: 0;
+    color: var(--shin-fg);
+    overflow-wrap: anywhere;
+  }
+
+  .shin-description-list[data-orientation="horizontal"] .shin-description-list-item {
+    grid-template-columns: minmax(7rem, 0.35fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--shin-space-lg);
+  }
+
+  .shin-description-list[data-density="compact"] .shin-description-list-item {
+    gap: var(--shin-space-3xs);
+    padding-block: var(--shin-space-xs);
+  }
+
+  .shin-description-list[data-density="ultra"] .shin-description-list-item {
+    gap: var(--shin-space-2xs);
+    padding-block: var(--shin-space-3xs);
+  }
+
+  .shin-description-list[data-divided="true"]
+    .shin-description-list-item
+    + .shin-description-list-item {
+    border-block-start: 1px solid var(--shin-border);
+  }
+
+  @media (max-width: 40rem) {
+    .shin-description-list[data-orientation="horizontal"] .shin-description-list-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--shin-space-3xs);
+    }
+  }
+}

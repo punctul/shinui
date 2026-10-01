@@ -1,0 +1,343 @@
+@layer components {
+  /**
+   * ShinUI Typography Stylesheet
+   * Native CSS Text Wrap, Fluid Display scales, OKLCH tokenized colors & Semantic Prose.
+   */
+
+  /* ==========================================================================
+   1. HEADINGS
+   ========================================================================== */
+  .shin-heading {
+    margin: 0;
+    color: var(--shin-fg);
+    font-family: inherit;
+  }
+
+  .shin-heading[data-size="display"] {
+    font-size: clamp(var(--shin-text-7xl), 5vw, var(--shin-text-display));
+    font-weight: var(--shin-weight-extrabold);
+    letter-spacing: var(--shin-tracking-tight);
+    line-height: var(--shin-leading-tight);
+  }
+
+  .shin-heading[data-size="h1"] {
+    font-size: var(--shin-text-6xl);
+    font-weight: var(--shin-weight-extrabold);
+    letter-spacing: var(--shin-tracking-tight);
+    line-height: var(--shin-leading-snug);
+  }
+
+  .shin-heading[data-size="h2"] {
+    font-size: var(--shin-text-5xl);
+    font-weight: var(--shin-weight-bold);
+    letter-spacing: var(--shin-tracking-tight);
+    line-height: var(--shin-leading-snug);
+  }
+
+  .shin-heading[data-size="h3"] {
+    font-size: var(--shin-text-3xl);
+    font-weight: var(--shin-weight-semibold);
+    letter-spacing: var(--shin-tracking-snug);
+    line-height: var(--shin-leading-compact);
+  }
+
+  .shin-heading[data-size="h4"] {
+    font-size: var(--shin-text-2xl);
+    font-weight: var(--shin-weight-semibold);
+    letter-spacing: var(--shin-tracking-snug);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-heading[data-size="h5"] {
+    font-size: var(--shin-text-xl);
+    font-weight: var(--shin-weight-semibold);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-heading[data-size="h6"] {
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--shin-tracking-wider);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-fg-muted);
+  }
+
+  /* Modifiers via behavioral flags */
+  .shin-heading[data-balance="true"] {
+    text-wrap: balance;
+  }
+
+  .shin-heading[data-gradient="true"] {
+    background: linear-gradient(135deg, var(--shin-primary), var(--shin-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* Forced-colors drops background gradients; keep the heading readable. */
+  @media (forced-colors: active) {
+    .shin-heading[data-gradient="true"] {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+      color: CanvasText;
+    }
+  }
+
+  /* ==========================================================================
+   2. BODY TEXT
+   ========================================================================== */
+  .shin-text {
+    margin: 0;
+    font-family: inherit;
+  }
+
+  .shin-text[data-variant="body"] {
+    font-size: var(--shin-text-lg);
+    line-height: var(--shin-leading-loose);
+    color: var(--shin-fg);
+  }
+
+  .shin-text[data-variant="lead"] {
+    font-size: var(--shin-text-2xl);
+    line-height: var(--shin-leading-loose);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-text[data-variant="muted"] {
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-relaxed);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-text[data-variant="caption"] {
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-fg-subtle);
+  }
+
+  .shin-text[data-variant="small"] {
+    font-size: var(--shin-text-base);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-fg);
+  }
+
+  .shin-text[data-variant="semibold"] {
+    font-size: var(--shin-text-lg);
+    font-weight: var(--shin-weight-semibold);
+    line-height: var(--shin-leading-relaxed);
+    color: var(--shin-fg);
+  }
+
+  /* Truncation & Clamp via behavioral flags */
+  .shin-text[data-pretty="true"] {
+    text-wrap: pretty;
+  }
+
+  .shin-text[data-truncate="true"] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shin-text[data-clamp] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .shin-text[data-clamp="1"] {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+  .shin-text[data-clamp="2"] {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .shin-text[data-clamp="3"] {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .shin-text[data-clamp="4"] {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  .shin-text[data-clamp="5"] {
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+  }
+  .shin-text[data-clamp="6"] {
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  /* ==========================================================================
+   3. BLOCKQUOTE & INLINE CODE
+   ========================================================================== */
+  .shin-blockquote {
+    margin: var(--shin-space-lg) 0;
+    padding-block: var(--shin-space-sm);
+    padding-inline: var(--shin-space-lg) 0;
+    border-inline-start: 3px solid var(--shin-primary);
+    font-style: italic;
+    color: var(--shin-fg-muted);
+    line-height: var(--shin-leading-loose);
+  }
+
+  .shin-blockquote-footer {
+    display: block;
+    margin-top: var(--shin-space-sm);
+    font-style: normal;
+    font-size: var(--shin-text-base);
+    color: var(--shin-fg-subtle);
+  }
+
+  .shin-inline-code,
+  .shin-prose :not(pre) > code {
+    font-family: var(--shin-font-mono);
+    font-size: 0.85em; /* optical: em-relative to surrounding inline text */
+    padding: 0.15em 0.4em; /* optical: em-relative to inline text */
+    border-radius: var(--shin-radius-sm);
+    background-color: var(--shin-surface-secondary);
+    border: 1px solid var(--shin-border-subtle);
+    color: var(--shin-primary);
+    overflow-wrap: anywhere; /* break long identifiers, URLs & flags cleanly */
+    -webkit-box-decoration-break: clone; /* keep padding/border on every wrapped fragment */
+    box-decoration-break: clone;
+    font-variant-ligatures: none; /* never let =>, != render as ligature glyphs */
+    vertical-align: baseline;
+  }
+
+  .shin-inline-code[data-color] {
+    color: var(--shin-c);
+    background-color: var(--shin-c-soft);
+    border-color: var(--shin-c-outline);
+  }
+
+  /* ==========================================================================
+   4. PROSE CONTAINER (Rich Content Typographic Rhythm)
+   ========================================================================== */
+  .shin-prose {
+    color: var(--shin-fg);
+    line-height: var(--shin-leading-display);
+  }
+
+  .shin-prose > * + * {
+    margin-top: var(--shin-space-lg);
+  }
+
+  .shin-prose h1,
+  .shin-prose h2,
+  .shin-prose h3,
+  .shin-prose h4 {
+    color: var(--shin-fg);
+    font-weight: var(--shin-weight-bold);
+    letter-spacing: var(--shin-tracking-snug);
+    margin-top: var(--shin-space-2xl);
+    margin-bottom: var(--shin-space-md);
+  }
+
+  .shin-prose h1 {
+    font-size: var(--shin-text-5xl);
+  }
+  .shin-prose h2 {
+    font-size: var(--shin-text-4xl);
+  }
+  .shin-prose h3 {
+    font-size: var(--shin-text-3xl);
+  }
+  .shin-prose h4 {
+    font-size: var(--shin-text-2xl);
+  }
+
+  .shin-prose p {
+    margin: 0;
+  }
+
+  .shin-prose ul,
+  .shin-prose ol {
+    padding-inline-start: var(--shin-space-xl);
+    margin: var(--shin-space-lg) 0;
+  }
+
+  .shin-prose li {
+    margin-top: var(--shin-space-xs);
+  }
+
+  .shin-prose hr {
+    border: 0;
+    border-top: 1px solid var(--shin-border);
+    margin: var(--shin-space-2xl) 0;
+  }
+
+  /* Prose Scales via [data-size] */
+  .shin-prose[data-size="sm"] {
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-loose);
+  }
+  .shin-prose[data-size="sm"] h1 {
+    font-size: var(--shin-text-4xl);
+  }
+  .shin-prose[data-size="sm"] h2 {
+    font-size: var(--shin-text-3xl);
+  }
+  .shin-prose[data-size="sm"] h3 {
+    font-size: var(--shin-text-2xl);
+  }
+
+  .shin-prose[data-size="lg"] {
+    font-size: var(--shin-text-2xl);
+    line-height: var(--shin-leading-display);
+  }
+  .shin-prose[data-size="lg"] h1 {
+    font-size: var(--shin-text-7xl);
+  }
+  .shin-prose[data-size="lg"] h2 {
+    font-size: var(--shin-text-5xl);
+  }
+  .shin-prose[data-size="lg"] h3 {
+    font-size: var(--shin-text-4xl);
+  }
+
+  /* ==========================================================================
+   5. COLORS (via global Intent Channel)
+   ========================================================================== */
+  .shin-heading[data-color],
+  .shin-text[data-color] {
+    color: var(--shin-c);
+  }
+
+  /* Heading anchor: hover-to-reveal in-page link (pure RSC, native hash nav). */
+  .shin-heading[data-anchor="true"] {
+    position: relative;
+    scroll-margin-top: var(--shin-space-3xl);
+  }
+
+  .shin-heading-anchor {
+    /* optical */ inset-inline-start: -1.1em;
+    position: absolute;
+    color: var(--shin-fg-muted);
+    text-decoration: none;
+    opacity: 0;
+    transition:
+      opacity var(--shin-duration-fast) var(--shin-ease-smooth),
+      color var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  @media (hover: none) {
+    .shin-heading-anchor {
+      opacity: 0.7;
+    }
+  }
+
+  .shin-heading:hover .shin-heading-anchor,
+  .shin-heading-anchor:focus-visible {
+    opacity: 1;
+    color: var(--shin-primary);
+  }
+
+  .shin-heading[data-gradient="true"] .shin-heading-anchor {
+    -webkit-text-fill-color: currentColor;
+  }
+}

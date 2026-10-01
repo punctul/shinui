@@ -1,0 +1,283 @@
+@import "tailwindcss";
+@import "@punctul/tokens/tailwind.css";
+@import "@punctul/core/styles.css";
+
+/* Base document defaults */
+@layer base {
+  :root {
+    --shin-docs-navbar-height: var(--shin-navbar-height);
+  }
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--shin-border-hover) transparent;
+    color-scheme: light dark;
+  }
+  body {
+    background-color: var(--shin-bg);
+    color: var(--shin-fg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Theme toggle crossfade via the View Transitions API (progressive). */
+::view-transition {
+  pointer-events: none;
+}
+
+.shin-docs-site-navbar {
+  view-transition-name: shin-docs-navbar;
+}
+
+::view-transition-old(shin-docs-navbar) {
+  display: none;
+}
+
+::view-transition-new(shin-docs-navbar) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--shin-duration-fast, 150ms);
+}
+
+::view-transition-group(.shin-vt-crossfade),
+::view-transition-group(.shin-vt-forward),
+::view-transition-group(.shin-vt-back) {
+  animation-duration: var(--shin-duration-fast);
+}
+
+::view-transition-old(.shin-vt-crossfade),
+::view-transition-new(.shin-vt-crossfade),
+::view-transition-old(.shin-vt-forward),
+::view-transition-new(.shin-vt-forward),
+::view-transition-old(.shin-vt-back),
+::view-transition-new(.shin-vt-back) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  overflow: clip;
+}
+
+/* Same-route and directional doc article transitions (React 19 <ViewTransition>). */
+@keyframes shin-docs-vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes shin-docs-vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shin-docs-vt-slide-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes shin-docs-vt-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes shin-docs-vt-slide-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes shin-docs-vt-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+::view-transition-old(.shin-vt-crossfade) {
+  animation: shin-docs-vt-fade-out var(--shin-duration-fast) var(--shin-ease-out) both;
+}
+
+::view-transition-new(.shin-vt-crossfade) {
+  animation: shin-docs-vt-fade-in var(--shin-duration-fast) var(--shin-ease-smooth) both;
+}
+
+::view-transition-old(.shin-vt-forward) {
+  animation: shin-docs-vt-slide-out-left var(--shin-duration-fast) var(--shin-ease-out) both;
+}
+
+::view-transition-new(.shin-vt-forward) {
+  animation: shin-docs-vt-slide-in-right var(--shin-duration-fast) var(--shin-ease-spring) both;
+}
+
+::view-transition-old(.shin-vt-back) {
+  animation: shin-docs-vt-slide-out-right var(--shin-duration-fast) var(--shin-ease-out) both;
+}
+
+::view-transition-new(.shin-vt-back) {
+  animation: shin-docs-vt-slide-in-left var(--shin-duration-fast) var(--shin-ease-spring) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-old(.shin-vt-crossfade),
+  ::view-transition-new(.shin-vt-crossfade),
+  ::view-transition-old(.shin-vt-forward),
+  ::view-transition-new(.shin-vt-forward),
+  ::view-transition-old(.shin-vt-back),
+  ::view-transition-new(.shin-vt-back) {
+    animation-duration: 0.01ms;
+    animation-name: none;
+  }
+}
+
+/* Sticky sidebars (Sidebar & TableOfContents) offset below the navbar. */
+body:has(.shin-navbar[data-hidden="true"]) {
+  --shin-docs-navbar-height: 0px;
+}
+
+.shin-docs-sticky-pane {
+  position: sticky;
+  top: var(--shin-docs-navbar-height);
+  height: calc(100dvh - var(--shin-docs-navbar-height));
+  transition:
+    top var(--shin-duration-fast) var(--shin-ease-spring),
+    height var(--shin-duration-fast) var(--shin-ease-spring);
+}
+
+.shin-docs-card-link {
+  display: block;
+  border-radius: var(--shin-radius-lg);
+}
+
+.shin-docs-playground-canvas {
+  transition: background-color var(--shin-transition-fast);
+}
+
+.shin-docs-playground-canvas[data-surface="subtle"] {
+  background-color: var(--shin-surface-secondary);
+}
+
+.shin-docs-theme-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--shin-duration-normal) var(--shin-ease-spring);
+}
+
+.shin-docs-theme-icon[data-mode="dark"] {
+  transform: rotate(0deg) scale(1);
+}
+
+.shin-docs-theme-icon[data-mode="light"] {
+  transform: rotate(-18deg) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shin-docs-theme-icon,
+  .shin-docs-sticky-pane {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Docs-local component-first primitives.
+   Component-first rule: these are the named escape hatch for bespoke showcase
+   chrome. Values come from tokens; consumer call sites stay utility-free.
+   ========================================================================== */
+
+.shin-docs-eyebrow {
+  font-weight: var(--shin-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--shin-tracking-wider);
+}
+
+.shin-docs-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--shin-space-sm);
+}
+
+.shin-docs-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--shin-radius-md);
+  background: linear-gradient(135deg, var(--shin-primary), var(--shin-accent));
+  color: var(--shin-primary-fg);
+  font-size: var(--shin-text-md);
+  font-weight: var(--shin-weight-extrabold);
+  box-shadow: var(--shin-shadow-sm);
+}
+
+.shin-docs-brand-wordmark {
+  color: var(--shin-fg);
+  font-size: var(--shin-text-xl);
+  font-weight: var(--shin-weight-extrabold);
+  letter-spacing: var(--shin-tracking-tight);
+}
+
+.shin-docs-brand[data-size="md"] .shin-docs-brand-wordmark {
+  font-size: var(--shin-text-3xl);
+}
+
+.shin-docs-preview-panel {
+  margin-top: auto;
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
+  background-color: var(--shin-surface);
+  padding: var(--shin-space-sm);
+}
+
+.shin-docs-preview-toolbar {
+  background-color: var(--shin-surface-secondary);
+  border-block-end: 1px solid var(--shin-border);
+}
+
+.shin-docs-preview-sidebar {
+  background-color: var(--shin-surface-secondary);
+  border-inline-end: 1px solid var(--shin-border);
+}
+
+.shin-docs-color-swatch {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border-radius: var(--shin-radius-sm);
+}
+
+.shin-docs-chart-swatch {
+  height: 2.5rem;
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
+}
+
+.shin-docs-log-row {
+  color: var(--shin-fg);
+  font-family: var(--shin-font-mono);
+  font-size: var(--shin-text-sm);
+}
+
+.shin-docs-log-muted {
+  color: var(--shin-fg-muted);
+}
+
+.shin-docs-status-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex-shrink: 0;
+  border-radius: var(--shin-radius-full);
+  background-color: var(--shin-c);
+}

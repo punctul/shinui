@@ -1,0 +1,92 @@
+@layer components {
+  /**
+   * ShinUI Skeleton Stylesheet
+   */
+
+  .shin-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--shin-surface-secondary);
+    border-radius: var(--shin-radius-md);
+    user-select: none;
+  }
+
+  /* Variants */
+  .shin-skeleton[data-variant="rectangle"] {
+    border-radius: var(--shin-radius-md);
+  }
+
+  .shin-skeleton[data-variant="circle"] {
+    border-radius: var(--shin-radius-full);
+  }
+
+  .shin-skeleton[data-variant="text"] {
+    height: 1rem;
+    border-radius: var(--shin-radius-sm);
+    margin-bottom: var(--shin-space-xs);
+  }
+
+  /* Animations */
+  .shin-skeleton[data-animation="shimmer"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklch, var(--shin-surface-secondary) 55%, var(--shin-fg) 10%) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: shin-shimmer var(--shin-duration-shimmer) var(--shin-ease-smooth) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+  }
+
+  [dir="rtl"] .shin-skeleton[data-animation="shimmer"]::after {
+    background: linear-gradient(
+      270deg,
+      transparent 0%,
+      color-mix(in oklch, var(--shin-surface-secondary) 55%, var(--shin-fg) 10%) 50%,
+      transparent 100%
+    );
+    transform: translateX(100%);
+    animation-name: shin-shimmer-rtl;
+  }
+
+  @keyframes shin-shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes shin-shimmer-rtl {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  .shin-skeleton[data-animation="pulse"] {
+    animation: shin-pulse var(--shin-duration-pulse) var(--shin-ease-in-out) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+  }
+
+  @keyframes shin-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  .shin-skeleton[data-animation="none"] {
+    animation: none;
+  }
+}

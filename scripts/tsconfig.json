@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@punctul/tokens": ["../packages/tokens/src/index.ts"]
+    }
+  },
+  "include": ["./**/*", "../packages/tokens/src/index.ts"]
+}

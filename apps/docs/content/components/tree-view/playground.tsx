@@ -1,0 +1,162 @@
+"use client";
+
+import { type TreeNode, type TreeSelectionMode, TreeView } from "@punctul/core/tree-view";
+import { useState } from "react";
+import { definePlayground } from "@/components/playground/define-playground";
+
+interface TreeViewPlaygroundProps {
+  selectionMode: TreeSelectionMode;
+  virtualized: boolean;
+  contentVisibility: boolean;
+  nodeCount: number;
+  rowHeight: number;
+  virtualHeight: number;
+  rotateToggleIcon: boolean;
+}
+
+const baseTree: TreeNode[] = [
+  {
+    key: "src",
+    label: "src",
+    children: [
+      {
+        key: "components",
+        label: "components",
+        children: [
+          { key: "button", label: "Button.tsx" },
+          { key: "dialog", label: "Modal.tsx" },
+          { key: "tabs", label: "Tabs.tsx" },
+        ],
+      },
+      { key: "hooks", label: "hooks" },
+      { key: "index", label: "index.ts" },
+    ],
+  },
+  {
+    key: "public",
+    label: "public",
+    children: [{ key: "favicon", label: "favicon.ico" }],
+  },
+  { key: "package", label: "package.json" },
+];
+
+function buildProjectTree(nodeCount: number): TreeNode[] {
+  const extraCount = Math.max(0, nodeCount - 7);
+  const extraFiles = Array.from({ length: extraCount }, (_, index) => ({
+    key: `generated-${index}`,
+    label: `generated-${String(index + 1).padStart(3, "0")}.tsx`,
+  }));
+
+  return [
+    {
+      ...baseTree[0]!,
+      children: [
+        ...(baseTree[0]!.children ?? []),
+        ...extraFiles.slice(0, Math.ceil(extraCount / 2)),
+      ],
+    },
+    {
+      ...baseTree[1]!,
+      children: [...(baseTree[1]!.children ?? []), ...extraFiles.slice(Math.ceil(extraCount / 2))],
+    },
+    baseTree[2]!,
+  ];
+}
+
+function TreeViewPreview({
+  selectionMode,
+  virtualized,
+  contentVisibility,
+  nodeCount,
+  rowHeight,
+  virtualHeight,
+  rotateToggleIcon,
+}: TreeViewPlaygroundProps) {
+  const [selected, setSelected] = useState<Set<string>>(new Set(["index"]));
+  const items = buildProjectTree(nodeCount);
+
+  return (
+    <div className="flex flex-col gap-md">
+      <TreeView
+        items={items}
+        aria-label="Project files"
+        defaultExpandedKeys={new Set(["src", "components"])}
+        selectionMode={selectionMode}
+        selectedKeys={selected}
+        onSelectedChange={setSelected}
+        virtualized={virtualized}
+        contentVisibility={contentVisibility}
+        rotateToggleIcon={rotateToggleIcon}
+        {...(virtualized ? { rowHeight, virtualHeight } : {})}
+        className="w-full"
+      />
+      <div className="text-shin-base text-foreground-muted">
+        {nodeCount} generated nodes · Selected:{" "}
+        <strong>{[...selected].join(", ") || "none"}</strong>
+      </div>
+    </div>
+  );
+}
+
+export const Playground = definePlayground<TreeViewPlaygroundProps>({
+  component: "TreeView",
+  controls: {
+    selectionMode: {
+      demo: true,
+      options: ["single", "multiple", "none"],
+      default: "single",
+      description: "Row selection behavior",
+    },
+    virtualized: {
+      default: false,
+      description: "Enable DOM recycling for deep hierarchies",
+    },
+    contentVisibility: {
+      default: false,
+      description: "Apply content-visibility: auto to rows (skip off-screen layout/paint)",
+    },
+    nodeCount: {
+      min: 20,
+      max: 300,
+      step: 20,
+      default: 80,
+      description: "Number of generated leaf nodes",
+    },
+    rowHeight: {
+      min: 24,
+      max: 48,
+      step: 4,
+      default: 32,
+      description: "Row height in pixels when virtualized",
+    },
+    virtualHeight: {
+      min: 200,
+      max: 420,
+      step: 20,
+      default: 260,
+      description: "Scroll viewport height when virtualized",
+    },
+    rotateToggleIcon: {
+      default: true,
+      description: "Rotate the chevron when a node expands",
+    },
+  },
+  snippet: (values) => `<TreeView
+  items={projectTree}
+  selectionMode="${values.selectionMode}"${values.virtualized ? `\n  virtualized\n  rowHeight={${values.rowHeight}}\n  virtualHeight={${values.virtualHeight}}` : ""}${values.contentVisibility ? "\n  contentVisibility" : ""}${values.rotateToggleIcon ? "\n  rotateToggleIcon" : ""}
+  defaultExpandedKeys={new Set(["src", "components"])}
+  selectedKeys={selectedKeys}
+  onSelectedChange={setSelectedKeys}
+/>`,
+  render: (values) => (
+    <TreeViewPreview
+      selectionMode={values.selectionMode}
+      virtualized={values.virtualized}
+      contentVisibility={values.contentVisibility}
+      nodeCount={values.nodeCount}
+      rowHeight={values.rowHeight}
+      virtualHeight={values.virtualHeight}
+      rotateToggleIcon={values.rotateToggleIcon}
+    />
+  ),
+});

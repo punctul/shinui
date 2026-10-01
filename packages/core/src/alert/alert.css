@@ -1,0 +1,112 @@
+@layer components {
+  /**
+   * ShinUI Alert Stylesheet
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-alert {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--shin-space-md);
+    width: 100%;
+    padding: var(--shin-surface-padding);
+    border-radius: var(--shin-radius-md);
+    border: 1px solid var(--shin-border);
+    background-color: var(--shin-surface);
+    color: var(--shin-fg);
+    font-size: var(--shin-control-font-size);
+    line-height: var(--shin-leading-relaxed);
+  }
+
+  .shin-alert[data-animate="true"] {
+    animation: shin-slide-in-from-top var(--shin-duration-normal) var(--shin-ease-spring);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-alert[data-animate="true"] {
+      animation: none;
+    }
+  }
+
+  .shin-alert-slot {
+    margin-top: var(--shin-space-3xs);
+  }
+
+  .shin-alert-slot > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .shin-alert-slot-left {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .shin-alert-slot-right {
+    margin-left: auto;
+  }
+
+  .shin-alert-content {
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-alert-title {
+    margin: 0;
+    font-size: var(--shin-text-lg);
+    font-weight: var(--shin-weight-semibold);
+    line-height: var(--shin-leading-compact);
+    color: inherit;
+  }
+
+  .shin-alert-description {
+    color: inherit;
+    opacity: 0.9;
+  }
+
+  /* Intent Channel Color Bridge via data-color */
+  .shin-alert[data-color] {
+    --shin-alert-color: var(--shin-c);
+    --shin-alert-fg: var(--shin-c-fg, var(--shin-primary-fg));
+  }
+
+  /* Soft variant (standard callout) */
+  .shin-alert[data-variant="soft"] {
+    background-color: var(--shin-c-soft);
+    border-color: var(--shin-c-outline);
+    color: var(--shin-fg);
+  }
+  .shin-alert[data-variant="soft"] .shin-alert-slot-left {
+    color: var(--shin-alert-color);
+  }
+
+  /* Solid variant (high emphasis callout) */
+  .shin-alert[data-variant="solid"] {
+    background-color: var(--shin-alert-color);
+    border-color: transparent;
+    color: var(--shin-alert-fg);
+  }
+  .shin-alert[data-variant="solid"] .shin-alert-slot-left {
+    color: var(--shin-alert-fg);
+  }
+
+  /* Outline variant */
+  .shin-alert[data-variant="outline"] {
+    background-color: transparent;
+    border-color: var(--shin-alert-color);
+    color: var(--shin-fg);
+  }
+  .shin-alert[data-variant="outline"] .shin-alert-slot-left {
+    color: var(--shin-alert-color);
+  }
+
+  /* Warning tint is pale: keep the icon on an adaptive high-contrast warning ink.
+     color-contract-allow: the warning surface needs theme-adaptive ink instead of
+     raw --shin-c / --shin-warning-fg (dark ink fails on dark surfaces). */
+  .shin-alert[data-variant="soft"][data-color="warning"] .shin-alert-slot-left {
+    color: var(--shin-warning-text);
+  }
+}

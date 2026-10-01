@@ -1,0 +1,47 @@
+@layer components {
+  /**
+   * ShinUI TreemapChart Styles
+   */
+
+  .shin-treemap-chart-container {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+  }
+
+  /* Map non-inheriting Intent Channel variables onto inheriting custom
+     properties so the cell fill and label contrast stay paired cleanly. */
+  .shin-treemap-chart-node[data-color] {
+    --shin-treemap-color: var(--shin-c);
+    --shin-treemap-fg: var(--shin-c-fg, var(--shin-primary-fg));
+  }
+
+  .shin-treemap-chart-cell {
+    fill: var(--shin-treemap-color, currentColor);
+    transition:
+      fill var(--shin-transition-fast),
+      opacity var(--shin-transition-fast);
+    cursor: pointer;
+  }
+
+  .shin-treemap-chart-cell:hover {
+    opacity: 1;
+    filter: brightness(1.12);
+  }
+
+  .shin-treemap-chart-label {
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-semibold);
+    fill: var(--shin-treemap-fg, var(--shin-fg));
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .shin-treemap-chart-sublabel {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-treemap-fg, var(--shin-fg-muted));
+    opacity: 0.85;
+    user-select: none;
+    pointer-events: none;
+  }
+}

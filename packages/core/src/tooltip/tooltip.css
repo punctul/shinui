@@ -1,0 +1,64 @@
+@layer components {
+  /**
+   * ShinUI Tooltip Stylesheet
+   */
+
+  .shin-tooltip-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .shin-tooltip-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--shin-z-overlay);
+    max-width: 20rem;
+    padding: var(--shin-space-2xs) var(--shin-space-sm);
+    border-radius: var(--shin-radius-sm);
+    background-color: var(--shin-primary);
+    color: var(--shin-primary-fg);
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-snug);
+    font-weight: var(--shin-weight-medium);
+    box-shadow: var(--shin-shadow-md);
+    /* Hoverable so the pointer can move onto the tooltip (WCAG 1.4.13). */
+    pointer-events: auto;
+  }
+
+  .shin-tooltip-arrow {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: var(--shin-primary);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .shin-tooltip-content[data-placement^="top"] .shin-tooltip-arrow {
+    bottom: -4px;
+    left: calc(50% - 4px);
+  }
+
+  .shin-tooltip-content[data-placement^="bottom"] .shin-tooltip-arrow {
+    top: -4px;
+    left: calc(50% - 4px);
+  }
+
+  .shin-tooltip-content[data-placement^="left"] .shin-tooltip-arrow {
+    right: -4px;
+    top: calc(50% - 4px);
+  }
+
+  .shin-tooltip-content[data-placement^="right"] .shin-tooltip-arrow {
+    left: -4px;
+    top: calc(50% - 4px);
+  }
+}

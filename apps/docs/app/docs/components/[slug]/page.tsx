@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { DocSlugPage } from "@/components/docs/DocSlugPage";
+import { getAllComponents, getComponentDoc } from "@/content/docs";
+import { COMPONENT_EXTRA_TOC, COMPONENT_EXTRAS } from "@/content/extras";
+import { buildDocMetadata } from "@/lib/doc-metadata";
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  return getAllComponents().map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  return buildDocMetadata(getComponentDoc(slug));
+}
+
+export default async function ComponentDocPage({ params }: PageProps) {
+  const { slug } = await params;
+  return (
+    <DocSlugPage
+      doc={getComponentDoc(slug)}
+      kind="component"
+      extra={COMPONENT_EXTRAS[slug]}
+      extraToc={COMPONENT_EXTRA_TOC[slug]}
+    />
+  );
+}

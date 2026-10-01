@@ -1,0 +1,199 @@
+@layer components {
+  /**
+   * ShinUI Virtual & Infinite List Styles
+   * Optimized for 60/120 FPS rendering on 100,000+ items
+   */
+
+  .shin-virtual-list {
+    position: relative;
+    overflow: auto;
+    /* `layout paint` only — `size` containment would collapse auto-height containers. */
+    contain: layout paint;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    background-color: transparent;
+    color: var(--shin-fg);
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-md);
+  }
+
+  .shin-virtual-list[data-orientation="horizontal"] {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .shin-virtual-track {
+    position: relative;
+    width: 100%;
+  }
+
+  .shin-virtual-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    content-visibility: auto;
+    contain: layout style;
+  }
+
+  /**
+   * Optional row chrome for VirtualList/InfiniteList. The structural
+   * `.shin-virtual-item` wrapper still owns positioning and measurement; this
+   * item owns padding, separators, slots, and visual states.
+   */
+  .shin-virtual-list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-sm);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100%;
+    min-width: 0;
+    padding: var(--shin-list-item-padding-y) var(--shin-list-item-padding-x);
+    color: var(--shin-fg);
+    font-size: var(--shin-list-item-font-size);
+    line-height: var(--shin-leading-normal);
+    text-align: start;
+  }
+
+  .shin-virtual-list-item[data-separator="true"] {
+    border-block-end: 1px solid var(--shin-border-subtle);
+  }
+
+  .shin-virtual-list-item[data-interactive="true"] {
+    cursor: pointer;
+    transition: background-color var(--shin-transition-fast);
+  }
+
+  .shin-virtual-list-item[data-interactive="true"]:focus-within {
+    background-color: var(--shin-surface-secondary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-virtual-list-item[data-interactive="true"]:hover {
+      background-color: var(--shin-surface-secondary);
+    }
+  }
+
+  .shin-virtual-list-item[data-interactive="true"]:active:not([data-disabled="true"]) {
+    background-color: var(--shin-border);
+  }
+
+  .shin-virtual-list-item[data-selected="true"] {
+    background-color: var(--shin-primary-subtle);
+    font-weight: var(--shin-weight-medium);
+  }
+
+  .shin-virtual-list-item[data-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .shin-virtual-list-item-text {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+
+  .shin-virtual-list-item-slot-right {
+    margin-left: auto;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-virtual-list[data-orientation="horizontal"] .shin-virtual-list-item {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .shin-virtual-list[data-orientation="horizontal"] .shin-virtual-list-item-text {
+    flex: 0 0 auto;
+  }
+
+  .shin-virtual-list[data-orientation="horizontal"] .shin-virtual-list-item-slot-right {
+    margin-left: 0;
+  }
+
+  .shin-virtual-list[data-orientation="horizontal"] .shin-virtual-list-item[data-separator="true"] {
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--shin-border-subtle);
+  }
+
+  .shin-virtual-item[data-last="true"] .shin-virtual-list-item[data-separator="true"],
+  .shin-infinite-flow-item[data-last="true"] .shin-virtual-list-item[data-separator="true"] {
+    border-block-end: 0;
+  }
+
+  .shin-virtual-list[data-orientation="horizontal"]
+    .shin-virtual-item[data-last="true"]
+    .shin-virtual-list-item[data-separator="true"] {
+    border-inline-end: 0;
+  }
+
+  .shin-infinite-flow-item {
+    min-width: 0;
+  }
+
+  .shin-infinite-list-container {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 100%;
+  }
+
+  .shin-infinite-sentinel {
+    width: 100%;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .shin-infinite-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shin-space-md) var(--shin-space-lg);
+    font-size: var(--shin-text-md);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-infinite-end {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shin-space-md) var(--shin-space-lg);
+    font-size: var(--shin-text-md);
+    color: var(--shin-fg-muted);
+    border-top: 1px solid var(--shin-border);
+  }
+
+  .shin-virtual-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shin-space-3xl) var(--shin-space-xl);
+    text-align: center;
+    color: var(--shin-fg-muted);
+    font-size: var(--shin-text-md);
+  }
+
+  /* VirtualGrid */
+  .shin-virtual-grid {
+    position: relative;
+    overflow: auto;
+    contain: layout paint;
+    overscroll-behavior: contain;
+  }
+
+  .shin-virtual-grid-track {
+    position: relative;
+    width: 100%;
+  }
+
+  .shin-virtual-grid-item {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+  }
+}

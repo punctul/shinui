@@ -1,0 +1,238 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core Button Styles
+   Modern Data-Attribute Hybrid Architecture
+   ========================================================================== */
+
+  .shin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-control-gap);
+    height: var(--shin-control-height);
+    padding-inline: var(--shin-control-padding-x);
+    font-size: var(--shin-control-font-size);
+    font-weight: var(--shin-weight-medium);
+    line-height: var(--shin-leading-none);
+    border-radius: var(--shin-radius-md, 0.5rem);
+    border: 1px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    vertical-align: middle;
+    transition:
+      background-color var(--shin-transition-fast),
+      border-color var(--shin-transition-fast),
+      box-shadow var(--shin-transition-fast),
+      opacity var(--shin-transition-fast),
+      transform var(--shin-transition-fast);
+  }
+
+  .shin-button:focus-visible {
+    outline: none;
+    box-shadow: var(--shin-ring-shadow);
+  }
+
+  .shin-button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.98);
+  }
+
+  .shin-button:disabled,
+  .shin-button[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .shin-button[data-loading="true"] {
+    cursor: progress;
+    pointer-events: auto;
+  }
+
+  .shin-button-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shin-button-label[data-hidden="true"] {
+    visibility: hidden;
+  }
+
+  /* Variants via data-variant */
+  .shin-button[data-variant="solid"] {
+    background-color: var(--shin-primary);
+    color: var(--shin-primary-fg);
+    border-color: transparent;
+  }
+
+  .shin-button[data-variant="soft"] {
+    background-color: var(--shin-secondary);
+    color: var(--shin-secondary-fg);
+    border-color: transparent;
+  }
+
+  .shin-button[data-variant="outline"] {
+    background-color: transparent;
+    color: var(--shin-fg);
+    border-color: var(--shin-border);
+  }
+
+  .shin-button[data-variant="ghost"] {
+    background-color: transparent;
+    color: var(--shin-fg);
+    border-color: transparent;
+  }
+
+  /* Intent Channel Color Bridge via data-color */
+  .shin-button[data-color] {
+    --shin-button-color: var(--shin-c);
+    --shin-button-fg: var(--shin-c-fg, var(--shin-primary-fg));
+  }
+
+  .shin-button[data-color]:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--shin-bg),
+      0 0 0 4px var(--shin-button-color);
+  }
+
+  /* Solid intent/custom color (variant="solid") */
+  .shin-button[data-color][data-variant="solid"] {
+    background-color: var(--shin-button-color);
+    color: var(--shin-button-fg);
+    border-color: transparent;
+  }
+
+  /* Soft-tint intent/custom color (variant="soft") */
+  .shin-button[data-color][data-variant="soft"] {
+    background-color: var(--shin-c-soft);
+    color: var(--shin-button-color);
+    border-color: transparent;
+  }
+
+  /* Outline intent/custom color (variant="outline") */
+  .shin-button[data-color][data-variant="outline"] {
+    background-color: transparent;
+    color: var(--shin-button-color);
+    border-color: var(--shin-button-color);
+  }
+
+  /* Ghost intent/custom color (variant="ghost") */
+  .shin-button[data-color][data-variant="ghost"] {
+    background-color: transparent;
+    color: var(--shin-button-color);
+    border-color: transparent;
+  }
+
+  /* Hover states are pointer-only so touch taps never leave a sticky hover. */
+  @media (hover: hover) and (pointer: fine) {
+    .shin-button[data-variant="solid"]:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--shin-primary-hover);
+    }
+
+    .shin-button[data-variant="soft"]:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--shin-secondary-hover);
+    }
+
+    .shin-button[data-variant="outline"]:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--shin-surface-secondary);
+      border-color: var(--shin-border);
+    }
+
+    .shin-button[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--shin-surface-secondary);
+    }
+
+    .shin-button[data-color][data-variant="solid"]:hover:not(:disabled):not(
+      [aria-disabled="true"]
+    ) {
+      background-color: var(--shin-c-hover);
+    }
+
+    .shin-button[data-color][data-variant="soft"]:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--shin-c-soft-hover);
+    }
+
+    .shin-button[data-color][data-variant="outline"]:hover:not(:disabled):not(
+      [aria-disabled="true"]
+    ) {
+      background-color: var(--shin-c-tint);
+      border-color: var(--shin-button-color);
+    }
+
+    .shin-button[data-color][data-variant="ghost"]:hover:not(:disabled):not(
+      [aria-disabled="true"]
+    ) {
+      background-color: var(--shin-c-tint);
+    }
+  }
+
+  /* Interactive Ripple Effect */
+  .shin-button-ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background-color: currentColor;
+    opacity: 0.2;
+    transform: scale(0);
+    animation: shin-button-ripple-anim var(--shin-duration-slower) var(--shin-ease-out) forwards;
+  }
+
+  @keyframes shin-button-ripple-anim {
+    to {
+      transform: scale(3.5);
+      opacity: 0;
+    }
+  }
+
+  /* Micro Spinner */
+  .shin-button-spinner {
+    width: 1em;
+    height: 1em;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: shin-spin var(--shin-duration-spin) var(--shin-ease-linear) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .shin-button-spinner-overlay {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+
+  /* Icon Only Mode */
+  .shin-button[data-icon-only="true"] {
+    width: var(--shin-control-height);
+    min-width: var(--shin-control-height);
+    padding: 0;
+    padding-inline: 0;
+    aspect-ratio: 1 / 1;
+  }
+
+  .shin-button[data-icon-only="true"] > svg,
+  .shin-button[data-icon-only="true"] .shin-button-slot > svg {
+    width: 1.125em;
+    height: 1.125em;
+    display: block;
+  }
+
+  /* Touch: grow the control to the 44px minimum. Letting the layout grow is
+     safer than negative-margin hit areas, which would overlap neighbouring
+     toolbar buttons on coarse pointers. */
+  @media (pointer: coarse) {
+    .shin-button {
+      min-height: var(--shin-touch-target);
+    }
+
+    .shin-button[data-icon-only="true"] {
+      width: var(--shin-touch-target);
+      min-width: var(--shin-touch-target);
+    }
+  }
+}

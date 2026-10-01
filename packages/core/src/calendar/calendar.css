@@ -1,0 +1,318 @@
+@layer components {
+  /* ShinUI Calendar Styles */
+
+  .shin-calendar {
+    display: inline-block;
+    padding: var(--shin-space-md);
+    background-color: var(--shin-surface);
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-lg);
+    box-shadow: var(--shin-shadow-sm);
+    font-family: inherit;
+    color: var(--shin-fg);
+    user-select: none;
+  }
+
+  .shin-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--shin-space-md);
+    padding: 0 var(--shin-space-2xs);
+  }
+
+  .shin-calendar-title {
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg);
+  }
+
+  .shin-calendar-caption {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-calendar-select {
+    /* Layout only — NativeSelect owns the control skin. */
+    width: auto;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .shin-calendar-caption-level {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .shin-calendar-level-title {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--shin-control-height);
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg);
+    cursor: default;
+  }
+
+  .shin-calendar-level {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--shin-space-2xs);
+    /* Keep the level grid as wide as the 7-column day grid. */
+    min-width: min(100%, var(--shin-calendar-level-min-width));
+    animation: shin-scale-in var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  .shin-calendar-level-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--shin-calendar-level-cell-height);
+    padding: var(--shin-space-2xs);
+    border: 1px solid transparent;
+    border-radius: var(--shin-radius-md);
+    background-color: transparent;
+    color: var(--shin-fg);
+    font: inherit;
+    font-size: var(--shin-text-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-calendar-level-cell:hover:not([aria-disabled="true"], [data-selected="true"]) {
+      background-color: var(--shin-muted);
+    }
+  }
+
+  .shin-calendar-level-cell[data-current="true"] {
+    border-color: var(--shin-primary);
+  }
+
+  .shin-calendar-level-cell[data-selected="true"] {
+    background-color: var(--shin-primary);
+    color: var(--shin-primary-fg);
+    font-weight: var(--shin-weight-semibold);
+  }
+
+  .shin-calendar-level-cell[aria-disabled="true"] {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .shin-calendar-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--shin-space-sm);
+  }
+
+  /* Grid & Weekdays */
+  .shin-calendar-grid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, var(--shin-calendar-cell-size));
+    gap: var(--shin-space-2xs);
+    text-align: center;
+    margin-bottom: var(--shin-space-2xs);
+  }
+
+  .shin-calendar-weekday {
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-muted-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--shin-space-2xl);
+  }
+
+  .shin-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, var(--shin-calendar-cell-size));
+    gap: var(--shin-space-2xs);
+  }
+
+  .shin-calendar-days[data-direction="next"] {
+    animation: shin-calendar-slide-next var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  .shin-calendar-days[data-direction="prev"] {
+    animation: shin-calendar-slide-prev var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  [dir="rtl"] .shin-calendar-days[data-direction="next"] {
+    animation: shin-calendar-slide-prev var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  [dir="rtl"] .shin-calendar-days[data-direction="prev"] {
+    animation: shin-calendar-slide-next var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  @keyframes shin-calendar-slide-next {
+    from {
+      opacity: 0.65;
+      transform: translateX(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes shin-calendar-slide-prev {
+    from {
+      opacity: 0.65;
+      transform: translateX(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Day cell */
+  .shin-calendar-day {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--shin-calendar-cell-size);
+    height: var(--shin-calendar-cell-size);
+    padding: 0;
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-regular);
+    font-variant-numeric: tabular-nums;
+    color: var(--shin-fg);
+    background: transparent;
+    border: none;
+    border-radius: var(--shin-radius-md);
+    cursor: pointer;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-calendar-day:hover:not([aria-disabled="true"], [data-selected="true"]) {
+      background-color: var(--shin-muted);
+    }
+  }
+
+  .shin-calendar-day[data-outside="true"] {
+    color: var(--shin-fg-subtle, var(--shin-muted-fg));
+  }
+
+  .shin-calendar-day[data-today="true"] {
+    border: 1px solid var(--shin-primary);
+    font-weight: var(--shin-weight-semibold);
+  }
+
+  .shin-calendar-day[data-selected="true"] {
+    background-color: var(--shin-primary);
+    color: var(--shin-primary-fg);
+    font-weight: var(--shin-weight-semibold);
+  }
+
+  .shin-calendar-day[data-in-range="true"] {
+    background-color: var(--shin-muted);
+    border-radius: 0;
+  }
+
+  /* Smart outer corner rounding at week boundaries and seamless column-gap band. */
+  .shin-calendar-days
+    [role="row"]
+    > .shin-calendar-day[data-in-range="true"]:not(:first-child)::before,
+  .shin-calendar-days[data-range-active="true"]
+    [role="row"]
+    > .shin-calendar-day[data-range-end="true"]:not([data-range-start="true"]):not(
+      :first-child
+    )::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(-1 * var(--shin-space-2xs));
+    width: var(--shin-space-2xs);
+    background-color: var(--shin-muted);
+    pointer-events: none;
+  }
+
+  .shin-calendar-days [role="row"] > .shin-calendar-day[data-in-range="true"]:first-child {
+    border-start-start-radius: var(--shin-radius-md);
+    border-end-start-radius: var(--shin-radius-md);
+  }
+
+  .shin-calendar-days [role="row"] > .shin-calendar-day[data-in-range="true"]:last-child {
+    border-start-end-radius: var(--shin-radius-md);
+    border-end-end-radius: var(--shin-radius-md);
+  }
+
+  .shin-calendar-days[data-range-active="true"]
+    [role="row"]
+    > .shin-calendar-day[data-range-start="true"]:not([data-range-end="true"]):not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .shin-calendar-days[data-range-active="true"]
+    [role="row"]
+    > .shin-calendar-day[data-range-end="true"]:not([data-range-start="true"]):not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-calendar-level,
+    .shin-calendar-days,
+    .shin-calendar-days[data-direction] {
+      animation: none;
+    }
+  }
+
+  .shin-calendar-day[data-disabled="true"] {
+    opacity: 0.3;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Densities: sizing lives in the token tiers; only typography is local. */
+  .shin-calendar[data-density="compact"] .shin-calendar-day {
+    font-size: var(--shin-text-base);
+  }
+
+  .shin-calendar[data-density="compact"] .shin-calendar-level-cell {
+    font-size: var(--shin-text-sm);
+  }
+
+  .shin-calendar[data-density="ultra"] .shin-calendar-day {
+    font-size: var(--shin-text-sm);
+  }
+
+  .shin-calendar[data-density="ultra"] .shin-calendar-level-cell {
+    padding: var(--shin-space-3xs);
+    font-size: var(--shin-text-xs);
+  }
+
+  /* Touch: token tier promotes cells/navigation to the 44px target. */
+  @media (pointer: coarse) {
+    .shin-calendar,
+    .shin-calendar[data-density] {
+      padding: var(--shin-space-2xs);
+    }
+
+    .shin-calendar .shin-calendar-weekdays,
+    .shin-calendar .shin-calendar-days,
+    .shin-calendar[data-density] .shin-calendar-weekdays,
+    .shin-calendar[data-density] .shin-calendar-days {
+      gap: var(--shin-space-3xs);
+    }
+  }
+}

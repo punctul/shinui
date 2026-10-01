@@ -1,0 +1,129 @@
+@layer components {
+  /**
+   * ShinUI Progress Stylesheet
+   */
+
+  .shin-progress-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+  }
+
+  .shin-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--shin-text-base);
+    color: var(--shin-fg);
+  }
+
+  .shin-progress-label {
+    font-weight: var(--shin-weight-medium);
+  }
+
+  .shin-progress-value-text {
+    color: var(--shin-fg-muted);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--shin-text-sm);
+  }
+
+  /* Track */
+  .shin-progress-track {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-surface-secondary);
+  }
+
+  .shin-progress-container[data-color],
+  .shin-progress-track[data-color] {
+    --shin-progress-color: var(--shin-c);
+  }
+
+  /* Indicator */
+  .shin-progress-indicator {
+    height: 100%;
+    width: 100%;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-progress-color, var(--shin-primary));
+    transform: scaleX(var(--shin-progress-scale, 0));
+    transform-origin: left center;
+    transition: transform var(--shin-duration-normal) var(--shin-ease-smooth);
+  }
+
+  [dir="rtl"] .shin-progress-indicator {
+    transform-origin: right center;
+  }
+
+  /* Variants */
+  .shin-progress-track[data-variant="primary"] .shin-progress-indicator {
+    background-color: var(--shin-progress-color, var(--shin-primary));
+  }
+
+  .shin-progress-track[data-variant="success"] .shin-progress-indicator {
+    background-color: var(--shin-progress-color, var(--shin-success));
+  }
+
+  .shin-progress-track[data-variant="warning"] .shin-progress-indicator {
+    background-color: var(--shin-progress-color, var(--shin-warning));
+  }
+
+  .shin-progress-track[data-variant="danger"] .shin-progress-indicator {
+    background-color: var(--shin-progress-color, var(--shin-danger));
+  }
+
+  /* Indeterminate Animation (translateX on a fixed-width bar: composited) */
+  .shin-progress-track[data-indeterminate="true"] .shin-progress-indicator {
+    width: 40%;
+    transform: none;
+    animation: shin-progress-indeterminate-anim var(--shin-duration-indeterminate)
+      var(--shin-ease-smooth) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+  }
+
+  [dir="rtl"] .shin-progress-track[data-indeterminate="true"] .shin-progress-indicator {
+    animation-name: shin-progress-indeterminate-anim-rtl;
+  }
+
+  @keyframes shin-progress-indeterminate-anim {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(250%);
+    }
+  }
+
+  @keyframes shin-progress-indeterminate-anim-rtl {
+    0% {
+      transform: translateX(250%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-progress-track[data-indeterminate="true"] .shin-progress-indicator {
+      width: 100%;
+      opacity: 0.5;
+      transform: none;
+      animation: none;
+    }
+  }
+
+  /* Density Heights */
+  .shin-progress-container[data-density="default"] .shin-progress-track {
+    height: 0.5rem;
+  }
+
+  .shin-progress-container[data-density="compact"] .shin-progress-track {
+    height: 0.375rem;
+  }
+
+  .shin-progress-container[data-density="ultra"] .shin-progress-track {
+    height: 0.25rem;
+  }
+}

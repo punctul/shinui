@@ -1,0 +1,40 @@
+@layer components {
+  /**
+   * ShinUI BarChart Styles
+   */
+
+  .shin-chart-series[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-bar-chart-bar {
+    fill: currentColor;
+    transition:
+      opacity var(--shin-duration-normal) var(--shin-ease-smooth),
+      filter var(--shin-duration-fast) var(--shin-ease-smooth);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    /* Dim every non-hovered bar without React re-rendering 500 rects. */
+    .shin-chart-container:has(.shin-bar-chart-bar:hover) .shin-bar-chart-bar:not(:hover) {
+      opacity: 0.45;
+    }
+  }
+
+  .shin-bar-chart-bar[data-hovered="true"],
+  .shin-bar-chart-bar:hover {
+    opacity: 1;
+    filter: brightness(1.12);
+  }
+
+  .shin-bar-chart-cursor {
+    fill: currentColor;
+    opacity: 0.05;
+    pointer-events: none;
+    transition:
+      x var(--shin-duration-fast) var(--shin-ease-smooth),
+      y var(--shin-duration-fast) var(--shin-ease-smooth),
+      opacity var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+}

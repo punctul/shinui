@@ -1,0 +1,119 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core Accordion Styles
+   Web Platform First: HTML5 <details name="..."> & CSS Grid 0fr -> 1fr
+   ========================================================================== */
+
+  .shin-accordion {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--shin-border);
+    width: 100%;
+  }
+
+  .shin-accordion-item {
+    border-top: 1px solid var(--shin-border);
+  }
+
+  .shin-accordion-trigger {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-block: var(--shin-list-item-padding-y);
+    font-size: var(--shin-control-font-size);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg);
+    cursor: pointer;
+    user-select: none;
+    text-align: left;
+    background: none;
+    border: none;
+    transition: color var(--shin-transition-fast);
+  }
+
+  .shin-accordion-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-accordion-trigger:hover {
+      color: var(--shin-accent);
+    }
+
+    .shin-accordion-trigger:hover .shin-accordion-chevron {
+      color: var(--shin-accent);
+    }
+  }
+
+  .shin-accordion-trigger:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--shin-ring);
+    border-radius: var(--shin-radius-sm, 0.25rem);
+  }
+
+  .shin-accordion-chevron {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    color: var(--shin-fg-muted);
+    transition:
+      transform var(--shin-duration-normal) var(--shin-ease-spring),
+      color var(--shin-transition-fast);
+  }
+
+  details[open] > summary .shin-accordion-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Keep closed panels rendered so collapse can animate (UA hides them). */
+  .shin-accordion-item::details-content {
+    content-visibility: visible;
+  }
+
+  /* CSS Grid 0fr -> 1fr Animation Engine */
+  .shin-accordion-content-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--shin-duration-normal) var(--shin-ease-spring),
+      opacity var(--shin-duration-fast) var(--shin-ease-smooth),
+      visibility 0s var(--shin-duration-normal);
+  }
+
+  details[open] > .shin-accordion-content-wrapper {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-accordion-trigger,
+    .shin-accordion-chevron,
+    .shin-accordion-content-wrapper {
+      transition: none;
+    }
+  }
+
+  .shin-accordion-content-inner {
+    overflow: hidden;
+  }
+
+  .shin-accordion-content {
+    padding-bottom: var(--shin-space-md);
+    font-size: var(--shin-control-font-size);
+    color: var(--shin-fg-muted);
+    line-height: var(--shin-leading-loose);
+  }
+
+  /* Touch: 44px-tall trigger row (padding-block alone lands at ~37px). */
+  @media (pointer: coarse) {
+    .shin-accordion-trigger {
+      min-height: var(--shin-touch-target);
+    }
+  }
+}

@@ -1,0 +1,27 @@
+@layer components {
+  /**
+   * ShinUI RadialBarChart Styles
+   */
+
+  .shin-chart-series[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-radial-bar-chart-container {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-space-md);
+  }
+
+  .shin-radial-bar-chart-container[data-legend-position="left"],
+  .shin-radial-bar-chart-container[data-legend-position="right"] {
+    flex-direction: row;
+  }
+
+  .shin-radial-bar-chart-container .shin-chart-legend {
+    margin: 0;
+  }
+}

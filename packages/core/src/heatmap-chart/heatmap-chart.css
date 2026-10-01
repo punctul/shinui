@@ -1,0 +1,68 @@
+@layer components {
+  /**
+   * ShinUI HeatmapChart Styles
+   */
+
+  .shin-heatmap-chart-container {
+    position: relative;
+    display: inline-block;
+    user-select: none;
+  }
+
+  .shin-heatmap-chart-cell {
+    fill: currentColor;
+    /* Opacity is data-driven; hover must not overwrite the value encoding. */
+    transition:
+      filter var(--shin-duration-fast) var(--shin-ease-smooth),
+      fill var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-heatmap-chart-cell[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-heatmap-chart-cell[data-focused="true"] {
+    stroke: var(--shin-ring);
+    stroke-width: 1.5px;
+    filter: brightness(1.15);
+  }
+
+  .shin-heatmap-chart-cell:hover {
+    filter: brightness(1.15);
+  }
+
+  .shin-heatmap-chart-label {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-fg-muted);
+    user-select: none;
+  }
+
+  .shin-heatmap-chart-interactive {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .shin-heatmap-chart-legend {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+    margin-top: var(--shin-space-xs);
+    font-size: var(--shin-text-xs);
+    color: var(--shin-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shin-heatmap-chart-legend-bar {
+    width: 6rem;
+    height: 0.5rem;
+    border-radius: var(--shin-radius-full);
+    border: 1px solid var(--shin-border-subtle);
+    background-color: var(--shin-surface-secondary);
+  }
+
+  .shin-heatmap-chart-legend-label {
+    min-width: 1.5rem;
+    text-align: center;
+  }
+}

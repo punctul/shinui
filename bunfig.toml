@@ -1,0 +1,4 @@
+[test]
+preload = ["./test-setup.ts"]
+# Playwright e2e specs run via `bun run test:e2e`, not the unit test runner.
+pathIgnorePatterns = ["apps/docs/e2e/**"]

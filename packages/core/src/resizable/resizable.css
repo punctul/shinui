@@ -1,0 +1,213 @@
+@layer components {
+  /**
+   * ShinUI SplitPanes Stylesheet
+   * Two-pane resizable split with an accessible separator handle.
+   */
+
+  .shin-split-panes {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .shin-split-panes[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+
+  .shin-split-pane {
+    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .shin-split-panes[data-orientation="horizontal"] > .shin-split-pane[data-resized="true"] {
+    width: var(--shin-split-size);
+  }
+
+  .shin-split-panes[data-orientation="vertical"] > .shin-split-pane[data-resized="true"] {
+    height: var(--shin-split-size);
+  }
+
+  .shin-split-pane-fill {
+    flex: 1 1 0%;
+  }
+
+  .shin-split-handle {
+    position: relative;
+    flex-shrink: 0;
+    display: block;
+    background-color: var(--shin-border);
+    transition: background-color var(--shin-duration-fast) var(--shin-ease-smooth);
+    touch-action: none;
+  }
+
+  .shin-split-panes[data-orientation="horizontal"] > .shin-split-handle {
+    width: 1px;
+    cursor: col-resize;
+  }
+
+  .shin-split-panes[data-orientation="vertical"] > .shin-split-handle {
+    height: 1px;
+    cursor: row-resize;
+  }
+
+  /* Invisible grab buffer centered on the hairline bar: hitting the exact 1px
+     divider should not require pixel-perfect aiming (WCAG 2.5.8 target size).
+     The pseudo-element stays invisible and adds no visual change. */
+  .shin-split-panes[data-orientation="horizontal"] > .shin-split-handle::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -7px; /* optical: center the 16px grab buffer on the 1px hairline */
+    width: 16px;
+  }
+
+  .shin-split-panes[data-orientation="vertical"] > .shin-split-handle::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -7px; /* optical: center the 16px grab buffer on the 1px hairline */
+    height: 16px;
+  }
+
+  .shin-split-handle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-border-hover);
+    opacity: 0.65;
+    pointer-events: none;
+    transition:
+      background-color var(--shin-duration-fast) var(--shin-ease-smooth),
+      opacity var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-split-panes[data-orientation="horizontal"] > .shin-split-handle::after {
+    width: 4px;
+    height: 24px;
+  }
+
+  .shin-split-panes[data-orientation="vertical"] > .shin-split-handle::after {
+    width: 24px;
+    height: 4px;
+  }
+
+  /* While a drag is in flight the pointer travels over arbitrary panes; keep
+     the resize cursor and suppress accidental text selection across both panes. */
+  .shin-split-panes[data-dragging="true"] {
+    user-select: none;
+  }
+
+  .shin-split-panes[data-dragging="true"][data-orientation="horizontal"] {
+    cursor: col-resize;
+  }
+
+  .shin-split-panes[data-dragging="true"][data-orientation="vertical"] {
+    cursor: row-resize;
+  }
+
+  /* Boundary-only affordance: the bar lights up on hover over the grab buffer,
+     keyboard focus, or while a drag is in flight (hover alone is unreliable
+     under pointer capture once the pointer leaves the handle). */
+  .shin-split-handle:focus-visible,
+  .shin-split-panes[data-dragging="true"] > .shin-split-handle {
+    background-color: var(--shin-primary);
+  }
+
+  .shin-split-handle:focus-visible::after,
+  .shin-split-panes[data-dragging="true"] > .shin-split-handle::after {
+    background-color: var(--shin-primary);
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-split-handle:hover {
+      background-color: var(--shin-primary);
+    }
+
+    .shin-split-handle:hover::after {
+      background-color: var(--shin-primary);
+      opacity: 1;
+    }
+  }
+
+  .shin-split-handle:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 1px;
+  }
+
+  /* Touch: widen the invisible grab buffer to 44px, still centered on the hairline. */
+  @media (pointer: coarse) {
+    .shin-split-panes[data-orientation="horizontal"] > .shin-split-handle::before {
+      inset-inline-start: -1.375rem; /* optical: center the 44px buffer on the 1px bar */
+      width: var(--shin-touch-target);
+    }
+
+    .shin-split-panes[data-orientation="vertical"] > .shin-split-handle::before {
+      inset-block-start: -1.375rem; /* optical: center the 44px buffer on the 1px bar */
+      height: var(--shin-touch-target);
+    }
+  }
+
+  /* Pure-CSS responsive stacking below a named breakpoint (zero hydration remount). */
+  @media (max-width: 39.999rem) {
+    .shin-split-panes[data-stack-below="sm"] {
+      flex-direction: column;
+    }
+
+    .shin-split-panes[data-stack-below="sm"] > .shin-split-pane[data-resized="true"] {
+      width: 100%;
+      height: auto;
+    }
+
+    .shin-split-panes[data-stack-below="sm"] > .shin-split-pane-fill {
+      flex: 0 0 auto;
+    }
+
+    .shin-split-panes[data-stack-below="sm"] > .shin-split-handle {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.999rem) {
+    .shin-split-panes[data-stack-below="md"] {
+      flex-direction: column;
+    }
+
+    .shin-split-panes[data-stack-below="md"] > .shin-split-pane[data-resized="true"] {
+      width: 100%;
+      height: auto;
+    }
+
+    .shin-split-panes[data-stack-below="md"] > .shin-split-pane-fill {
+      flex: 0 0 auto;
+    }
+
+    .shin-split-panes[data-stack-below="md"] > .shin-split-handle {
+      display: none;
+    }
+  }
+
+  @media (max-width: 63.999rem) {
+    .shin-split-panes[data-stack-below="lg"] {
+      flex-direction: column;
+    }
+
+    .shin-split-panes[data-stack-below="lg"] > .shin-split-pane[data-resized="true"] {
+      width: 100%;
+      height: auto;
+    }
+
+    .shin-split-panes[data-stack-below="lg"] > .shin-split-pane-fill {
+      flex: 0 0 auto;
+    }
+
+    .shin-split-panes[data-stack-below="lg"] > .shin-split-handle {
+      display: none;
+    }
+  }
+}

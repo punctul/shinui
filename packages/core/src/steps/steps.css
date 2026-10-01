@@ -1,0 +1,216 @@
+@layer components {
+  /**
+   * ShinUI Steps Stylesheet
+   * Ordered walkthrough with CSS-counter markers and a connecting rail.
+   */
+
+  .shin-steps {
+    --shin-steps-marker-size: 2rem;
+
+    counter-reset: shin-step;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shin-step {
+    counter-increment: shin-step;
+    position: relative;
+    display: flex;
+    gap: var(--shin-space-lg);
+    padding-bottom: var(--shin-space-xl);
+  }
+
+  .shin-step:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Marker: numbered circle + rail to the next step. */
+  .shin-step-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--shin-steps-marker-size);
+    height: var(--shin-steps-marker-size);
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-surface-secondary);
+    border: 1px solid var(--shin-border-subtle);
+    color: var(--shin-fg);
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-semibold);
+    transition:
+      background-color var(--shin-transition-fast),
+      border-color var(--shin-transition-fast),
+      box-shadow var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  .shin-step-marker::before {
+    content: counter(shin-step);
+  }
+
+  .shin-step:is(
+      [data-state="loading"],
+      [data-state="complete"],
+      [data-state="success"],
+      [data-state="warning"],
+      [data-state="error"]
+    )
+    .shin-step-marker::before {
+    content: none;
+  }
+
+  .shin-step-icon,
+  .shin-step-check {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .shin-step-check polyline {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: shin-step-check-draw var(--shin-duration-normal) var(--shin-ease-spring);
+  }
+
+  .shin-step-spinner {
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--shin-radius-full);
+    border: 2px solid color-mix(in oklch, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    animation: shin-spin var(--shin-duration-spin) var(--shin-ease-linear) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .shin-step:not(:last-child) .shin-step-marker::after {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--shin-steps-marker-size);
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--shin-steps-marker-size) / 2 - 1px);
+    width: 2px;
+    background: linear-gradient(to bottom, var(--shin-border), transparent);
+    transform-origin: top center;
+  }
+
+  .shin-step-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+    min-width: 0;
+    /* optical */ padding-top: calc((var(--shin-steps-marker-size) - 1.4em) / 2);
+  }
+
+  .shin-step-title {
+    margin: 0;
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-fg);
+  }
+
+  .shin-step:is([data-state="current"], [data-state="loading"]) .shin-step-marker {
+    background-color: var(--shin-primary);
+    border-color: var(--shin-primary);
+    color: var(--shin-primary-fg);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--shin-primary) 18%, transparent);
+  }
+
+  .shin-step:is([data-state="complete"], [data-state="success"]) .shin-step-marker {
+    background-color: var(--shin-success);
+    border-color: var(--shin-success);
+    color: var(--shin-success-fg);
+  }
+
+  .shin-step:is([data-state="complete"], [data-state="success"]):not(:last-child)
+    .shin-step-marker::after {
+    background: linear-gradient(to bottom, var(--shin-success), var(--shin-border));
+    animation: shin-step-rail-fill var(--shin-duration-normal) var(--shin-ease-spring);
+  }
+
+  .shin-step[data-state="warning"] .shin-step-marker {
+    background-color: var(--shin-warning);
+    border-color: var(--shin-warning);
+    color: var(--shin-warning-fg);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--shin-warning) 20%, transparent);
+  }
+
+  .shin-step[data-state="warning"] .shin-step-title {
+    color: var(--shin-warning-text);
+  }
+
+  .shin-step[data-state="warning"]:not(:last-child) .shin-step-marker::after {
+    background: linear-gradient(to bottom, var(--shin-warning), var(--shin-border));
+    animation: shin-step-rail-fill var(--shin-duration-normal) var(--shin-ease-spring);
+  }
+
+  .shin-step[data-state="error"] .shin-step-marker {
+    background-color: var(--shin-danger);
+    border-color: var(--shin-danger);
+    color: var(--shin-danger-fg);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--shin-danger) 18%, transparent);
+  }
+
+  .shin-step[data-state="error"] .shin-step-title {
+    color: var(--shin-danger);
+  }
+
+  .shin-step[data-state="error"]:not(:last-child) .shin-step-marker::after {
+    background: linear-gradient(to bottom, var(--shin-danger), var(--shin-border));
+  }
+
+  @keyframes shin-step-check-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes shin-step-rail-fill {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-step-marker,
+    .shin-step-spinner,
+    .shin-step-check polyline,
+    .shin-step:is([data-state="complete"], [data-state="success"], [data-state="warning"]):not(
+        :last-child
+      )
+      .shin-step-marker::after {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  .shin-step[data-state="upcoming"] .shin-step-marker {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-step[data-state="upcoming"] .shin-step-title {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-step-description {
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-relaxed);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-step-content {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg);
+  }
+}

@@ -1,0 +1,162 @@
+@layer components {
+  /**
+   * ShinUI Textarea Stylesheet
+   */
+
+  .shin-textarea-container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+  }
+
+  .shin-textarea-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-2xs);
+    font-size: var(--shin-text-base);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+  }
+
+  .shin-textarea-required {
+    color: var(--shin-danger);
+  }
+
+  .shin-textarea-wrapper {
+    position: relative;
+    display: flex;
+    width: 100%;
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-surface);
+    border: 1px solid var(--shin-border);
+    transition:
+      border-color var(--shin-transition-fast),
+      box-shadow var(--shin-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-textarea-wrapper:hover:not(:focus-within):not([data-disabled="true"]):not(
+      :has(textarea:disabled)
+    ) {
+      border-color: var(--shin-border-hover);
+    }
+  }
+
+  .shin-textarea-wrapper[data-disabled="true"] {
+    opacity: 0.5;
+    background-color: var(--shin-surface-secondary);
+    cursor: not-allowed;
+  }
+
+  .shin-textarea-wrapper:has(textarea:read-only:not(:disabled)) {
+    background-color: var(--shin-surface-secondary);
+  }
+
+  /* Textarea Element */
+  .shin-textarea {
+    width: 100%;
+    min-height: 4.5rem;
+    padding: var(--shin-space-sm) var(--shin-control-padding-x);
+    border: none;
+    background: transparent;
+    color: var(--shin-fg);
+    font-family: inherit;
+    font-size: var(--shin-control-font-size);
+    line-height: var(--shin-leading-relaxed);
+    resize: vertical;
+  }
+
+  .shin-textarea:focus {
+    outline: none;
+  }
+
+  .shin-textarea::placeholder {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Zero-JS Auto-Resize via CSS Web Platform Standard */
+  @supports (field-sizing: content) {
+    .shin-textarea-autoresize {
+      field-sizing: content;
+      resize: none;
+    }
+  }
+
+  /* Variants */
+  .shin-textarea-wrapper[data-variant="filled"] {
+    background-color: var(--shin-surface-secondary);
+    border-color: transparent;
+  }
+
+  .shin-textarea-wrapper[data-variant="flush"] {
+    background-color: transparent;
+    border-radius: 0;
+    border-inline: none;
+    border-top: none;
+    border-bottom: 1px solid var(--shin-border);
+    padding-inline: 0;
+  }
+
+  /* Invalid state (placed after variants so filled/flush never suppress error borders) */
+  .shin-textarea-wrapper:is([data-invalid="true"], :has([aria-invalid="true"])) {
+    border-color: var(--shin-danger);
+  }
+  .shin-textarea-wrapper[data-variant="flush"]:is(
+    [data-invalid="true"],
+    :has([aria-invalid="true"])
+  ) {
+    border-bottom-color: var(--shin-danger);
+  }
+
+  .shin-textarea-wrapper:focus-within {
+    border-color: var(--shin-ring);
+    box-shadow: 0 0 0 2px var(--shin-ring);
+  }
+  .shin-textarea-wrapper[data-variant="filled"]:focus-within {
+    background-color: var(--shin-surface);
+    border-color: var(--shin-ring);
+  }
+  .shin-textarea-wrapper[data-variant="flush"]:focus-within {
+    border-bottom-color: var(--shin-ring);
+    box-shadow: 0 1px 0 0 var(--shin-ring);
+  }
+  .shin-textarea-wrapper:is([data-invalid="true"], :has([aria-invalid="true"])):focus-within {
+    border-color: var(--shin-danger);
+    box-shadow: 0 0 0 2px var(--shin-danger);
+  }
+  .shin-textarea-wrapper[data-variant="flush"]:is(
+    [data-invalid="true"],
+    :has([aria-invalid="true"])
+  ):focus-within {
+    border-bottom-color: var(--shin-danger);
+    box-shadow: 0 1px 0 0 var(--shin-danger);
+  }
+
+  /* Bottom Row (Helper / Error / Character count) */
+  .shin-textarea-bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--shin-space-sm);
+    font-size: var(--shin-text-sm);
+  }
+
+  .shin-textarea-error {
+    color: var(--shin-danger);
+  }
+
+  .shin-textarea-helper {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-textarea-count {
+    color: var(--shin-fg-subtle);
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+  }
+}

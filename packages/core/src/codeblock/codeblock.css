@@ -1,0 +1,285 @@
+@layer components {
+  /**
+   * ShinUI CodeBlock Stylesheet
+   * CSS Counters line numbering, OKLCH Syntax Tokens, macOS Terminal & Tab styling.
+   */
+
+  /* ==========================================================================
+   1. CONTAINER & VARIANTS
+   ========================================================================== */
+  .shin-codeblock {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--shin-radius-md);
+    border: 1px solid var(--shin-border);
+    background-color: var(--shin-surface);
+    overflow: hidden;
+    font-family: var(--shin-font-mono);
+  }
+
+  .shin-codeblock[data-variant="terminal"] {
+    background-color: var(--shin-surface-secondary);
+  }
+
+  .shin-codeblock[data-variant="minimal"] {
+    border: 1px solid var(--shin-border-subtle);
+  }
+
+  /* ==========================================================================
+   2. HEADER & TABS
+   ========================================================================== */
+  .shin-codeblock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--shin-space-sm) var(--shin-space-md);
+    background-color: color-mix(in oklch, var(--shin-surface) 60%, var(--shin-surface-secondary));
+    border-bottom: 1px solid var(--shin-border);
+    font-size: var(--shin-text-base);
+  }
+
+  .shin-codeblock-terminal-left {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+  }
+
+  .shin-terminal-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: var(--shin-radius-full);
+    display: inline-block;
+  }
+
+  .shin-terminal-dot[data-color="red"] {
+    background-color: var(--shin-danger);
+  }
+  .shin-terminal-dot[data-color="yellow"] {
+    background-color: var(--shin-warning);
+  }
+  .shin-terminal-dot[data-color="green"] {
+    background-color: var(--shin-success);
+  }
+
+  .shin-codeblock-title {
+    margin-inline-start: var(--shin-space-sm);
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-codeblock-tab {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .shin-codeblock-filename {
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg-muted);
+    letter-spacing: var(--shin-tracking-wide);
+  }
+
+  /* ==========================================================================
+   3. COPY BUTTON
+   Skin comes from <Button variant="outline" density="ultra">; only the icon
+   swap and status animation live here.
+   ========================================================================== */
+
+  .shin-copy-icon-slot {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .shin-copy-icon {
+    position: absolute;
+    inset: 0;
+    flex-shrink: 0;
+    transition:
+      opacity var(--shin-transition-fast),
+      transform var(--shin-duration-fast) var(--shin-ease-spring);
+  }
+
+  .shin-copy-icon-idle {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .shin-copy-icon-check,
+  .shin-copy-icon-error {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  .shin-copy-icon-slot[data-state="copied"] .shin-copy-icon-idle,
+  .shin-copy-icon-slot[data-state="error"] .shin-copy-icon-idle {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  .shin-copy-icon-slot[data-state="copied"] .shin-copy-icon-check,
+  .shin-copy-icon-slot[data-state="error"] .shin-copy-icon-error {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Copied feedback: check stroke draws in (pathLength=1) and the label fades */
+  .shin-copy-icon-slot[data-state="copied"] .shin-copy-icon-check polyline {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: shin-chart-draw var(--shin-duration-fast) var(--shin-ease-spring-bounce) forwards;
+  }
+
+  .shin-copy-text {
+    animation: shin-fade-in var(--shin-duration-instant) var(--shin-ease-smooth);
+  }
+
+  .shin-codeblock-minimal-copy {
+    position: absolute;
+    top: 0.5rem;
+    inset-inline-end: var(--shin-space-sm);
+    z-index: var(--shin-z-sticky);
+  }
+
+  /* Phrasing-content wrapper (valid inside <code>), kept block-level. */
+  .shin-codeblock-raw-html {
+    display: block;
+  }
+
+  /* ==========================================================================
+   4. CODE PRE & LINES
+   ========================================================================== */
+  .shin-codeblock {
+    --shin-codeblock-px: var(--shin-space-lg);
+    --shin-codeblock-bg: var(--shin-surface);
+  }
+
+  .shin-codeblock[data-variant="terminal"] {
+    --shin-codeblock-bg: var(--shin-surface-secondary);
+  }
+
+  .shin-codeblock[data-density="compact"] {
+    --shin-codeblock-px: var(--shin-space-md);
+  }
+
+  .shin-codeblock[data-density="ultra"] {
+    --shin-codeblock-px: var(--shin-space-sm);
+  }
+
+  .shin-codeblock-pre {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: var(--shin-space-md) var(--shin-codeblock-px);
+    overflow-x: auto;
+    font-size: var(--shin-text-base);
+    line-height: var(--shin-leading-loose);
+    tab-size: 2;
+    /* Horizontal scroll edge fade cues without JS */
+    background-image:
+      linear-gradient(to right, var(--shin-codeblock-bg), var(--shin-codeblock-bg)),
+      linear-gradient(to right, var(--shin-codeblock-bg), var(--shin-codeblock-bg)),
+      linear-gradient(to right, color-mix(in oklch, var(--shin-fg) 12%, transparent), transparent),
+      linear-gradient(to left, color-mix(in oklch, var(--shin-fg) 12%, transparent), transparent);
+    background-position:
+      left center,
+      right center,
+      left center,
+      right center;
+    background-repeat: no-repeat;
+    background-size:
+      16px 100%,
+      16px 100%,
+      12px 100%,
+      12px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .shin-codeblock[data-variant="minimal"] .shin-codeblock-pre:has(.shin-codeblock-minimal-copy) {
+    padding-inline-end: calc(var(--shin-space-2xl) + var(--shin-space-2xl));
+  }
+
+  .shin-codeblock-pre > code {
+    display: block;
+    min-width: max-content;
+  }
+
+  .shin-codeblock-pre:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: -2px;
+    border-radius: var(--shin-radius-sm);
+  }
+
+  .shin-codeblock[data-density="compact"] .shin-codeblock-pre {
+    padding-block: var(--shin-space-sm);
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-relaxed);
+  }
+
+  .shin-codeblock[data-density="ultra"] .shin-codeblock-pre {
+    /* Ultra is the densest scale, not the roomiest. */
+    padding-block: var(--shin-space-2xs);
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-snug);
+  }
+
+  .shin-codeblock-line {
+    display: block;
+  }
+
+  /* Line Numbers via CSS Counters */
+  .shin-codeblock-pre[data-line-numbers="true"] {
+    counter-reset: shin-code-line;
+  }
+
+  .shin-codeblock-pre[data-line-numbers="true"] .shin-codeblock-line::before {
+    counter-increment: shin-code-line;
+    content: counter(shin-code-line);
+    display: inline-block;
+    width: 2.25rem;
+    padding-inline-end: var(--shin-space-md);
+    margin-inline-end: var(--shin-space-md);
+    text-align: end;
+    color: var(--shin-fg-subtle);
+    border-inline-end: 1px solid var(--shin-border-subtle);
+    user-select: none;
+  }
+
+  /* Line Highlighting */
+  .shin-codeblock-line[data-highlighted="true"] {
+    background-color: color-mix(in oklch, var(--shin-primary) 10%, transparent);
+    margin-inline: calc(-1 * var(--shin-codeblock-px));
+    padding-inline: var(--shin-codeblock-px);
+    border-inline-start: 3px solid var(--shin-primary);
+  }
+
+  /* ==========================================================================
+   5. SYNTAX TOKEN CLASSES
+   ========================================================================== */
+  .shin-token-keyword {
+    color: var(--shin-syntax-keyword);
+    font-weight: var(--shin-weight-semibold);
+  }
+  .shin-token-string {
+    color: var(--shin-syntax-string);
+  }
+  .shin-token-comment {
+    color: var(--shin-syntax-comment);
+    font-style: italic;
+  }
+  .shin-token-fn {
+    color: var(--shin-syntax-fn);
+  }
+  .shin-token-number {
+    color: var(--shin-syntax-number);
+  }
+  .shin-token-literal {
+    color: var(--shin-syntax-literal);
+    font-weight: var(--shin-weight-semibold);
+  }
+}

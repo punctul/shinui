@@ -1,0 +1,90 @@
+@layer components {
+  /**
+   * ShinUI ScrollArea Stylesheet
+   * Token-themed native scrollbars with a stable gutter.
+   */
+
+  .shin-scroll-area {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--shin-border) transparent;
+    scrollbar-gutter: stable;
+    /* Subtle top & bottom scroll-edge shadows via CSS local/scroll attachment */
+    background-image:
+      linear-gradient(var(--shin-surface) 30%, transparent),
+      linear-gradient(transparent, var(--shin-surface) 70%),
+      radial-gradient(
+        farthest-side at 50% 0,
+        color-mix(in oklch, var(--shin-fg) 10%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        farthest-side at 50% 100%,
+        color-mix(in oklch, var(--shin-fg) 10%, transparent),
+        transparent
+      );
+    background-position:
+      top center,
+      bottom center,
+      top center,
+      bottom center;
+    background-repeat: no-repeat;
+    background-size:
+      100% 32px,
+      100% 32px,
+      100% 10px,
+      100% 10px;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-scroll-area {
+      scrollbar-color: transparent transparent;
+    }
+
+    .shin-scroll-area:hover,
+    .shin-scroll-area:focus-visible,
+    .shin-scroll-area:focus-within {
+      scrollbar-color: var(--shin-border) transparent;
+    }
+  }
+
+  .shin-scroll-area[data-orientation="vertical"] {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .shin-scroll-area[data-orientation="horizontal"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .shin-scroll-area:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: -2px;
+  }
+
+  /* WebKit fallback for themed scrollbars */
+  .shin-scroll-area::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .shin-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .shin-scroll-area::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-border);
+    background-clip: content-box;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-scroll-area::-webkit-scrollbar-thumb:hover {
+      background-color: var(--shin-fg-muted);
+    }
+  }
+}

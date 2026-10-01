@@ -1,0 +1,208 @@
+"use client";
+
+import type { VirtualElement } from "@floating-ui/dom";
+import { useFloatingOverlay } from "@punctul/primitives/overlay";
+import { useMergedRefs } from "@punctul/primitives/performance";
+import { useControllableState } from "@punctul/primitives/state";
+import { KEYS } from "@punctul/shared/constants";
+import { cn } from "@punctul/shared/style";
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  MenuCoreProvider,
+  MenuItemBase,
+  MenuLabelBase,
+  MenuSeparatorBase,
+  useMenuRoving,
+} from "../utils/menu-core";
+import { Portal } from "../utils/Portal";
+import { renderTrigger } from "../utils/renderTrigger";
+import { ContextMenuContext, useContextMenuContext } from "./ContextMenuContext";
+import type {
+  ContextMenuContentProps,
+  ContextMenuProps,
+  ContextMenuTriggerProps,
+  ContextMenuTriggerRenderProps,
+} from "./types";
+
+function createPointerReference(x: number, y: number): VirtualElement {
+  return {
+    getBoundingClientRect: () => new DOMRect(x, y, 0, 0),
+  };
+}
+
+/**
+ * ShinUI ContextMenu.
+ * Right-click / context-menu-key menu anchored to the pointer position via a
+ * floating-ui virtual element. Shares roving focus and item behaviour with
+ * DropdownMenu and Menubar through the internal menu core.
+ */
+export function ContextMenu({
+  open: controlledOpen,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: ContextMenuProps) {
+  const [open, setOpen] = useControllableState({
+    value: controlledOpen,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  });
+
+  const referenceRef = useRef<VirtualElement | Element | null>(null);
+  const contentRef = useRef<HTMLElement | null>(null);
+  const invokerRef = useRef<HTMLElement | null>(null);
+  const roving = useMenuRoving(!!open);
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    invokerRef.current?.focus();
+  }, [setOpen]);
+
+  // Bumped whenever the menu is re-invoked so an already-open menu re-anchors
+  // to the new pointer position (setOpen(true) alone is a no-op).
+  const [positionKey, setPositionKey] = useState(0);
+  const bumpPosition = useCallback(() => setPositionKey((key) => key + 1), []);
+
+  const contextValue = useMemo(
+    () => ({
+      open: !!open,
+      setOpen,
+      referenceRef,
+      contentRef,
+      invokerRef,
+      positionKey,
+      bumpPosition,
+    }),
+    [open, setOpen, positionKey, bumpPosition],
+  );
+
+  return (
+    <ContextMenuContext value={contextValue}>
+      <MenuCoreProvider closeMenu={closeMenu} roving={roving}>
+        {children}
+      </MenuCoreProvider>
+    </ContextMenuContext>
+  );
+}
+
+export function ContextMenuTrigger({
+  render,
+  className,
+  onContextMenu,
+  onKeyDown,
+  children,
+  ...props
+}: ContextMenuTriggerProps) {
+  const { open, setOpen, referenceRef, invokerRef, bumpPosition } = useContextMenuContext();
+
+  // Keyboard activation anchors the menu to the trigger itself;
+  // pointer right-click keeps anchoring to the pointer position.
+  const openAtElement = (element: HTMLElement) => {
+    invokerRef.current = element;
+    referenceRef.current = element;
+    bumpPosition();
+    setOpen(true);
+  };
+
+  const triggerProps: ContextMenuTriggerRenderProps = {
+    ...props,
+    // A bare <div> cannot receive keyboard focus, so the ContextMenu key /
+    // Shift+F10 handler would never fire without an explicit tab stop.
+    tabIndex: props.tabIndex ?? 0,
+    "data-state": open ? "open" : "closed",
+    onContextMenu: (event: MouseEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      invokerRef.current = event.currentTarget;
+      referenceRef.current = createPointerReference(event.clientX, event.clientY);
+      bumpPosition();
+      setOpen(true);
+      onContextMenu?.(event);
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented) return;
+      if (event.key === KEYS.ContextMenu || (event.shiftKey && event.key === KEYS.F10)) {
+        event.preventDefault();
+        openAtElement(event.currentTarget);
+      }
+    },
+    className,
+    children,
+  };
+
+  return renderTrigger(render, triggerProps, children, "div", {
+    className: cn("shin-context-menu-trigger", className),
+  });
+}
+
+export function ContextMenuContent({
+  className,
+  style,
+  ref: forwardedRef,
+  children,
+  ...props
+}: ContextMenuContentProps) {
+  const { open, setOpen, referenceRef, contentRef, invokerRef, positionKey } =
+    useContextMenuContext();
+
+  const { present, surfaceRef, state } = useFloatingOverlay({
+    open,
+    onOpenChange: setOpen,
+    referenceRef,
+    contentRef,
+    // Escape returns focus to the invoking element; pointer dismissal does not steal focus.
+    restoreFocusOnEscape: invokerRef,
+    focusOut: true,
+    placement: "bottom-start",
+    strategy: "fixed",
+    offset: 2,
+    padding: 8,
+    updateKey: positionKey,
+  });
+  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
+
+  // A fixed-position pointer menu detaches from its click point when the page
+  // scrolls. Close only on document-level scrolling (inner list scrolls and
+  // item focus must not dismiss the menu).
+  useEffect(() => {
+    if (!open) return;
+    const handleScroll = (event: Event) => {
+      const target = event.target as Node | null;
+      if (target !== document && target !== document.documentElement && target !== document.body) {
+        return;
+      }
+      setOpen(false);
+    };
+    document.addEventListener("scroll", handleScroll, true);
+    return () => document.removeEventListener("scroll", handleScroll, true);
+  }, [open, setOpen]);
+
+  if (!present) return null;
+
+  return (
+    <Portal>
+      <div
+        ref={mergedSurfaceRef}
+        {...props}
+        role="menu"
+        data-state={state}
+        inert={!open || undefined}
+        className={cn("shin-context-menu", "shin-floating-surface", className)}
+        style={{ position: "fixed", ...style }}
+      >
+        {children}
+      </div>
+    </Portal>
+  );
+}
+
+export const ContextMenuItem = MenuItemBase;
+export const ContextMenuSeparator = MenuSeparatorBase;
+export const ContextMenuLabel = MenuLabelBase;

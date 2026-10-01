@@ -1,0 +1,61 @@
+@layer components {
+  /**
+   * ShinUI IconTile Stylesheet
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-icon-tile {
+    --shin-icon-tile-size: var(--shin-space-2xl);
+    --shin-icon-tile-glyph: var(--shin-text-xl);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: var(--shin-icon-tile-size);
+    height: var(--shin-icon-tile-size);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-c, currentColor);
+    font-size: var(--shin-icon-tile-glyph);
+    line-height: var(--shin-leading-none);
+    vertical-align: middle;
+  }
+
+  /* Intent Channel color bridge via data-color */
+  .shin-icon-tile[data-color] {
+    color: var(--shin-c);
+  }
+
+  /* Sizes */
+  .shin-icon-tile[data-size="sm"] {
+    --shin-icon-tile-size: var(--shin-space-xl);
+    --shin-icon-tile-glyph: var(--shin-text-md);
+  }
+
+  .shin-icon-tile[data-size="lg"] {
+    --shin-icon-tile-size: calc(var(--shin-space-2xl) + var(--shin-space-sm));
+    --shin-icon-tile-glyph: var(--shin-text-2xl);
+  }
+
+  .shin-icon-tile[data-size="xl"] {
+    --shin-icon-tile-size: var(--shin-space-3xl);
+    --shin-icon-tile-glyph: var(--shin-text-3xl);
+  }
+
+  /* Variants via data-variant */
+  .shin-icon-tile[data-variant="soft"] {
+    background-color: var(--shin-c-soft);
+  }
+
+  .shin-icon-tile[data-variant="solid"] {
+    background-color: var(--shin-c);
+    color: var(--shin-c-fg);
+  }
+
+  .shin-icon-tile[data-variant="outline"] {
+    background-color: transparent;
+    border: 1px solid var(--shin-c-outline);
+  }
+}

@@ -1,0 +1,204 @@
+@layer components {
+  /* ShinUI Command & CommandDialog Styles */
+
+  .shin-command {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 640px;
+    background-color: var(--shin-surface);
+    color: var(--shin-fg);
+    border-radius: var(--shin-radius-lg, 0.75rem);
+    overflow: hidden;
+    box-shadow: var(--shin-shadow-xl);
+    border: 1px solid var(--shin-border);
+    font-family: inherit;
+  }
+
+  /* Command palette on the shared Modal surface: keep the Command card as the
+     visible surface instead of stacking a second modal body border/padding. */
+  .shin-modal[data-variant="dialog"].shin-command-modal,
+  .shin-modal[data-variant="dialog"][data-size="lg"].shin-command-modal {
+    max-width: min(92vw, 40rem);
+    overflow: visible;
+    background: transparent;
+  }
+
+  .shin-modal[data-variant="dialog"].shin-command-modal .shin-modal-body {
+    padding: 0;
+    border: 0;
+    border-radius: var(--shin-radius-lg, 0.75rem);
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    max-height: none;
+  }
+
+  .shin-modal[data-variant="dialog"].shin-command-modal .shin-command {
+    margin-inline: auto;
+  }
+
+  /* Input Area */
+  .shin-command-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-md);
+    padding: var(--shin-space-md) var(--shin-space-lg);
+    border-bottom: 1px solid var(--shin-border);
+    background-color: transparent;
+  }
+
+  .shin-command-search-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--shin-muted-fg);
+    flex-shrink: 0;
+  }
+
+  .shin-command-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: var(--shin-text-lg);
+    color: var(--shin-fg);
+  }
+
+  .shin-command-input::placeholder {
+    color: var(--shin-muted-fg);
+  }
+
+  .shin-command-clear-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: none;
+    background: var(--shin-muted);
+    color: var(--shin-muted-fg);
+    border-radius: var(--shin-radius-full, 9999px);
+    font-size: var(--shin-text-2xs);
+    cursor: pointer;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-command-clear-button:hover {
+      background: var(--shin-border);
+      color: var(--shin-fg);
+    }
+  }
+
+  /* List Area */
+  .shin-command-list {
+    max-height: 360px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: var(--shin-space-sm);
+    scrollbar-width: thin;
+    scrollbar-color: var(--shin-border) transparent;
+  }
+
+  .shin-command-empty {
+    padding: var(--shin-space-2xl) var(--shin-space-lg);
+    text-align: center;
+    font-size: var(--shin-text-md);
+    color: var(--shin-muted-fg);
+  }
+
+  /* Group */
+  .shin-command-group {
+    margin-bottom: var(--shin-space-sm);
+  }
+
+  .shin-command-group:not(:has(.shin-command-item)) {
+    display: none;
+  }
+
+  .shin-command-group-heading {
+    padding: var(--shin-space-xs) var(--shin-space-sm);
+    font-size: var(--shin-text-xs);
+    font-weight: var(--shin-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: var(--shin-tracking-wider);
+    color: var(--shin-muted-fg);
+  }
+
+  .shin-command-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-3xs);
+  }
+
+  /* Item */
+  .shin-command-item {
+    justify-content: space-between;
+    padding: var(--shin-space-sm) var(--shin-space-md);
+    font-size: var(--shin-text-md);
+    transition:
+      background-color var(--shin-duration-instant) var(--shin-ease-smooth),
+      color var(--shin-duration-instant) var(--shin-ease-smooth);
+  }
+
+  .shin-command-item[data-active="true"],
+  .shin-command-item[data-active="true"]:active:not([data-disabled="true"]) {
+    background-color: var(--shin-primary);
+    color: var(--shin-primary-fg);
+  }
+
+  .shin-command-item:active:not([data-disabled="true"]):not([data-active="true"]) {
+    background-color: var(--shin-border);
+  }
+
+  /* Shortcut badge */
+  .shin-command-shortcut {
+    margin-left: auto;
+    font-size: var(--shin-text-xs);
+    font-family: inherit;
+    padding: var(--shin-space-3xs) var(--shin-space-xs);
+    border-radius: var(--shin-radius-sm, 0.25rem);
+    background-color: var(--shin-muted);
+    color: var(--shin-muted-fg);
+    border: 1px solid var(--shin-border);
+    letter-spacing: var(--shin-tracking-wider);
+  }
+
+  .shin-command-item[data-active="true"] .shin-command-shortcut {
+    background-color: color-mix(in oklch, var(--shin-primary-fg) 20%, transparent);
+    color: inherit;
+    border-color: transparent;
+  }
+
+  /* Densities */
+  .shin-command[data-density="compact"] .shin-command-item {
+    padding: var(--shin-space-xs) var(--shin-space-sm);
+    font-size: var(--shin-text-base);
+  }
+
+  .shin-command[data-density="ultra"] .shin-command-item {
+    padding: var(--shin-space-2xs) var(--shin-space-sm);
+    font-size: var(--shin-text-sm);
+  }
+
+  /* Touch: invisible 44px target on the clear button (row height comes from .shin-option-item). */
+  @media (pointer: coarse) {
+    .shin-command-clear-button {
+      position: relative;
+    }
+
+    .shin-command-clear-button::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

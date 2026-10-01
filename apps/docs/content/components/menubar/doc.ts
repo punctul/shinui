@@ -1,0 +1,52 @@
+import type { DocItem } from "../../types";
+
+export const doc = {
+  slug: "menubar",
+  title: "Menubar",
+  description:
+    'Horizontal role="menubar" with roving focus between triggers, ArrowDown to open, and ArrowLeft/Right to switch between open menus — WAI-ARIA APG menubar behavior.',
+  rsc: false,
+  npmImport:
+    'import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from "@punctul/core/menubar";',
+  props: [
+    {
+      component: "MenubarMenu",
+      name: "placement",
+      type: "Placement",
+      defaultValue: '"bottom-start"',
+      description: "Preferred placement for the anchored menu",
+    },
+    {
+      component: "MenubarMenu",
+      name: "open / defaultOpen / onOpenChange",
+      type: "boolean / boolean / (open: boolean) => void",
+      description: "Controlled and uncontrolled menu state per item",
+    },
+    {
+      component: "MenubarTrigger",
+      name: "render",
+      type: "ReactElement | (props) => ReactElement",
+      description:
+        'Replaces the default <Button variant="ghost"> trigger; custom elements own their styling',
+    },
+    {
+      component: "MenubarItem",
+      name: "onSelect / disabled / leftSlot / rightSlot",
+      type: "() => void / boolean / ReactNode / ReactNode",
+      description: "Menu entry with slot layout and close-on-select",
+    },
+    {
+      component: "MenubarItem",
+      name: "closeOnSelect",
+      type: "boolean",
+      defaultValue: "true",
+      description: "Close the menu after selection (set false to keep it open)",
+    },
+    {
+      component: "MenubarLabel",
+      name: "children",
+      type: "ReactNode",
+      description: "Non-interactive menu label for grouping items",
+    },
+  ],
+} satisfies DocItem;

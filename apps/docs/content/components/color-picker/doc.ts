@@ -1,0 +1,82 @@
+import type { DocItem } from "../../types";
+
+export const doc = {
+  slug: "color-picker",
+  title: "ColorPicker",
+  description:
+    "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values.",
+  rsc: false,
+  npmImport: 'import { ColorPicker } from "@punctul/core/color-picker";',
+  props: [
+    {
+      component: "ColorPicker",
+      name: "label",
+      type: "ReactNode",
+      description: "Fieldset legend labelling the swatch group",
+    },
+    {
+      component: "ColorPicker",
+      name: "value",
+      type: "string",
+      description: "Controlled CSS color value (#rrggbb or rgb())",
+    },
+    {
+      component: "ColorPicker",
+      name: "defaultValue",
+      type: "string",
+      description: "Initial color when uncontrolled",
+    },
+    {
+      component: "ColorPicker",
+      name: "onValueChange",
+      type: "(value: string) => void",
+      description: "Fires with the next color when a preset or the custom well changes",
+    },
+    {
+      component: "ColorPicker",
+      name: "swatches",
+      type: "readonly ColorSwatch[]",
+      description: "Preset options rendered as native radios: { value, label }",
+    },
+    {
+      component: "ColorPicker",
+      name: "allowCustom",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Adds a native color input for custom colors",
+    },
+    {
+      component: "ColorPicker",
+      name: "customLabel",
+      type: "string",
+      defaultValue: "'Custom color'",
+      description: "Accessible label and tooltip for the custom color input",
+    },
+    {
+      component: "ColorPicker",
+      name: "disabled",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Disables the swatches and custom input",
+    },
+    {
+      component: "ColorPicker",
+      name: "name",
+      type: "string",
+      description: "Form field name for the submitted color (hidden input)",
+    },
+    {
+      component: "ColorPicker",
+      name: "density",
+      type: "'compact' | 'default' | 'ultra'",
+      defaultValue: "'default'",
+      description: "Swatch size scale",
+    },
+    {
+      component: "ColorPicker",
+      name: "color",
+      type: "ShinColorProp",
+      description: "Intent color for the selected ring",
+    },
+  ],
+} satisfies DocItem;

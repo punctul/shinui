@@ -1,0 +1,533 @@
+@layer components {
+  /**
+   * ShinUI Data Table Styles
+   * Semantic HTML First, Pure CSS Sticky Positioning & Resizing
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-table-container {
+    position: relative;
+    width: 100%;
+    overflow: auto;
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-surface);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .shin-table {
+    width: 100%;
+    caption-side: bottom;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--shin-text-md);
+    color: var(--shin-fg);
+    text-align: left;
+  }
+
+  .shin-table[data-fixed="true"] {
+    table-layout: fixed;
+  }
+
+  .shin-table-caption {
+    padding-top: var(--shin-space-md);
+    color: var(--shin-fg-muted);
+    font-size: var(--shin-text-base);
+    text-align: left;
+  }
+
+  /* Virtual scrolling container (containment + stable scrollbar) */
+  .shin-table-virtual-container {
+    contain: layout paint;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scroll-padding-top: var(--shin-control-height);
+  }
+
+  .shin-table-header {
+    background-color: var(--shin-surface);
+    border-bottom: 1px solid var(--shin-border);
+  }
+
+  .shin-table-head {
+    position: relative;
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg-muted);
+    user-select: none;
+    border-bottom: 1px solid var(--shin-border);
+    white-space: nowrap;
+  }
+
+  .shin-table-container[data-sticky-header="true"] {
+    scroll-padding-top: var(--shin-control-height);
+  }
+
+  .shin-table-container[data-sticky-header="true"] .shin-table-head {
+    position: sticky;
+    top: 0;
+    z-index: var(--shin-z-sticky);
+    background-color: var(--shin-surface);
+    box-shadow: 0 1px 0 0 var(--shin-border);
+  }
+
+  .shin-table-body {
+    border-bottom: 1px solid var(--shin-border);
+  }
+
+  .shin-table-row {
+    /* Single source of truth so sticky cells keep the hover/selected tint. */
+    --shin-table-row-bg: var(--shin-surface);
+    background-color: var(--shin-table-row-bg);
+    transition: background-color var(--shin-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-table-row:hover {
+      --shin-table-row-bg: color-mix(in oklch, var(--shin-primary) 4%, var(--shin-surface));
+    }
+  }
+
+  .shin-table-row[data-selected="true"] {
+    --shin-table-row-bg: color-mix(in oklch, var(--shin-primary) 10%, var(--shin-surface));
+  }
+
+  .shin-table-cell {
+    vertical-align: middle;
+    border-bottom: 1px solid var(--shin-border);
+  }
+
+  .shin-table-cell[data-tone="muted"] {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-table-cell[data-tone="subtle"] {
+    color: var(--shin-fg-subtle);
+  }
+
+  .shin-table-skeleton-cell {
+    padding-block: var(--shin-space-sm);
+  }
+
+  /* Table Density Scales */
+  .shin-table[data-density="compact"] .shin-table-head,
+  .shin-table[data-density="compact"] .shin-table-cell,
+  .shin-table-container[data-density="compact"] .shin-table-head,
+  .shin-table-container[data-density="compact"] .shin-table-cell {
+    padding: var(--shin-table-cell-padding-y) var(--shin-space-sm);
+    height: var(--shin-table-cell-height);
+  }
+
+  .shin-table[data-density="default"] .shin-table-head,
+  .shin-table[data-density="default"] .shin-table-cell,
+  .shin-table-container[data-density="default"] .shin-table-head,
+  .shin-table-container[data-density="default"] .shin-table-cell {
+    padding: var(--shin-table-cell-padding-y) var(--shin-space-md);
+    height: var(--shin-table-cell-height);
+  }
+
+  .shin-table[data-density="ultra"] .shin-table-head,
+  .shin-table[data-density="ultra"] .shin-table-cell,
+  .shin-table-container[data-density="ultra"] .shin-table-head,
+  .shin-table-container[data-density="ultra"] .shin-table-cell {
+    padding: var(--shin-table-cell-padding-y) var(--shin-space-xs);
+    height: var(--shin-table-cell-height);
+    font-size: var(--shin-text-sm);
+  }
+
+  /* Sticky Columns with subtle horizontal separation & elevation shadow */
+  .shin-table-head[data-sticky="start"],
+  .shin-table-cell[data-sticky="start"] {
+    position: sticky;
+    inset-inline-start: 0;
+    background-color: var(--shin-table-row-bg, var(--shin-surface));
+    box-shadow:
+      1px 0 0 0 var(--shin-border),
+      6px 0 8px -4px color-mix(in oklch, var(--shin-fg) 8%, transparent);
+  }
+
+  .shin-table-cell[data-sticky="start"] {
+    z-index: var(--shin-z-cell);
+  }
+
+  /* A pinned header cell is both a sticky header (10) and a sticky column (5).
+     It must win over the rest of the header row while scrolling horizontally. */
+  .shin-table-head[data-sticky="start"] {
+    z-index: var(--shin-z-sticky-corner);
+  }
+
+  .shin-table-head[data-sticky="end"],
+  .shin-table-cell[data-sticky="end"] {
+    position: sticky;
+    inset-inline-end: 0;
+    background-color: var(--shin-table-row-bg, var(--shin-surface));
+    box-shadow:
+      -1px 0 0 0 var(--shin-border),
+      -6px 0 8px -4px color-mix(in oklch, var(--shin-fg) 8%, transparent);
+  }
+
+  .shin-table-cell[data-sticky="end"] {
+    z-index: var(--shin-z-cell);
+  }
+
+  .shin-table-head[data-sticky="end"] {
+    z-index: var(--shin-z-sticky-corner);
+  }
+
+  [dir="rtl"] .shin-table-head[data-sticky="start"],
+  [dir="rtl"] .shin-table-cell[data-sticky="start"] {
+    box-shadow:
+      -1px 0 0 0 var(--shin-border),
+      -6px 0 8px -4px color-mix(in oklch, var(--shin-fg) 8%, transparent);
+  }
+
+  [dir="rtl"] .shin-table-head[data-sticky="end"],
+  [dir="rtl"] .shin-table-cell[data-sticky="end"] {
+    box-shadow:
+      1px 0 0 0 var(--shin-border),
+      6px 0 8px -4px color-mix(in oklch, var(--shin-fg) 8%, transparent);
+  }
+
+  /* Header Sort Button */
+  .shin-table-sort-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+    background: transparent;
+    border: none;
+    font: inherit;
+    color: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+  }
+
+  .shin-table-sort-trigger:focus-visible {
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
+    border-radius: var(--shin-radius-sm);
+  }
+
+  .shin-table-sort-icon {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.45;
+    transition:
+      opacity var(--shin-transition-fast),
+      transform var(--shin-duration-fast) var(--shin-ease-spring),
+      color var(--shin-transition-fast);
+  }
+
+  .shin-table-sort-icon[data-direction="desc"] {
+    transform: rotate(180deg);
+  }
+
+  .shin-table-sort-priority {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1rem;
+    height: 1rem;
+    padding-inline: var(--shin-space-3xs);
+    border-radius: var(--shin-radius-full);
+    background-color: color-mix(in oklch, var(--shin-primary) 14%, transparent);
+    color: var(--shin-primary);
+    font-size: var(--shin-text-2xs);
+    font-weight: var(--shin-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--shin-leading-none);
+  }
+
+  .shin-table-sort-trigger[data-active="true"] .shin-table-sort-icon {
+    opacity: 1;
+    color: var(--shin-primary);
+  }
+
+  /* Column Resizer Handle */
+  .shin-table-resizer {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 0;
+    bottom: 0;
+    z-index: var(--shin-z-raised);
+    width: 2px;
+    cursor: col-resize;
+    user-select: none;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity var(--shin-transition-fast);
+  }
+
+  /* Invisible grab zone centered on the 2px visual bar: hitting the exact
+     2px border should not require pixel-perfect aiming (WCAG 2.5.8 target
+     size). The pseudo-element stays invisible and adds no visual change. */
+  .shin-table-resizer::before {
+    content: "";
+    position: absolute;
+    /* optical */ inset-inline-start: -7px;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+  }
+
+  /* While a drag is in flight the pointer travels over arbitrary cells; keep
+     the cursor and suppress accidental text selection across the table. */
+  .shin-data-table-wrapper[data-resizing="true"] {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  /* Boundary-only affordance: the bar lights up when the pointer enters the
+     16px grab zone (or during a drag / keyboard focus) — not while hovering
+     anywhere else on the header cell. */
+  .shin-table-resizer:active,
+  .shin-table-resizer[data-active="true"] {
+    opacity: 1;
+    background-color: var(--shin-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-table-resizer:hover {
+      opacity: 1;
+      background-color: var(--shin-primary);
+    }
+  }
+
+  .shin-table-resizer:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--shin-ring);
+    outline-offset: -2px;
+  }
+
+  /* Toolbar & Pagination */
+  .shin-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--shin-space-md) var(--shin-space-lg);
+    padding: var(--shin-space-md) var(--shin-space-lg);
+    border-bottom: 1px solid var(--shin-border);
+    background-color: var(--shin-surface);
+  }
+
+  .shin-table-toolbar-filter {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+
+  .shin-table-search-input {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .shin-table-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--shin-space-sm);
+    margin-inline-start: auto;
+  }
+
+  .shin-table-toolbar-count {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .shin-table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--shin-space-lg);
+    padding: var(--shin-space-md) var(--shin-space-lg);
+    border-top: 1px solid var(--shin-border);
+    font-size: var(--shin-text-md);
+    font-variant-numeric: tabular-nums;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-table-pagination-nav {
+    width: auto;
+  }
+
+  /* Row expansion */
+  .shin-table-expand-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: none;
+    border-radius: var(--shin-radius-sm, 0.25rem);
+    background: transparent;
+    color: var(--shin-fg-muted);
+    cursor: pointer;
+    transition: background-color var(--shin-transition-fast);
+  }
+
+  .shin-table-expand-trigger:focus-visible {
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-table-expand-trigger:hover {
+      background-color: var(--shin-surface-secondary);
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-table-expand-icon {
+    display: inline-block;
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-none);
+    transition: transform var(--shin-transition-fast);
+  }
+
+  .shin-table-expand-icon[data-expanded="true"] {
+    transform: rotate(90deg);
+  }
+
+  /*
+   * Sort FLIP (opt-in `animateSort`): sorted rows glide to their new offsets.
+   * The inverse offset is applied with one transform per cell — CSS transforms
+   * are not rendered on `display: table-row` boxes in Chromium or WebKit, so
+   * the transition cannot live on the row itself.
+   */
+  .shin-table[data-animate-sort="true"] td,
+  .shin-table[data-animate-sort="true"] th {
+    transition: transform var(--shin-duration-normal) var(--shin-ease-smooth);
+  }
+
+  .shin-table-row[data-state="expanded"] > td,
+  .shin-table-row[data-state="closing"] > td {
+    padding: 0;
+    border-bottom: 1px solid var(--shin-border);
+  }
+
+  /* Expand engine: 0fr -> 1fr grid track (padding lives inside so 0fr collapses to 0px). */
+  .shin-table-expand-wrapper {
+    display: grid;
+    grid-template-rows: minmax(0, 0fr);
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      grid-template-rows var(--shin-duration-normal) var(--shin-ease-spring),
+      opacity var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  .shin-table-expand-wrapper[data-expanded="true"] {
+    grid-template-rows: minmax(0, 1fr);
+    opacity: 1;
+  }
+
+  @starting-style {
+    .shin-table-expand-wrapper[data-expanded="true"] {
+      grid-template-rows: minmax(0, 0fr);
+      opacity: 0;
+    }
+  }
+
+  .shin-table-expand-wrapper-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .shin-table-expand-body {
+    padding: var(--shin-space-lg);
+  }
+
+  /* Column visibility toggle (Popover + Button + Checkbox). */
+  .shin-table-column-toggle {
+    position: relative;
+    display: inline-block;
+  }
+
+  .shin-table-column-toggle-menu {
+    min-width: 12rem;
+    padding: var(--shin-space-xs);
+  }
+
+  .shin-table-column-toggle-list {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-3xs);
+  }
+
+  .shin-table-column-toggle-menu .shin-checkbox-label-wrapper {
+    width: 100%;
+    padding: var(--shin-space-xs) var(--shin-space-sm);
+    border-radius: var(--shin-radius-sm);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-table-column-toggle-menu .shin-checkbox-label-wrapper:hover {
+      background-color: var(--shin-surface-secondary);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .shin-table-column-toggle-menu .shin-checkbox-label-wrapper {
+      min-height: var(--shin-touch-target);
+      align-items: center;
+    }
+  }
+
+  /* DataTable layout helpers (kept out of inline styles so spacing stays tokenized). */
+  .shin-table-expander-cell {
+    width: 2.25rem;
+    text-align: center;
+  }
+
+  .shin-table-selection-cell {
+    width: 2.75rem;
+    text-align: center;
+  }
+
+  .shin-table-head-content {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-3xs);
+  }
+
+  .shin-table-head-content[data-align="right"] {
+    justify-content: flex-end;
+  }
+
+  .shin-table-head-content[data-align="center"] {
+    justify-content: center;
+  }
+
+  .shin-table-empty-cell {
+    padding: var(--shin-space-2xl) var(--shin-space-md);
+    text-align: center;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-table-detail-cell {
+    background-color: var(--shin-surface-secondary);
+    padding: 0;
+  }
+
+  @media (pointer: coarse) {
+    .shin-table-expand-trigger {
+      position: relative;
+    }
+
+    .shin-table-expand-trigger::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

@@ -1,0 +1,55 @@
+@layer components {
+  /**
+   * ShinUI ScrollProgress Stylesheet
+   * Fixed compositor-driven reading progress bar.
+   */
+
+  .shin-scroll-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: var(--shin-c, var(--shin-primary));
+    pointer-events: none;
+    z-index: var(--shin-z-max);
+    opacity: 0;
+    will-change: transform;
+    transition: opacity var(--shin-duration-fast) var(--shin-ease-smooth);
+  }
+
+  :dir(rtl) .shin-scroll-progress {
+    transform-origin: right center;
+  }
+
+  /* Optional zero-JS mode: the browser scroll timeline drives scaleX off the
+     main thread (JS path takes over automatically when unsupported). */
+  .shin-scroll-progress[data-native="true"] {
+    opacity: 1;
+    animation: shin-scroll-progress-native linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-scroll-progress {
+      transition: none;
+    }
+  }
+
+  @keyframes shin-scroll-progress-native {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .shin-scroll-progress[data-position="absolute"] {
+    position: absolute;
+  }
+
+  .shin-scroll-progress[data-visible="true"] {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,143 @@
+@layer components {
+  /* ShinUI Dropzone Styles - Modern Data-Attribute Hybrid Architecture */
+
+  .shin-dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 160px;
+    padding: var(--shin-space-xl);
+    border: 2px dashed var(--shin-border);
+    border-radius: var(--shin-radius-lg, 0.75rem);
+    background-color: var(--shin-surface);
+    color: var(--shin-fg);
+    cursor: pointer;
+    text-align: center;
+    transition:
+      background-color var(--shin-transition-fast),
+      border-color var(--shin-transition-fast),
+      transform var(--shin-duration-fast) var(--shin-ease-spring);
+    outline: none;
+    font-family: inherit;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-dropzone[data-clickable="true"]:hover:not([data-disabled="true"]):not(:disabled):not(
+      [data-reject="true"]
+    ) {
+      border-color: var(--shin-primary);
+      background-color: var(--shin-muted);
+    }
+  }
+
+  .shin-dropzone[data-clickable="false"] {
+    cursor: default;
+  }
+
+  .shin-dropzone:focus-visible {
+    border-color: var(--shin-primary);
+    box-shadow: var(--shin-ring-shadow);
+  }
+
+  .shin-dropzone[data-state="active"]:not([data-reject="true"]) {
+    position: relative;
+    border-color: var(--shin-primary);
+    background-color: var(--shin-primary-subtle);
+    transform: scale(1.01);
+  }
+
+  .shin-dropzone[data-state="active"]:not([data-reject="true"])::after {
+    content: "";
+    position: absolute;
+    inset: -2px; /* optical */
+    border: 2px dashed var(--shin-primary);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: shin-pulse var(--shin-duration-pulse) var(--shin-ease-in-out) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+  }
+
+  /* Local copy so the Dropzone stylesheet is self-contained when ejected. */
+  @keyframes shin-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  .shin-dropzone[data-reject="true"],
+  .shin-dropzone[data-state="active"][data-reject="true"] {
+    border-color: var(--shin-danger);
+    background-color: color-mix(in oklch, var(--shin-danger) 10%, transparent);
+    transform: scale(1);
+  }
+
+  .shin-dropzone-rejection {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-danger);
+    margin-top: var(--shin-space-xs);
+  }
+
+  .shin-dropzone[data-disabled="true"],
+  .shin-dropzone:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .shin-dropzone-input {
+    display: none;
+  }
+
+  .shin-dropzone-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--shin-space-sm);
+  }
+
+  .shin-dropzone-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--shin-muted-fg);
+    margin-bottom: var(--shin-space-2xs);
+  }
+
+  .shin-dropzone-title {
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+  }
+
+  .shin-dropzone-subtitle {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-muted-fg);
+  }
+
+  /* Densities via data-density */
+  .shin-dropzone[data-density="compact"] {
+    min-height: 110px;
+    padding: var(--shin-space-lg);
+  }
+
+  .shin-dropzone[data-density="compact"] .shin-dropzone-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .shin-dropzone[data-density="ultra"] {
+    min-height: 80px;
+    padding: var(--shin-space-md);
+  }
+
+  .shin-dropzone[data-density="ultra"] .shin-dropzone-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}

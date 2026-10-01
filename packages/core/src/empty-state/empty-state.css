@@ -1,0 +1,69 @@
+@layer components {
+  /**
+   * ShinUI EmptyState Stylesheet
+   * Minimal, Dashed & Surface Zero-State presentation primitives.
+   * Modern Data-Attribute Hybrid Architecture
+   */
+
+  .shin-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: var(--shin-space-3xl) var(--shin-space-xl);
+    border-radius: var(--shin-radius-lg);
+    background-color: var(--shin-surface);
+    border: 1px solid var(--shin-border);
+    animation: shin-fade-in var(--shin-duration-normal) var(--shin-ease-smooth);
+  }
+
+  .shin-empty-state[data-variant="dashed"] {
+    border-style: dashed;
+    border-color: var(--shin-border);
+    background-color: color-mix(in oklch, var(--shin-surface) 70%, transparent);
+  }
+
+  .shin-empty-state[data-variant="minimal"] {
+    border: none;
+    background-color: transparent;
+    padding: var(--shin-space-2xl) var(--shin-space-lg);
+  }
+
+  .shin-empty-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg-muted);
+    margin-bottom: var(--shin-space-lg);
+    border: 1px solid var(--shin-border-subtle);
+  }
+
+  .shin-empty-state-title {
+    margin: 0 0 var(--shin-space-sm) 0;
+    font-size: var(--shin-text-2xl);
+    font-weight: var(--shin-weight-semibold);
+    letter-spacing: var(--shin-tracking-snug);
+    color: var(--shin-fg);
+  }
+
+  .shin-empty-state-description {
+    margin: 0 0 var(--shin-space-xl) 0;
+    max-width: 28rem;
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-relaxed);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-empty-state-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-space-md);
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "shinui",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI ejection tool for ShinUI components and hooks",
+  "license": "MIT",
+  "author": "ShinUI",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/punctul/shinui.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/punctul/shinui#readme",
+  "keywords": [
+    "cli",
+    "shadcn",
+    "component",
+    "eject",
+    "react",
+    "ui"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "shinui": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build:registry": "bun run scripts/build-registry.ts",
+    "test": "bun run build:registry && bun test",
+    "build": "rm -rf dist tsconfig.build.tsbuildinfo && bun run scripts/build-registry.ts && bun run scripts/build.ts && tsc -p ./tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.0"
+  }
+}

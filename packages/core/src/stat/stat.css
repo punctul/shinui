@@ -1,0 +1,123 @@
+@layer components {
+  /**
+   * ShinUI Stat / Metric Stylesheet
+   * KPI Cards with Trend Indicators, Density scaling, and Sparkline Chart slots.
+   */
+
+  .shin-stat {
+    display: flex;
+    flex-direction: column;
+    padding: var(--shin-surface-padding);
+    border-radius: var(--shin-radius-md);
+    border: 1px solid var(--shin-border);
+    background-color: var(--shin-surface);
+    transition: border-color var(--shin-transition-fast);
+  }
+
+  .shin-stat-label {
+    font-size: var(--shin-text-base);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-stat-value {
+    font-size: var(--shin-text-5xl);
+    font-weight: var(--shin-weight-bold);
+    letter-spacing: var(--shin-tracking-tight);
+    line-height: var(--shin-leading-snug);
+    color: var(--shin-fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shin-stat[data-density="compact"] .shin-stat-value {
+    font-size: var(--shin-text-4xl);
+  }
+
+  .shin-stat[data-density="ultra"] .shin-stat-value {
+    font-size: var(--shin-text-3xl);
+  }
+
+  /* Value change feedback (opt-in via `animate`): remounts span when value updates */
+  .shin-stat-value-text {
+    display: inline-block;
+  }
+
+  [data-animate="true"] .shin-stat-value-text {
+    animation: shin-slide-in-from-bottom var(--shin-duration-instant) var(--shin-ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-animate="true"] .shin-stat-value-text {
+      animation: none;
+    }
+  }
+
+  .shin-stat-unit {
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg-muted);
+    margin-inline-start: var(--shin-space-xs);
+  }
+
+  /* Trend Pill / Text */
+  .shin-stat-trend {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--shin-space-2xs);
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-semibold);
+    padding: var(--shin-space-3xs) var(--shin-space-xs);
+    border-radius: var(--shin-radius-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--shin-leading-none);
+  }
+
+  .shin-stat-trend[data-trend="up"] {
+    color: color-mix(in oklch, var(--shin-trend-up) 72%, var(--shin-fg));
+    background-color: color-mix(in oklch, var(--shin-trend-up) 12%, transparent);
+  }
+
+  .shin-stat-trend[data-trend="down"] {
+    color: color-mix(in oklch, var(--shin-trend-down) 72%, var(--shin-fg));
+    background-color: color-mix(in oklch, var(--shin-trend-down) 12%, transparent);
+  }
+
+  .shin-stat-trend[data-trend="neutral"] {
+    color: var(--shin-fg-muted);
+    background-color: color-mix(in oklch, var(--shin-fg) 8%, transparent);
+  }
+
+  .shin-stat[data-color] {
+    --shin-stat-color: var(--shin-c);
+    border-inline-start: 3px solid var(--shin-stat-color);
+  }
+
+  .shin-stat-value[data-color] {
+    color: var(--shin-c);
+  }
+
+  .shin-stat-trend[data-color] {
+    --shin-trend-color: var(--shin-c);
+    color: color-mix(in oklch, var(--shin-trend-color) 72%, var(--shin-fg));
+    background-color: color-mix(in oklch, var(--shin-trend-color) 12%, transparent);
+  }
+
+  .shin-trend-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .shin-stat-helptext {
+    margin: var(--shin-space-xs) 0 0 0;
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-stat-chart {
+    margin-top: var(--shin-space-md);
+    width: 100%;
+  }
+}

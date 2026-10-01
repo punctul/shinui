@@ -1,0 +1,14 @@
+@layer components {
+  /* ==========================================================================
+   ShinUI Core Popover Styles
+   Anchored Floating Overlay with @floating-ui/dom
+   ========================================================================== */
+
+  .shin-popover-content {
+    max-height: min(24rem, calc(100dvh - 2rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin: 0;
+    box-shadow: var(--shin-shadow-md);
+  }
+}
