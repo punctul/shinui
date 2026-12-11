@@ -1,6 +1,6 @@
 {
   "name": "shinui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency CLI ejection tool for ShinUI components and hooks",
   "license": "MIT",
   "author": "ShinUI",
