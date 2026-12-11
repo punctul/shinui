@@ -11,6 +11,7 @@ import {
   Children,
   createContext,
   isValidElement,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   use,
@@ -165,6 +166,7 @@ export function Select(props: SelectProps) {
   const contentRef = useRef<HTMLElement | null>(null);
   // Shared id-based roving registry (built on useRovingFocus) with typeahead.
   const roving = useRovingRegistry("vertical", true, { typeahead: true });
+  const pendingFocusRef = useRef<"first" | "last" | null>(null);
 
   const contextValue = useMemo(
     () => ({
@@ -190,6 +192,7 @@ export function Select(props: SelectProps) {
       subscribeLabels,
       getLabelVersion,
       roving,
+      pendingFocus: pendingFocusRef,
     }),
     [
       value,
@@ -249,6 +252,7 @@ export function SelectTrigger({
     triggerRef,
     selectId,
     density,
+    pendingFocus,
   } = useSelectContext();
   const isDisabled = groupDisabled || itemDisabled;
   const triggerInvalid =
@@ -262,6 +266,15 @@ export function SelectTrigger({
     if (isDisabled) return;
     setOpen((prev) => !prev);
     onClick?.(event);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    props.onKeyDown?.(event);
+    if (event.defaultPrevented || isDisabled || open) return;
+    if (event.key !== KEYS.ArrowDown && event.key !== KEYS.ArrowUp) return;
+    event.preventDefault();
+    pendingFocus.current = event.key === KEYS.ArrowUp ? "last" : "first";
+    setOpen(true);
   };
 
   const setTriggerRef = useCallback(
@@ -310,6 +323,7 @@ export function SelectTrigger({
     "data-invalid": triggerInvalid ? "true" : undefined,
     "data-density": density,
     onClick: handleClick,
+    onKeyDown: handleKeyDown,
     className,
     children: content,
   };
@@ -352,8 +366,17 @@ export function SelectContent({
   onKeyDown,
   ...props
 }: SelectContentProps) {
-  const { open, setOpen, triggerRef, contentRef, selectId, placement, strategy, density } =
-    useSelectContext();
+  const {
+    open,
+    setOpen,
+    triggerRef,
+    contentRef,
+    selectId,
+    placement,
+    strategy,
+    density,
+    pendingFocus,
+  } = useSelectContext();
 
   const { present, surfaceRef, state } = useFloatingOverlay({
     open,
@@ -389,10 +412,17 @@ export function SelectContent({
       const selected = content.querySelector<HTMLDivElement>(
         '[role="option"][data-selected="true"]',
       );
-      const first = content.querySelector<HTMLDivElement>(
+      const options = content.querySelectorAll<HTMLDivElement>(
         '[role="option"]:not([data-disabled="true"])',
       );
-      const target = selected ?? first;
+      const first = options[0];
+      // ArrowUp asks for the last option; ArrowDown (and click) keep the
+      // selected option or fall back to the first.
+      const target =
+        pendingFocus.current === "last"
+          ? (options[options.length - 1] ?? null)
+          : (selected ?? first);
+      pendingFocus.current = null;
       // `preventScroll` keeps the browser from jumping the page towards the
       // panel's pre-position location; the option is scrolled into view within
       // the panel's own scrollport instead (below).
@@ -407,7 +437,7 @@ export function SelectContent({
         }
       }
     }
-  }, [open, contentRef]);
+  }, [open, contentRef, pendingFocus]);
   const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
 
   if (!present) return null;

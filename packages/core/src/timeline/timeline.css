@@ -1,0 +1,160 @@
+@layer components {
+  /**
+   * ShinUI Timeline Stylesheet
+   * Status-colored markers connected by a single CSS rail.
+   */
+
+  .shin-timeline {
+    --shin-timeline-marker-size: 1.25rem;
+
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shin-timeline-item {
+    --shin-timeline-accent: var(--shin-fg-subtle);
+
+    position: relative;
+    display: flex;
+    gap: var(--shin-space-md);
+    padding-bottom: var(--shin-space-xl);
+  }
+
+  .shin-timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .shin-timeline-item::before {
+    content: "";
+    position: absolute;
+    inset-block-start: var(--shin-timeline-marker-size);
+    inset-block-end: 0;
+    inset-inline-start: calc(var(--shin-timeline-marker-size) / 2 - 1px);
+    width: 2px;
+    background-color: var(--shin-border);
+  }
+
+  .shin-timeline-item:last-child::before {
+    display: none;
+  }
+
+  .shin-timeline-item[data-status="success"] {
+    --shin-timeline-accent: var(--shin-success);
+  }
+
+  .shin-timeline-item[data-status="warning"] {
+    --shin-timeline-accent: var(--shin-warning);
+  }
+
+  .shin-timeline-item[data-status="danger"] {
+    --shin-timeline-accent: var(--shin-danger);
+  }
+
+  .shin-timeline-item[data-status="info"] {
+    --shin-timeline-accent: var(--shin-accent);
+  }
+
+  .shin-timeline-item[data-status="pending"] {
+    --shin-timeline-accent: var(--shin-fg-subtle);
+  }
+
+  .shin-timeline-marker {
+    position: relative;
+    z-index: var(--shin-z-raised);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--shin-timeline-marker-size);
+    height: var(--shin-timeline-marker-size);
+    border: 2px solid var(--shin-timeline-accent);
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-surface);
+    color: var(--shin-timeline-accent);
+  }
+
+  .shin-timeline-marker > svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .shin-timeline-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: var(--shin-radius-full);
+    background-color: currentColor;
+  }
+
+  .shin-timeline-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+    min-width: 0;
+  }
+
+  .shin-timeline-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--shin-space-sm);
+  }
+
+  .shin-timeline-title {
+    font-size: var(--shin-text-md);
+    font-weight: var(--shin-weight-semibold);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-fg);
+  }
+
+  .shin-timeline-time {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shin-timeline-description {
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-relaxed);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-timeline[data-density="compact"] {
+    --shin-timeline-marker-size: 1rem;
+  }
+
+  .shin-timeline[data-density="compact"] .shin-timeline-item {
+    gap: var(--shin-space-sm);
+    padding-bottom: var(--shin-space-lg);
+  }
+
+  .shin-timeline[data-density="compact"] .shin-timeline-title {
+    font-size: var(--shin-text-sm);
+  }
+
+  .shin-timeline[data-density="compact"] .shin-timeline-time,
+  .shin-timeline[data-density="compact"] .shin-timeline-description {
+    font-size: var(--shin-text-xs);
+  }
+
+  .shin-timeline[data-density="ultra"] {
+    --shin-timeline-marker-size: 0.875rem;
+  }
+
+  .shin-timeline[data-density="ultra"] .shin-timeline-item {
+    gap: var(--shin-space-xs);
+    padding-bottom: var(--shin-space-md);
+  }
+
+  .shin-timeline[data-density="ultra"] .shin-timeline-title {
+    font-size: var(--shin-text-sm);
+  }
+
+  .shin-timeline[data-density="ultra"] .shin-timeline-time,
+  .shin-timeline[data-density="ultra"] .shin-timeline-description {
+    font-size: var(--shin-text-xs);
+  }
+}

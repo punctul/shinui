@@ -93,6 +93,11 @@ configuration. Composite playgrounds (for example `FormPlayground`) own their st
 "Copy page" action, and the app serves `/md/components/<slug>`, `/md/hooks/<slug>`, plus the
 `/llms.txt` index. Keep the Markdown generator and `doc.ts` in sync; both read the same contract.
 
+The consumer-facing Agent Skill at [`skills/shinui`](../../skills/shinui) reuses the same
+`docToMarkdown` output for its per-component API references. Run `bun run build:skill` after a
+public `doc.ts` change; `bun run check:skill` (part of `check:docs`) fails when the generated
+references are stale. See [`docs/agent-skill.md`](../../docs/agent-skill.md).
+
 Exception: `components/form/playground.tsx` renders the dedicated `FormPlayground` composite
 (`form-playground.tsx`, colocated) instead of `definePlayground` — the Form suite needs
 scripted validation flows a single component playground cannot express.

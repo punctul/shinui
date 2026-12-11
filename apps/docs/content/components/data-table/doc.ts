@@ -297,7 +297,7 @@ export const doc = {
       name: "rows / columns / options.filename",
       type: "readonly TData[] / ColumnDef<TData>[] / string",
       description:
-        "Client-side CSV download from the visible columns (escapes delimiters/quotes and neutralizes formula injection)",
+        "Client-side CSV download from the visible columns (escapes delimiters/quotes, neutralizes formula injection, and writes Date cells in local time)",
     },
     {
       component: "exportToCSV",
@@ -312,7 +312,7 @@ export const doc = {
       name: "rows / columns / options",
       type: "T[] / ColumnDef<T>[] / ExportToCSVOptions",
       description:
-        "Same escaping as exportToCSV but returns the CSV string instead of triggering a download",
+        "Same escaping as exportToCSV (including local-time Date cells) but returns the CSV string instead of triggering a download",
     },
     {
       component: "escapeCSVValue",
@@ -320,7 +320,7 @@ export const doc = {
       type: "unknown / string",
       defaultValue: "delimiter = ','",
       description:
-        "Quotes/escapes a single CSV field and neutralizes spreadsheet formula injection",
+        "Quotes/escapes a single CSV field, neutralizes spreadsheet formula injection, and writes a Date in local time",
     },
     {
       component: "useDataTable",

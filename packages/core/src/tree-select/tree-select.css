@@ -1,0 +1,11 @@
+@layer components {
+  /**
+   * ShinUI TreeSelect Stylesheet
+   * TreeSelect composes NativeSelect and inherits its select skin;
+   * the wrapper marker only relaxes width in flex/grid parents.
+   */
+
+  .shin-tree-select {
+    min-width: 0;
+  }
+}

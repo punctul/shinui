@@ -65,6 +65,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     rsc: false,
   },
   {
+    slug: "box-plot-chart",
+    title: "Box Plot Chart",
+    description:
+      "Zero-bundle React Server Component (0 KB JS) computing Tukey five-number summaries with whiskers and outlier circles for distribution comparison.",
+    cliEject: "npx shinui add box-plot-chart",
+    rsc: true,
+  },
+  {
     slug: "breadcrumb",
     title: "Breadcrumb",
     description:
@@ -100,7 +108,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "card",
     title: "Card",
     description:
-      "Pure Server Component surface container with multiple visual variants (default, elevated, glass, interactive) and density scales.",
+      "Pure Server Component surface container with image media, header actions, aligned footer actions, multiple visual variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.",
     cliEject: "npx shinui add card",
     rsc: true,
   },
@@ -336,6 +344,22 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     rsc: false,
   },
   {
+    slug: "number-field",
+    title: "Number Field",
+    description:
+      "Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping.",
+    cliEject: "npx shinui add number-field",
+    rsc: false,
+  },
+  {
+    slug: "otp-input",
+    title: "OTP Input",
+    description:
+      "One-time-code input with a single accessible native field, visual digit slots, and optional masking.",
+    cliEject: "npx shinui add otp-input",
+    rsc: false,
+  },
+  {
     slug: "pagination",
     title: "Pagination",
     description:
@@ -390,6 +414,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
       "Two-pane resizable split with a draggable, keyboard-accessible separator (WAI-ARIA separator pattern). Pointer drags move the selected pane directly on the compositor.",
     cliEject: "npx shinui add resizable",
     rsc: false,
+  },
+  {
+    slug: "sankey-chart",
+    title: "Sankey Chart",
+    description:
+      "Layered flow diagram for budgets, funnels, and journeys. Pure SVG with proportional ribbons and a hidden data table.",
+    cliEject: "npx shinui add sankey-chart",
+    rsc: true,
   },
   {
     slug: "scatter-chart",
@@ -512,6 +544,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     rsc: true,
   },
   {
+    slug: "timeline",
+    title: "Timeline",
+    description:
+      "Vertical activity feed with status-colored markers, timestamps, and a pure-CSS connector rail.",
+    cliEject: "npx shinui add timeline",
+    rsc: true,
+  },
+  {
     slug: "toast",
     title: "Toast & Toaster",
     description:
@@ -534,6 +574,22 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
       "Lightweight floating tooltip with smart screen-collision detection, configurable delay, and ARIA tooltip role.",
     cliEject: "npx shinui add tooltip",
     rsc: false,
+  },
+  {
+    slug: "transfer",
+    title: "Transfer",
+    description:
+      "Dual-panel list for moving items between available and selected sets with checked-item controls.",
+    cliEject: "npx shinui add transfer",
+    rsc: false,
+  },
+  {
+    slug: "tree-select",
+    title: "TreeSelect",
+    description:
+      "Hierarchical option picker that flattens a tree into a native single-select with indented labels. Native limitation: no search, multi-select, collapsible branches, or cascading disabled state.",
+    cliEject: "npx shinui add tree-select",
+    rsc: true,
   },
   {
     slug: "tree-view",
@@ -581,6 +637,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     description:
       "Server-rendered sr-only text for live regions, icon labels, and auxiliary content that should stay in the accessibility tree only.",
     cliEject: "npx shinui add visually-hidden",
+    rsc: true,
+  },
+  {
+    slug: "waterfall-chart",
+    title: "Waterfall Chart",
+    description:
+      "Zero-bundle React Server Component (0 KB JS) that accumulates signed deltas into floating bars with connectors, showing how each step moves a running total.",
+    cliEject: "npx shinui add waterfall-chart",
     rsc: true,
   },
 ];
@@ -734,7 +798,7 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     slug: "use-measure",
     title: "useMeasure",
     description:
-      "Real-time element bounds measurement hook powered by ResizeObserver with SSR safety.",
+      "Element size measurement hook powered by ResizeObserver with SSR safety; position is refreshed on resize, not scroll.",
     cliEject: "npx shinui add use-measure",
     rsc: false,
   },

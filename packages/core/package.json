@@ -232,6 +232,46 @@
       "import": "./dist/treemap-chart/index.js",
       "require": "./dist/cjs/treemap-chart/index.cjs"
     },
+    "./sankey-chart": {
+      "types": "./dist/sankey-chart/index.d.ts",
+      "import": "./dist/sankey-chart/index.js",
+      "require": "./dist/cjs/sankey-chart/index.cjs"
+    },
+    "./waterfall-chart": {
+      "types": "./dist/waterfall-chart/index.d.ts",
+      "import": "./dist/waterfall-chart/index.js",
+      "require": "./dist/cjs/waterfall-chart/index.cjs"
+    },
+    "./box-plot-chart": {
+      "types": "./dist/box-plot-chart/index.d.ts",
+      "import": "./dist/box-plot-chart/index.js",
+      "require": "./dist/cjs/box-plot-chart/index.cjs"
+    },
+    "./timeline": {
+      "types": "./dist/timeline/index.d.ts",
+      "import": "./dist/timeline/index.js",
+      "require": "./dist/cjs/timeline/index.cjs"
+    },
+    "./number-field": {
+      "types": "./dist/number-field/index.d.ts",
+      "import": "./dist/number-field/index.js",
+      "require": "./dist/cjs/number-field/index.cjs"
+    },
+    "./otp-input": {
+      "types": "./dist/otp-input/index.d.ts",
+      "import": "./dist/otp-input/index.js",
+      "require": "./dist/cjs/otp-input/index.cjs"
+    },
+    "./transfer": {
+      "types": "./dist/transfer/index.d.ts",
+      "import": "./dist/transfer/index.js",
+      "require": "./dist/cjs/transfer/index.cjs"
+    },
+    "./tree-select": {
+      "types": "./dist/tree-select/index.d.ts",
+      "import": "./dist/tree-select/index.js",
+      "require": "./dist/cjs/tree-select/index.cjs"
+    },
     "./card": {
       "types": "./dist/card/index.d.ts",
       "import": "./dist/card/index.js",

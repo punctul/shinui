@@ -11,6 +11,7 @@ export type ComponentSlug =
   | "avatar"
   | "badge"
   | "bar-chart"
+  | "box-plot-chart"
   | "breadcrumb"
   | "button"
   | "calendar"
@@ -45,6 +46,8 @@ export type ComponentSlug =
   | "modal"
   | "nav"
   | "navbar"
+  | "number-field"
+  | "otp-input"
   | "pagination"
   | "popover"
   | "progress"
@@ -52,6 +55,7 @@ export type ComponentSlug =
   | "radial-bar-chart"
   | "radio-group"
   | "resizable"
+  | "sankey-chart"
   | "scatter-chart"
   | "scroll-area"
   | "scroll-progress"
@@ -67,15 +71,19 @@ export type ComponentSlug =
   | "tabs"
   | "textarea"
   | "time-picker"
+  | "timeline"
   | "toast"
   | "toggle-group"
   | "tooltip"
+  | "transfer"
+  | "tree-select"
   | "tree-view"
   | "treemap-chart"
   | "typography"
   | "virtual-grid"
   | "virtual-list"
-  | "visually-hidden";
+  | "visually-hidden"
+  | "waterfall-chart";
 
 export type HookSlug =
   | "use-animated-list"
@@ -119,6 +127,7 @@ import { doc as areaChartDoc } from "./components/area-chart/doc";
 import { doc as avatarDoc } from "./components/avatar/doc";
 import { doc as badgeDoc } from "./components/badge/doc";
 import { doc as barChartDoc } from "./components/bar-chart/doc";
+import { doc as boxPlotChartDoc } from "./components/box-plot-chart/doc";
 import { doc as breadcrumbDoc } from "./components/breadcrumb/doc";
 import { doc as buttonDoc } from "./components/button/doc";
 import { doc as calendarDoc } from "./components/calendar/doc";
@@ -153,6 +162,8 @@ import { doc as menubarDoc } from "./components/menubar/doc";
 import { doc as modalDoc } from "./components/modal/doc";
 import { doc as navDoc } from "./components/nav/doc";
 import { doc as navbarDoc } from "./components/navbar/doc";
+import { doc as numberFieldDoc } from "./components/number-field/doc";
+import { doc as otpInputDoc } from "./components/otp-input/doc";
 import { doc as paginationDoc } from "./components/pagination/doc";
 import { doc as popoverDoc } from "./components/popover/doc";
 import { doc as progressDoc } from "./components/progress/doc";
@@ -160,6 +171,7 @@ import { doc as radarChartDoc } from "./components/radar-chart/doc";
 import { doc as radialBarChartDoc } from "./components/radial-bar-chart/doc";
 import { doc as radioGroupDoc } from "./components/radio-group/doc";
 import { doc as resizableDoc } from "./components/resizable/doc";
+import { doc as sankeyChartDoc } from "./components/sankey-chart/doc";
 import { doc as scatterChartDoc } from "./components/scatter-chart/doc";
 import { doc as scrollAreaDoc } from "./components/scroll-area/doc";
 import { doc as scrollProgressDoc } from "./components/scroll-progress/doc";
@@ -175,15 +187,19 @@ import { doc as switchDoc } from "./components/switch/doc";
 import { doc as tabsDoc } from "./components/tabs/doc";
 import { doc as textareaDoc } from "./components/textarea/doc";
 import { doc as timePickerDoc } from "./components/time-picker/doc";
+import { doc as timelineDoc } from "./components/timeline/doc";
 import { doc as toastDoc } from "./components/toast/doc";
 import { doc as toggleGroupDoc } from "./components/toggle-group/doc";
 import { doc as tooltipDoc } from "./components/tooltip/doc";
+import { doc as transferDoc } from "./components/transfer/doc";
+import { doc as treeSelectDoc } from "./components/tree-select/doc";
 import { doc as treeViewDoc } from "./components/tree-view/doc";
 import { doc as treemapChartDoc } from "./components/treemap-chart/doc";
 import { doc as typographyDoc } from "./components/typography/doc";
 import { doc as virtualGridDoc } from "./components/virtual-grid/doc";
 import { doc as virtualListDoc } from "./components/virtual-list/doc";
 import { doc as visuallyHiddenDoc } from "./components/visually-hidden/doc";
+import { doc as waterfallChartDoc } from "./components/waterfall-chart/doc";
 import { doc as useAnimatedListDoc } from "./hooks/use-animated-list/doc";
 import { doc as useAnimatedNumberDoc } from "./hooks/use-animated-number/doc";
 import { doc as useClipboardDoc } from "./hooks/use-clipboard/doc";
@@ -226,6 +242,7 @@ export const COMPONENTS_DOCS: Record<ComponentSlug, DocItem> = {
   avatar: avatarDoc,
   badge: badgeDoc,
   "bar-chart": barChartDoc,
+  "box-plot-chart": boxPlotChartDoc,
   breadcrumb: breadcrumbDoc,
   button: buttonDoc,
   calendar: calendarDoc,
@@ -260,6 +277,8 @@ export const COMPONENTS_DOCS: Record<ComponentSlug, DocItem> = {
   modal: modalDoc,
   nav: navDoc,
   navbar: navbarDoc,
+  "number-field": numberFieldDoc,
+  "otp-input": otpInputDoc,
   pagination: paginationDoc,
   popover: popoverDoc,
   progress: progressDoc,
@@ -267,6 +286,7 @@ export const COMPONENTS_DOCS: Record<ComponentSlug, DocItem> = {
   "radial-bar-chart": radialBarChartDoc,
   "radio-group": radioGroupDoc,
   resizable: resizableDoc,
+  "sankey-chart": sankeyChartDoc,
   "scatter-chart": scatterChartDoc,
   "scroll-area": scrollAreaDoc,
   "scroll-progress": scrollProgressDoc,
@@ -282,15 +302,19 @@ export const COMPONENTS_DOCS: Record<ComponentSlug, DocItem> = {
   tabs: tabsDoc,
   textarea: textareaDoc,
   "time-picker": timePickerDoc,
+  timeline: timelineDoc,
   toast: toastDoc,
   "toggle-group": toggleGroupDoc,
   tooltip: tooltipDoc,
+  transfer: transferDoc,
+  "tree-select": treeSelectDoc,
   "tree-view": treeViewDoc,
   "treemap-chart": treemapChartDoc,
   typography: typographyDoc,
   "virtual-grid": virtualGridDoc,
   "virtual-list": virtualListDoc,
   "visually-hidden": visuallyHiddenDoc,
+  "waterfall-chart": waterfallChartDoc,
 };
 
 export const HOOKS_DOCS: Record<HookSlug, DocItem> = {

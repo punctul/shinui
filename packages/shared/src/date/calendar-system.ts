@@ -259,8 +259,13 @@ class SolarCalendarSystem implements CalendarSystem {
   }
 
   formatYear(date: Date, locale: string, format: CalendarYearFormat = "numeric"): string {
-    const parts = this.getDate(date);
-    return this.formatYearValue(parts.year, locale, format);
+    // Format the actual date: Japanese era years start mid-year, so formatting
+    // January 1 of the same Gregorian year would report the previous era.
+    return getCachedDateTimeFormat(locale, {
+      calendar: this.intlCalendar,
+      year: format,
+      ...(this.intlCalendar === "japanese" ? { era: "short" as const } : {}),
+    }).format(date);
   }
 
   formatYearValue(year: number, locale: string, format: CalendarYearFormat = "numeric"): string {
@@ -382,8 +387,12 @@ class TemporalCalendarSystem implements CalendarSystem {
   }
 
   formatYear(date: Date, locale: string, format: CalendarYearFormat = "numeric"): string {
-    const parts = this.getDate(date);
-    return this.formatYearValue(parts.year, locale, format);
+    // Format the actual date: era years can start mid-year (see the solar version).
+    return getCachedDateTimeFormat(locale, {
+      calendar: this.id,
+      year: format,
+      ...(this.id === "japanese" ? { era: "short" as const } : {}),
+    }).format(date);
   }
 
   formatYearValue(year: number, locale: string, format: CalendarYearFormat = "numeric"): string {

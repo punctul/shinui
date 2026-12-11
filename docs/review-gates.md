@@ -1,7 +1,7 @@
 # Review Gates
 
 > **Type:** Guide · **Status:** Active
-> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-10-31
+> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-11
 > **Applies to:** v0.1.x
 > **Canonical for:** human review checklist and gate commands
 > **Related:** [Architecture](./architecture.md) · [Agent Rules Index](./agent-rules.md) · [`.agents/rules/05_pr_review_guidelines.md`](../.agents/rules/05_pr_review_guidelines.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md)
@@ -107,7 +107,8 @@ commit generated files when the source changes.
 3. **Tests.** Run the focused test file while iterating, then the full suite before approval.
 4. **Build & gates.** Run `bun run build` and the `check:*` commands above.
 5. **Docs check.** Run `bun run check:docs`; update architecture/guides/roadmap when behavior,
-   commands, package boundaries, or public APIs change.
+   commands, package boundaries, or public APIs change. After a public `doc.ts` change, run
+   `bun run build:skill` so the consumer Agent Skill references stay current.
 6. **Structural inspection.** Verify RSC directives, token usage, a11y attributes, keyboard
    paths, and data-array immutability.
 

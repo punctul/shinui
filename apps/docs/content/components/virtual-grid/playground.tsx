@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardDescription, CardHeader, CardTitle } from "@punctul/core";
+import { Card, CardDescription, CardHeader, CardTitle } from "@punctul/core/card";
 import { VirtualGrid } from "@punctul/core/virtual-list";
 import { definePlayground } from "@/components/playground/define-playground";
 

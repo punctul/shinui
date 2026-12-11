@@ -16,6 +16,8 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
   badge: () => import("../../content/components/badge/playground").then((m) => m.Playground),
   "bar-chart": () =>
     import("../../content/components/bar-chart/playground").then((m) => m.Playground),
+  "box-plot-chart": () =>
+    import("../../content/components/box-plot-chart/playground").then((m) => m.Playground),
   breadcrumb: () =>
     import("../../content/components/breadcrumb/playground").then((m) => m.Playground),
   button: () => import("../../content/components/button/playground").then((m) => m.Playground),
@@ -68,6 +70,10 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
   modal: () => import("../../content/components/modal/playground").then((m) => m.Playground),
   nav: () => import("../../content/components/nav/playground").then((m) => m.Playground),
   navbar: () => import("../../content/components/navbar/playground").then((m) => m.Playground),
+  "number-field": () =>
+    import("../../content/components/number-field/playground").then((m) => m.Playground),
+  "otp-input": () =>
+    import("../../content/components/otp-input/playground").then((m) => m.Playground),
   pagination: () =>
     import("../../content/components/pagination/playground").then((m) => m.Playground),
   popover: () => import("../../content/components/popover/playground").then((m) => m.Playground),
@@ -80,6 +86,8 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
     import("../../content/components/radio-group/playground").then((m) => m.Playground),
   resizable: () =>
     import("../../content/components/resizable/playground").then((m) => m.Playground),
+  "sankey-chart": () =>
+    import("../../content/components/sankey-chart/playground").then((m) => m.Playground),
   "scatter-chart": () =>
     import("../../content/components/scatter-chart/playground").then((m) => m.Playground),
   "scroll-area": () =>
@@ -102,10 +110,14 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
   textarea: () => import("../../content/components/textarea/playground").then((m) => m.Playground),
   "time-picker": () =>
     import("../../content/components/time-picker/playground").then((m) => m.Playground),
+  timeline: () => import("../../content/components/timeline/playground").then((m) => m.Playground),
   toast: () => import("../../content/components/toast/playground").then((m) => m.Playground),
   "toggle-group": () =>
     import("../../content/components/toggle-group/playground").then((m) => m.Playground),
   tooltip: () => import("../../content/components/tooltip/playground").then((m) => m.Playground),
+  transfer: () => import("../../content/components/transfer/playground").then((m) => m.Playground),
+  "tree-select": () =>
+    import("../../content/components/tree-select/playground").then((m) => m.Playground),
   "tree-view": () =>
     import("../../content/components/tree-view/playground").then((m) => m.Playground),
   "treemap-chart": () =>
@@ -118,6 +130,8 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
     import("../../content/components/virtual-list/playground").then((m) => m.Playground),
   "visually-hidden": () =>
     import("../../content/components/visually-hidden/playground").then((m) => m.Playground),
+  "waterfall-chart": () =>
+    import("../../content/components/waterfall-chart/playground").then((m) => m.Playground),
 };
 
 const HOOK_PLAYGROUNDS: Record<HookSlug, () => Promise<ComponentType>> = {

@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -85,6 +86,24 @@ describe("ShinUI CLI Tool", () => {
     expect(config.aliases.components).toBe("@/components/shinui");
   });
 
+  test("initCommand discovers a Next.js src/app stylesheet entry", () => {
+    const srcDir = mkdtempSync(join(tmpdir(), "shinui-src-init-"));
+    try {
+      mkdirSync(join(srcDir, "src/app"), { recursive: true });
+      writeFileSync(join(srcDir, "src/app/globals.css"), '@import "tailwindcss";\n', "utf-8");
+
+      initCommand(srcDir);
+
+      const css = readFileSync(join(srcDir, "src/app/globals.css"), "utf-8");
+      expect(css).toContain('@import "../../styles/tokens.css";');
+      expect(css).toContain('@import "../../styles/base.css";');
+      const config = JSON.parse(readFileSync(join(srcDir, "shinui.json"), "utf-8"));
+      expect(config.tailwind.css).toBe("src/app/globals.css");
+    } finally {
+      rmSync(srcDir, { recursive: true, force: true });
+    }
+  });
+
   test("addCommand ejects components and hooks into project", () => {
     addCommand(["button", "use-virtual-list"], {}, testDir);
 
@@ -136,6 +155,19 @@ describe("ShinUI CLI Tool", () => {
       expect(readExitCode()).toBe(1);
     } finally {
       process.exitCode = savedCode;
+    }
+  });
+
+  test("rejects mixed known and unknown names before writing files", () => {
+    const unknownDir = mkdtempSync(join(tmpdir(), "shinui-unknown-"));
+    try {
+      process.exitCode = 0;
+      addCommand(["button", "does-not-exist"], {}, unknownDir);
+
+      expect(process.exitCode).toBe(1);
+      expect(existsSync(join(unknownDir, "components/shinui/button/Button.tsx"))).toBe(false);
+    } finally {
+      rmSync(unknownDir, { recursive: true, force: true });
     }
   });
 });

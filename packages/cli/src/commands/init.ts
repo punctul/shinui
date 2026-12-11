@@ -61,16 +61,32 @@ export function initCommand(cwd = process.cwd(), options: InitOptions = {}): voi
 
   // Attempt to import the stylesheets in the configured Tailwind CSS
   // entrypoint if it exists, deriving the relative path from the entry depth.
-  const cssEntry = config.tailwind?.css ?? "app/globals.css";
-  const cssPath = resolveWithin(cwd, cssEntry);
-  if (existsSync(cssPath)) {
-    const content = readFileSync(cssPath, "utf-8");
+  // Next.js `src/` projects keep the same file one level deeper, so probe those
+  // layouts instead of silently doing nothing.
+  const configuredCssEntry = config.tailwind?.css ?? "app/globals.css";
+  const cssEntry = [configuredCssEntry, "src/app/globals.css", "app/globals.css"].find(
+    (candidate) => existsSync(resolveWithin(cwd, candidate)),
+  );
+  if (!cssEntry) {
+    logger.warn(
+      `Could not find ${configuredCssEntry}. Add the ShinUI stylesheet imports manually.`,
+    );
+  } else {
+    if (cssEntry !== configuredCssEntry) {
+      // Only rewrite a config this run created. Saving a normalized existing
+      // config would drop fields the loader does not know about.
+      if (!existingConfig) {
+        saveConfig({ ...config, tailwind: { ...config.tailwind, css: cssEntry } }, cwd);
+      }
+      logger.info(`Using ${cssEntry} for the stylesheet imports.`);
+    }
+    const content = readFileSync(resolveWithin(cwd, cssEntry), "utf-8");
     const missing = ["tokens.css", "base.css"].filter((name) => !content.includes(name));
     if (missing.length > 0) {
       const imports = missing
         .map((name) => `@import "${toCssImportPath(dirname(cssEntry), join("styles", name))}";`)
         .join("\n");
-      writeFileSync(cssPath, `${imports}\n\n${content}`, "utf-8");
+      writeFileSync(resolveWithin(cwd, cssEntry), `${imports}\n\n${content}`, "utf-8");
       logger.success(`Linked ${missing.join(", ")} into ${cssEntry}`);
     }
   }

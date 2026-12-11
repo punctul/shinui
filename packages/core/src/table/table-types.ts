@@ -58,9 +58,9 @@ export interface ColumnDef<TData> {
   /** Content alignment */
   align?: "left" | "center" | "right";
   /**
-   * Freeze column to start or end of table. Multiple frozen columns stack by
-   * their effective width; declare `width` (or control `columnWidths`) for
-   * accurate offsets when using more than one frozen column per edge.
+   * Freeze column to start or end of table. Sticky columns switch the table to
+   * fixed layout; widths come from controlled widths, `width`, or the shared
+   * 150px default.
    */
   sticky?: "start" | "end";
 }

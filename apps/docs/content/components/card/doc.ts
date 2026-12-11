@@ -4,10 +4,10 @@ export const doc = {
   slug: "card",
   title: "Card",
   description:
-    "Pure Server Component surface container with multiple visual variants (default, elevated, glass, interactive) and density scales.",
+    "Pure Server Component surface container with image media, header actions, aligned footer actions, multiple visual variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.",
   rsc: true,
   npmImport:
-    'import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@punctul/core/card";',
+    'import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardImage, CardTitle } from "@punctul/core/card";',
   props: [
     {
       component: "Card",
@@ -38,10 +38,50 @@ export const doc = {
       description: "HTML element to render as (e.g. 'article', 'section', 'a')",
     },
     {
+      component: "Card",
+      name: "orientation",
+      type: "'vertical' | 'horizontal'",
+      defaultValue: "'vertical'",
+      description:
+        "Horizontal places the image left of the content; collapses to vertical below 40rem",
+    },
+    {
+      component: "CardImage",
+      name: "src",
+      type: "string",
+      description: "Image URL rendered full-bleed at the top (or left) of the card",
+    },
+    {
+      component: "CardImage",
+      name: "alt",
+      type: "string",
+      description:
+        "Accessibility text alternative; when href is set it also names the link, so do not leave it empty",
+    },
+    {
+      component: "CardImage",
+      name: "ratio",
+      type: "'video' | 'square' | 'auto'",
+      defaultValue: "'video'",
+      description: "Media frame aspect ratio; auto keeps the image's intrinsic ratio",
+    },
+    {
+      component: "CardImage",
+      name: "href",
+      type: "string",
+      description: "Wraps the image in a link; pair it with a title link to the same destination",
+    },
+    {
       component: "CardHeader",
       name: "children",
       type: "ReactNode",
-      description: "Container slot for title and subtitle",
+      description: "Container slot for the title, description, and optional CardAction",
+    },
+    {
+      component: "CardAction",
+      name: "children",
+      type: "ReactNode",
+      description: "Top-right header slot for a badge, icon button, or menu trigger",
     },
     {
       component: "CardTitle",
@@ -67,6 +107,13 @@ export const doc = {
       name: "children",
       type: "ReactNode",
       description: "Main body area of card",
+    },
+    {
+      component: "CardFooter",
+      name: "align",
+      type: "'start' | 'end' | 'between'",
+      defaultValue: "'start'",
+      description: "Footer action placement: start, end, or spread between both edges",
     },
     {
       component: "CardFooter",

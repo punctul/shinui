@@ -1,0 +1,105 @@
+<!-- AUTO-GENERATED from apps/docs/content/components/select/doc.ts by apps/docs/scripts/build-agent-skill.ts. Do not edit. -->
+
+# Select & NativeSelect
+
+> React Server Component (RSC) · [Live documentation](/docs/components/select)
+
+Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option.
+
+## Installation
+
+Eject the source into your project:
+
+```bash
+npx shinui add select
+```
+
+Or import the published package:
+
+```tsx
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@punctul/core/select";
+import { NativeSelect } from "@punctul/core/select/native";
+```
+
+## Props
+
+### Select
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| value | string | — | Controlled selected value |
+| defaultValue | string | — | Initial uncontrolled selected value |
+| onValueChange | (value: string) => void | — | Callback fired when a value is selected |
+| open | boolean | — | Controlled dropdown open state |
+| defaultOpen | boolean | false | Initial uncontrolled open state |
+| onOpenChange | (open: boolean) => void | — | Callback fired when menu toggles |
+| density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and height density scale |
+| disabled | boolean | false | Disables interaction with select trigger |
+| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl |
+| name | string | — | Form field name; renders a hidden input so the value participates in FormData |
+| placement | Placement | 'bottom-start' | Floating position alignment |
+| strategy | 'absolute' \| 'fixed' | 'absolute' | Floating UI positioning strategy for the dropdown panel |
+| getOptionLabel | (value: string) => string \| undefined | — | Resolves a value to its display label before any SelectItem has mounted (pre-selected values, wrapper-rendered options); takes precedence over registered labels |
+
+### SelectTrigger
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — default content (SelectValue + chevron) or children are forwarded into it |
+| children | ReactNode | — | Overrides the default trigger content (SelectValue + chevron) forwarded into the rendered element |
+
+### SelectValue
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| placeholder | string | 'Select an option...' | Text shown when no option is selected |
+
+### SelectContent
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| sideOffset | number | 4 | Pixel offset distance from trigger |
+
+### SelectItem
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| value * | string | — | Value represented by this option |
+| label | string | — | Display label for the trigger; required when children are not plain text (icons, rich JSX) |
+| disabled | boolean | false | Disables option from keyboard and mouse selection |
+| leftSlot | ReactNode | — | Leading icon or avatar |
+| rightSlot | ReactNode | — | Trailing icon or meta content slot |
+
+### SelectGroup
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| children | ReactNode | — | Options grouped under role='group' |
+
+### SelectLabel
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| children | ReactNode | — | Group heading label |
+
+### NativeSelect
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Zero JS lightweight native <select> wrapper |
+| density | 'compact' \| 'default' \| 'ultra' | 'default' | Height and padding density |
+| label | ReactNode | — | Accessible top label |
+| error | ReactNode | — | Validation error status |
+| helperText | ReactNode | — | Guidance sub-text |
+| placeholder | string | — | Renders a disabled hidden placeholder <option> when no value is selected |
+| hideChevron | boolean | false | Hides the custom SVG chevron |
+
+### SelectSeparator
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| …native props | ComponentProps<'hr'> | — | Non-interactive divider between groups/items |
+
+## Source
+
+/docs/components/select

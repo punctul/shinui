@@ -4,7 +4,7 @@ export const doc = {
   slug: "use-measure",
   title: "useMeasure",
   description:
-    "Real-time element bounds measurement hook powered by ResizeObserver with SSR safety.",
+    "Element size measurement hook powered by ResizeObserver with SSR safety; position is refreshed on resize, not scroll.",
   rsc: false,
   npmImport: 'import { useMeasure } from "@punctul/primitives/performance";',
   props: [],
@@ -18,7 +18,8 @@ export const doc = {
     {
       name: "[1] bounds",
       type: "ElementBounds",
-      description: "Current dimensions: { width, height, top, left, right, bottom }",
+      description:
+        "Content-box { width, height } plus the viewport position captured at the last resize; re-read getBoundingClientRect after scrolling",
     },
   ],
 } satisfies DocItem;

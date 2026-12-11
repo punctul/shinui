@@ -1,0 +1,49 @@
+<!-- AUTO-GENERATED from apps/docs/content/components/number-field/doc.ts by apps/docs/scripts/build-agent-skill.ts. Do not edit. -->
+
+# Number Field
+
+> Client component · [Live documentation](/docs/components/number-field)
+
+Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping.
+
+## Installation
+
+Eject the source into your project:
+
+```bash
+npx shinui add number-field
+```
+
+Or import the published package:
+
+```tsx
+import { NumberField } from "@punctul/core/number-field";
+```
+
+## Props
+
+### NumberField
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| value | number \| null | — | Controlled numeric value; null clears the field |
+| defaultValue | number \| null | null | Initial uncontrolled value |
+| onValueChange | (value: number \| null) => void | — | Callback invoked with the parsed number, or null when the field is empty |
+| min | number | — | Inclusive lower bound; also drives the decrement stepper disabled state |
+| max | number | — | Inclusive upper bound; also drives the increment stepper disabled state |
+| step | number | 1 | Amount added or subtracted by arrow keys and stepper buttons |
+| locale | string | — | BCP 47 locale used to parse typed separators and format the displayed value (defaults to the runtime locale) |
+| format | Intl.NumberFormatOptions | — | Intl number format options such as currency, percent, or fraction digits |
+| stepper | boolean | true | Renders increment and decrement buttons beside the input |
+| clampOnBlur | boolean | true | Clamps the parsed value to min/max when the field loses focus |
+| incrementLabel | string | 'Increment' | Accessible label for the increment button |
+| decrementLabel | string | 'Decrement' | Accessible label for the decrement button |
+| label | ReactNode | — | Field label rendered above the input |
+| error | ReactNode | — | Invalid state and validation message |
+| helperText | ReactNode | — | Guidance rendered below the input when there is no error |
+| density | 'compact' \| 'default' \| 'ultra' | 'default' | Field height and padding scale |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual border and background style |
+
+## Source
+
+/docs/components/number-field

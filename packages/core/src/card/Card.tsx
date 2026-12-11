@@ -1,9 +1,11 @@
 import { cn } from "@punctul/shared/style";
 import type {
+  CardActionProps,
   CardContentProps,
   CardDescriptionProps,
   CardFooterProps,
   CardHeaderProps,
+  CardImageProps,
   CardProps,
   CardTitleProps,
 } from "./types";
@@ -17,6 +19,7 @@ export function Card({
   as: Component = "div",
   variant = "default",
   density = "default",
+  orientation = "vertical",
   interactive,
   className,
   children,
@@ -29,6 +32,7 @@ export function Card({
       className={cn("shin-card", className)}
       data-variant={variant}
       data-density={density}
+      data-orientation={orientation}
       // Behavioral flag (AGENTS §4): interactive cards are hoverable/clickable.
       data-interactive={isInteractive ? "true" : undefined}
       {...props}
@@ -38,9 +42,46 @@ export function Card({
   );
 }
 
+export function CardImage({
+  ratio = "video",
+  href,
+  className,
+  alt,
+  loading = "lazy",
+  decoding = "async",
+  ...props
+}: CardImageProps) {
+  const image = (
+    <img
+      className={cn("shin-card-image", className)}
+      data-ratio={ratio}
+      alt={alt}
+      loading={loading}
+      decoding={decoding}
+      {...props}
+    />
+  );
+
+  if (href === undefined) return image;
+
+  return (
+    <a className="shin-card-image-link" href={href}>
+      {image}
+    </a>
+  );
+}
+
 export function CardHeader({ className, children, ...props }: CardHeaderProps) {
   return (
     <div className={cn("shin-card-header", className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
+export function CardAction({ className, children, ...props }: CardActionProps) {
+  return (
+    <div className={cn("shin-card-action", className)} {...props}>
       {children}
     </div>
   );
@@ -75,9 +116,9 @@ export function CardContent({ className, children, ...props }: CardContentProps)
   );
 }
 
-export function CardFooter({ className, children, ...props }: CardFooterProps) {
+export function CardFooter({ align = "start", className, children, ...props }: CardFooterProps) {
   return (
-    <div className={cn("shin-card-footer", className)} {...props}>
+    <div className={cn("shin-card-footer", className)} data-align={align} {...props}>
       {children}
     </div>
   );

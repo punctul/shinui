@@ -7,6 +7,7 @@ import {
   type ChangeEvent,
   type DragEvent,
   type KeyboardEvent,
+  type MouseEvent,
   useEffect,
   useRef,
   useState,
@@ -203,13 +204,22 @@ export function Dropzone({
     }
   };
 
-  const handleClick = () => {
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     if (disabled) return;
+    const target = event.target;
+    // The zone itself has role="button"; only a nested control should opt out.
+    const interactive =
+      target instanceof Element
+        ? target.closest("button, a, input, select, textarea, [role='button']")
+        : null;
+    if (interactive && interactive !== event.currentTarget) return;
     inputRef.current?.click();
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
+    // Keys pressed on a nested control belong to that control, not the zone.
+    if (e.target !== e.currentTarget) return;
     if (e.key === KEYS.Enter || e.key === KEYS.Space) {
       e.preventDefault();
       inputRef.current?.click();

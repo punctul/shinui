@@ -69,6 +69,34 @@ bunx shinui diff          # compare ejected code against upstream
 bun run dev:docs
 ```
 
+### Agent skill
+
+Install the consumer-facing Agent Skill for OpenCode, Claude Code, Codex, Cursor, and other
+Agent Skills clients:
+
+```bash
+npx skills add punctul/shinui --skill shinui
+```
+
+The skill teaches component selection, package-vs-ejection imports, RSC/client boundaries,
+token-first styling, and per-component API lookup. Its API references are generated from the same
+`doc.ts` contract as the docs app. Agents that fetch docs can use `/llms.txt` and
+`/md/components/<slug>` instead. Maintenance details live in
+[`docs/agent-skill.md`](docs/agent-skill.md).
+
+## Deployment
+
+The public docs app deploys to Vercel as a Next.js project.
+
+- **Root Directory:** `apps/docs` (keep *Include files outside the Root Directory* enabled).
+- **Build Command:** configured in `apps/docs/vercel.json` — builds the workspace packages first,
+  then the docs app. Leave the dashboard override empty.
+- **Install Command:** default (`bun install`, auto-detected from the root `bun.lock`).
+- **Environment variables:** none.
+
+Workspace packages export `dist/` output, which is gitignored, so Vercel must run the root
+`bun run build` before `next build`.
+
 ## Development
 
 ```bash

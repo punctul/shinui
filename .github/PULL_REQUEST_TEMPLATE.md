@@ -58,8 +58,9 @@
 ## 📚 Documentation Impact
 - [ ] No internal docs update needed.
 - [ ] Updated the relevant page under `docs/` (architecture / guide / roadmap / report).
-- [ ] Ran `bun run check:docs`.
+- [ ] Ran `bun run check:docs` (includes generated Agent Skill references).
 - [ ] Updated `apps/docs` public documentation or playgrounds (if the public API changed).
+- [ ] Ran `bun run build:skill` after a public `doc.ts` change.
 
 ---
 

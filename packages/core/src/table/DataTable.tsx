@@ -30,6 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "./Table";
+import { DEFAULT_COLUMN_WIDTH } from "./table-constants";
 import type { HeaderContext, TableDensity } from "./table-types";
 import { useDataTable } from "./use-data-table";
 import { useSortAnnouncement } from "./use-sort-announcement";
@@ -157,6 +158,10 @@ export function DataTable<TData extends Record<string, unknown>>({
     () => getStickyColumnOffsets(visibleColumns, columnWidths),
     [visibleColumns, columnWidths],
   );
+  // Auto table layout can widen a column past its declared width, which makes
+  // the next frozen column start too early. Fixed layout honors the widths that
+  // the offsets are computed from.
+  const hasStickyColumns = visibleColumns.some((column) => column.sticky !== undefined);
 
   // Virtualization container ref
   const virtualContainerRef = useRef<HTMLDivElement>(null);
@@ -334,7 +339,7 @@ export function DataTable<TData extends Record<string, unknown>>({
         aria-rowcount={sortedData.length + 1 + detailRowCount}
         aria-colcount={columnSpan}
         stickyHeader={stickyHeader || virtualized}
-        fixed={enableColumnResizing || virtualized}
+        fixed={enableColumnResizing || virtualized || hasStickyColumns}
         data-animate-sort={animateSort && !virtualized ? "true" : undefined}
         containerClassName={virtualized ? "shin-table-virtual-container" : undefined}
         containerStyle={virtualized ? { maxHeight: virtualHeight, overflowY: "auto" } : undefined}
@@ -391,7 +396,8 @@ export function DataTable<TData extends Record<string, unknown>>({
               const isSortable =
                 enableSorting &&
                 (column.enableSorting ?? Boolean(column.accessorKey || column.accessorFn));
-              const currentWidth = columnWidths.get(column.id) ?? column.width ?? 150;
+              const currentWidth =
+                columnWidths.get(column.id) ?? column.width ?? DEFAULT_COLUMN_WIDTH;
 
               const headerContext: HeaderContext<TData> = {
                 column,
@@ -405,7 +411,9 @@ export function DataTable<TData extends Record<string, unknown>>({
               const offset = stickyOffsets.get(column.id);
               const style: CSSProperties = {
                 width:
-                  column.width !== undefined || columnWidths.has(column.id)
+                  column.width !== undefined ||
+                  columnWidths.has(column.id) ||
+                  column.sticky !== undefined
                     ? `${currentWidth}px`
                     : undefined,
                 textAlign: column.align ?? "left",

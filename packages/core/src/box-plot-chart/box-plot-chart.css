@@ -1,0 +1,85 @@
+@layer components {
+  /**
+   * ShinUI BoxPlotChart Styles
+   */
+
+  .shin-box-plot-chart-container {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+  }
+
+  .shin-box-plot-chart-box {
+    fill: var(--shin-c-soft, color-mix(in oklch, currentColor 12%, var(--shin-surface)));
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition:
+      opacity var(--shin-transition-fast),
+      filter var(--shin-transition-fast);
+  }
+
+  .shin-box-plot-chart-box:hover {
+    opacity: 0.85;
+    filter: brightness(1.06);
+  }
+
+  .shin-box-plot-chart-whisker {
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .shin-box-plot-chart-median {
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .shin-box-plot-chart-outlier {
+    fill: currentColor;
+  }
+
+  .shin-box-plot-chart-grid-line {
+    stroke: var(--shin-border-subtle);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .shin-box-plot-chart-tick {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-fg-muted);
+  }
+
+  .shin-box-plot-chart-label {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-fg-muted);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .shin-box-plot-chart-container[data-animate="true"] .shin-box-plot-chart-box {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: shin-chart-soft-in var(--shin-duration-normal) var(--shin-ease-spring) both;
+  }
+
+  .shin-box-plot-chart-container[data-animate="true"] .shin-box-plot-chart-outlier {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: shin-chart-pop-in var(--shin-duration-slow) var(--shin-ease-spring-bounce) both;
+  }
+
+  .shin-box-plot-chart-container[data-fit="full"] {
+    max-width: none;
+    width: 100%;
+  }
+
+  .shin-box-plot-chart-container[data-fit="full"] .shin-chart-svg {
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-box-plot-chart-container[data-animate="true"] .shin-box-plot-chart-box,
+    .shin-box-plot-chart-container[data-animate="true"] .shin-box-plot-chart-outlier {
+      animation: none;
+    }
+  }
+}

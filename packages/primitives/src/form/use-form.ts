@@ -187,6 +187,13 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
   // Validate a single field
   const validateField = useCallback(
     async (name: string): Promise<string | undefined> => {
+      // Every run invalidates older async results, even when this run stops at a
+      // synchronous constraint error. Otherwise a stale schema result can clear
+      // an error that is newer than itself.
+      const seq = (validationSeqRef.current.get(name) ?? 0) + 1;
+      validationSeqRef.current.set(name, seq);
+      const isCurrent = () => validationSeqRef.current.get(name) === seq;
+
       const field = fieldsRef.current.get(name);
       let error: string | undefined;
 
@@ -213,20 +220,21 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
 
       // 3. Check schema validation for this field (async — guard against races)
       if (!error && schema) {
-        const seq = (validationSeqRef.current.get(name) ?? 0) + 1;
-        validationSeqRef.current.set(name, seq);
-
         const values = getValues();
         const schemaResult = await validateWithSchema(schema, values);
 
         // A newer validation for this field started while we awaited; drop the
         // stale result instead of overwriting the fresh error/clear.
-        if (validationSeqRef.current.get(name) !== seq) {
+        if (!isCurrent()) {
           return undefined;
         }
         if (schemaResult.errors[name]) {
           error = schemaResult.errors[name];
         }
+      }
+
+      if (!isCurrent()) {
+        return undefined;
       }
 
       if (error) {

@@ -28,11 +28,13 @@ const CLI_TOC: readonly TocItem[] = [
   { id: "add", label: "add" },
   { id: "inspect", label: "list & diff" },
   { id: "config", label: "shinui.json" },
+  { id: "agents", label: "AI agents" },
   { id: "updates", label: "Update workflow" },
   { id: "choose", label: "When to choose" },
 ];
 
 const INIT_CODE = `bunx shinui init`;
+const AGENT_SKILL_CODE = `npx skills add punctul/shinui --skill shinui`;
 
 const ADD_CODE = `bunx shinui add button
 bunx shinui add modal virtual-list
@@ -213,6 +215,33 @@ export default function CliPage() {
             Keep the config in version control. It is the contract between the CLI and your project
             layout.
           </Text>
+        </DocSection>
+
+        <DocSection
+          id="agents"
+          title="AI agents"
+          description="Install the generated skill so agents use the same component, RSC, and styling rules as the docs."
+        >
+          <CodeBlock
+            code={AGENT_SKILL_CODE}
+            language="bash"
+            variant="terminal"
+            filename="terminal"
+          />
+          <Text variant="muted" className="mt-sm">
+            The skill is generated from the same <InlineCode>doc.ts</InlineCode> contract as the
+            docs. It teaches component selection, install modes, server/client entrypoints, and
+            per-component API lookup.
+          </Text>
+          <List marker="none" tone="muted" className="mt-sm">
+            <ListItem>
+              <InlineCode>/llms.txt</InlineCode> is the discovery index for agents that fetch docs.
+            </ListItem>
+            <ListItem>
+              <InlineCode>/md/components/&lt;slug&gt;</InlineCode> and{" "}
+              <InlineCode>/md/hooks/&lt;slug&gt;</InlineCode> are the Markdown API references.
+            </ListItem>
+          </List>
         </DocSection>
 
         <DocSection
