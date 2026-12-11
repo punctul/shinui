@@ -1,0 +1,23 @@
+import type { ShinDensity } from "@punctul/tokens";
+import type { ComponentProps, ReactNode } from "react";
+
+export interface NumberFieldProps
+  extends Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "type"> {
+  value?: number | null | undefined;
+  defaultValue?: number | null | undefined;
+  onValueChange?: ((value: number | null) => void) | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  step?: number | undefined;
+  locale?: string | undefined;
+  format?: Intl.NumberFormatOptions | undefined;
+  stepper?: boolean | undefined;
+  clampOnBlur?: boolean | undefined;
+  incrementLabel?: string | undefined;
+  decrementLabel?: string | undefined;
+  label?: ReactNode;
+  error?: ReactNode;
+  helperText?: ReactNode;
+  density?: ShinDensity;
+  variant?: "default" | "filled" | "flush";
+}

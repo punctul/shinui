@@ -1,0 +1,43 @@
+<!-- AUTO-GENERATED from apps/docs/content/components/color-picker/doc.ts by apps/docs/scripts/build-agent-skill.ts. Do not edit. -->
+
+# ColorPicker
+
+> Client component · [Live documentation](/docs/components/color-picker)
+
+Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values.
+
+## Installation
+
+Eject the source into your project:
+
+```bash
+npx shinui add color-picker
+```
+
+Or import the published package:
+
+```tsx
+import { ColorPicker } from "@punctul/core/color-picker";
+```
+
+## Props
+
+### ColorPicker
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| label | ReactNode | — | Fieldset legend labelling the swatch group |
+| value | string | — | Controlled CSS color value (#rrggbb or rgb()) |
+| defaultValue | string | — | Initial color when uncontrolled |
+| onValueChange | (value: string) => void | — | Fires with the next color when a preset or the custom well changes |
+| swatches | readonly ColorSwatch[] | — | Preset options rendered as native radios: { value, label } |
+| allowCustom | boolean | false | Adds a native color input for custom colors |
+| customLabel | string | 'Custom color' | Accessible label and tooltip for the custom color input |
+| disabled | boolean | false | Disables the swatches and custom input |
+| name | string | — | Form field name for the submitted color (hidden input) |
+| density | 'compact' \| 'default' \| 'ultra' | 'default' | Swatch size scale |
+| color | ShinColorProp | — | Intent color for the selected ring |
+
+## Source
+
+/docs/components/color-picker

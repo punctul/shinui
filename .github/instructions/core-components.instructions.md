@@ -54,5 +54,6 @@ Canonical sources: [`AGENTS.md`](../../AGENTS.md),
   `@testing-library/react`; assert roles, accessible names, and attributes instead of
   implementation details.
 - Run `bun test packages/core/src/<component>` before reporting.
-- Follow the four-step checklist in `AGENTS.md` §3.4: package export, CSS manifest, CLI
-  registry rebuild, docs playground plus `doc.ts`, then `bun run check:docs`.
+- Follow the five-step checklist in `AGENTS.md` §3.4: package export, CSS manifest, CLI
+  registry rebuild, docs playground plus `doc.ts`, then regenerate the agent skill with
+  `bun run build:skill` and run `bun run check:docs`.

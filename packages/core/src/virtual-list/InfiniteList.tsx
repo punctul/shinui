@@ -2,7 +2,15 @@
 
 import { useIntersectionObserver } from "@punctul/primitives/performance";
 import { cn } from "@punctul/shared/style";
-import { type ReactNode, type Ref, type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   type VirtualItem,
   VirtualList,
@@ -87,27 +95,52 @@ export function InfiniteList<T>({
   });
 
   // Latch so a new `onLoadMore` identity cannot re-fire while the sentinel stays
-  // intersecting. Re-arms when the sentinel leaves the viewport or the dataset grows.
+  // intersecting. Re-arms when the sentinel leaves the viewport, the dataset
+  // grows, or the user scrolls again after a failed request.
   const lastRequestRef = useRef<string | null>(null);
+  // A failed request must not auto-loop through the observer when `isLoading`
+  // flips back; a deliberate scroll retries it.
+  const failedRequestRef = useRef(false);
+
+  const requestMore = useCallback(
+    (source: "observer" | "scroll") => {
+      if (!hasMore || isLoading) return;
+
+      const token = String(data.length);
+      if (lastRequestRef.current === token) {
+        if (!failedRequestRef.current || source !== "scroll") return;
+      }
+      failedRequestRef.current = false;
+      lastRequestRef.current = token;
+
+      const markFailed = () => {
+        failedRequestRef.current = true;
+      };
+
+      try {
+        const result = onLoadMoreRef.current();
+        if (result) void result.catch(markFailed);
+      } catch {
+        markFailed();
+      }
+    },
+    [data.length, hasMore, isLoading],
+  );
 
   useEffect(() => {
     if (!entry?.isIntersecting) {
       lastRequestRef.current = null;
+      failedRequestRef.current = false;
       return;
     }
-    if (!hasMore || isLoading) return;
+    requestMore("observer");
+  }, [entry, requestMore]);
 
-    const token = String(data.length);
-    if (lastRequestRef.current === token) return;
-    lastRequestRef.current = token;
-    void onLoadMoreRef.current();
-  }, [entry, entry?.isIntersecting, hasMore, isLoading, data.length]);
-
-  // Virtualized lists only mount the sentinel when the last row enters the
-  // window; IntersectionObserver can miss that 1px edge. A scroll-distance
-  // check is the reliable fallback (and also works with `content-visibility`).
+  // The sentinel can be missed at the 1px edge, and a failed request needs a
+  // deliberate retry, so both modes also check the scroll distance. The check is
+  // distance-based, not event-based, so it is cheap on every scroll.
   useEffect(() => {
-    if (!virtualized || !containerElement) return;
+    if (!containerElement) return;
 
     const threshold = Number.parseFloat(rootMargin) || 200;
     const handleScroll = () => {
@@ -117,12 +150,7 @@ export function InfiniteList<T>({
           containerElement.scrollTop -
           containerElement.clientHeight;
       if (remaining > threshold) return;
-      if (!hasMore || isLoading) return;
-
-      const token = String(data.length);
-      if (lastRequestRef.current === token) return;
-      lastRequestRef.current = token;
-      void onLoadMoreRef.current();
+      requestMore("scroll");
     };
 
     containerElement.addEventListener("scroll", handleScroll, {
@@ -131,7 +159,7 @@ export function InfiniteList<T>({
     return () => {
       containerElement.removeEventListener("scroll", handleScroll);
     };
-  }, [virtualized, horizontal, containerElement, rootMargin, hasMore, isLoading, data.length]);
+  }, [horizontal, containerElement, rootMargin, requestMore]);
 
   // With an empty dataset the virtualizer renders no rows, so no sentinel can
   // ever intersect — load the first page directly instead.
@@ -144,7 +172,14 @@ export function InfiniteList<T>({
     }
     if (!hasMore || isLoading || emptyRequestedRef.current) return;
     emptyRequestedRef.current = true;
-    void onLoadMoreRef.current();
+    try {
+      const result = onLoadMoreRef.current();
+      // Swallow the rejection: the latch stays set so flipping `isLoading` back
+      // cannot hammer a failing endpoint. The app can remount to retry an empty list.
+      if (result) void result.catch(() => {});
+    } catch {
+      // Same: keep the latch.
+    }
   }, [virtualized, data.length, hasMore, isLoading]);
 
   const defaultLoader = (

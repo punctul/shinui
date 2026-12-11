@@ -1,0 +1,109 @@
+@layer components {
+  /* ==========================================================================
+     ShinUI OtpInput Styles
+     Single native input covered by token-driven visual digit slots.
+     ========================================================================== */
+
+  .shin-otp-input-container {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+  }
+
+  .shin-otp-input-label {
+    font-size: var(--shin-text-base);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+  }
+
+  .shin-otp-input-required {
+    color: var(--shin-danger);
+    margin-left: var(--shin-space-2xs);
+  }
+
+  .shin-otp-input-boxes {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: var(--shin-space-2xs);
+    box-sizing: border-box;
+    inline-size: fit-content;
+    block-size: var(--shin-control-height);
+    max-inline-size: 100%;
+    padding: var(--shin-space-3xs);
+  }
+
+  .shin-otp-input-boxes:focus-within {
+    border-color: var(--shin-ring);
+    box-shadow: 0 0 0 2px var(--shin-ring);
+  }
+
+  .shin-otp-input-slot {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 0;
+    block-size: 100%;
+    aspect-ratio: 1;
+    border: 1px solid var(--shin-border-subtle);
+    border-radius: var(--shin-radius-sm);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg);
+    font-size: var(--shin-control-font-size);
+    font-weight: var(--shin-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--shin-leading-none);
+    transition:
+      border-color var(--shin-transition-fast),
+      background-color var(--shin-transition-fast);
+  }
+
+  .shin-otp-input-slot[data-filled="true"] {
+    border-color: var(--shin-border);
+    background-color: var(--shin-surface);
+  }
+
+  .shin-otp-input-slot[data-active="true"] {
+    border-color: var(--shin-ring);
+    box-shadow: 0 0 0 1px var(--shin-ring);
+  }
+
+  .shin-otp-input-boxes[data-invalid="true"] .shin-otp-input-slot {
+    border-color: var(--shin-danger);
+  }
+
+  .shin-otp-input-native {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: var(--shin-text-xl);
+    opacity: 0;
+    cursor: text;
+  }
+
+  .shin-otp-input-native:disabled {
+    cursor: not-allowed;
+  }
+
+  .shin-otp-input-error {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-danger);
+    margin-top: var(--shin-space-3xs);
+  }
+
+  .shin-otp-input-helper {
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+    margin-top: var(--shin-space-3xs);
+  }
+}

@@ -30,6 +30,8 @@ export interface SelectContextValue {
   registerItem: (val: string, label: string) => void;
   /** Id-based roving registry shared with menus (built on useRovingFocus). */
   roving: RovingRegistry;
+  /** Pending initial focus when the trigger opens via ArrowDown/ArrowUp. */
+  pendingFocus: RefObject<"first" | "last" | null>;
 }
 
 export const SelectContext = createContext<SelectContextValue | null>(null);

@@ -40,7 +40,9 @@ describe("DataTable CSV export", () => {
   });
 
   test("serializes Date and object cells without data loss", () => {
-    expect(escapeCSVValue(new Date("2026-01-02T03:04:05.000Z"))).toBe("2026-01-02T03:04:05.000Z");
+    // Local wall clock, not UTC: an ISO instant would shift the calendar day for
+    // positive UTC offsets (e.g. local midnight in Tokyo is the previous day UTC).
+    expect(escapeCSVValue(new Date(2026, 0, 2, 3, 4, 5))).toBe("2026-01-02T03:04:05");
     expect(escapeCSVValue({ id: 1, name: "x" }, ";")).toBe('"{""id"":1,""name"":""x""}"');
     expect(escapeCSVValue([1, 2])).toBe('"[1,2]"');
   });

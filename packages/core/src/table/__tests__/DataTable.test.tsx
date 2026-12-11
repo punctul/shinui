@@ -86,6 +86,24 @@ describe("DataTable Component", () => {
     expect(cells[3]?.style.insetInlineEnd).toBe("0px");
   });
 
+  test("uses fixed layout and the shared fallback width for frozen columns", () => {
+    const frozenColumns: ColumnDef<UserRecord>[] = [
+      { id: "id", header: "ID", accessorKey: "id", sticky: "start" },
+      { id: "name", header: "Name", accessorKey: "name", sticky: "start" },
+      { id: "role", header: "Role", accessorKey: "role" },
+    ];
+
+    render(<DataTable data={testUsers} columns={frozenColumns} />);
+
+    // Auto layout may widen "ID" past any declared width, pushing the second
+    // frozen column under it; fixed layout keeps the computed offsets true.
+    expect(screen.getByRole("table").getAttribute("data-fixed")).toBe("true");
+    const headers = screen.getAllByRole("columnheader") as HTMLTableCellElement[];
+    expect(headers[0]?.style.width).toBe("150px");
+    expect(headers[1]?.style.width).toBe("150px");
+    expect(headers[1]?.style.insetInlineStart).toBe("150px");
+  });
+
   test("supports multi-row selection with checkboxes", () => {
     let currentSelection = new Set<string | number>();
 

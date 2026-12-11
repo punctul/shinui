@@ -19,8 +19,11 @@ const defaultBounds: ElementBounds = {
 };
 
 /**
- * Real-time element measurement hook using native ResizeObserver.
- * Returns a callback ref and the current bounding rectangle.
+ * Element size measurement via native ResizeObserver, plus the viewport position
+ * captured at the last resize. `width`/`height` are content-box sizes.
+ *
+ * Position (`top`/`left`/`right`/`bottom`) does not update while the page or a
+ * parent scrolls; re-read `getBoundingClientRect()` when you need a live position.
  */
 export function useMeasure<E extends HTMLElement = HTMLElement>(): [
   (node: E | null) => void,

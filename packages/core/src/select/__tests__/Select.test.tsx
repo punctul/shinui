@@ -59,6 +59,47 @@ describe("Custom Floating Select Primitive", () => {
     }
   });
 
+  it("opens with ArrowDown and focuses the first option", async () => {
+    render(
+      <Select>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+          <SelectItem value="banana">Banana</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+    expect(screen.getByRole("listbox")).toBeDefined();
+    await waitFor(() =>
+      expect(document.activeElement === screen.getAllByRole("option")[0]).toBe(true),
+    );
+  });
+
+  it("opens at the last option with ArrowUp", async () => {
+    render(
+      <Select>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+          <SelectItem value="banana">Banana</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowUp" });
+    expect(screen.getByRole("listbox")).toBeDefined();
+    await waitFor(() => {
+      const options = screen.getAllByRole("option");
+      expect(document.activeElement === options[options.length - 1]).toBe(true);
+    });
+  });
+
   it("closes dropdown on Escape key", async () => {
     render(
       <Select defaultOpen>

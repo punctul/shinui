@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { InfiniteList, VirtualListItem } from "..";
 
 describe("InfiniteList Component", () => {
@@ -86,6 +86,44 @@ describe("InfiniteList Component", () => {
     );
 
     expect(screen.getByTestId("flow-Alpha").parentElement?.style.minHeight).toBe("40px");
+  });
+
+  test("retries a failed load on the next scroll", async () => {
+    let attempts = 0;
+    const handleLoadMore = mock(async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("offline");
+    });
+
+    const { container } = render(
+      <InfiniteList
+        data={sampleItems}
+        itemHeight={40}
+        hasMore={true}
+        onLoadMore={handleLoadMore}
+        style={{ height: 300 }}
+      >
+        {(item) => <div>{item}</div>}
+      </InfiniteList>,
+    );
+
+    const scroller = container.querySelector(".shin-virtual-list") as HTMLElement;
+    Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: 400 });
+    Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 300 });
+    scroller.scrollTop = 150; // 50px remaining, inside the 200px threshold
+
+    await act(async () => {
+      scroller.dispatchEvent(new Event("scroll"));
+      await Promise.resolve();
+    });
+    expect(handleLoadMore).toHaveBeenCalledTimes(1);
+
+    // The first request rejected; a second scroll must retry it.
+    await act(async () => {
+      scroller.dispatchEvent(new Event("scroll"));
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(handleLoadMore).toHaveBeenCalledTimes(2));
   });
 
   test("loads the first page when the initial dataset is empty", async () => {

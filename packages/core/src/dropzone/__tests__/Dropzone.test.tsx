@@ -119,6 +119,28 @@ describe("<Dropzone /> Component", () => {
     expect(() => fireEvent.click(zone)).not.toThrow();
   });
 
+  it("does not open the file picker when a child control is clicked", () => {
+    const { container } = render(
+      <Dropzone>
+        <button type="button">Remove</button>
+      </Dropzone>,
+    );
+
+    const zone = container.querySelector(".shin-dropzone") as HTMLDivElement;
+    const input = container.querySelector("input[type='file']") as HTMLInputElement;
+    let opened = 0;
+    input.addEventListener("click", () => {
+      opened += 1;
+    });
+
+    fireEvent.click(screen.getByText("Remove"));
+    expect(opened).toBe(0);
+
+    // Plain content (and the zone itself) still opens the picker.
+    fireEvent.click(zone);
+    expect(opened).toBe(1);
+  });
+
   it("enforces trailing slash boundary on image/* and honors zero quotas", () => {
     const handleDrop = mock();
     const handleReject = mock();

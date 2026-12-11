@@ -158,6 +158,14 @@ describe("@punctul/shared/date", () => {
     expect(buddhist?.formatYear(new Date(2020, 0, 1), "en-US")).toContain("2563");
   });
 
+  it("formats the Japanese era of the actual date, not January 1", () => {
+    const japanese = createCalendarSystem("japanese");
+    expect(japanese).not.toBeNull();
+    // May 2019 is Reiwa 1; January 1 of 2019 was still Heisei 31.
+    expect(japanese?.formatYear(new Date(2019, 4, 1), "en-US")).toContain("Reiwa");
+    expect(japanese?.formatYear(new Date(2019, 4, 1), "en-US")).not.toContain("Heisei");
+  });
+
   it("supports leap months in lunisolar calendars", () => {
     const hebrew = createCalendarSystem("hebrew");
     expect(hebrew).not.toBeNull();

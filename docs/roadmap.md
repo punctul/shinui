@@ -1,7 +1,7 @@
 # ShinUI Roadmap
 
 > **Type:** Plan · **Status:** Active
-> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-09
+> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-11
 > **Applies to:** v0.1.x
 > **Canonical for:** delivery status, current priorities, candidate next work
 > **Related:** [Architecture](./architecture.md) · [Review gates](./review-gates.md) · [Reports](./reports/)
@@ -20,7 +20,7 @@ Release notes and the authoritative change history live in each package's `CHANG
 | Packages | `@punctul/core`, `@punctul/primitives`, `@punctul/shared`, `@punctul/tokens`, `shinui` CLI |
 | Documentation app | Next.js 16 App Router (`apps/docs`) with guides, catalogs, playgrounds, benchmarks, and e2e/a11y/perf tests |
 | Component inventory | Generated in `apps/docs/content/registry.ts` and `packages/cli/src/registry/components.json` |
-| Chart suite | 13 SVG/Canvas chart families: Sparkline, Bar, Line, Area, Donut, Radar, RadialBar, Gauge, Heatmap, Funnel, Scatter, Candlestick, Treemap |
+| Chart suite | 16 SVG/Canvas chart families: Sparkline, Bar, Line, Area, Donut, Radar, RadialBar, Gauge, Heatmap, Funnel, Scatter, Candlestick, Treemap, Sankey, Waterfall, BoxPlot |
 | Hooks | State, a11y, performance, sensors, overlay, form, and motion primitives under `@punctul/primitives/*` |
 
 ---
@@ -38,6 +38,7 @@ Release notes and the authoritative change history live in each package's `CHANG
 | Hardening | Correctness, a11y, performance, bundle, and edge-case fixes | [Optimization & Hardening report](./reports/2026-10-01-optimization-hardening.md) |
 | Component polish | `DescriptionList`, grouped `Combobox` options, DataTable column toolbar, `RangeDatePicker`, `VirtualListHandle.getRenderedCount()` | [`packages/core/CHANGELOG.md`](../packages/core/CHANGELOG.md) |
 | Upstream primitives | `ColorPicker`, `VisuallyHidden`, `useFilePicker`, `Dropzone` click-to-browse/labels, `Toaster.closeLabel` | [`packages/core/CHANGELOG.md`](../packages/core/CHANGELOG.md), [`packages/primitives/CHANGELOG.md`](../packages/primitives/CHANGELOG.md) |
+| Data UI expansion | Timeline, NumberField, OtpInput, Transfer, TreeSelect, Sankey, Waterfall and Box Plot charts, plus interactive docs playgrounds | [`packages/core/src`](../packages/core/src) · [`apps/docs/content/components`](../apps/docs/content/components) |
 
 ---
 
@@ -45,6 +46,8 @@ Release notes and the authoritative change history live in each package's `CHANG
 
 - Stabilize `v0.1.x`: triage regressions, keep the e2e/a11y/performance suites green.
 - Keep documentation and generated inventories in sync (`check:docs`, registry freshness).
+- Keep the consumer Agent Skill references fresh with `bun run build:skill` / `check:skill`; see
+  [Agent Skill](./agent-skill.md).
 - Finish the internal docs standardization described in this repository's docs plan.
 
 ---
@@ -70,6 +73,8 @@ These were evaluated during the hardening effort and remain reasonable follow-up
   bundle policy in the [Architecture](./architecture.md).
 - Add ADRs for decisions that are expensive to reverse (distribution model, styling engine,
   data UI boundaries).
+- Agent Skill follow-ups: evaluation suite, well-known discovery, MCP retrieval, and a slim
+  machine-readable catalog. Tracked in [Agent Skill](./agent-skill.md) §6.
 
 ---
 

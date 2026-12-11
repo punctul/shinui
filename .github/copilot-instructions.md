@@ -77,7 +77,9 @@ When adding a component or changing a public API, default, or visual state:
 2. Add `@import "../<component>/<component>.css";` to `packages/core/src/styles/index.css`.
 3. Rebuild the CLI registry: `bun run --filter shinui build:registry`.
 4. Update `apps/docs/content/components/<slug>/playground.tsx` and `doc.ts`, then run
-   `bun run --cwd apps/docs build:content-registry` and `bun run check:docs`.
+   `bun run --cwd apps/docs build:content-registry`.
+5. Regenerate the agent skill with `bun run build:skill`, then run `bun run check:docs` (which
+   includes `check:skill`).
 
 ## Definition of done
 

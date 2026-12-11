@@ -190,6 +190,9 @@ export function addCommand(items: string[], options: AddOptions = {}, cwd = proc
       `Unknown item(s): ${unknown.join(", ")}. Run "${logger.bold("npx shinui list")}" to list available items.`,
     );
     process.exitCode = 1;
+    // Stop before writing: a partial ejection with a failure exit code makes
+    // scripts and users disagree about what happened.
+    return;
   }
 
   logger.info(`Resolving dependencies for: ${targetNames.join(", ")}...`);

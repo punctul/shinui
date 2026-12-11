@@ -1,0 +1,84 @@
+@layer components {
+  /**
+   * ShinUI Transfer Stylesheet
+   * Two bounded checkbox panels with a central move-action rail.
+   */
+
+  .shin-transfer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--shin-space-lg);
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .shin-transfer-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-sm);
+    min-width: 0;
+    padding: var(--shin-space-md);
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-surface);
+  }
+
+  .shin-transfer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--shin-space-sm);
+  }
+
+  .shin-transfer-title {
+    margin: 0;
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-semibold);
+    color: var(--shin-fg);
+  }
+
+  .shin-transfer-count {
+    font-size: var(--shin-text-xs);
+    color: var(--shin-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shin-transfer-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-2xs);
+    margin: 0;
+    padding: 0;
+    max-height: calc(var(--shin-control-height) * 10);
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .shin-transfer-item {
+    min-width: 0;
+  }
+
+  .shin-transfer-empty {
+    padding: var(--shin-space-md);
+    text-align: center;
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-subtle);
+  }
+
+  .shin-transfer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-sm);
+  }
+
+  .shin-transfer[data-density="compact"] {
+    gap: var(--shin-space-md);
+  }
+
+  .shin-transfer[data-density="compact"] .shin-transfer-panel {
+    padding: var(--shin-space-sm);
+  }
+}

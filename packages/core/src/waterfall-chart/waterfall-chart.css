@@ -1,0 +1,73 @@
+@layer components {
+  /**
+   * ShinUI WaterfallChart Styles
+   */
+
+  .shin-waterfall-chart-container {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+  }
+
+  .shin-waterfall-chart-bar {
+    fill: currentColor;
+    transition:
+      opacity var(--shin-transition-fast),
+      filter var(--shin-transition-fast);
+  }
+
+  .shin-waterfall-chart-bar:hover {
+    opacity: 0.85;
+    filter: brightness(1.1);
+  }
+
+  .shin-waterfall-chart-connector {
+    stroke: var(--shin-border);
+    stroke-width: 1;
+  }
+
+  .shin-waterfall-chart-grid-line {
+    stroke: var(--shin-border-subtle);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .shin-waterfall-chart-tick {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-fg-muted);
+  }
+
+  .shin-waterfall-chart-label {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-fg-muted);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .shin-waterfall-chart-container[data-animate="true"] .shin-waterfall-chart-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: shin-bar-grow var(--shin-duration-draw) var(--shin-ease-spring) both;
+  }
+
+  /* Negative bars hang below the previous level, so they grow down from it. */
+  .shin-waterfall-chart-container[data-animate="true"]
+    .shin-waterfall-chart-bar[data-direction="decrease"] {
+    transform-origin: top;
+  }
+
+  .shin-waterfall-chart-container[data-fit="full"] {
+    max-width: none;
+    width: 100%;
+  }
+
+  .shin-waterfall-chart-container[data-fit="full"] .shin-chart-svg {
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-waterfall-chart-container[data-animate="true"] .shin-waterfall-chart-bar {
+      animation: none;
+    }
+  }
+}

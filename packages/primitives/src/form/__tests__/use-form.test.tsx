@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { type FocusEvent, useState } from "react";
+import { type ChangeEvent, type FocusEvent, useState } from "react";
 import { getConstraintErrorMessage, useForm } from "..";
 import { DEFAULT_CONSTRAINT_MESSAGES } from "../constraint-validation";
 import { isStandardSchema } from "../standard-schema";
@@ -120,6 +120,40 @@ describe("useForm & Form Primitives", () => {
     expect(failedErrors?.email).toBe("Invalid email format");
     expect(result.current.errors.email).toBe("Invalid email format");
     expect(result.current.isValid).toBe(false);
+  });
+
+  test("a stale schema result cannot clear a newer constraint error", async () => {
+    let release: ((errors: Record<string, string>) => void) | undefined;
+    const validator = () =>
+      new Promise<Record<string, string>>((resolve) => {
+        release = resolve;
+      });
+
+    const { result } = renderHook(() => useForm({ schema: validator, mode: "onChange" }));
+
+    const input = document.createElement("input");
+    input.required = true;
+    input.value = "first";
+    act(() => {
+      result.current.register("email").ref(input);
+      result.current.register("email").onChange({} as ChangeEvent<HTMLElement>);
+    });
+
+    // Clearing the required field sets a constraint error while the schema
+    // promise from the previous value is still in flight.
+    act(() => {
+      input.value = "";
+      result.current.register("email").onChange({} as ChangeEvent<HTMLElement>);
+    });
+    expect(result.current.errors.email).toBe(DEFAULT_CONSTRAINT_MESSAGES.valueMissing);
+
+    if (release === undefined) throw new Error("validator never started");
+    await act(async () => {
+      release?.({});
+      await Promise.resolve();
+    });
+
+    expect(result.current.errors.email).toBe(DEFAULT_CONSTRAINT_MESSAGES.valueMissing);
   });
 
   test("validates with Standard Schema V1 (~standard spec)", async () => {

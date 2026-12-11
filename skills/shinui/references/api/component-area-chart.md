@@ -1,0 +1,68 @@
+<!-- AUTO-GENERATED from apps/docs/content/components/area-chart/doc.ts by apps/docs/scripts/build-agent-skill.ts. Do not edit. -->
+
+# Area Chart
+
+> Client component · [Live documentation](/docs/components/area-chart)
+
+Hardware-accelerated SVG area chart featuring Fritsch-Carlson monotone cubic splines, gradient opacity fills, LTTB downsampling, and interactive crosshair tooltips.
+
+## Installation
+
+Eject the source into your project:
+
+```bash
+npx shinui add area-chart
+```
+
+Or import the published package:
+
+```tsx
+import { AreaChart } from "@punctul/core/area-chart";
+```
+
+## Props
+
+### AreaChart
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| fullWidth | boolean | false | Stretch the chart to fill its container width; height follows the design width/height ratio |
+| loading | boolean | false | Shows the shared chart loading placeholder instead of marks |
+| error | ReactNode | — | Error message; renders the shared chart error placeholder |
+| emptyContent | ReactNode | 'No data available' | Custom message for the empty-data placeholder |
+| accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
+| data * | readonly (number \| ChartDataPoint \| Record<string, unknown>)[] | — | Dataset array containing category and series metrics |
+| series | ChartSeries[] | — | Named metric series definitions with custom keys and colors |
+| xKey | string | — | Key in data objects representing horizontal X axis |
+| width | number | 480 | SVG chart width in pixels |
+| height | number | 240 | SVG chart height in pixels |
+| color | ShinColorProp | 'primary' | Stroke and area fill color |
+| curve | 'linear' \| 'monotone' | 'monotone' | Spline interpolation smoothing algorithm |
+| gradientOpacity | number | 0.3 | Vertical gradient opacity under the area fill curve |
+| strokeWidth | number | 2 | Outline line thickness in pixels |
+| showDots | boolean | true | Renders data point circle nodes on spline vertexes |
+| showGrid | boolean \| ChartGridConfig | true | Renders horizontal dashed grid lines |
+| interactive | boolean | true | Enables cursor tracking crosshair and live value tooltips |
+| maxPoints | number | 500 | LTTB downsampling threshold for rendering 100k+ data points at 60 FPS |
+| padding | ChartPadding | { top: 20, right: 20, bottom: 32, left: 40 } | Inner chart margin around axes (per-side values with no single default) |
+| showLabels | boolean | true | Show category/timestamp labels along the X axis |
+| xTicksCount | number | 6 | Target maximum number of X-axis tick labels to show |
+| formatTickX | (val: string \| number, index: number) => string \| number | — | Custom formatter for X-axis tick labels |
+| formatTickY | (val: number) => string \| number | — | Custom formatter for Y-axis tick labels |
+| legend | boolean \| ChartLegendProps | false | Show chart legend or legend config (auto-enabled when series is provided) |
+| tooltipValueLabel | string | 'Value' | Custom label for the tooltip value item |
+| pointLabelPrefix | string | 'Point' | Custom prefix for point titles when the data label is absent |
+| ariaLabel | string | — | Accessible label for the chart SVG |
+| xAxisLabel | string | — | Optional x-axis title rendered below the plot |
+| yAxisLabel | string | — | Optional y-axis title rendered beside the plot |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
+| referenceLines | readonly { value, label?, stroke?, strokeDasharray? }[] | — | Horizontal threshold/target lines on the value axis with optional labels |
+| referenceAreas | readonly ChartReferenceArea[] | — | Shaded value bands (axis="y") or absolute source-index bands (axis="x") with optional labels |
+| syncId | string | — | Shares the hover crosshair/index across charts with the same id |
+| xDomain | readonly [number, number] | — | Controlled absolute source-index range (brush zoom) |
+| onBrushChange | (domain: [number, number] \| null) => void | — | Drag-to-select absolute source indices; a plain click clears the domain. Enables the brush overlay |
+
+## Source
+
+/docs/components/area-chart

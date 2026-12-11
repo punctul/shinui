@@ -1,0 +1,73 @@
+@layer components {
+  /**
+   * ShinUI SankeyChart Styles
+   */
+
+  .shin-sankey-chart-container {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+  }
+
+  .shin-sankey-chart-link {
+    fill: currentColor;
+    opacity: 0.32;
+    transition:
+      opacity var(--shin-transition-fast),
+      filter var(--shin-transition-fast);
+  }
+
+  .shin-sankey-chart-link:hover {
+    opacity: 0.78;
+    filter: brightness(1.08);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-sankey-chart-container:has(.shin-sankey-chart-link:hover)
+      .shin-sankey-chart-link:not(:hover) {
+      opacity: 0.12;
+    }
+  }
+
+  .shin-sankey-chart-node-bar {
+    fill: currentColor;
+    transition:
+      opacity var(--shin-transition-fast),
+      filter var(--shin-transition-fast);
+  }
+
+  .shin-sankey-chart-node:hover .shin-sankey-chart-node-bar {
+    filter: brightness(1.12);
+  }
+
+  .shin-sankey-chart-label {
+    font-size: var(--shin-text-xs);
+    fill: var(--shin-fg-muted);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .shin-sankey-chart-container[data-fit="full"] {
+    max-width: none;
+    width: 100%;
+  }
+
+  .shin-sankey-chart-container[data-fit="full"] .shin-chart-svg {
+    height: auto;
+  }
+
+  .shin-sankey-chart-container[data-animate="true"] .shin-sankey-chart-node {
+    animation: shin-chart-soft-in var(--shin-duration-normal) var(--shin-ease-spring);
+  }
+
+  .shin-sankey-chart-container[data-animate="true"] .shin-sankey-chart-link {
+    animation: shin-fade-in var(--shin-duration-slow) var(--shin-ease-smooth);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-sankey-chart-container[data-animate="true"] .shin-sankey-chart-node,
+    .shin-sankey-chart-container[data-animate="true"] .shin-sankey-chart-link {
+      animation: none;
+    }
+  }
+}

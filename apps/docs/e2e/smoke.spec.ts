@@ -116,6 +116,7 @@ test.describe("docs smoke", () => {
     expect(index.headers()["content-type"]).toContain("text/plain");
     const indexBody = await index.text();
     expect(indexBody).toContain("/md/components/button");
+    expect(indexBody).toContain("npx skills add punctul/shinui --skill shinui");
     expect(indexBody).not.toMatch(/https?:\/\//);
 
     const missing = await request.get("/md/components/not-a-real-component");

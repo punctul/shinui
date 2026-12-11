@@ -39,7 +39,7 @@
     "check:dogfood": "bun run scripts/check-dogfood.ts",
     "check:rules": "bun run scripts/check-agent-rules.ts",
     "check:rules:strict": "bun run scripts/check-agent-rules.ts --strict",
-    "check:docs": "bun run scripts/check-docs.ts && bun run scripts/check-hook-docs.ts && bun run scripts/check-component-docs.ts --strict",
+    "check:docs": "bun run scripts/check-docs.ts && bun run scripts/check-hook-docs.ts && bun run scripts/check-component-docs.ts --strict && bun run check:skill",
     "check:workflows": "for file in .github/workflows/*.yml; do action-validator \"$file\" || exit 1; done",
     "check:hook-docs": "bun run scripts/check-hook-docs.ts",
     "test:coverage": "rm -rf coverage && bun test --coverage --coverage-reporter=lcov --coverage-dir=coverage && bun run check:coverage",
@@ -59,7 +59,9 @@
     "prepare": "lefthook install",
     "clean": "rm -rf node_modules packages/*/dist packages/*/node_modules apps/*/node_modules apps/*/.next",
     "check:component-docs": "bun run scripts/check-component-docs.ts",
-    "check:component-docs:strict": "bun run scripts/check-component-docs.ts --strict"
+    "check:component-docs:strict": "bun run scripts/check-component-docs.ts --strict",
+    "build:skill": "bun run apps/docs/scripts/build-agent-skill.ts",
+    "check:skill": "bun run apps/docs/scripts/build-agent-skill.ts --check"
   },
   "devDependencies": {
     "@action-validator/cli": "0.6.0",

@@ -209,7 +209,7 @@ Every PR may only be merged after passing all seven quality gates:
   - Visual regression remains opt-in (`test:e2e:visual`) and is required only for intentional visual changes.
 - [ ] **Docs Playground & Metadata Sync:**
   - Does every public component change update both `apps/docs/content/components/<slug>/playground.tsx` and `doc.ts` in the same change?
-  - Run `bun run --cwd apps/docs build:content-registry` and `bun run check:docs`; a docs entry cannot drift from the shipped API.
+  - Run `bun run --cwd apps/docs build:content-registry`, then `bun run build:skill`, and `bun run check:docs`; docs and the generated Agent Skill cannot drift from the shipped API.
 - [ ] **CLI Toolchain & Lockfiles:**
   - No redundant lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`). Maintain only `bun.lock`.
   - All operations run via `bun`.

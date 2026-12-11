@@ -182,12 +182,13 @@ export function Button(props) { ... }
      - Style-bearing packages (`@punctul/tokens`, `@punctul/core`): Declare CSS assets in array (e.g. `["**/*.css", "dist/styles.css"]`).
 2. **Dual ESM/CJS & TypeScript Types:**
    - Every subpath export must provide `"import"`, `"require"`, and `"types"`.
-3. **Mandatory 4-Step Checklist When Adding/Refactoring Any Component:**
+3. **Mandatory 5-Step Checklist When Adding/Refactoring Any Component:**
    Whenever a new component or chart is added, or a public component changes:
    - [ ] **1. `package.json`**: Register the subpath export in `packages/core/package.json` (`./<component-name>`).
    - [ ] **2. CSS Manifest**: Add `@import "../<component-name>/<component-name>.css";` to `packages/core/src/styles/index.css`.
    - [ ] **3. CLI Registry**: Rebuild registry via `bun run --filter shinui build:registry` and test ejection.
    - [ ] **4. Docs Playground & Metadata**: Update the matching `apps/docs/content/<components|hooks>/<slug>/playground.tsx` and `doc.ts` in the same change for every public API, default, visual state, or behavior update. Create the docs entry if it does not exist. Run `bun run --cwd apps/docs build:content-registry` and `bun run check:docs`.
+   - [ ] **5. Agent Skill**: Run `bun run build:skill` when a public `doc.ts` changes. `bun run check:skill` (part of `check:docs`) verifies the generated references in `skills/shinui/references/api`; see [docs/agent-skill.md](docs/agent-skill.md).
 
 ---
 

@@ -1,3 +1,4 @@
+import { formatDateTimeInput } from "@punctul/shared/date";
 import type { ColumnDef } from "./table-types";
 
 export interface ExportToCSVOptions {
@@ -21,7 +22,9 @@ export function escapeCSVValue(value: unknown, delimiter = ","): string {
   if (value === null || value === undefined) {
     text = "";
   } else if (value instanceof Date) {
-    text = Number.isNaN(value.getTime()) ? "" : value.toISOString();
+    // Export the local wall clock, matching the cell the user sees. `toISOString`
+    // shifts local-midnight dates to the previous day in positive UTC offsets.
+    text = Number.isNaN(value.getTime()) ? "" : formatDateTimeInput(value, true);
   } else if (typeof value === "object") {
     try {
       text = JSON.stringify(value);
