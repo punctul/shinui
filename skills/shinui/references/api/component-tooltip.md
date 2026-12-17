@@ -37,7 +37,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@punctul/core/tooltip";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default hover/focus trigger element — element form works from Server Components, function form requires a Client Component |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default hover/focus trigger element — element form works from Server Components, function form requires a Client Component. Custom elements own their styling; ref, ARIA, handlers and your className are merged |
 | children | ReactNode | — | Content forwarded into the rendered trigger element |
 
 ### TooltipContent

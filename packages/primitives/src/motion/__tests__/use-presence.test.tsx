@@ -6,7 +6,7 @@ import { watchExit } from "../use-presence";
 
 function createAnimatedNode(): HTMLElement {
   const node = document.createElement("div");
-  // Computed styles are all zero in happy-dom, so waitForExit resolves via the
+  // Computed styles are all zero in happy-dom, so watchExit resolves via the
   // duration-derived timeout almost immediately.
   document.body.appendChild(node);
   return node;

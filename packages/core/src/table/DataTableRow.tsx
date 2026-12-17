@@ -75,7 +75,7 @@ function DataTableRowInner<TData extends Record<string, unknown>>({
           {canExpand && (
             <button
               type="button"
-              className="shin-table-expand-trigger"
+              className="shin-table-expand-trigger shin-touch-target"
               aria-expanded={expanded}
               aria-controls={detailId}
               aria-label={

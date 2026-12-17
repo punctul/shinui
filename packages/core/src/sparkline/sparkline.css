@@ -39,4 +39,20 @@
   .shin-sparkline[data-animate="true"] .shin-chart-area {
     animation: shin-fade-in var(--shin-duration-draw) var(--shin-ease-spring) forwards;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-sparkline-point {
+      transition: none;
+      animation: none;
+    }
+
+    .shin-sparkline[data-animate="true"] .shin-sparkline-line {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+
+    .shin-sparkline[data-animate="true"] .shin-chart-area {
+      animation: none;
+    }
+  }
 }

@@ -81,7 +81,7 @@ export function SankeyChart({
 
   return (
     <div
-      className={cn("shin-sankey-chart-container", className)}
+      className={cn("shin-chart-container", "shin-sankey-chart-container", className)}
       style={fullWidth ? undefined : { maxWidth: width }}
       data-animate={animate ? "true" : undefined}
       data-fit={fullWidth ? "full" : undefined}

@@ -43,6 +43,10 @@ export interface CalendarCaptionProps {
   showTodayButton?: boolean | undefined;
   /** Text for the Today shortcut (default: "Today"). */
   todayLabel?: string | undefined;
+  /** Accessible label for the previous navigation button (default depends on the active view). */
+  previousLabel?: string | undefined;
+  /** Accessible label for the next navigation button (default depends on the active view). */
+  nextLabel?: string | undefined;
   /** Accessible label for the month dropdown (default: "Select month"). */
   monthLabel?: string | undefined;
   /** Accessible label for the year dropdown (default: "Select year"). */

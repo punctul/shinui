@@ -1,4 +1,4 @@
-import type { ShinDensity } from "@punctul/tokens";
+import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 
 export interface OtpInputProps
@@ -16,4 +16,5 @@ export interface OtpInputProps
   error?: ReactNode;
   helperText?: ReactNode;
   density?: ShinDensity;
+  variant?: ShinFieldVariant;
 }

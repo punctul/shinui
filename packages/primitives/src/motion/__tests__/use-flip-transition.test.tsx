@@ -31,4 +31,30 @@ describe("useFlipTransition", () => {
     rerender();
     expect(result.current).toBe(first);
   });
+
+  test("is a no-op when prefers-reduced-motion is reduce", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("prefers-reduced-motion: reduce"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => true,
+    })) as unknown as typeof window.matchMedia;
+
+    try {
+      const { result } = renderHook(() => useFlipTransition());
+      const moved = document.createElement("div");
+
+      result.current([{ element: moved, from: 120, to: 40 }]);
+
+      expect(moved.style.transition).toBe("");
+      expect(moved.style.transform).toBe("");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
 });

@@ -20,7 +20,7 @@
   .shin-avatar[data-color] {
     --shin-avatar-color: var(--shin-c);
     background-color: var(--shin-c-soft);
-    color: var(--shin-avatar-color);
+    color: var(--shin-c-ink);
   }
 
   .shin-avatar-image {

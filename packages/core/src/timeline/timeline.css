@@ -5,8 +5,6 @@
    */
 
   .shin-timeline {
-    --shin-timeline-marker-size: 1.25rem;
-
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -122,10 +120,6 @@
     color: var(--shin-fg-muted);
   }
 
-  .shin-timeline[data-density="compact"] {
-    --shin-timeline-marker-size: 1rem;
-  }
-
   .shin-timeline[data-density="compact"] .shin-timeline-item {
     gap: var(--shin-space-sm);
     padding-bottom: var(--shin-space-lg);
@@ -138,10 +132,6 @@
   .shin-timeline[data-density="compact"] .shin-timeline-time,
   .shin-timeline[data-density="compact"] .shin-timeline-description {
     font-size: var(--shin-text-xs);
-  }
-
-  .shin-timeline[data-density="ultra"] {
-    --shin-timeline-marker-size: 0.875rem;
   }
 
   .shin-timeline[data-density="ultra"] .shin-timeline-item {

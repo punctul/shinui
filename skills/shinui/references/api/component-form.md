@@ -29,7 +29,7 @@ import { Form, FormField, FormLabel, FormControl, FormDescription, FormMessage, 
 | action | string \| ((formData: FormData) => void \| Promise<void>) | undefined | React 19 Server Action or standard HTTP POST URL for progressive enhancement |
 | schema | SchemaOrValidator<Record<string, unknown>> | undefined | Standard Schema (Zod v3.24+, Valibot v1+, ArkType) or custom validator function |
 | serverErrors | Record<string, string \| string[]> | undefined | Server-side field validation errors (from React 19 useActionState) |
-| density | 'compact' \| 'default' \| 'ultra' | 'default' | Vertical spacing density scale between fields |
+| density | 'compact' \| 'default' \| 'ultra' | 'default' | Vertical spacing density scale between fields. Individual controls and FormSubmit keep their own density unless set explicitly |
 | scrollOnError | boolean | true | Automatically smooth scroll and focus the first invalid field upon error |
 | form | UseFormReturn<Record<string, unknown>> | — | Optional headless form instance from useForm(); its errors, setFieldError and formRef are wired in |
 | messages | ConstraintValidationMessages | — | Custom HTML5 constraint-validation error messages (valueMissing, typeMismatch, …) |
@@ -46,19 +46,19 @@ import { Form, FormField, FormLabel, FormControl, FormDescription, FormMessage, 
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| required | boolean | false | Appends visual required indicator asterisk and sets aria-required |
+| required | boolean | false | Appends the required asterisk and wires aria-required/native required after mount. Set required on the control too for no-JS progressive enhancement |
 
 ### FormControl
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| children * | ReactNode \| ((field: FormControlFieldProps) => ReactNode) | — | Input or control element injected with accessibility IDs and error attributes |
+| children * | ReactNode \| ((field: FormControlFieldProps) => ReactNode) | — | Input, trigger, or group control injected with accessibility IDs, aria-labelledby, and error attributes |
 
 ### FormDescription
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| children | ReactNode | — | Helper guidance text bound via aria-describedby |
+| children | ReactNode | — | Helper guidance text bound via aria-describedby after mount (set aria-describedby directly on the control for SSR/no-JS parity) |
 
 ### FormMessage
 

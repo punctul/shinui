@@ -22,12 +22,24 @@ describe("Progress (RSC Accessible Progressbar)", () => {
     expect(bar.getAttribute("data-indeterminate")).toBe("true");
   });
 
+  it("supports a localized indeterminate label", () => {
+    render(<Progress indeterminate indeterminateLabel="Đang tải" />);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("Đang tải");
+  });
+
   it("supports color variants and density scales", () => {
     render(<Progress value={90} variant="danger" density="compact" data-testid="prog-variant" />);
 
     const bar = screen.getByRole("progressbar");
     expect(bar.getAttribute("data-variant")).toBe("danger");
     expect(bar.parentElement?.getAttribute("data-density")).toBe("compact");
+  });
+
+  it("lets color take precedence over the deprecated variant preset", () => {
+    render(<Progress value={50} variant="danger" color="accent" data-testid="prog-precedence" />);
+    const bar = screen.getByRole("progressbar");
+    expect(bar.getAttribute("data-color")).toBe("accent");
+    expect(bar.getAttribute("data-variant")).toBe("danger");
   });
 
   it("supports semantic token color and custom color via Intent Channel", () => {

@@ -38,7 +38,10 @@ import { Heading, Text, Blockquote, InlineCode, Prose, Typography } from "@punct
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | as | 'p' \| 'span' \| 'div' \| 'label' \| 'small' | 'p' | Semantic HTML element to render |
-| variant | 'body' \| 'lead' \| 'muted' \| 'caption' \| 'small' \| 'semibold' | 'body' | Text styling preset |
+| variant | 'body' \| 'lead' \| 'muted' \| 'caption' \| 'small' \| 'semibold' | 'body' | Text styling preset shorthand (size + line-height + weight + tone); explicit axes override it |
+| size | 'sm' \| 'base' \| 'md' \| 'lg' \| '2xl' | — | Font size and paired line-height axis; overrides the variant preset |
+| tone | 'default' \| 'muted' \| 'subtle' | — | Text color tone axis; overrides the variant preset (color still wins) |
+| weight | 'regular' \| 'medium' \| 'semibold' \| 'bold' \| 'extrabold' | — | Font weight axis; overrides the variant preset |
 | color | ShinColorProp | — | Typographic text color token (primary, secondary, accent, success, warning, danger, muted, subtle) |
 | truncate | boolean | false | Truncates text with ellipsis on a single line |
 | clamp | 1 \| 2 \| 3 \| 4 \| 5 \| 6 | — | Limits text display to specific number of lines via -webkit-line-clamp |

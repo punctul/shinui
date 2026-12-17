@@ -72,8 +72,8 @@ function PresenceDemo({ initialOpen, durationMs }: UsePresencePlaygroundProps) {
       </div>
 
       <div className={DEMO_CAPTION_CLASS}>
-        <InlineCode>usePresence</InlineCode> keeps nodes in the DOM until CSS transitions settle via{" "}
-        <InlineCode>waitForExit</InlineCode>, then signals unmount.
+        <InlineCode>usePresence</InlineCode> keeps nodes in the DOM until CSS transitions settle,
+        then signals unmount.
       </div>
     </>
   );

@@ -48,7 +48,9 @@ bun run check:exports
 bun run check:deps
 bun run check:packages
 bun run check:spacing
+bun run check:motion
 bun run check:color
+bun run check:contrast
 bun run check:tokens
 bun run check:widths
 bun run check:css-deps

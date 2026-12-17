@@ -11,7 +11,7 @@ import type { IconTileProps } from "./types";
 export function IconTile({
   color = "primary",
   size = "md",
-  variant = "plain",
+  variant = "neutral",
   className,
   style,
   children,

@@ -25,6 +25,7 @@ import {
   useDatePickerPopup,
 } from "../date-picker/DatePickerPopup";
 import { TimePicker } from "../time-picker";
+import { renderHasOwnChildren } from "../utils/render";
 import type { DateTimePickerProps } from "./types";
 
 const TIME_REFERENCE_DATE = new Date(2000, 0, 1);
@@ -90,6 +91,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
   const isOpenControlled = Object.hasOwn(props, "open");
   const {
     density = "default",
+    variant = "default",
     locale = "default",
     placeholder = "Select date and time...",
     placement = "bottom-start",
@@ -226,6 +228,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
     <DatePickerFieldShell
       {...restProps}
       density={density}
+      variant={variant}
       wrapperClassName="shin-date-time-picker"
       contentClassName="shin-date-time-picker-content"
       className={className}
@@ -251,13 +254,14 @@ export function DateTimePicker(props: DateTimePickerProps) {
       triggerRef={triggerRef}
       contentId={contentId}
       triggerContent={
-        children ?? (
+        children ??
+        (renderHasOwnChildren(render) ? undefined : (
           <DatePickerTriggerContent
             displayText={displayText}
             placeholder={placeholder}
             icon="clock"
           />
-        )
+        ))
       }
       hiddenInputs={
         name ? (
@@ -292,6 +296,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
         <TimePicker
           label={timeLabel}
           density={density}
+          variant={variant}
           step={safeStep}
           disabled={isDisabled}
           lang={locale === "default" ? undefined : locale}

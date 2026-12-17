@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { render } from "@testing-library/react";
 import { AreaChart } from "../../area-chart";
 import { BarChart } from "../../bar-chart";
+import { BoxPlotChart } from "../../box-plot-chart";
 import { CandlestickChart } from "../../candlestick-chart";
 import { DonutChart } from "../../donut-chart";
 import { FunnelChart } from "../../funnel-chart";
@@ -10,9 +11,11 @@ import { HeatmapChart } from "../../heatmap-chart";
 import { LineChart } from "../../line-chart";
 import { RadarChart } from "../../radar-chart";
 import { RadialBarChart } from "../../radial-bar-chart";
+import { SankeyChart } from "../../sankey-chart";
 import { ScatterChart } from "../../scatter-chart";
 import { Sparkline } from "../../sparkline";
 import { TreemapChart } from "../../treemap-chart";
+import { WaterfallChart } from "../../waterfall-chart";
 
 const lineData = [
   { label: "T1", value: 10 },
@@ -153,6 +156,42 @@ describe("Chart fullWidth fit", () => {
       const { container, unmount } = render(element);
       const root = container.querySelector(selector) as HTMLElement;
       expect(root.getAttribute("data-fit"), name).toBe("full");
+      unmount();
+    }
+  });
+
+  test("static chart families share the chart-container primitive", () => {
+    const charts = [
+      {
+        name: "BoxPlotChart",
+        element: <BoxPlotChart data={[{ label: "A", values: [1, 2, 3] }]} fullWidth />,
+      },
+      { name: "FunnelChart", element: <FunnelChart data={funnelData} fullWidth /> },
+      {
+        name: "WaterfallChart",
+        element: <WaterfallChart data={[{ label: "Revenue", value: 10 }]} fullWidth />,
+      },
+      { name: "TreemapChart", element: <TreemapChart data={treemapData} fullWidth /> },
+      {
+        name: "SankeyChart",
+        element: (
+          <SankeyChart
+            nodes={[
+              { id: "a", label: "A" },
+              { id: "b", label: "B" },
+            ]}
+            links={[{ source: "a", target: "b", value: 10 }]}
+            fullWidth
+          />
+        ),
+      },
+    ];
+
+    for (const { name, element } of charts) {
+      const { container, unmount } = render(element);
+      const root = container.querySelector(".shin-chart-container");
+      expect(root, name).not.toBeNull();
+      expect(root?.getAttribute("data-fit"), name).toBe("full");
       unmount();
     }
   });

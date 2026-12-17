@@ -24,6 +24,14 @@ function renderMenubar(onNewFile = mock()) {
 }
 
 describe("Menubar (WAI-ARIA menubar)", () => {
+  test("defaults to the surface variant and forwards a custom variant", () => {
+    const { rerender } = render(<Menubar />);
+    expect(screen.getByRole("menubar").getAttribute("data-variant")).toBe("surface");
+
+    rerender(<Menubar variant="ghost" />);
+    expect(screen.getByRole("menubar").getAttribute("data-variant")).toBe("ghost");
+  });
+
   test("renders a menubar with menuitem triggers", () => {
     renderMenubar();
     expect(screen.getByRole("menubar")).toBeDefined();

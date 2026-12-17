@@ -18,6 +18,13 @@ describe("Textarea (RSC Form Input Primitive)", () => {
     expect(screen.getByText("Feedback")).toBeDefined();
   });
 
+  it("uses the shared form-control surface for every variant", () => {
+    const { container } = render(<Textarea label="Bio" variant="flush" />);
+    const wrapper = container.querySelector(".shin-textarea-wrapper");
+    expect(wrapper?.className).toContain("shin-control");
+    expect(wrapper?.getAttribute("data-variant")).toBe("flush");
+  });
+
   it("applies autoresize class when autoResize is enabled", () => {
     render(<Textarea autoResize data-testid="autoresize-ta" />);
     const textarea = screen.getByTestId("autoresize-ta");
@@ -25,9 +32,14 @@ describe("Textarea (RSC Form Input Primitive)", () => {
   });
 
   it("displays character count and error state accurately", () => {
-    render(<Textarea value="Hello" readOnly maxLength={100} showCount error="Invalid content" />);
+    const { container } = render(
+      <Textarea value="Hello" readOnly maxLength={100} showCount error="Invalid content" />,
+    );
 
     expect(screen.getByText("5 / 100")).toBeDefined();
     expect(screen.getByRole("alert").textContent).toBe("Invalid content");
+    expect(container.querySelector(".shin-textarea-container")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
   });
 });

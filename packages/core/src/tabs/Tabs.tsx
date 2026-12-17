@@ -48,7 +48,7 @@ export function Tabs({
   defaultValue,
   onValueChange,
   orientation = "horizontal",
-  variant = "pill",
+  variant = "soft",
   density = "default",
   activationMode = "automatic",
   color,

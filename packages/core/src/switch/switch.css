@@ -38,8 +38,8 @@
     align-items: center;
     position: relative;
     border-radius: var(--shin-radius-full, 9999px);
-    background-color: var(--shin-secondary);
-    border: 1px solid var(--shin-border);
+    background-color: transparent;
+    border: 1px solid var(--shin-border-control);
     box-sizing: border-box;
     width: var(--shin-switch-track-width);
     height: var(--shin-switch-track-height);
@@ -54,7 +54,7 @@
     width: var(--shin-switch-thumb-size);
     height: var(--shin-switch-thumb-size);
     border-radius: var(--shin-radius-full, 9999px);
-    background-color: var(--shin-surface);
+    background-color: var(--shin-fg-muted);
     box-shadow: var(--shin-shadow-sm);
     transition:
       transform var(--shin-duration-fast) var(--shin-ease-spring),
@@ -81,7 +81,7 @@
     .shin-switch:not([data-disabled="true"]):hover
       .shin-switch-input:not(:checked)
       + .shin-switch-track {
-      background-color: var(--shin-border);
+      border-color: var(--shin-border-hover);
     }
   }
 

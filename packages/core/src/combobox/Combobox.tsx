@@ -19,6 +19,7 @@ import {
 } from "react";
 import { MenuSeparatorBase } from "../utils/menu-core";
 import { Portal } from "../utils/Portal";
+import { renderHasOwnChildren } from "../utils/render";
 import { renderTrigger } from "../utils/renderTrigger";
 import { ComboboxContext, useComboboxContext } from "./ComboboxContext";
 import type {
@@ -59,11 +60,13 @@ export function Combobox(props: ComboboxProps) {
     defaultOpen = false,
     onOpenChange,
     density = "default",
+    variant = "default",
     disabled = false,
     required,
     id: triggerId,
     "aria-invalid": ariaInvalid,
     "aria-describedby": ariaDescribedBy,
+    "aria-labelledby": ariaLabelledBy,
     "aria-required": ariaRequired,
     "aria-errormessage": ariaErrormessage,
     name,
@@ -107,11 +110,13 @@ export function Combobox(props: ComboboxProps) {
       query: combobox.input.query,
       setQuery: combobox.input.setQuery,
       density,
+      variant,
       disabled,
       triggerId,
       required,
       isInvalid,
       ariaDescribedBy,
+      ariaLabelledBy,
       ariaRequired,
       ariaErrormessage,
       triggerRef: combobox.popup.triggerRef,
@@ -133,11 +138,13 @@ export function Combobox(props: ComboboxProps) {
     [
       combobox,
       density,
+      variant,
       disabled,
       triggerId,
       required,
       isInvalid,
       ariaDescribedBy,
+      ariaLabelledBy,
       ariaRequired,
       ariaErrormessage,
       placement,
@@ -155,15 +162,25 @@ export function Combobox(props: ComboboxProps) {
       >
         {children}
         {name ? (
-          multiple && Array.isArray(combobox.selection.value) ? (
-            combobox.selection.value.map((entry) => (
-              <input key={entry} type="hidden" name={name} value={entry} />
-            ))
+          multiple ? (
+            (Array.isArray(combobox.selection.value) ? combobox.selection.value : []).map(
+              (entry) => (
+                <input
+                  key={entry}
+                  type="hidden"
+                  name={name}
+                  value={entry}
+                  data-shin-value-type="array"
+                  disabled={disabled || undefined}
+                />
+              ),
+            )
           ) : (
             <input
               type="hidden"
               name={name}
               value={typeof combobox.selection.value === "string" ? combobox.selection.value : ""}
+              disabled={disabled || undefined}
             />
           )
         ) : null}
@@ -199,10 +216,12 @@ export function ComboboxTrigger({
     required,
     isInvalid,
     ariaDescribedBy,
+    ariaLabelledBy,
     ariaRequired,
     ariaErrormessage,
     listId,
     density,
+    variant,
     getItemLabel,
     hasInput,
     handleKeyDown,
@@ -273,6 +292,7 @@ export function ComboboxTrigger({
     return <span className="shin-combobox-value">{getItemLabel(value)}</span>;
   })();
 
+  const hasExplicitChildren = children !== undefined && children !== null;
   const content = (
     <>
       <span className="shin-combobox-trigger-text">{children ?? autoDisplay}</span>
@@ -290,6 +310,7 @@ export function ComboboxTrigger({
       </svg>
     </>
   );
+  const triggerContent = !hasExplicitChildren && renderHasOwnChildren(render) ? undefined : content;
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (isDisabled) return;
@@ -318,12 +339,14 @@ export function ComboboxTrigger({
     "aria-activedescendant": hasInput ? undefined : activeOptionId,
     "aria-invalid": triggerInvalid ? "true" : props["aria-invalid"],
     "aria-describedby": mergedDescribedBy,
+    "aria-labelledby": props["aria-labelledby"] ?? ariaLabelledBy,
     "aria-required": resolvedAriaRequired,
     "aria-errormessage": resolvedErrormessage,
     "aria-keyshortcuts": multiple ? "Backspace Delete" : undefined,
     disabled: isDisabled || undefined,
     "data-state": open ? "open" : "closed",
     "data-density": density,
+    "data-variant": variant,
     "data-invalid": triggerInvalid ? "true" : undefined,
     onClick: handleClick,
     onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -353,11 +376,11 @@ export function ComboboxTrigger({
       onKeyDown?.(event);
     },
     className,
-    children: content,
+    children: triggerContent,
   };
 
-  return renderTrigger(render, triggerProps, content, "button", {
-    className: cn("shin-combobox-trigger", "shin-control", className),
+  return renderTrigger(render, triggerProps, triggerContent, "button", {
+    className: "shin-combobox-trigger shin-control",
   });
 }
 
@@ -451,6 +474,7 @@ export function ComboboxInput({
     multiple,
     value,
     toggleValue,
+    ariaLabelledBy,
   } = useComboboxContext();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, forwardedRef), [forwardedRef]);
@@ -501,6 +525,7 @@ export function ComboboxInput({
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
+        aria-labelledby={ariaLabelledBy}
         aria-autocomplete="list"
         aria-activedescendant={activeOptionId}
         aria-keyshortcuts={multiple ? "Backspace Delete" : undefined}

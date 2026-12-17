@@ -3,6 +3,7 @@
 import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useControllableState } from "@punctul/primitives/state";
 import { cn } from "@punctul/shared/style";
+import type { ShinFieldVariant } from "@punctul/tokens";
 import {
   type AriaAttributes,
   type HTMLAttributes,
@@ -94,6 +95,7 @@ export function useDatePickerPopup({
 
 export interface DatePickerTriggerProps {
   render?: TriggerRender<DatePickerTriggerRenderProps> | undefined;
+  variant: ShinFieldVariant;
   isDisabled: boolean;
   isOpen: boolean;
   onToggle: () => void;
@@ -116,6 +118,7 @@ export interface DatePickerTriggerProps {
  */
 export function DatePickerTrigger({
   render,
+  variant,
   isDisabled,
   isOpen,
   onToggle,
@@ -153,6 +156,7 @@ export function DatePickerTrigger({
     "aria-errormessage": ariaErrormessage,
     disabled: isDisabled || undefined,
     "data-state": isOpen ? "open" : "closed",
+    "data-variant": variant,
     "data-invalid": isInvalid ? "true" : undefined,
     onClick: onToggle,
     children: content,
@@ -218,7 +222,12 @@ export function DatePickerTriggerContent({
  */
 export function DatePickerClearButton({ label, onClear }: { label: string; onClear: () => void }) {
   return (
-    <button type="button" aria-label={label} className="shin-date-picker-clear" onClick={onClear}>
+    <button
+      type="button"
+      aria-label={label}
+      className="shin-date-picker-clear shin-touch-target"
+      onClick={onClear}
+    >
       <svg
         width="10"
         height="10"
@@ -240,6 +249,7 @@ export function DatePickerClearButton({ label, onClear }: { label: string; onCle
 export interface DatePickerFieldShellProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onToggle"> {
   density: string;
+  variant?: ShinFieldVariant | undefined;
   wrapperClassName?: string | undefined;
   isInvalid: boolean;
   showClear: boolean;
@@ -275,6 +285,7 @@ export interface DatePickerFieldShellProps
  */
 export function DatePickerFieldShell({
   density,
+  variant = "default",
   className,
   wrapperClassName,
   isInvalid,
@@ -315,6 +326,7 @@ export function DatePickerFieldShell({
     >
       <DatePickerTrigger
         render={render}
+        variant={variant}
         triggerId={triggerId}
         required={required}
         ariaLabel={ariaLabel}

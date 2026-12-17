@@ -25,6 +25,7 @@ import {
 } from "react";
 import { MenuSeparatorBase } from "../utils/menu-core";
 import { Portal } from "../utils/Portal";
+import { renderHasOwnChildren } from "../utils/render";
 import { renderTrigger } from "../utils/renderTrigger";
 import { SelectContext, useSelectContext } from "./SelectContext";
 import type {
@@ -81,11 +82,13 @@ export function Select(props: SelectProps) {
     defaultOpen = false,
     onOpenChange,
     density = "default",
+    variant = "default",
     disabled = false,
     required,
     id: triggerId,
     "aria-invalid": ariaInvalid,
     "aria-describedby": ariaDescribedBy,
+    "aria-labelledby": ariaLabelledBy,
     "aria-required": ariaRequired,
     "aria-errormessage": ariaErrormessage,
     name,
@@ -175,11 +178,13 @@ export function Select(props: SelectProps) {
       open: !!open,
       setOpen,
       density,
+      variant,
       disabled,
       triggerId,
       required,
       isInvalid,
       ariaDescribedBy,
+      ariaLabelledBy,
       ariaRequired,
       ariaErrormessage,
       triggerRef,
@@ -200,11 +205,13 @@ export function Select(props: SelectProps) {
       open,
       setOpen,
       density,
+      variant,
       disabled,
       triggerId,
       required,
       isInvalid,
       ariaDescribedBy,
+      ariaLabelledBy,
       ariaRequired,
       ariaErrormessage,
       selectId,
@@ -221,7 +228,9 @@ export function Select(props: SelectProps) {
   return (
     <SelectContext value={contextValue}>
       {children}
-      {name ? <input type="hidden" name={name} value={value ?? ""} /> : null}
+      {name ? (
+        <input type="hidden" name={name} value={value ?? ""} disabled={disabled || undefined} />
+      ) : null}
     </SelectContext>
   );
 }
@@ -247,11 +256,13 @@ export function SelectTrigger({
     required: groupRequired,
     isInvalid: groupInvalid,
     ariaDescribedBy: groupDescribedBy,
+    ariaLabelledBy: groupAriaLabelledBy,
     ariaRequired: groupAriaRequired,
     ariaErrormessage: groupErrormessage,
     triggerRef,
     selectId,
     density,
+    variant,
     pendingFocus,
   } = useSelectContext();
   const isDisabled = groupDisabled || itemDisabled;
@@ -285,6 +296,7 @@ export function SelectTrigger({
   );
   const mergedTriggerRef = useMergedRefs(forwardedRef, setTriggerRef);
 
+  const hasExplicitChildren = children !== undefined && children !== null;
   const content = (
     <>
       {children ?? <SelectValue />}
@@ -303,6 +315,7 @@ export function SelectTrigger({
       </span>
     </>
   );
+  const triggerContent = !hasExplicitChildren && renderHasOwnChildren(render) ? undefined : content;
 
   const triggerProps: SelectTriggerRenderProps = {
     ...props,
@@ -315,6 +328,7 @@ export function SelectTrigger({
     "aria-controls": `${selectId}-content`,
     "aria-invalid": triggerInvalid ? "true" : props["aria-invalid"],
     "aria-describedby": mergedDescribedBy,
+    "aria-labelledby": props["aria-labelledby"] ?? groupAriaLabelledBy,
     "aria-required": resolvedAriaRequired,
     "aria-errormessage": resolvedErrormessage,
     disabled: isDisabled || undefined,
@@ -322,14 +336,15 @@ export function SelectTrigger({
     "data-disabled": isDisabled ? "true" : undefined,
     "data-invalid": triggerInvalid ? "true" : undefined,
     "data-density": density,
+    "data-variant": variant,
     onClick: handleClick,
     onKeyDown: handleKeyDown,
     className,
-    children: content,
+    children: triggerContent,
   };
 
-  return renderTrigger(render, triggerProps, content, "button", {
-    className: cn("shin-select-trigger", "shin-control", className),
+  return renderTrigger(render, triggerProps, triggerContent, "button", {
+    className: "shin-select-trigger shin-control",
   });
 }
 

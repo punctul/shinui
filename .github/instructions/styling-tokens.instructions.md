@@ -43,5 +43,5 @@ Canonical sources: [`docs/tokens.md`](../../docs/tokens.md),
 
 ## Validation
 
-Run `bun run check:spacing`, `bun run check:color`, `bun run check:tokens`,
+Run `bun run check:spacing`, `bun run check:motion`, `bun run check:color`, `bun run check:contrast`, `bun run check:tokens`,
 `bun run check:widths`, and `bun run check:css-deps` after changing CSS or tokens.

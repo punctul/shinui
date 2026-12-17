@@ -35,6 +35,8 @@ export interface CalendarHeaderProps {
   showYearSelect: boolean;
   monthLabel: string;
   yearLabel: string;
+  previousLabel?: string | undefined;
+  nextLabel?: string | undefined;
   onStep: (direction: 1 | -1) => void;
   onSelectMonth: (month: number) => void;
   onSelectYear: (year: number) => void;
@@ -61,27 +63,31 @@ export function CalendarHeader({
   showYearSelect,
   monthLabel,
   yearLabel,
+  previousLabel,
+  nextLabel,
   onStep,
   onSelectMonth,
   onSelectYear,
   onSetView,
 }: CalendarHeaderProps) {
-  const previousLabel =
-    captionLayout === "level"
+  const resolvedPreviousLabel =
+    previousLabel ??
+    (captionLayout === "level"
       ? view === "year"
         ? "Previous 12 years"
         : view === "month"
           ? "Previous Year"
           : "Previous Month"
-      : "Previous Month";
-  const nextLabel =
-    captionLayout === "level"
+      : "Previous Month");
+  const resolvedNextLabel =
+    nextLabel ??
+    (captionLayout === "level"
       ? view === "year"
         ? "Next 12 years"
         : view === "month"
           ? "Next Year"
           : "Next Month"
-      : "Next Month";
+      : "Next Month");
 
   const monthYearLabel = calendarSystem.formatMonthYear(currentMonth, locale);
   const monthLabelText = monthOptions[visibleDate.month - 1]?.label ?? monthYearLabel;
@@ -105,7 +111,7 @@ export function CalendarHeader({
         variant="ghost"
         density={density}
         iconOnly
-        aria-label={previousLabel}
+        aria-label={resolvedPreviousLabel}
         onClick={() => onStep(-1)}
       >
         <svg
@@ -190,7 +196,7 @@ export function CalendarHeader({
         variant="ghost"
         density={density}
         iconOnly
-        aria-label={nextLabel}
+        aria-label={resolvedNextLabel}
         onClick={() => onStep(1)}
       >
         <svg

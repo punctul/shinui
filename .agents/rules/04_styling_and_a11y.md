@@ -79,6 +79,7 @@ internals, which keep structural `shin-*` classes plus data attributes.
 | `text-shin-*`, `font-*`, `leading-shin-*`, `tracking-shin-*` | `<Text variant>` / `<Heading size>` / `<Stat>` / `InlineCode`, or native `<strong>`/`<code>` |
 | `text-foreground*`, `text-primary`, `text-accent`, … | component `color` props / `Text variant` (decorative icons may use one intent color class) |
 | `bg-surface*`, `rounded-*`, `shadow-*` | `<Card>` / `<Alert>` / `<Badge>` / docs-local component, or a named `shin-docs-*` class |
+| `border-*`, `divide-*` | `<Separator />`, a component-owned border, or a named `shin-docs-*` class |
 | `p-*`/`px-*`/`py-*` on `Card` family | `CardHeader` / `CardContent` composition or `density` |
 
 Tailwind **layout** utilities remain allowed in app shells. Demos under `apps/docs/content/**`

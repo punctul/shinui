@@ -89,4 +89,12 @@
   .shin-skeleton[data-animation="none"] {
     animation: none;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-skeleton[data-animation="shimmer"]::after,
+    [dir="rtl"] .shin-skeleton[data-animation="shimmer"]::after,
+    .shin-skeleton[data-animation="pulse"] {
+      animation: none;
+    }
+  }
 }

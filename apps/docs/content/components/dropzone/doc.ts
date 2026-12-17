@@ -4,7 +4,7 @@ export const doc = {
   slug: "dropzone",
   title: "Dropzone",
   description:
-    "Accessible HTML5 Drag & Drop file uploader with MIME type filtering, max/min file size constraints, and visual rejection feedback.",
+    "Accessible HTML5 Drag & Drop file uploader with MIME type filtering, max/min file size constraints, and visual rejection feedback. name participates in FormData only when clickToBrowse is true; file count/size validation stays in onReject or a Form schema.",
   rsc: false,
   npmImport: 'import { Dropzone } from "@punctul/core/dropzone";',
   props: [

@@ -36,4 +36,13 @@ describe("Navbar (Sticky Scroll-Hide Bar)", () => {
     expect(screen.getByTestId("navbar").getAttribute("data-variant")).toBe("blur");
     expect(screen.getByTestId("inner").className).toContain("shin-navbar-inner");
   });
+
+  it("supports the ghost variant", () => {
+    render(
+      <Navbar variant="ghost" data-testid="navbar-ghost">
+        <div>brand</div>
+      </Navbar>,
+    );
+    expect(screen.getByTestId("navbar-ghost").getAttribute("data-variant")).toBe("ghost");
+  });
 });

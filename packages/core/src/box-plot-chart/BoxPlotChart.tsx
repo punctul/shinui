@@ -81,7 +81,7 @@ export function BoxPlotChart({
 
   return (
     <div
-      className={cn("shin-box-plot-chart-container", className)}
+      className={cn("shin-chart-container", "shin-box-plot-chart-container", className)}
       style={fullWidth ? undefined : { maxWidth: width }}
       data-animate={animate ? "true" : undefined}
       data-fit={fullWidth ? "full" : undefined}

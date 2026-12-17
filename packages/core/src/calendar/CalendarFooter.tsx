@@ -5,6 +5,7 @@ export interface CalendarFooterProps {
   density: ShinDensity;
   showTodayButton: boolean;
   todayLabel: string;
+  todayDisabled?: boolean | undefined;
   onToday: () => void;
 }
 
@@ -13,13 +14,14 @@ export function CalendarFooter({
   density,
   showTodayButton,
   todayLabel,
+  todayDisabled = false,
   onToday,
 }: CalendarFooterProps) {
   if (!showTodayButton) return null;
 
   return (
     <div className="shin-calendar-footer">
-      <Button variant="ghost" density={density} onClick={onToday}>
+      <Button variant="ghost" density={density} disabled={todayDisabled} onClick={onToday}>
         {todayLabel}
       </Button>
     </div>

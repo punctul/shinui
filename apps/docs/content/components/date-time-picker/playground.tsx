@@ -6,6 +6,7 @@ import { definePlayground } from "@/components/playground/define-playground";
 
 interface DateTimePickerPlaygroundProps {
   density: "compact" | "default" | "ultra";
+  variant: "default" | "filled" | "flush";
   locale: "en-US" | "vi-VN" | "fr-FR" | "ja-JP" | "th-TH" | "fa-IR";
   calendar: string;
   captionLayout: CalendarCaptionLayout;
@@ -29,6 +30,10 @@ export const Playground = definePlayground<DateTimePickerPlaygroundProps>({
   controls: {
     density: {
       options: ["compact", "default", "ultra"],
+      default: "default",
+    },
+    variant: {
+      options: ["default", "filled", "flush"],
       default: "default",
     },
     locale: {
@@ -89,6 +94,7 @@ export const Playground = definePlayground<DateTimePickerPlaygroundProps>({
   },
   snippet: (values) => `<DateTimePicker
   density="${values.density}"
+  variant="${values.variant}"
   locale="${values.locale}"
   calendar="${values.calendar}"
   captionLayout="${values.captionLayout}"
@@ -115,6 +121,7 @@ export const Playground = definePlayground<DateTimePickerPlaygroundProps>({
     return (
       <DateTimePicker
         density={values.density}
+        variant={values.variant}
         locale={values.locale}
         calendar={values.calendar}
         captionLayout={values.captionLayout}

@@ -18,8 +18,8 @@ export const Playground = definePlayground<NavPlaygroundProps>({
       default: "vertical",
     },
     variant: {
-      options: ["plain", "pill"],
-      default: "plain",
+      options: ["ghost", "pill"],
+      default: "ghost",
     },
     isActive: {
       default: true,

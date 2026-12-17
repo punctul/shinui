@@ -41,6 +41,8 @@ describe("@punctul/tokens - Motion Tokens & CSS Sync", () => {
     expect(SHIN_DURATIONS.fast).toBe("150ms");
     expect(SHIN_DURATIONS.normal).toBe("250ms");
     expect(SHIN_DURATIONS.draw).toBe("800ms");
+    expect(SHIN_DURATIONS.stagger).toBe("40ms");
     expect(SHIN_EASINGS.spring).toBe("cubic-bezier(0.16, 1, 0.3, 1)");
+    expect(SHIN_EASINGS["spring-bounce"]).toContain("linear(");
   });
 });

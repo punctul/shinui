@@ -130,6 +130,15 @@ describe("Transfer (Client Dual-Panel Primitive)", () => {
     ).toBe(true);
   });
 
+  it("supports localized move button labels", () => {
+    render(
+      <Transfer data={DATA} moveRightLabel="Chuyển sang phải" moveLeftLabel="Chuyển sang trái" />,
+    );
+
+    expect(screen.getByRole("button", { name: "Chuyển sang phải" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Chuyển sang trái" })).toBeDefined();
+  });
+
   it("preserves stale ids that are not present in data", () => {
     let received: string[] | undefined;
     const { container } = render(

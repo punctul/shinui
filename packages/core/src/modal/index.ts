@@ -15,6 +15,8 @@ export type {
   ModalContentProps,
   ModalContextValue,
   ModalDescriptionProps,
+  ModalDialogProps,
+  ModalDrawerProps,
   ModalFooterProps,
   ModalHeaderProps,
   ModalProps,

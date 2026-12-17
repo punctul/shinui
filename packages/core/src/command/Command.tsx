@@ -392,7 +392,7 @@ export function CommandInput({
       {query.length > 0 && (
         <button
           type="button"
-          className="shin-command-clear-button"
+          className="shin-command-clear-button shin-touch-target"
           aria-label="Clear search query"
           onClick={() => {
             setQuery("");

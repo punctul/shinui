@@ -56,4 +56,4 @@ Read only the hook reference you need. Do not load every file in this directory.
 - [useAnimatedList](hook-use-animated-list.md) — List adapter for exit animations (toasts, stacked notifications).
 - [useAnimatedNumber](hook-use-animated-number.md) — Animates a numeric value toward its target with an ease-out tween on requestAnimationFrame, honoring prefers-reduced-motion.
 - [useFlipTransition](hook-use-flip-transition.md) — Plays a one-shot FLIP-lite translate for reordered list items.
-- [usePresence](hook-use-presence.md) — Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly after waitForExit settles.
+- [usePresence](hook-use-presence.md) — Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly once the exit settles.

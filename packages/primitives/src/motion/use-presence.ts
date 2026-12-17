@@ -82,13 +82,6 @@ export function watchExit(node: HTMLElement, onDone: () => void): () => void {
   return cleanup;
 }
 
-/** Promise convenience wrapper over {@link watchExit}. */
-export function waitForExit(node: HTMLElement): Promise<void> {
-  return new Promise((resolve) => {
-    watchExit(node, resolve);
-  });
-}
-
 export interface UsePresenceOptions {
   /** Called once the exit animation/transition has settled and the node can unmount. */
   onExitComplete?: (() => void) | undefined;

@@ -2,7 +2,7 @@
   /**
    * ShinUI Nav Stylesheet
    * Navigation landmark, sections, labels, and anchor links with active state.
-   * `plain` keeps the minimal treatment; `pill` adds token padding and a
+   * `ghost` keeps the minimal treatment; `pill` adds token padding and a
    * rounded hover/active surface for sidebars and top bars.
    */
 

@@ -81,7 +81,7 @@ export function WaterfallChart({
 
   return (
     <div
-      className={cn("shin-waterfall-chart-container", className)}
+      className={cn("shin-chart-container", "shin-waterfall-chart-container", className)}
       style={fullWidth ? undefined : { maxWidth: width }}
       data-animate={animate ? "true" : undefined}
       data-fit={fullWidth ? "full" : undefined}

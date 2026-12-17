@@ -4,7 +4,7 @@ export const doc = {
   slug: "slider",
   title: "Slider",
   description:
-    "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling.",
+    "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling. Invalid state follows aria-invalid; compose FormField + FormMessage for description/error text.",
   rsc: false,
   npmImport: 'import { Slider } from "@punctul/core/slider";',
   props: [

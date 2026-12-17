@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/date-time-picker)
 
-Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes.
+Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).
 
 ## Installation
 
@@ -41,6 +41,7 @@ import { DateTimePicker } from "@punctul/core/date-time-picker";
 | captionLayout | 'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years' \| 'level' | 'label' | Calendar header layout |
 | showTodayButton | boolean | false | Show a Today shortcut inside the calendar |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Trigger, calendar, and time field density |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger and popup time field |
 | name | string | — | Form field name. Renders a hidden local datetime input (`YYYY-MM-DDTHH:mm[:ss]`). |
 | step | number | 60 | Time precision in seconds; values below 60 display seconds |
 | defaultTime | TimeParts | — | Time applied when a date is chosen before any time exists (default: now rounded to step) |
@@ -52,8 +53,8 @@ import { DateTimePicker } from "@punctul/core/date-time-picker";
 | open | boolean | — | Controlled popover open state |
 | defaultOpen | boolean | false | Initial popover open state |
 | onOpenChange | (open: boolean) => void | — | Callback fired when the popover opens or closes |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — display text and clear control (or children) are forwarded into it |
-| children | ReactNode | — | Custom trigger content when using render (replaces the default display text + clear control) |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — an empty rendered element receives display text + icon (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged |
+| children | ReactNode | — | Custom trigger content when using render (replaces the default display text + icon; the clear button stays a sibling) |
 
 ## Source
 

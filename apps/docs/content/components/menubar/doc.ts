@@ -10,6 +10,14 @@ export const doc = {
     'import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } from "@punctul/core/menubar";',
   props: [
     {
+      component: "Menubar",
+      name: "variant",
+      type: "'surface' | 'outline' | 'ghost' | 'glass'",
+      defaultValue: "'surface'",
+      description:
+        "Bar surface treatment; ghost removes outer padding and chrome for embedding in a toolbar",
+    },
+    {
       component: "MenubarMenu",
       name: "placement",
       type: "Placement",

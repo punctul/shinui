@@ -24,10 +24,10 @@ export const doc = {
     {
       component: "IconTile",
       name: "variant",
-      type: "'plain' | 'soft' | 'solid' | 'outline'",
-      defaultValue: "'plain'",
+      type: "'neutral' | 'soft' | 'solid' | 'outline'",
+      defaultValue: "'neutral'",
       description:
-        "Surface treatment behind the icon: neutral surface, intent tint, solid intent fill, or intent outline.",
+        "Surface treatment behind the icon: neutral tile, intent tint, solid intent fill, or intent outline.",
     },
     {
       component: "IconTile",

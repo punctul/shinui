@@ -1,7 +1,7 @@
 import type { ShinColorProp, ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 
-export type TabsVariant = "pill" | "line" | "bordered";
+export type TabsVariant = "soft" | "line" | "outline";
 export type TabsOrientation = "horizontal" | "vertical";
 export type TabsDensity = ShinDensity;
 export type TabsActivationMode = "automatic" | "manual";

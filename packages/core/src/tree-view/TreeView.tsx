@@ -178,7 +178,7 @@ function TreeRowInner<TData>({
         <button
           type="button"
           tabIndex={-1}
-          className="shin-tree-view-toggle"
+          className="shin-tree-view-toggle shin-touch-target"
           aria-label={
             row.expanded
               ? `Collapse ${typeof row.node.label === "string" ? row.node.label : row.key}`
@@ -219,9 +219,10 @@ function TreeRowInner<TData>({
 }
 
 /**
- * Memo comparison intentionally ignores the render-prop callbacks (read from
- * refs) and the stable event callbacks, so a row only re-renders when its own
- * data/selection/focus/position actually changes.
+ * Memo comparison keeps rows stable while their own data/selection/focus/
+ * position is unchanged. Render-prop identities are compared so a parent state
+ * change that supplies a new renderer cannot leave stale row content; use
+ * `useCallback` for those renderers when row-level memoization matters.
  */
 const TreeRow = memo(
   TreeRowInner,
@@ -232,7 +233,10 @@ const TreeRow = memo(
     prev.selectable === next.selectable &&
     prev.rotateToggleIcon === next.rotateToggleIcon &&
     prev.start === next.start &&
-    prev.size === next.size,
+    prev.size === next.size &&
+    prev.renderItem === next.renderItem &&
+    prev.toggleIcon === next.toggleIcon &&
+    prev.renderToggleIcon === next.renderToggleIcon,
 ) as typeof TreeRowInner;
 
 /**

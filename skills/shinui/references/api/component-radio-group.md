@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/radio-group)
 
-A native radio group for mutually exclusive choices, with pill and bordered segmented variants for compact single selection.
+A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant) and composes with FormField + FormLabel via aria-labelledby.
 
 ## Installation
 
@@ -31,10 +31,10 @@ import { RadioGroup, RadioGroupItem } from "@punctul/core/radio-group";
 | onValueChange | (value: string) => void | — | Callback fired when selected radio item changes |
 | name | string | — | Native form field name attribute for radio inputs |
 | orientation | 'horizontal' \| 'vertical' | 'vertical' | Layout alignment and arrow navigation axis |
-| variant | 'default' \| 'pill' \| 'bordered' | 'default' | Visual presentation; pill and bordered default to horizontal and preserve native radio semantics. Pill uses a sliding active indicator; bordered uses a filled active segment |
+| variant | 'default' \| 'soft' \| 'outline' | 'default' | Visual presentation; soft and outline default to horizontal and preserve native radio semantics. Soft uses a sliding active indicator; outline uses a filled active segment |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Item spacing and scale |
 | disabled | boolean | false | Disables all radio items in group |
-| required | boolean | false | Marks the radio group as required for HTML5 constraint validation and FormField parity |
+| required | boolean | false | Marks the radio options required for HTML5 constraint validation; FormField injects the name, label, description, and error wiring |
 | color | ShinColorProp | 'primary' | Semantic intent token (primary, accent, success, etc.) or custom CSS color cascaded to all options (0 KB inline styles for tokens) |
 
 ### RadioGroupItem

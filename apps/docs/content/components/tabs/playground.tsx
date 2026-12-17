@@ -7,7 +7,7 @@ import { CreditCard, KeyRound, User } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface TabsPlaygroundProps {
-  variant: "line" | "pill" | "bordered";
+  variant: "soft" | "line" | "outline";
   color: string;
   density: "compact" | "default" | "ultra";
   orientation: "horizontal" | "vertical";
@@ -18,9 +18,8 @@ export const Playground = definePlayground<TabsPlaygroundProps>({
   component: "Tabs",
   controls: {
     variant: {
-      demo: true,
-      options: ["line", "pill", "bordered"],
-      default: "line",
+      options: ["soft", "line", "outline"],
+      default: "soft",
       description: "Visual tab style",
     },
     color: {

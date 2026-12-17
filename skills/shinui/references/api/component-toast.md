@@ -27,7 +27,7 @@ import { Toaster, toast } from "@punctul/core/toast";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | position | 'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right' \| 'top-center' \| 'bottom-center' | 'bottom-right' | Screen viewport quadrant for notification stack |
-| richColors | boolean | false | Enables distinct variant backgrounds (success, error, warning) |
+| richColors | boolean | false | Enables tinted status backgrounds for every non-default variant (success, danger, warning, info) |
 | closeButton | boolean | true | Renders close button on each toast card |
 | expand | boolean | false | Expands stacked toasts by default into a vertical list. When false, toasts stack and fan out on hover. |
 | swipeToDismiss | boolean | false | Opt-in horizontal swipe-to-dismiss. Ignored for toasts created with dismissible: false. |
@@ -50,7 +50,7 @@ import { Toaster, toast } from "@punctul/core/toast";
 | options.duration | number | 4000 | Display time in milliseconds before auto-dismissal. Use Infinity for a sticky toast |
 | options.action | { label: string, onClick: () => void } | — | Interactive button trigger inside the toast |
 | options.id | string | — | Custom toast id (auto-generated otherwise), returned for manual dismissal via toast.dismiss(id) |
-| options.variant | 'default' \| 'success' \| 'warning' \| 'danger' \| 'error' \| 'info' | 'default' | Toast accent variant (presets: toast.success/error/warning/info). 'error' is normalized to 'danger' |
+| options.variant | 'default' \| 'success' \| 'warning' \| 'danger' \| 'error' \| 'info' | 'default' | Toast status accent: default neutral or a status color (presets: toast.success/error/warning/info). 'error' is normalized to 'danger' |
 | options.dismissible | boolean | true | Whether the toast can be closed when the Toaster close button is enabled |
 | options.onDismiss | (id: string) => void | — | Fires on every dismissal (close button, Escape, swipe, action, auto-close) |
 | options.onAutoClose | (id: string) => void | — | Fires in addition to onDismiss when the countdown elapses |

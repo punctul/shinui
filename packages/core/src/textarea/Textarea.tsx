@@ -39,12 +39,16 @@ export function Textarea({
   const currentLength = typeof value === "string" ? value.length : undefined;
 
   return (
-    <div className={cn("shin-textarea-container", className)} data-density={density}>
+    <div
+      className={cn("shin-textarea-container", className)}
+      data-density={density}
+      data-invalid={isInvalid ? "true" : undefined}
+    >
       {label && (
-        <label htmlFor={textareaId} className="shin-textarea-label">
+        <label htmlFor={textareaId} className="shin-field-label">
           {label}
           {required && (
-            <span className="shin-textarea-required" aria-hidden="true">
+            <span className="shin-field-required" aria-hidden="true">
               *
             </span>
           )}
@@ -52,7 +56,7 @@ export function Textarea({
       )}
 
       <div
-        className="shin-textarea-wrapper"
+        className="shin-textarea-wrapper shin-control"
         data-variant={variant}
         data-invalid={isInvalid ? "true" : undefined}
         data-disabled={disabled ? "true" : undefined}
@@ -76,11 +80,11 @@ export function Textarea({
       {(error || helperText || (showCount && maxLength !== undefined)) && (
         <div className="shin-textarea-bottom-row">
           {error ? (
-            <span id={errorId} className="shin-textarea-error" role="alert">
+            <span id={errorId} className="shin-field-error" role="alert">
               {error}
             </span>
           ) : helperText ? (
-            <span id={helperId} className="shin-textarea-helper">
+            <span id={helperId} className="shin-field-helper">
               {helperText}
             </span>
           ) : (

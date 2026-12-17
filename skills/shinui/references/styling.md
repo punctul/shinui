@@ -49,9 +49,9 @@ Use CSS custom properties from `@punctul/tokens`:
 | Purpose | Examples |
 | :--- | :--- |
 | Surfaces | `--shin-bg`, `--shin-surface`, `--shin-surface-secondary` |
-| Text | `--shin-fg`, `--shin-fg-muted`, `--shin-fg-subtle`, `--shin-muted-fg` |
-| Intent | `--shin-primary`, `--shin-secondary`, `--shin-accent`, `--shin-success`, `--shin-warning`, `--shin-danger` |
-| Borders | `--shin-border`, `--shin-border-subtle`, `--shin-border-hover` |
+| Text | `--shin-fg`, `--shin-fg-muted`, `--shin-fg-subtle` |
+| Intent | `--shin-primary`, `--shin-secondary`, `--shin-accent`, `--shin-success`, `--shin-warning`, `--shin-danger`; on soft/outline/ghost surfaces use `--shin-c-ink` (or `--shin-warning-text`) |
+| Borders | `--shin-border`, `--shin-border-subtle`, `--shin-border-control`, `--shin-border-hover`; use `--shin-border-control` for interactive control outlines (≥3:1) |
 | Radius | `--shin-radius-sm`, `--shin-radius-md`, `--shin-radius-lg`, `--shin-radius-full` |
 | Shadow | `--shin-shadow-sm`, `--shin-shadow-md`, `--shin-shadow-lg` |
 | Typography | `--shin-text-*`, `--shin-leading-*`, `--shin-tracking-*`, `--shin-weight-*` |
@@ -74,7 +74,10 @@ Components that support density use exactly three values:
 ```
 
 Do not invent `comfortable`, `cozy`, `large`, etc. Do not use density to compensate for a heading
-or font-size problem.
+or font-size problem. Density is passed per component via `density`; a wrapper `[data-density]`
+only rescopes raw CSS, because components emitting their own `data-density="default"` reset it.
+Under `@media (pointer: coarse)`, interactive controls (including `.shin-control` surfaces,
+Checkbox/Radio labels, OTP boxes, and ColorPicker swatches) promote to `--shin-touch-target` (44px).
 
 ## Color intent
 
@@ -128,12 +131,20 @@ compose the component that owns the state.
 - Use `cn(...)` only to join layout classes; it intentionally does not resolve conflicting
   utilities.
 
+## Motion
+
+- Animate only `transform`/`opacity` or cheap SVG paint (`stroke-dashoffset`, `fill`, `stroke`);
+  never `width`, `height`, `top`, `left`, `background-position`, or `filter` without a documented
+  exception.
+- Every duration/easing comes from `--shin-duration-*` / `--shin-ease-*`; infinite loops declare
+  `animation-iteration-count: var(--shin-animation-iteration, infinite)`.
+- Respect `prefers-reduced-motion`; motion components and hooks already do.
+
 ## Accessibility
 
 - Give every icon-only button an `aria-label`.
 - Keep `FormLabel` / `FormControl` / `FormMessage` wired through `FormField`.
 - Do not remove focus outlines; use the component's focus styles.
 - Do not disable keyboard handlers or `aria-*` state owned by overlays.
-- Respect `prefers-reduced-motion`; motion components already do.
 - For charts, supply `ariaLabel` and keep the accessible data table unless there is a documented
   reason not to.

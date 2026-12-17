@@ -4,7 +4,7 @@ export const doc = {
   slug: "date-time-picker",
   title: "DateTimePicker",
   description:
-    "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes.",
+    "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
   rsc: false,
   npmImport: 'import { DateTimePicker } from "@punctul/core/date-time-picker";',
   props: [
@@ -109,6 +109,13 @@ export const doc = {
     },
     {
       component: "DateTimePicker",
+      name: "variant",
+      type: "'default' | 'filled' | 'flush'",
+      defaultValue: "'default'",
+      description: "Visual skin of the trigger and popup time field",
+    },
+    {
+      component: "DateTimePicker",
       name: "name",
       type: "string",
       description:
@@ -187,14 +194,14 @@ export const doc = {
       name: "render",
       type: "ReactElement | (props) => ReactElement",
       description:
-        "Replaces the default trigger element — display text and clear control (or children) are forwarded into it",
+        "Replaces the default trigger element — an empty rendered element receives display text + icon (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged",
     },
     {
       component: "DateTimePicker",
       name: "children",
       type: "ReactNode",
       description:
-        "Custom trigger content when using render (replaces the default display text + clear control)",
+        "Custom trigger content when using render (replaces the default display text + icon; the clear button stays a sibling)",
     },
   ],
 } satisfies DocItem;

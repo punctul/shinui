@@ -18,6 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="mask-icon" href="/icons/logo-transparent-flat.svg" color="#0A0D12" />
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: inline blocking theme script to prevent FOUC */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

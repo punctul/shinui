@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/number-field)
 
-Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping.
+Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping. The stepper hides on coarse pointers; native FormData receives the formatted display string, so parse it via schema or onValueChange.
 
 ## Installation
 
@@ -34,7 +34,7 @@ import { NumberField } from "@punctul/core/number-field";
 | step | number | 1 | Amount added or subtracted by arrow keys and stepper buttons |
 | locale | string | — | BCP 47 locale used to parse typed separators and format the displayed value (defaults to the runtime locale) |
 | format | Intl.NumberFormatOptions | — | Intl number format options such as currency, percent, or fraction digits |
-| stepper | boolean | true | Renders increment and decrement buttons beside the input |
+| stepper | boolean | true | Renders increment and decrement buttons beside the input (hidden on coarse pointers to preserve the 44px touch target) |
 | clampOnBlur | boolean | true | Clamps the parsed value to min/max when the field loses focus |
 | incrementLabel | string | 'Increment' | Accessible label for the increment button |
 | decrementLabel | string | 'Decrement' | Accessible label for the decrement button |

@@ -99,7 +99,7 @@ export function Navbar({
     [onFocusCapture],
   );
 
-  const needsScrollTracking = hideOnScroll || variant !== "bare";
+  const needsScrollTracking = hideOnScroll || variant !== "ghost";
 
   return (
     <>

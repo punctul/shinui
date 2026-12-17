@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { useReducedMotion } from "../sensors/use-reduced-motion";
 
 export interface FlipTransitionItem {
   element: HTMLElement;
@@ -22,6 +23,7 @@ export interface FlipTransitionItem {
  * snap into place without animating.
  */
 export function useFlipTransition(): (items: readonly FlipTransitionItem[]) => void {
+  const reducedMotion = useReducedMotion();
   const framesRef = useRef(new Map<HTMLElement, number>());
 
   useEffect(() => {
@@ -32,34 +34,38 @@ export function useFlipTransition(): (items: readonly FlipTransitionItem[]) => v
     };
   }, []);
 
-  return useCallback((items: readonly FlipTransitionItem[]) => {
-    const moved = items.filter((item) => item.from !== item.to);
-    if (moved.length === 0) return;
+  return useCallback(
+    (items: readonly FlipTransitionItem[]) => {
+      if (reducedMotion) return;
+      const moved = items.filter((item) => item.from !== item.to);
+      if (moved.length === 0) return;
 
-    for (const { element, from, to } of moved) {
-      // A second reorder in the same frame must supersede the first pass's
-      // release, otherwise that stale frame clears the fresh inversion and the
-      // newest reorder snaps instead of gliding.
-      const pending = framesRef.current.get(element);
-      if (pending !== undefined) {
-        cancelAnimationFrame(pending);
-        framesRef.current.delete(element);
+      for (const { element, from, to } of moved) {
+        // A second reorder in the same frame must supersede the first pass's
+        // release, otherwise that stale frame clears the fresh inversion and the
+        // newest reorder snaps instead of gliding.
+        const pending = framesRef.current.get(element);
+        if (pending !== undefined) {
+          cancelAnimationFrame(pending);
+          framesRef.current.delete(element);
+        }
+        element.style.transition = "none";
+        element.style.transform = `translateY(${from - to}px)`;
       }
-      element.style.transition = "none";
-      element.style.transform = `translateY(${from - to}px)`;
-    }
 
-    // One forced recalc commits the inverted state; reading offsetHeight of the
-    // first element is enough to flush the whole style/layout pass.
-    void moved[0]?.element.offsetHeight;
+      // One forced recalc commits the inverted state; reading offsetHeight of the
+      // first element is enough to flush the whole style/layout pass.
+      void moved[0]?.element.offsetHeight;
 
-    for (const { element } of moved) {
-      const frame = requestAnimationFrame(() => {
-        framesRef.current.delete(element);
-        element.style.transition = "";
-        element.style.transform = "";
-      });
-      framesRef.current.set(element, frame);
-    }
-  }, []);
+      for (const { element } of moved) {
+        const frame = requestAnimationFrame(() => {
+          framesRef.current.delete(element);
+          element.style.transition = "";
+          element.style.transform = "";
+        });
+        framesRef.current.set(element, frame);
+      }
+    },
+    [reducedMotion],
+  );
 }

@@ -36,6 +36,7 @@ import { OtpInput } from "@punctul/core/otp-input";
 | error | ReactNode | — | Invalid state and validation message |
 | helperText | ReactNode | — | Guidance rendered below the slots when there is no error |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Slot height, gap, and font size scale |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the OTP control surface |
 
 ## Source
 

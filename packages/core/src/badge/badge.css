@@ -26,7 +26,7 @@
   .shin-badge[data-color] {
     --shin-badge-color: var(--shin-c);
     --shin-badge-fg: var(--shin-c-fg, var(--shin-primary-fg));
-    --shin-badge-ink: color-mix(in oklch, var(--shin-c) 62%, var(--shin-fg));
+    --shin-badge-ink: var(--shin-c-ink);
   }
 
   /* Counter pill */
@@ -56,6 +56,16 @@
     animation: shin-scale-in var(--shin-duration-instant) var(--shin-ease-out);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .shin-badge {
+      transition: none;
+    }
+
+    .shin-badge-count {
+      animation: none;
+    }
+  }
+
   /* Solid variant */
   .shin-badge[data-variant="solid"] {
     background-color: var(--shin-badge-color);
@@ -79,7 +89,7 @@
 
   /* Ghost variant */
   .shin-badge[data-variant="ghost"] {
-    background-color: var(--shin-c-tint);
+    background-color: transparent;
     color: var(--shin-badge-ink);
     border: 1px solid transparent;
   }

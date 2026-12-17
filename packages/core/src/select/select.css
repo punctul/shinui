@@ -11,19 +11,6 @@
     width: 100%;
   }
 
-  .shin-select-label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--shin-space-2xs);
-    font-size: var(--shin-text-base);
-    font-weight: var(--shin-weight-medium);
-    color: var(--shin-fg);
-  }
-
-  .shin-select-required {
-    color: var(--shin-danger);
-  }
-
   .shin-select-wrapper {
     position: relative;
     display: flex;
@@ -76,59 +63,9 @@
     height: 100%;
   }
 
-  /* Variants via data-variant */
-  .shin-select-wrapper[data-variant="filled"] {
-    background-color: var(--shin-surface-secondary);
-  }
-  .shin-select-wrapper[data-variant="filled"]:not([data-invalid="true"]):not(
-    :has([aria-invalid="true"])
-  ) {
-    border-color: transparent;
-  }
-
-  .shin-select-wrapper[data-variant="flush"] {
-    background-color: transparent;
-    border-radius: 0;
-    border-inline: none;
-    border-top: none;
-    border-bottom: 1px solid var(--shin-border);
-  }
+  /* Native <select> needs its own inline padding cleared for the flush skin. */
   .shin-select-wrapper[data-variant="flush"] .shin-select-native {
     padding-inline-start: 0;
-  }
-
-  .shin-select-wrapper[data-variant="flush"]:is(
-    [data-invalid="true"],
-    :has([aria-invalid="true"])
-  ) {
-    border-bottom-color: var(--shin-danger);
-  }
-
-  .shin-select-wrapper[data-variant="filled"]:focus-within {
-    background-color: var(--shin-surface);
-    border-color: var(--shin-ring);
-  }
-  .shin-select-wrapper[data-variant="flush"]:focus-within {
-    border-bottom-color: var(--shin-ring);
-    box-shadow: 0 1px 0 0 var(--shin-ring);
-  }
-  .shin-select-wrapper[data-variant="flush"]:is(
-    [data-invalid="true"],
-    :has([aria-invalid="true"])
-  ):focus-within {
-    border-bottom-color: var(--shin-danger);
-    box-shadow: 0 1px 0 0 var(--shin-danger);
-  }
-
-  /* Error / Helper */
-  .shin-select-error {
-    font-size: var(--shin-text-sm);
-    color: var(--shin-danger);
-  }
-
-  .shin-select-helper {
-    font-size: var(--shin-text-sm);
-    color: var(--shin-fg-muted);
   }
 
   /* ========================================================================

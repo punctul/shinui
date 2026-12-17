@@ -11,6 +11,7 @@ import { definePlayground } from "@/components/playground/define-playground";
 
 interface SelectPlaygroundProps {
   density: "compact" | "default" | "ultra";
+  variant: "default" | "filled" | "flush";
   disabled: boolean;
   placement: "bottom-start" | "bottom-end" | "top-start" | "top-end";
   strategy: "absolute" | "fixed";
@@ -23,6 +24,10 @@ export const Playground = definePlayground<SelectPlaygroundProps>({
   controls: {
     density: {
       options: ["compact", "default", "ultra"],
+      default: "default",
+    },
+    variant: {
+      options: ["default", "filled", "flush"],
       default: "default",
     },
     disabled: {
@@ -46,11 +51,12 @@ export const Playground = definePlayground<SelectPlaygroundProps>({
     },
   },
   snippet: (values) =>
-    `<Select density="${values.density}" placement="${values.placement}" strategy="${values.strategy}" defaultValue="${values.defaultValue}">\n  <SelectTrigger aria-label="Deployment region">\n    <SelectValue placeholder="${values.placeholder}" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectItem value="sin">Singapore (ap-southeast-1)</SelectItem>\n    <SelectItem value="tok">Tokyo (ap-northeast-1)</SelectItem>\n    <SelectItem value="fra">Frankfurt (eu-central-1)</SelectItem>\n    <SelectItem value="us-west">US West (Oregon)</SelectItem>\n  </SelectContent>\n</Select>`,
+    `<Select density="${values.density}" variant="${values.variant}" placement="${values.placement}" strategy="${values.strategy}" defaultValue="${values.defaultValue}">\n  <SelectTrigger aria-label="Deployment region">\n    <SelectValue placeholder="${values.placeholder}" />\n  </SelectTrigger>\n  <SelectContent>\n    <SelectItem value="sin">Singapore (ap-southeast-1)</SelectItem>\n    <SelectItem value="tok">Tokyo (ap-northeast-1)</SelectItem>\n    <SelectItem value="fra">Frankfurt (eu-central-1)</SelectItem>\n    <SelectItem value="us-west">US West (Oregon)</SelectItem>\n  </SelectContent>\n</Select>`,
   render: (values) => {
     return (
       <Select
         density={values.density}
+        variant={values.variant}
         disabled={values.disabled}
         placement={values.placement}
         strategy={values.strategy}

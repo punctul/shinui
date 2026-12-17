@@ -1,5 +1,7 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
+import { readFormValues } from "@punctul/primitives/form";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { Button } from "../../button";
 import {
   Combobox,
   ComboboxContent,
@@ -14,6 +16,21 @@ import {
 } from "../index";
 
 describe("<Combobox /> Component", () => {
+  it("forwards the variant skin to the trigger surface", () => {
+    render(
+      <Combobox variant="flush">
+        <ComboboxTrigger placeholder="Select framework..." />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    expect(screen.getByRole("combobox").getAttribute("data-variant")).toBe("flush");
+  });
+
   it("renders trigger with placeholder and opens content on click", () => {
     render(
       <Combobox>
@@ -262,6 +279,54 @@ describe("<Combobox /> Component", () => {
     expect(screen.getByText("React")).toBeDefined();
   });
 
+  it("render element with its own children keeps them and skips default content", () => {
+    render(
+      <Combobox>
+        <ComboboxTrigger
+          render={
+            <button type="button" data-testid="custom-combobox-trigger">
+              Own value
+            </button>
+          }
+        />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const trigger = screen.getByTestId("custom-combobox-trigger");
+    expect(trigger.textContent).toBe("Own value");
+    expect(trigger.querySelector(".shin-combobox-arrow")).toBeNull();
+  });
+
+  it("render element owns its skin when reusing Button", () => {
+    render(
+      <Combobox>
+        <ComboboxTrigger
+          className="caller"
+          render={
+            <Button variant="outline" data-testid="custom-combobox-trigger" className="own" />
+          }
+        />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const trigger = screen.getByTestId("custom-combobox-trigger");
+    expect(trigger.className).toContain("shin-button");
+    expect(trigger.className).not.toContain("shin-combobox-trigger");
+    expect(trigger.className).not.toContain("shin-control");
+    expect(trigger.className).toContain("own");
+    expect(trigger.className.split(/\s+/).filter((name) => name === "caller")).toHaveLength(1);
+  });
+
   it("render (function form) receives content and toggles on click", () => {
     render(
       <Combobox>
@@ -400,6 +465,45 @@ describe("Combobox pre-selected label resolution", () => {
     const trigger = screen.getByRole("combobox");
     expect(trigger.textContent).toContain("Vite 6");
     expect(trigger.textContent).not.toContain("vite");
+  });
+
+  it("disables hidden form inputs when the combobox is disabled", () => {
+    const { container } = render(
+      <Combobox name="frameworks" multiple defaultValue={["react", "vue"]} disabled>
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+            <ComboboxItem value="vue">Vue</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const hidden = Array.from(
+      container.querySelectorAll<HTMLInputElement>('input[type="hidden"][name="frameworks"]'),
+    );
+    expect(hidden).toHaveLength(2);
+    expect(hidden.every((input) => input.disabled)).toBe(true);
+  });
+
+  it("keeps a multiple selection as an array for Form/useForm schemas", () => {
+    const { container } = render(
+      <form>
+        <Combobox name="frameworks" multiple defaultValue={["react"]}>
+          <ComboboxTrigger />
+          <ComboboxContent>
+            <ComboboxList>
+              <ComboboxItem value="react">React</ComboboxItem>
+              <ComboboxItem value="vue">Vue</ComboboxItem>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </form>,
+    );
+
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(readFormValues(form).frameworks).toEqual(["react"]);
   });
 
   it("groups options under accessible headings with separators", () => {

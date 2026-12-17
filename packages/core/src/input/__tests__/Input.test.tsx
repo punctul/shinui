@@ -25,10 +25,13 @@ describe("Input", () => {
   });
 
   test("displays error and sets aria-invalid attribute", () => {
-    render(<Input label="Username" error="Username already taken" />);
+    const { container } = render(<Input label="Username" error="Username already taken" />);
 
     const input = screen.getByLabelText("Username");
     expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(container.querySelector(".shin-input-container")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
 
     const errorMsg = screen.getByRole("alert");
     expect(errorMsg.textContent).toBe("Username already taken");

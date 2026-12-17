@@ -1,7 +1,7 @@
 import type { ShinColorProp, ShinDensity } from "@punctul/tokens";
 import type { ComponentProps } from "react";
 
-export type CodeBlockVariant = "default" | "terminal" | "file" | "minimal";
+export type CodeBlockVariant = "terminal" | "file" | "ghost";
 export type CodeBlockDensity = ShinDensity;
 
 export interface CodeBlockProps extends ComponentProps<"div"> {

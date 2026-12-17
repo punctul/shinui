@@ -1,7 +1,7 @@
 import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ElementType, ReactNode } from "react";
 
-export type CardVariant = "default" | "elevated" | "glass" | "interactive";
+export type CardVariant = "default" | "elevated" | "glass";
 export type CardDensity = ShinDensity;
 export type CardOrientation = "vertical" | "horizontal";
 export type CardImageRatio = "video" | "square" | "auto";

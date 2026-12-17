@@ -21,6 +21,8 @@ export interface DataTableLabels {
   /** Label for the expand/collapse row control. */
   expandRow?: string;
   collapseRow?: string;
+  /** Accessible name for the pagination nav (default: "Table pagination"). */
+  tablePagination?: string;
   previousPage?: string;
   nextPage?: string;
   /** Page status sentence shown in the pagination live region. */

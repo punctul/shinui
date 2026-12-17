@@ -20,6 +20,7 @@ export function Progress({
   showValue = false,
   formatValue,
   label,
+  indeterminateLabel = "Loading...",
   style,
   ...props
 }: ProgressProps) {
@@ -68,7 +69,7 @@ export function Progress({
         }
         aria-valuemin={0}
         aria-valuemax={safeMax > 0 ? safeMax : undefined}
-        aria-valuetext={indeterminate ? "Loading..." : formattedText}
+        aria-valuetext={indeterminate ? indeterminateLabel : formattedText}
         aria-busy={indeterminate ? true : undefined}
         className="shin-progress-track"
         style={trackStyle}

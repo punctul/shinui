@@ -51,8 +51,8 @@
       transform var(--shin-transition-fast);
   }
 
-  /* Variant: Pill via data-variant */
-  .shin-tabs[data-variant="pill"] .shin-tabs-list {
+  /* Variant: Soft via data-variant */
+  .shin-tabs[data-variant="soft"] .shin-tabs-list {
     padding: var(--shin-space-2xs);
     border-radius: var(--shin-radius-md);
     background-color: var(--shin-surface-secondary);
@@ -60,14 +60,14 @@
     gap: var(--shin-space-2xs);
   }
 
-  .shin-tabs[data-variant="pill"] .shin-tabs-trigger {
+  .shin-tabs[data-variant="soft"] .shin-tabs-trigger {
     border-radius: var(--shin-radius-sm);
     color: var(--shin-fg-muted);
     border: none;
     background: transparent;
   }
 
-  .shin-tabs[data-variant="pill"] .shin-tabs-trigger[data-state="active"] {
+  .shin-tabs[data-variant="soft"] .shin-tabs-trigger[data-state="active"] {
     color: var(--shin-fg);
   }
 
@@ -75,6 +75,7 @@
   .shin-tabs-trigger[data-color] {
     --shin-tabs-color: var(--shin-c);
     --shin-tabs-fg: var(--shin-c-fg, var(--shin-primary-fg));
+    --shin-tabs-ink: var(--shin-c-ink);
   }
 
   /* Variant: Line via data-variant */
@@ -93,10 +94,10 @@
   }
 
   .shin-tabs[data-variant="line"] .shin-tabs-trigger[data-state="active"] {
-    color: var(--shin-tabs-color, var(--shin-primary));
+    color: var(--shin-tabs-ink, var(--shin-tabs-color, var(--shin-primary)));
   }
 
-  /* Sliding indicator (horizontal pill/line): width/height are the sanctioned
+  /* Sliding indicator (horizontal soft/line): width/height are the sanctioned
      layout animation — one absolute overlay, no sibling reflow. */
   .shin-tabs-indicator {
     position: absolute;
@@ -105,6 +106,7 @@
     z-index: var(--shin-z-base);
     pointer-events: none;
     opacity: 0;
+    /* motion-contract-allow: single absolutely-positioned indicator overlay */
     transition:
       transform var(--shin-duration-normal) var(--shin-ease-spring),
       width var(--shin-duration-normal) var(--shin-ease-spring),
@@ -112,7 +114,7 @@
       opacity var(--shin-transition-fast);
   }
 
-  .shin-tabs[data-variant="pill"] .shin-tabs-indicator {
+  .shin-tabs[data-variant="soft"] .shin-tabs-indicator {
     border-radius: var(--shin-radius-sm);
     background-color: var(--shin-surface);
     box-shadow: var(--shin-shadow-sm);
@@ -120,16 +122,16 @@
 
   .shin-tabs[data-variant="line"] .shin-tabs-indicator {
     border-radius: var(--shin-radius-full);
+    background-color: var(--shin-tabs-ink, var(--shin-tabs-color, var(--shin-primary)));
+  }
+
+  .shin-tabs[data-variant="outline"] .shin-tabs-indicator {
     background-color: var(--shin-tabs-color, var(--shin-primary));
   }
 
-  .shin-tabs[data-variant="bordered"] .shin-tabs-indicator {
-    background-color: var(--shin-tabs-color, var(--shin-primary));
-  }
-
-  /* Variant: Bordered via data-variant */
-  .shin-tabs[data-variant="bordered"] .shin-tabs-list {
-    border: 1px solid var(--shin-border);
+  /* Variant: Outline via data-variant */
+  .shin-tabs[data-variant="outline"] .shin-tabs-list {
+    border: 1px solid var(--shin-border-control);
     border-radius: var(--shin-radius-md);
     /* Clip the segment background to the rounded border without cutting the
        2px focus ring that sits outside the trigger. */
@@ -137,33 +139,33 @@
     overflow-clip-margin: 4px;
   }
 
-  .shin-tabs[data-variant="bordered"] .shin-tabs-trigger {
+  .shin-tabs[data-variant="outline"] .shin-tabs-trigger {
     border: none;
     background: transparent;
     color: var(--shin-fg-muted);
   }
 
-  .shin-tabs[data-variant="bordered"] .shin-tabs-trigger[data-state="active"] {
+  .shin-tabs[data-variant="outline"] .shin-tabs-trigger[data-state="active"] {
     color: var(--shin-tabs-fg, var(--shin-primary-fg));
   }
 
   /* SSR pre-measurement fallback highlights so initial render never flashes unstyled. */
-  .shin-tabs[data-variant="pill"]
+  .shin-tabs[data-variant="soft"]
     :where(.shin-tabs-list:not([data-indicator-ready="true"]))
     .shin-tabs-trigger[data-state="active"] {
     background-color: var(--shin-surface);
     box-shadow: var(--shin-shadow-sm);
   }
 
-  .shin-tabs[data-variant="bordered"]
+  .shin-tabs[data-variant="outline"]
     :where(.shin-tabs-list:not([data-indicator-ready="true"]))
     .shin-tabs-trigger[data-state="active"] {
     background-color: var(--shin-tabs-color, var(--shin-primary));
   }
 
-  .shin-tabs[data-variant="pill"][data-color] .shin-tabs-trigger[data-state="active"],
-  .shin-tabs[data-variant="pill"] .shin-tabs-trigger[data-color][data-state="active"] {
-    color: var(--shin-tabs-color, var(--shin-primary));
+  .shin-tabs[data-variant="soft"][data-color] .shin-tabs-trigger[data-state="active"],
+  .shin-tabs[data-variant="soft"] .shin-tabs-trigger[data-color][data-state="active"] {
+    color: var(--shin-tabs-ink, var(--shin-tabs-color, var(--shin-primary)));
   }
 
   .shin-tabs[data-orientation="vertical"][data-variant="line"] .shin-tabs-list {
@@ -180,11 +182,11 @@
   .shin-tabs[data-variant="line"]
     .shin-tabs-list:not([data-indicator-ready="true"])
     .shin-tabs-trigger[data-state="active"] {
-    border-color: var(--shin-tabs-color, var(--shin-primary));
+    border-color: var(--shin-tabs-ink, var(--shin-tabs-color, var(--shin-primary)));
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .shin-tabs[data-variant="pill"] .shin-tabs-trigger:hover:not(:disabled),
+    .shin-tabs[data-variant="soft"] .shin-tabs-trigger:hover:not(:disabled),
     .shin-tabs[data-variant="line"] .shin-tabs-trigger:hover:not(:disabled) {
       color: var(--shin-fg);
     }

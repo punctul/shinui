@@ -75,7 +75,15 @@ export const doc = {
       name: "showTodayButton / todayLabel",
       type: "boolean / string",
       defaultValue: "false / 'Today'",
-      description: "Show a Today shortcut and customize its label",
+      description:
+        "Show a Today shortcut and customize its label; the button is disabled when today is outside bounds or disabled",
+    },
+    {
+      component: "Calendar",
+      name: "previousLabel / nextLabel",
+      type: "string",
+      defaultValue: "view-aware English labels",
+      description: "Accessible labels for the previous and next navigation buttons",
     },
     {
       component: "Calendar",

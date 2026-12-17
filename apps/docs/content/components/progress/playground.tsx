@@ -8,11 +8,11 @@ interface ProgressPlaygroundProps {
   value: number;
   max: number;
   color: string;
-  variant: "primary" | "success" | "warning" | "danger";
   density: "compact" | "default" | "ultra";
   indeterminate: boolean;
   showValue: boolean;
   label: string;
+  indeterminateLabel: string;
 }
 
 export const Playground = definePlayground<ProgressPlaygroundProps>({
@@ -37,10 +37,6 @@ export const Playground = definePlayground<ProgressPlaygroundProps>({
       options: ["default", "primary", "secondary", "accent", "success", "warning", "danger"],
       description: "Semantic intent color token",
     },
-    variant: {
-      options: ["primary", "success", "warning", "danger"],
-      default: "primary",
-    },
     density: {
       options: ["compact", "default", "ultra"],
       default: "default",
@@ -55,13 +51,18 @@ export const Playground = definePlayground<ProgressPlaygroundProps>({
     label: {
       default: "Exporting project artifacts",
     },
+    indeterminateLabel: {
+      demo: true,
+      default: "Loading...",
+      description: "Accessible value text while indeterminate",
+    },
   },
   snippet: (values) => `<Progress
   value={${values.value}}
   max={${values.max}}
-  variant="${values.variant}"
   density="${values.density}"${values.color !== "default" ? `\n  color="${values.color}"` : ""}${values.indeterminate ? "\n  indeterminate" : ""}${values.showValue ? "\n  showValue" : ""}
   label="${values.label}"
+  indeterminateLabel="${values.indeterminateLabel}"
 />`,
   render: (values) => {
     return (
@@ -69,11 +70,11 @@ export const Playground = definePlayground<ProgressPlaygroundProps>({
         value={values.value}
         max={values.max}
         color={values.color === "default" ? undefined : (values.color as ShinColorProp)}
-        variant={values.variant}
         density={values.density}
         indeterminate={values.indeterminate}
         showValue={values.showValue}
         label={values.label.length > 0 ? values.label : undefined}
+        indeterminateLabel={values.indeterminateLabel || undefined}
       />
     );
   },

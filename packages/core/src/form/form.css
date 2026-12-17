@@ -60,7 +60,9 @@
 
   .shin-form
     .shin-form-control
-    :is(.shin-input-wrapper, .shin-textarea-wrapper, .shin-select-wrapper):has(:user-invalid) {
+    :is(.shin-control, .shin-input-wrapper, .shin-textarea-wrapper, .shin-select-wrapper):has(
+      :user-invalid
+    ) {
     border-color: var(--shin-danger);
   }
 
@@ -154,5 +156,12 @@
     animation-iteration-count: var(--shin-animation-iteration, infinite);
     display: inline-block;
     flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-form-message,
+    .shin-form-spinner {
+      animation: none;
+    }
   }
 }

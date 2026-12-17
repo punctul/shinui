@@ -5,9 +5,6 @@
 
   .shin-dropdown-menu {
     min-width: 12rem;
-    max-height: min(24rem, calc(100dvh - 2rem));
-    overflow-y: auto;
-    overscroll-behavior: contain;
     padding: var(--shin-space-2xs);
     display: flex;
     flex-direction: column;

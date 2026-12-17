@@ -22,6 +22,12 @@ import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } fro
 
 ## Props
 
+### Menubar
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| variant | 'surface' \| 'outline' \| 'ghost' \| 'glass' | 'surface' | Bar surface treatment; ghost removes outer padding and chrome for embedding in a toolbar |
+
 ### MenubarMenu
 
 | Property | Type | Default | Description |

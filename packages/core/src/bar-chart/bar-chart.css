@@ -9,9 +9,7 @@
 
   .shin-bar-chart-bar {
     fill: currentColor;
-    transition:
-      opacity var(--shin-duration-normal) var(--shin-ease-smooth),
-      filter var(--shin-duration-fast) var(--shin-ease-smooth);
+    transition: opacity var(--shin-duration-normal) var(--shin-ease-smooth);
     cursor: pointer;
   }
 
@@ -25,7 +23,6 @@
   .shin-bar-chart-bar[data-hovered="true"],
   .shin-bar-chart-bar:hover {
     opacity: 1;
-    filter: brightness(1.12);
   }
 
   .shin-bar-chart-cursor {

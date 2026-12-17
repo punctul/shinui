@@ -36,7 +36,8 @@ export const doc = {
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
       defaultValue: "'default'",
-      description: "Vertical spacing density scale between fields",
+      description:
+        "Vertical spacing density scale between fields. Individual controls and FormSubmit keep their own density unless set explicitly",
     },
     {
       component: "Form",
@@ -85,20 +86,23 @@ export const doc = {
       name: "required",
       type: "boolean",
       defaultValue: "false",
-      description: "Appends visual required indicator asterisk and sets aria-required",
+      description:
+        "Appends the required asterisk and wires aria-required/native required after mount. Set required on the control too for no-JS progressive enhancement",
     },
     {
       component: "FormControl",
       name: "children",
       type: "ReactNode | ((field: FormControlFieldProps) => ReactNode)",
       required: true,
-      description: "Input or control element injected with accessibility IDs and error attributes",
+      description:
+        "Input, trigger, or group control injected with accessibility IDs, aria-labelledby, and error attributes",
     },
     {
       component: "FormDescription",
       name: "children",
       type: "ReactNode",
-      description: "Helper guidance text bound via aria-describedby",
+      description:
+        "Helper guidance text bound via aria-describedby after mount (set aria-describedby directly on the control for SSR/no-JS parity)",
     },
     {
       component: "FormMessage",

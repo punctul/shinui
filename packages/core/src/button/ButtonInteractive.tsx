@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "@punctul/primitives/sensors";
 import { type MouseEvent, type ReactNode, useRef, useState } from "react";
 import { Button, type ButtonProps } from "./Button";
 
@@ -33,6 +34,7 @@ export function ButtonInteractive({
   className,
   ...props
 }: ButtonInteractiveProps) {
+  const reducedMotion = useReducedMotion();
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const rippleIdRef = useRef(0);
 
@@ -51,23 +53,25 @@ export function ButtonInteractive({
       }
     }
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    const size = Math.max(rect.width, rect.height);
-    const isKeyboard = e.clientX === 0 && e.clientY === 0;
-    const x = isKeyboard ? rect.width / 2 - size / 2 : e.clientX - rect.left - size / 2;
-    const y = isKeyboard ? rect.height / 2 - size / 2 : e.clientY - rect.top - size / 2;
+    if (!reducedMotion) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const isKeyboard = e.clientX === 0 && e.clientY === 0;
+      const x = isKeyboard ? rect.width / 2 - size / 2 : e.clientX - rect.left - size / 2;
+      const y = isKeyboard ? rect.height / 2 - size / 2 : e.clientY - rect.top - size / 2;
 
-    // Monotonic id: `Date.now()` collides for two clicks in the same millisecond,
-    // which would produce duplicate keys and drop both ripples.
-    rippleIdRef.current += 1;
-    const newRipple: Ripple = {
-      id: rippleIdRef.current,
-      x,
-      y,
-      size,
-    };
+      // Monotonic id: `Date.now()` collides for two clicks in the same millisecond,
+      // which would produce duplicate keys and drop both ripples.
+      rippleIdRef.current += 1;
+      const newRipple: Ripple = {
+        id: rippleIdRef.current,
+        x,
+        y,
+        size,
+      };
 
-    setRipples((prev) => [...prev.slice(-3), newRipple]);
+      setRipples((prev) => [...prev.slice(-3), newRipple]);
+    }
 
     onClick?.(e);
   };

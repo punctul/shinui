@@ -11,6 +11,7 @@ import {
   SHIN_RADII,
   SHIN_SHADOWS,
   SHIN_SPACES,
+  SHIN_TABLE_ROW_HEIGHTS,
   SHIN_TEXT_SIZES,
   SHIN_TRACKINGS,
   SHIN_Z_INDEX,
@@ -51,10 +52,11 @@ const ALLOWED_DOMAINS = new Set([
   "card",
   "chart",
   "chip",
+  "choice",
   "container",
   "control",
   "danger",
-  "destructive",
+  "dropzone",
   "duration",
   "ease",
   "fg",
@@ -63,7 +65,6 @@ const ALLOWED_DOMAINS = new Set([
   "kbd",
   "leading",
   "list",
-  "muted",
   "navbar",
   "overlay",
   "panel",
@@ -73,8 +74,8 @@ const ALLOWED_DOMAINS = new Set([
   "ring",
   "secondary",
   "shadow",
+  "slider",
   "space",
-  "sparkline",
   "success",
   "surface",
   "switch",
@@ -82,6 +83,7 @@ const ALLOWED_DOMAINS = new Set([
   "tab",
   "table",
   "text",
+  "timeline",
   "touch",
   "tracking",
   "transition",
@@ -135,6 +137,45 @@ assertScale("SHIN_DURATIONS", SHIN_DURATIONS, "shin-duration");
 assertScale("SHIN_EASINGS", SHIN_EASINGS, "shin-ease");
 for (const value of Object.values(SHIN_COLOR_TOKENS)) assertVar(value, "SHIN_COLOR_TOKENS");
 for (const color of SHIN_CHART_COLORS) assertVar(color, "SHIN_CHART_COLORS");
+
+/* Reverse parity: every semantic color variable in tokens.css must be reachable
+   from SHIN_COLOR_TOKENS (so resolveColor() never falls back to a raw token name). */
+const COLOR_TOKEN_SCOPE =
+  /^--shin-(?:bg|surface|surface-secondary|overlay|fg|fg-muted|fg-subtle|border|border-subtle|border-hover|border-control|kbd-edge|ring|primary(?:-fg|-hover|-subtle)?|secondary(?:-fg|-hover)?|accent(?:-fg)?|success(?:-fg)?|warning(?:-fg|-text)?|danger(?:-fg)?|chart-[1-8]|syntax-[a-z]+|trend-(?:up|down)|backdrop)$/;
+const MAPPED_COLOR_VARS = new Set(
+  Object.values(SHIN_COLOR_TOKENS)
+    .map((value) => /var\((--shin-[a-z0-9-]+)\)/.exec(value)?.[1])
+    .filter((name): name is string => Boolean(name)),
+);
+
+for (const name of DEFINITIONS) {
+  if (COLOR_TOKEN_SCOPE.test(name) && !MAPPED_COLOR_VARS.has(name)) {
+    fail(`${name} is a semantic color token missing from SHIN_COLOR_TOKENS`);
+  }
+}
+
+/* Table row heights in JS (DataTable virtualization) must match the density tokens. */
+function toPx(value: string): number | null {
+  const match = /^(\d*\.?\d+)(px|rem)$/.exec(value.trim());
+  if (!match) return null;
+  const num = Number(match[1]);
+  return match[2] === "rem" ? num * 16 : num;
+}
+
+for (const [density, expectedPx] of Object.entries(SHIN_TABLE_ROW_HEIGHTS)) {
+  const block = tokensCss.match(
+    new RegExp(`\\[data-density="${density}"\\]\\s*\\{([\\s\\S]*?)\\}`),
+  );
+  const raw = block?.[1]?.match(/--shin-table-cell-height\s*:\s*([^;]+);/)?.[1];
+  const actualPx = raw ? toPx(raw) : null;
+  if (actualPx === null) {
+    fail(`--shin-table-cell-height is missing or non-numeric in [data-density="${density}"]`);
+  } else if (actualPx !== expectedPx) {
+    fail(
+      `SHIN_TABLE_ROW_HEIGHTS.${density} (${expectedPx}px) != --shin-table-cell-height (${actualPx}px in ${density})`,
+    );
+  }
+}
 
 for (const name of Object.keys(SHIN_SPACES)) {
   if (Object.hasOwn(SHIN_CONTAINERS, name)) {

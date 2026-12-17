@@ -32,7 +32,7 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogAction,
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger with any element that spreads props |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger with any element that spreads props — custom elements own their styling; behavior, ARIA, ref and your className are merged |
 
 ### AlertDialogContent
 

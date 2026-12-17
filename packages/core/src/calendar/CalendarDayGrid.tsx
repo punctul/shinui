@@ -4,6 +4,7 @@ import { useRovingFocus } from "@punctul/primitives/a11y";
 import { KEYS } from "@punctul/shared/constants";
 import { type CalendarDay, type CalendarSystem, isSameDay } from "@punctul/shared/date";
 import { type KeyboardEvent, useEffect, useRef } from "react";
+import { isRtlElement } from "./calendar-constants";
 import type { CalendarMode, DateRange } from "./types";
 import type { CalendarSelectionValue } from "./use-calendar";
 
@@ -176,24 +177,30 @@ export function CalendarDayGrid({
                   className="shin-calendar-day"
                   {...itemProps}
                   onKeyDown={(event) => {
-                    const isRtl =
-                      typeof getComputedStyle === "function" &&
-                      getComputedStyle(event.currentTarget).direction === "rtl";
+                    const isRtl = isRtlElement(event.currentTarget);
                     const prevColKey = isRtl ? KEYS.ArrowRight : KEYS.ArrowLeft;
                     const nextColKey = isRtl ? KEYS.ArrowLeft : KEYS.ArrowRight;
 
-                    if (index === 0 && event.key === prevColKey) {
+                    if (event.key === prevColKey) {
                       event.preventDefault();
-                      const prev = new Date(date);
-                      prev.setDate(prev.getDate() - 1);
-                      onFocusDate(prev);
+                      if (index === 0) {
+                        const prev = new Date(date);
+                        prev.setDate(prev.getDate() - 1);
+                        onFocusDate(prev);
+                      } else {
+                        roving.focusIndex(index - 1);
+                      }
                       return;
                     }
-                    if (index === gridDays.length - 1 && event.key === nextColKey) {
+                    if (event.key === nextColKey) {
                       event.preventDefault();
-                      const next = new Date(date);
-                      next.setDate(next.getDate() + 1);
-                      onFocusDate(next);
+                      if (index === gridDays.length - 1) {
+                        const next = new Date(date);
+                        next.setDate(next.getDate() + 1);
+                        onFocusDate(next);
+                      } else {
+                        roving.focusIndex(index + 1);
+                      }
                       return;
                     }
                     if (index < 7 && event.key === KEYS.ArrowUp) {

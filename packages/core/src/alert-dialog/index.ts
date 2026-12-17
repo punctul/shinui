@@ -19,4 +19,5 @@ export type {
   AlertDialogProps,
   AlertDialogTitleProps,
   AlertDialogTriggerProps,
+  AlertDialogTriggerRenderProps,
 } from "./types";

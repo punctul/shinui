@@ -88,8 +88,6 @@ export function NumberField({
     onChange: onValueChange,
   });
 
-  // shortcut: external value changes while focused are not mirrored into the
-  // draft; sync the draft on prop change if live external updates are needed.
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
 
@@ -122,6 +120,16 @@ export function NumberField({
     // Percent style formats 0.25 as "25%"; typed text must scale back down.
     return format?.style === "percent" ? parsed / 100 : parsed;
   };
+
+  // Keep the focused draft in sync with external value changes without
+  // clobbering in-progress typing whose parsed value already matches.
+  const [prevValue, setPrevValue] = useState(value);
+  if (!Object.is(prevValue, value)) {
+    setPrevValue(value);
+    if (focused && !Object.is(parseValue(draft), value)) {
+      setDraft(formatValue(value));
+    }
+  }
 
   const lowerBound = min !== undefined && Number.isFinite(min) ? min : -Infinity;
   const upperBound = max !== undefined && Number.isFinite(max) ? max : Infinity;

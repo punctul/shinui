@@ -26,7 +26,7 @@ import { EmptyState } from "@punctul/core/empty-state";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| variant | 'default' \| 'dashed' \| 'minimal' | 'default' | Border and container presentation variant |
+| variant | 'default' \| 'dashed' \| 'ghost' | 'default' | Border and container presentation variant |
 
 ### EmptyStateIcon
 

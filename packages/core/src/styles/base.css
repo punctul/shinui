@@ -76,8 +76,9 @@ body:has(dialog[open]) {
   }
 }
 
-/* Reduced motion: tier 1 zeroes motion tokens in tokens.css (end events still
-   fire for usePresence); tier 2 below is the overlay-keyframe kill switch. */
+/* Reduced motion: tokens.css collapses durations/iterations (end events still
+   fire for usePresence) and component stylesheets add local overrides; this
+   base rule is the final overlay-keyframe kill switch. */
 @media (prefers-reduced-motion: reduce) {
   .shin-modal,
   .shin-modal::backdrop,
@@ -91,7 +92,8 @@ body:has(dialog[open]) {
   .shin-select-content,
   .shin-combobox-content,
   .shin-date-picker-content,
-  .shin-toast {
+  .shin-toast,
+  .shin-toast-progress {
     animation: none;
     transition: none;
   }

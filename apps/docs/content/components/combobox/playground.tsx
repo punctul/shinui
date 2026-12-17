@@ -23,6 +23,7 @@ const FRAMEWORKS = [
 
 interface ComboboxPlaygroundProps {
   density: "compact" | "default" | "ultra";
+  variant: "default" | "filled" | "flush";
   disabled: boolean;
   multiple: boolean;
   placement: "bottom-start" | "bottom-end" | "top-start" | "top-end";
@@ -36,6 +37,10 @@ export const Playground = definePlayground<ComboboxPlaygroundProps>({
   controls: {
     density: {
       options: ["compact", "default", "ultra"],
+      default: "default",
+    },
+    variant: {
+      options: ["default", "filled", "flush"],
       default: "default",
     },
     disabled: {
@@ -64,11 +69,12 @@ export const Playground = definePlayground<ComboboxPlaygroundProps>({
     },
   },
   snippet: (values) =>
-    `<Combobox density="${values.density}" placement="${values.placement}" strategy="${values.strategy}"${values.multiple ? " multiple" : ""}${values.disabled ? " disabled" : ""}${values.resetSearchOnClose ? "" : " resetSearchOnClose={false}"} getOptionLabel={(value) => FRAMEWORKS.find((f) => f.value === value)?.label}>\n  <ComboboxTrigger placeholder="${values.placeholder}" />\n  <ComboboxContent>\n    <ComboboxInput placeholder="Search framework..." />\n    <ComboboxList>\n      <ComboboxEmpty>No frameworks found.</ComboboxEmpty>\n      <ComboboxGroup>\n        <ComboboxLabel>Frameworks</ComboboxLabel>\n        <ComboboxItem value="next">Next.js 16 (App Router)</ComboboxItem>\n        <ComboboxItem value="react">React 19 Pure</ComboboxItem>\n        <ComboboxItem value="vite">Vite 6</ComboboxItem>\n      </ComboboxGroup>\n      <ComboboxSeparator />\n      <ComboboxGroup>\n        <ComboboxLabel>Runtimes</ComboboxLabel>\n        <ComboboxItem value="bun">Bun Runtime</ComboboxItem>\n      </ComboboxGroup>\n    </ComboboxList>\n  </ComboboxContent>\n</Combobox>`,
+    `<Combobox density="${values.density}" variant="${values.variant}" placement="${values.placement}" strategy="${values.strategy}"${values.multiple ? " multiple" : ""}${values.disabled ? " disabled" : ""}${values.resetSearchOnClose ? "" : " resetSearchOnClose={false}"} getOptionLabel={(value) => FRAMEWORKS.find((f) => f.value === value)?.label}>\n  <ComboboxTrigger placeholder="${values.placeholder}" />\n  <ComboboxContent>\n    <ComboboxInput placeholder="Search framework..." />\n    <ComboboxList>\n      <ComboboxEmpty>No frameworks found.</ComboboxEmpty>\n      <ComboboxGroup>\n        <ComboboxLabel>Frameworks</ComboboxLabel>\n        <ComboboxItem value="next">Next.js 16 (App Router)</ComboboxItem>\n        <ComboboxItem value="react">React 19 Pure</ComboboxItem>\n        <ComboboxItem value="vite">Vite 6</ComboboxItem>\n      </ComboboxGroup>\n      <ComboboxSeparator />\n      <ComboboxGroup>\n        <ComboboxLabel>Runtimes</ComboboxLabel>\n        <ComboboxItem value="bun">Bun Runtime</ComboboxItem>\n      </ComboboxGroup>\n    </ComboboxList>\n  </ComboboxContent>\n</Combobox>`,
   render: (values) => {
     return (
       <Combobox
         density={values.density}
+        variant={values.variant}
         disabled={values.disabled}
         multiple={values.multiple}
         placement={values.placement}

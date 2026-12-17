@@ -108,7 +108,7 @@ if (errors.length > 0) {
   console.error(`check:widths failed with ${errors.length} issue(s):\n`);
   for (const error of errors) console.error(`  • ${error}`);
   console.error(
-    "\nUse max-w-page, max-w-shell, max-w-wide, max-w-hero, max-w-content, max-w-copy,\n" +
+    "\nUse max-w-page, max-w-shell, max-w-hero, max-w-content, max-w-copy,\n" +
       "max-w-lead, or max-w-label. See docs/tokens.md.",
   );
   process.exit(1);

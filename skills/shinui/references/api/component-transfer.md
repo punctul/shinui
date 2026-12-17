@@ -34,6 +34,8 @@ import { Transfer } from "@punctul/core/transfer";
 | disabled | boolean | false | Disables every checkbox and move action |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
 | ariaLabel | string | 'Transfer' | Accessible name for the root group |
+| moveRightLabel | string | 'Move selected right' | Accessible label for the move-right button |
+| moveLeftLabel | string | 'Move selected left' | Accessible label for the move-left button |
 
 ## Source
 

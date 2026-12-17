@@ -26,7 +26,7 @@ import { Badge } from "@punctul/core/badge";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| variant | 'solid' \| 'soft' \| 'outline' \| 'ghost' | 'solid' | Visual surface style (solid background, soft-tint pastel, clean outline, or ghost borderless) |
+| variant | 'solid' \| 'soft' \| 'outline' \| 'ghost' | 'solid' | Visual surface style (solid background, soft-tint pastel, clean outline, or ghost transparent text-only) |
 | color | ShinColorProp | 'primary' | Semantic intent token (primary, secondary, accent, success, warning, danger, neutral) or custom CSS color. Tokens render as data-color with 0 KB inline styles and automatic contrast. |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
 | dot | boolean | false | Renders a leading status dot next to the content |

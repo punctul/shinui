@@ -22,4 +22,5 @@ export type {
   MenubarSeparatorProps,
   MenubarTriggerProps,
   MenubarTriggerRenderProps,
+  MenubarVariant,
 } from "./types";

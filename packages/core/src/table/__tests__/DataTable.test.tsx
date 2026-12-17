@@ -146,6 +146,19 @@ describe("DataTable Component", () => {
     expect(screen.queryByText("Alice")).toBeNull();
   });
 
+  test("supports a localized pagination nav label", () => {
+    render(
+      <DataTable
+        data={testUsers}
+        columns={columns}
+        pageSize={2}
+        labels={{ tablePagination: "Phân trang bảng" }}
+      />,
+    );
+
+    expect(screen.getByRole("navigation", { name: "Phân trang bảng" })).toBeDefined();
+  });
+
   test("passes the absolute row index to cell renderers on later pages", () => {
     const indexedColumns: ColumnDef<UserRecord>[] = [
       {

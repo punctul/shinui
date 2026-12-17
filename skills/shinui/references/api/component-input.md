@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/input)
 
-Native text input with constraint validation, floating labels, helper text, and start/end adornment icons.
+Native text input with constraint validation, a top label, helper text, and start/end adornment icons.
 
 ## Installation
 
@@ -28,7 +28,7 @@ import { Input } from "@punctul/core/input";
 | :--- | :--- | :--- | :--- |
 | variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual border and background style |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Field height and padding scale |
-| label | ReactNode | — | Field label text rendered above or floating inside input |
+| label | ReactNode | — | Field label text rendered above the input |
 | error | ReactNode | — | Displays error styling and renders validation error message |
 | helperText | ReactNode | — | Sub-label guidance information |
 | leftSlot | ReactNode | — | Leading icon, prefix string, or currency symbol |

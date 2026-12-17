@@ -197,7 +197,7 @@ export function Button(props) { ... }
 1. **Tokens First:**
    - All colors, border radii, and spacing derive from CSS custom properties in `tokens.css`:
      - Surface: `--shin-bg`, `--shin-surface`
-     - Typography: `--shin-fg`, `--shin-muted-fg`
+     - Typography: `--shin-fg`, `--shin-fg-muted`
      - Accents: `--shin-primary`, `--shin-accent`, `--shin-border`
    - Native dark/light mode support via `:root` and `.dark`.
    - **Layout widths:** Use semantic container tokens (`max-w-page`, `max-w-content`, `max-w-copy`, `max-w-lead`, `max-w-label`). **NEVER** use `max-w-xs/sm/md/lg/xl/2xl/3xl` — Tailwind v4 resolves those names from `--spacing-*` — and avoid numeric or arbitrary `max-w-*` in app code. Enforced by `bun run check:widths`.

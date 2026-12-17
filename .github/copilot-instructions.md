@@ -64,7 +64,7 @@ Import the primary domain subpath directly. Never create or import proxy files
 | Agent-rule drift | `bun run check:rules` |
 | Dogfooding and component-first CSS | `bun run check:dogfood` |
 | Docs parity | `bun run check:docs` |
-| Tokens, widths, spacing, color | `bun run check:tokens`, `check:widths`, `check:spacing`, `check:color` |
+| Tokens, widths, spacing, motion, color | `bun run check:tokens`, `check:widths`, `check:spacing`, `check:motion`, `check:color`, `check:contrast` |
 | Per-component CSS deps | `bun run check:css-deps` |
 | Exports, packages, deps, interop | `bun run check:exports`, `check:packages`, `check:deps`, `check:node-interop` |
 | E2E (docs app) | `bun run test:e2e:smoke` (also `:a11y`, `:interactions`, `:perf`) |

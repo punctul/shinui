@@ -4,7 +4,7 @@ export const doc = {
   slug: "select",
   title: "Select & NativeSelect",
   description:
-    "Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option.",
+    "Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option. The custom Select trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
   rsc: true,
   npmImport:
     'import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@punctul/core/select";\nimport { NativeSelect } from "@punctul/core/select/native";',
@@ -55,6 +55,13 @@ export const doc = {
     },
     {
       component: "Select",
+      name: "variant",
+      type: "'default' | 'filled' | 'flush'",
+      defaultValue: "'default'",
+      description: "Visual skin of the trigger surface",
+    },
+    {
+      component: "Select",
       name: "disabled",
       type: "boolean",
       defaultValue: "false",
@@ -100,14 +107,13 @@ export const doc = {
       name: "render",
       type: "ReactElement | (props) => ReactElement",
       description:
-        "Replaces the default trigger element — default content (SelectValue + chevron) or children are forwarded into it",
+        "Replaces the default trigger element — an empty rendered element receives SelectValue + chevron (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged",
     },
     {
       component: "SelectTrigger",
       name: "children",
       type: "ReactNode",
-      description:
-        "Overrides the default trigger content (SelectValue + chevron) forwarded into the rendered element",
+      description: "Custom label used in place of SelectValue; the chevron is still appended",
     },
     {
       component: "SelectValue",
@@ -173,7 +179,7 @@ export const doc = {
       name: "variant",
       type: "'default' | 'filled' | 'flush'",
       defaultValue: "'default'",
-      description: "Zero JS lightweight native <select> wrapper",
+      description: "Visual skin of the native <select> surface",
     },
     {
       component: "NativeSelect",

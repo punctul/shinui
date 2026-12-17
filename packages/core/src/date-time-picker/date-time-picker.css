@@ -15,7 +15,7 @@
     flex-direction: column;
     justify-content: space-between;
     gap: var(--shin-space-sm);
-    min-width: 9rem; /* optical */
+    min-width: calc(var(--shin-space-3xl) * 3);
     padding: var(--shin-space-md);
     border-inline-start: 1px solid var(--shin-border);
   }

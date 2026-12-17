@@ -77,7 +77,7 @@
   .shin-button[data-variant="outline"] {
     background-color: transparent;
     color: var(--shin-fg);
-    border-color: var(--shin-border);
+    border-color: var(--shin-border-control);
   }
 
   .shin-button[data-variant="ghost"] {
@@ -95,7 +95,7 @@
   .shin-button[data-color]:focus-visible {
     box-shadow:
       0 0 0 2px var(--shin-bg),
-      0 0 0 4px var(--shin-button-color);
+      0 0 0 4px var(--shin-c-ink);
   }
 
   /* Solid intent/custom color (variant="solid") */
@@ -108,21 +108,21 @@
   /* Soft-tint intent/custom color (variant="soft") */
   .shin-button[data-color][data-variant="soft"] {
     background-color: var(--shin-c-soft);
-    color: var(--shin-button-color);
+    color: var(--shin-c-ink);
     border-color: transparent;
   }
 
   /* Outline intent/custom color (variant="outline") */
   .shin-button[data-color][data-variant="outline"] {
     background-color: transparent;
-    color: var(--shin-button-color);
-    border-color: var(--shin-button-color);
+    color: var(--shin-c-ink);
+    border-color: var(--shin-c-ink);
   }
 
   /* Ghost intent/custom color (variant="ghost") */
   .shin-button[data-color][data-variant="ghost"] {
     background-color: transparent;
-    color: var(--shin-button-color);
+    color: var(--shin-c-ink);
     border-color: transparent;
   }
 
@@ -138,7 +138,7 @@
 
     .shin-button[data-variant="outline"]:hover:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--shin-surface-secondary);
-      border-color: var(--shin-border);
+      border-color: var(--shin-border-control);
     }
 
     .shin-button[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
@@ -159,7 +159,7 @@
       [aria-disabled="true"]
     ) {
       background-color: var(--shin-c-tint);
-      border-color: var(--shin-button-color);
+      border-color: var(--shin-c-ink);
     }
 
     .shin-button[data-color][data-variant="ghost"]:hover:not(:disabled):not(
@@ -184,6 +184,21 @@
     to {
       transform: scale(3.5);
       opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-button {
+      transition: none;
+    }
+
+    .shin-button:active:not(:disabled):not([aria-disabled="true"]) {
+      transform: none;
+    }
+
+    .shin-button-ripple,
+    .shin-button-spinner {
+      animation: none;
     }
   }
 

@@ -153,9 +153,12 @@ export default function ThemingPage() {
           <div className="grid grid-cols-1 gap-lg lg:grid-cols-2">
             <div className="space-y-md">
               <Text>
-                The token stylesheet declares light values under <InlineCode>:root</InlineCode> and
-                dark values under <InlineCode>.dark</InlineCode>. Theme switching is therefore CSS
-                only; no component reads a color mode context.
+                The token stylesheet declares light values under <InlineCode>:root</InlineCode> /{" "}
+                <InlineCode>[data-theme=&quot;light&quot;]</InlineCode> and dark values under{" "}
+                <InlineCode>.dark</InlineCode> /{" "}
+                <InlineCode>[data-theme=&quot;dark&quot;]</InlineCode>, so nested subtrees can flip
+                themes cleanly. Theme switching is CSS only; no component reads a color mode
+                context.
               </Text>
               <div className="flex flex-wrap gap-sm">
                 <Badge variant="soft" density="compact" leftSlot={<Sun size={12} />}>

@@ -19,8 +19,8 @@ export const doc = {
     {
       component: "Nav",
       name: "variant",
-      type: "'plain' | 'pill'",
-      defaultValue: "'plain'",
+      type: "'ghost' | 'pill'",
+      defaultValue: "'ghost'",
       description: "Link treatment; pill adds token padding, hover surface, and active tint",
     },
     {
@@ -63,7 +63,7 @@ export const doc = {
       name: "render",
       type: "ReactElement | (props) => ReactElement",
       description:
-        "Replaces the default <a> — pass render={<Link href={href} />} for the app router",
+        "Replaces the default <a> (e.g. render={<Link href={href} />} for the app router) — shin-nav-link, active-state/ARIA props, ref and your className stay merged on the rendered link",
     },
     {
       component: "NavLink",

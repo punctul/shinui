@@ -6,6 +6,7 @@ import { Card } from "@punctul/core/card";
 import { CodeBlock } from "@punctul/core/codeblock";
 import { SplitPanes } from "@punctul/core/resizable";
 import { ScrollArea } from "@punctul/core/scroll-area";
+import { Separator } from "@punctul/core/separator";
 import { Heading } from "@punctul/core/typography";
 import { useClipboard } from "@punctul/primitives/a11y";
 import { Check, Contrast, Languages, Link2, RotateCcw } from "lucide-react";
@@ -58,7 +59,7 @@ export function PlaygroundLayout({
 
   const inspector = (
     <aside className="flex flex-col max-h-130" aria-label={resolvedInspectorTitle}>
-      <div className="px-lg py-md border-b border-border flex flex-wrap items-center justify-between gap-sm">
+      <div className="px-lg py-md flex flex-wrap items-center justify-between gap-sm">
         <div className="flex items-center gap-sm">
           <Heading level={2} size="h5">
             {resolvedInspectorTitle}
@@ -93,11 +94,12 @@ export function PlaygroundLayout({
           )}
         </div>
       </div>
+      <Separator />
       <span role="status" aria-live="polite" className="sr-only">
         {hasCopied ? "Playground link copied to clipboard" : ""}
       </span>
 
-      <ScrollArea className="min-h-0 flex-1 divide-y divide-border">{controls}</ScrollArea>
+      <ScrollArea className="min-h-0 flex-1 shin-docs-divider-list">{controls}</ScrollArea>
     </aside>
   );
 

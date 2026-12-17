@@ -4,7 +4,7 @@ export const doc = {
   slug: "radio-group",
   title: "RadioGroup",
   description:
-    "A native radio group for mutually exclusive choices, with pill and bordered segmented variants for compact single selection.",
+    "A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant) and composes with FormField + FormLabel via aria-labelledby.",
   rsc: false,
   npmImport: 'import { RadioGroup, RadioGroupItem } from "@punctul/core/radio-group";',
   props: [
@@ -42,10 +42,10 @@ export const doc = {
     {
       component: "RadioGroup",
       name: "variant",
-      type: "'default' | 'pill' | 'bordered'",
+      type: "'default' | 'soft' | 'outline'",
       defaultValue: "'default'",
       description:
-        "Visual presentation; pill and bordered default to horizontal and preserve native radio semantics. Pill uses a sliding active indicator; bordered uses a filled active segment",
+        "Visual presentation; soft and outline default to horizontal and preserve native radio semantics. Soft uses a sliding active indicator; outline uses a filled active segment",
     },
     {
       component: "RadioGroup",
@@ -67,7 +67,7 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Marks the radio group as required for HTML5 constraint validation and FormField parity",
+        "Marks the radio options required for HTML5 constraint validation; FormField injects the name, label, description, and error wiring",
     },
     {
       component: "RadioGroup",

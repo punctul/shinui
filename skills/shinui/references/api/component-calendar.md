@@ -35,7 +35,8 @@ import { Calendar } from "@punctul/core/calendar";
 | yearRange | readonly [number, number] | — | Bounds for the year list in the active calendar's year numbering (default: today −100/+10) |
 | reverseYears | boolean | false | Reverse the year list, newest first |
 | monthFormat / yearFormat | 'numeric' \| '2-digit' \| 'short' \| 'long' \| 'narrow' / 'numeric' \| '2-digit' | — | Formatting for month and year labels in dropdowns and level grids |
-| showTodayButton / todayLabel | boolean / string | false / 'Today' | Show a Today shortcut and customize its label |
+| showTodayButton / todayLabel | boolean / string | false / 'Today' | Show a Today shortcut and customize its label; the button is disabled when today is outside bounds or disabled |
+| previousLabel / nextLabel | string | view-aware English labels | Accessible labels for the previous and next navigation buttons |
 | monthLabel | string | 'Select month' | Accessible label for the month dropdown |
 | yearLabel | string | 'Select year' | Accessible label for the year dropdown |
 | label | string | 'Calendar' | Accessible name for the calendar group |

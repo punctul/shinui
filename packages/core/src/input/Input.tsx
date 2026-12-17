@@ -1,10 +1,10 @@
 import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import type { ShinDensity } from "@punctul/tokens";
+import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import { type ComponentProps, type ReactNode, useId } from "react";
 
 export interface InputProps extends Omit<ComponentProps<"input">, "size"> {
-  variant?: "default" | "filled" | "flush";
+  variant?: ShinFieldVariant;
   density?: ShinDensity;
   label?: ReactNode;
   error?: ReactNode;
@@ -41,12 +41,16 @@ export function Input({
   const isInvalid = !!error || ariaInvalid === true || ariaInvalid === "true";
 
   return (
-    <div className={cn("shin-input-container", className)} data-density={density}>
+    <div
+      className={cn("shin-input-container", className)}
+      data-density={density}
+      data-invalid={isInvalid ? "true" : undefined}
+    >
       {label && (
-        <label htmlFor={inputId} className="shin-input-label">
+        <label htmlFor={inputId} className="shin-field-label">
           {label}
           {required && (
-            <span className="shin-input-required" aria-hidden="true">
+            <span className="shin-field-required" aria-hidden="true">
               *
             </span>
           )}
@@ -80,13 +84,13 @@ export function Input({
       </div>
 
       {error && (
-        <span id={errorId} className="shin-input-error" role="alert">
+        <span id={errorId} className="shin-field-error" role="alert">
           {error}
         </span>
       )}
 
       {!error && helperText && (
-        <span id={helperId} className="shin-input-helper">
+        <span id={helperId} className="shin-field-helper">
           {helperText}
         </span>
       )}

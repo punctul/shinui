@@ -7,10 +7,12 @@ import {
   MenubarMenu,
   MenubarSeparator,
   MenubarTrigger,
+  type MenubarVariant,
 } from "@punctul/core/menubar";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface MenubarPlaygroundProps {
+  variant: MenubarVariant;
   placement: "bottom-start" | "bottom-end" | "top-start" | "top-end";
   disabledItem: boolean;
 }
@@ -18,6 +20,11 @@ interface MenubarPlaygroundProps {
 export const Playground = definePlayground<MenubarPlaygroundProps>({
   component: "Menubar",
   controls: {
+    variant: {
+      options: ["surface", "outline", "ghost", "glass"],
+      default: "surface",
+      description: "Bar surface treatment",
+    },
     placement: {
       options: ["bottom-start", "bottom-end", "top-start", "top-end"],
       default: "bottom-start",
@@ -29,7 +36,7 @@ export const Playground = definePlayground<MenubarPlaygroundProps>({
     },
   },
   snippet: (values) =>
-    `<Menubar>
+    `<Menubar variant="${values.variant}">
   <MenubarMenu placement="${values.placement}">
     <MenubarTrigger>File</MenubarTrigger>
     <MenubarContent>
@@ -49,7 +56,7 @@ export const Playground = definePlayground<MenubarPlaygroundProps>({
 </Menubar>`,
   render: (values) => {
     return (
-      <Menubar>
+      <Menubar variant={values.variant}>
         <MenubarMenu placement={values.placement}>
           <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent>

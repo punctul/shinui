@@ -46,6 +46,20 @@ describe("Typography (RSC Typographic Primitives)", () => {
     expect(text.getAttribute("data-pretty")).toBe("true");
   });
 
+  it("applies orthogonal size, tone, and weight axes on Text", () => {
+    render(
+      <Text variant="caption" size="lg" tone="default" weight="semibold" data-testid="text-axes">
+        Overridden preset
+      </Text>,
+    );
+
+    const text = screen.getByTestId("text-axes");
+    expect(text.getAttribute("data-variant")).toBe("caption");
+    expect(text.getAttribute("data-size")).toBe("lg");
+    expect(text.getAttribute("data-tone")).toBe("default");
+    expect(text.getAttribute("data-weight")).toBe("semibold");
+  });
+
   it("renders Blockquote with citation and author", () => {
     render(
       <Blockquote author="Albert Einstein" cite="https://example.com" data-testid="quote-test">

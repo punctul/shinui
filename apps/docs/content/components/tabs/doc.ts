@@ -30,9 +30,10 @@ export const doc = {
     {
       component: "Tabs",
       name: "variant",
-      type: "'pill' | 'line' | 'bordered'",
-      defaultValue: "'pill'",
-      description: "Visual indicator and background style",
+      type: "'soft' | 'line' | 'outline'",
+      defaultValue: "'soft'",
+      description:
+        "Visual indicator and track style (soft filled track, underline, or outline track)",
     },
     {
       component: "Tabs",

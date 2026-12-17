@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ChartLegend } from "../ChartLegend";
 
 describe("<ChartLegend /> Component", () => {
@@ -40,6 +40,22 @@ describe("<ChartLegend /> Component", () => {
     fireEvent.click(buttons[0]!);
     expect(onToggle).toHaveBeenCalledTimes(1);
     expect(onToggle).toHaveBeenCalledWith("desktop");
+  });
+
+  test("supports localized legend and toggle labels", () => {
+    const { container } = render(
+      <ChartLegend
+        items={mockItems}
+        onToggle={() => {}}
+        ariaLabel="Chú giải biểu đồ"
+        toggleLabel={(label) => `Bật/tắt ${label}`}
+      />,
+    );
+
+    expect(container.querySelector(".shin-chart-legend")?.getAttribute("aria-label")).toBe(
+      "Chú giải biểu đồ",
+    );
+    expect(screen.getByRole("button", { name: "Bật/tắt Desktop" })).toBeDefined();
   });
 
   test("applies positioning and alignment attributes", () => {

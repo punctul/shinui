@@ -33,12 +33,16 @@ export function NativeSelect({
   const isInvalid = !!error || ariaInvalid === true || ariaInvalid === "true";
 
   return (
-    <div className={cn("shin-select-container", className)} data-density={density}>
+    <div
+      className={cn("shin-select-container", className)}
+      data-density={density}
+      data-invalid={isInvalid ? "true" : undefined}
+    >
       {label && (
-        <label htmlFor={selectId} className="shin-select-label">
+        <label htmlFor={selectId} className="shin-field-label">
           {label}
           {required && (
-            <span className="shin-select-required" aria-hidden="true">
+            <span className="shin-field-required" aria-hidden="true">
               *
             </span>
           )}
@@ -87,11 +91,11 @@ export function NativeSelect({
       </div>
 
       {error ? (
-        <span id={errorId} className="shin-select-error" role="alert">
+        <span id={errorId} className="shin-field-error" role="alert">
           {error}
         </span>
       ) : helperText ? (
-        <span id={helperId} className="shin-select-helper">
+        <span id={helperId} className="shin-field-helper">
           {helperText}
         </span>
       ) : null}

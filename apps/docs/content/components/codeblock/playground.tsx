@@ -28,7 +28,7 @@ export const Playground = definePlayground<CodeBlockPlaygroundProps>({
   component: "CodeBlock",
   controls: {
     variant: {
-      options: ["default", "terminal", "file", "minimal"],
+      options: ["terminal", "file", "ghost"],
       default: "file",
       description: "Visual chrome and framing style",
     },

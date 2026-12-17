@@ -66,6 +66,14 @@ const TOAST_ICON_PATHS: Record<string, string> = {
   info: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 16v-4M12 8h.01",
 };
 
+/** Maps toast status presets to the Intent Channel token that drives their accents. */
+const TOAST_VARIANT_COLORS: Record<string, string> = {
+  success: "success",
+  danger: "danger",
+  warning: "warning",
+  info: "accent",
+};
+
 function ToastGlyph({ variant }: { variant: string }) {
   const d = TOAST_ICON_PATHS[variant];
   if (!d) return null;
@@ -283,6 +291,7 @@ function ToastCardBase({
       aria-busy={item.loading ? true : undefined}
       className="shin-toast"
       data-variant={variant}
+      data-color={variant === "default" ? undefined : TOAST_VARIANT_COLORS[variant]}
       data-rich={richColors ? "true" : undefined}
       data-state={open ? "open" : "closed"}
       data-paused={paused ? "true" : undefined}

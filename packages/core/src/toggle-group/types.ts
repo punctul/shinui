@@ -4,10 +4,10 @@ import type { ComponentProps, ReactNode } from "react";
 export type ToggleGroupType = "single" | "multiple";
 export type ToggleGroupOrientation = "horizontal" | "vertical";
 /**
- * Group skin. `"pill"` is deprecated and behaves like `"soft"`: the segmented
- * radius/indicator were removed when items became real Buttons.
+ * Track chrome: `"soft"` fills the track, `"outline"` draws a single track
+ * border, `"ghost"` drops the track entirely (toolbar embedding).
  */
-export type ToggleGroupVariant = "soft" | "outline" | "pill";
+export type ToggleGroupVariant = "soft" | "outline" | "ghost";
 interface ToggleGroupBaseProps
   extends Omit<ComponentProps<"div">, "onChange" | "children" | "defaultValue" | "color"> {
   orientation?: ToggleGroupOrientation;

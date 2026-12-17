@@ -14,7 +14,7 @@ export default function NotFound() {
       tabIndex={-1}
       className="flex items-center justify-center px-xl py-3xl min-h-[60dvh]"
     >
-      <EmptyState variant="minimal" className="max-w-lead">
+      <EmptyState variant="ghost" className="max-w-lead">
         <EmptyStateIcon>
           <Text as="span" variant="semibold">
             404

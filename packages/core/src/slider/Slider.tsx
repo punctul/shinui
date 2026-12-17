@@ -36,6 +36,7 @@ export function Slider(allProps: SliderProps) {
     onFocus,
     onBlur,
     onChange,
+    "aria-invalid": ariaInvalid,
     ...props
   } = allProps as SliderProps & {
     onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
@@ -64,6 +65,7 @@ export function Slider(allProps: SliderProps) {
   const span = safeMax - safeMin;
   const percentage = span > 0 ? clamp(((currentVal - safeMin) / span) * 100, 0, 100) : 0;
   const formattedVal = formatValue ? formatValue(currentVal) : `${currentVal}`;
+  const isInvalid = ariaInvalid === true || ariaInvalid === "true";
 
   const colorProps = getColorProps(color, style);
   const customColorVar = colorProps.style?.["--shin-c" as keyof CSSProperties] as
@@ -79,6 +81,7 @@ export function Slider(allProps: SliderProps) {
       className={cn("shin-slider-container", className)}
       data-density={density}
       data-disabled={disabled ? "true" : undefined}
+      data-invalid={isInvalid ? "true" : undefined}
       {...colorProps}
     >
       {(label || showValue) && (
@@ -115,6 +118,7 @@ export function Slider(allProps: SliderProps) {
           step={step}
           value={currentVal}
           disabled={disabled}
+          aria-invalid={ariaInvalid}
           aria-valuetext={formatValue ? formattedVal : undefined}
           data-color={colorProps["data-color"]}
           style={inputStyle}

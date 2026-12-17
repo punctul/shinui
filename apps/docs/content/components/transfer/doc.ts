@@ -58,5 +58,19 @@ export const doc = {
       defaultValue: "'Transfer'",
       description: "Accessible name for the root group",
     },
+    {
+      component: "Transfer",
+      name: "moveRightLabel",
+      type: "string",
+      defaultValue: "'Move selected right'",
+      description: "Accessible label for the move-right button",
+    },
+    {
+      component: "Transfer",
+      name: "moveLeftLabel",
+      type: "string",
+      defaultValue: "'Move selected left'",
+      description: "Accessible label for the move-left button",
+    },
   ],
 } satisfies DocItem;

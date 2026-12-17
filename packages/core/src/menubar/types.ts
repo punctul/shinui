@@ -2,7 +2,12 @@ import type { Placement } from "@floating-ui/dom";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { TriggerRender } from "../utils/render";
 
-export interface MenubarProps extends ComponentProps<"div"> {}
+export type MenubarVariant = "surface" | "outline" | "ghost" | "glass";
+
+export interface MenubarProps extends ComponentProps<"div"> {
+  /** Bar surface treatment (default: "surface"). */
+  variant?: MenubarVariant;
+}
 
 export interface MenubarMenuProps {
   open?: boolean;

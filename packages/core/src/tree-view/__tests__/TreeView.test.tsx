@@ -58,6 +58,18 @@ describe("TreeView (WAI-ARIA treeview)", () => {
     expect(src.getAttribute("aria-setsize")).toBe("2");
   });
 
+  test("updates rows when renderItem changes", () => {
+    const { rerender } = render(
+      <TreeView items={items} renderItem={(node) => <span>{`A:${String(node.label)}`}</span>} />,
+    );
+    expect(screen.getByText("A:src")).toBeDefined();
+
+    rerender(
+      <TreeView items={items} renderItem={(node) => <span>{`B:${String(node.label)}`}</span>} />,
+    );
+    expect(screen.getByText("B:src")).toBeDefined();
+  });
+
   test("expands and collapses with the toggle button", () => {
     render(<TreeView items={items} />);
 

@@ -29,9 +29,9 @@ import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
 | type | 'single' \| 'multiple' | 'single' | One value at a time, or an independent set |
 | value / defaultValue / onValueChange | string \| readonly string[] | — | Controlled and uncontrolled selection |
 | orientation | 'horizontal' \| 'vertical' | 'horizontal' | Layout and arrow-key navigation direction |
-| variant | 'soft' \| 'outline' \| 'pill' | 'soft' | Group chrome variant ("pill" is deprecated and maps to "soft") |
+| variant | 'soft' \| 'outline' \| 'ghost' | 'soft' | Track chrome: filled soft surface, single outline border, or borderless ghost track for toolbars |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Three-tier density scale for the group items |
-| color | ShinColorProp | — | Intent Channel color token or custom CSS color for active items |
+| color | ShinColorProp | — | Intent Channel color token or custom CSS color for the selected item |
 | disabled | boolean | false | Disables every toggle item in the group |
 
 ### ToggleGroupItem

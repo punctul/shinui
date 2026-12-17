@@ -21,6 +21,8 @@ interface CalendarPlaygroundProps {
   captionLayout: CalendarCaptionLayout;
   showTodayButton: boolean;
   reverseYears: boolean;
+  previousLabel: string;
+  nextLabel: string;
 }
 
 function CalendarPreview({
@@ -34,6 +36,8 @@ function CalendarPreview({
   captionLayout,
   showTodayButton,
   reverseYears,
+  previousLabel,
+  nextLabel,
 }: CalendarPlaygroundProps) {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [selectedRange, setSelectedRange] = useState<DateRange | undefined>(undefined);
@@ -57,6 +61,8 @@ function CalendarPreview({
     captionLayout,
     showTodayButton,
     reverseYears,
+    previousLabel: previousLabel || undefined,
+    nextLabel: nextLabel || undefined,
     ...bounds,
     ...(disabled ? { disabled } : {}),
   };
@@ -152,6 +158,16 @@ export const Playground = definePlayground<CalendarPlaygroundProps>({
       default: false,
       description: "Newest year first in the year list",
     },
+    previousLabel: {
+      demo: true,
+      default: "",
+      description: "Override previous navigation aria-label",
+    },
+    nextLabel: {
+      demo: true,
+      default: "",
+      description: "Override next navigation aria-label",
+    },
   },
   snippet: (values) => `<Calendar
   mode="${values.mode}"
@@ -160,7 +176,7 @@ export const Playground = definePlayground<CalendarPlaygroundProps>({
   locale="${values.locale}"
   calendar="${values.calendar}"
   captionLayout="${values.captionLayout}"
-  showTodayButton={${values.showTodayButton}}${values.reverseYears ? "\n  reverseYears" : ""}${values.dateBounds === "past30" ? "\n  minDate={thirtyDaysAgo}" : ""}${values.dateBounds === "next30" ? "\n  maxDate={thirtyDaysFromNow}" : ""}${values.disableWeekends ? "\n  disabled={(date) => date.getDay() === 0 || date.getDay() === 6}" : ""}
+  showTodayButton={${values.showTodayButton}}${values.reverseYears ? "\n  reverseYears" : ""}${values.previousLabel.length > 0 ? `\n  previousLabel="${values.previousLabel}"` : ""}${values.nextLabel.length > 0 ? `\n  nextLabel="${values.nextLabel}"` : ""}${values.dateBounds === "past30" ? "\n  minDate={thirtyDaysAgo}" : ""}${values.dateBounds === "next30" ? "\n  maxDate={thirtyDaysFromNow}" : ""}${values.disableWeekends ? "\n  disabled={(date) => date.getDay() === 0 || date.getDay() === 6}" : ""}
   selected={${values.mode === "range" ? "selectedRange" : "selectedDate"}}
   onSelect={${values.mode === "range" ? "setSelectedRange" : "setSelectedDate"}}
 />`,
@@ -176,6 +192,8 @@ export const Playground = definePlayground<CalendarPlaygroundProps>({
       captionLayout={values.captionLayout}
       showTodayButton={values.showTodayButton}
       reverseYears={values.reverseYears}
+      previousLabel={values.previousLabel}
+      nextLabel={values.nextLabel}
     />
   ),
 });

@@ -9,6 +9,7 @@ import {
   SHIN_LINE_HEIGHTS,
   SHIN_RADII,
   SHIN_SHADOWS,
+  SHIN_TABLE_ROW_HEIGHTS,
   SHIN_TEXT_SIZES,
   SHIN_TRACKINGS,
   SHIN_Z_INDEX,
@@ -49,6 +50,60 @@ describe("@punctul/tokens - Token Parity & CSS Sync", () => {
   test("tokens.css includes relative-color auto-contrast rule for custom colors", () => {
     expect(cssContent).toContain('[data-color="custom"]');
     expect(cssContent).toContain("oklch(from var(--shin-c)");
+  });
+
+  test("theme blocks support nested light/dark subtrees and re-declare derived aliases", () => {
+    expect(cssContent).toMatch(/:root,\s*\[data-theme="light"\]\s*\{/);
+    const darkBlock =
+      cssContent.match(/\.dark,\s*\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(darkBlock).toContain("--shin-ring-shadow:");
+    expect(darkBlock).toContain("--shin-trend-up:");
+    expect(darkBlock).toContain("--shin-trend-down:");
+    expect(darkBlock).toContain("--shin-border-control:");
+  });
+
+  test("all three density blocks declare the same token set", () => {
+    const tokensFor = (density: string) => {
+      const block = cssContent.match(
+        new RegExp(`\\[data-density="${density}"\\]\\s*\\{([\\s\\S]*?)\\}`),
+      )?.[1];
+      expect(block).toBeDefined();
+      return new Set([...(block ?? "").matchAll(/--shin-([a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+    };
+    const compact = tokensFor("compact");
+    const def = tokensFor("default");
+    const ultra = tokensFor("ultra");
+    expect([...compact].toSorted()).toEqual([...def].toSorted());
+    expect([...ultra].toSorted()).toEqual([...def].toSorted());
+    expect(def.size).toBeGreaterThan(25);
+  });
+
+  test("SHIN_TABLE_ROW_HEIGHTS matches --shin-table-cell-height density tokens", () => {
+    for (const [density, expectedPx] of Object.entries(SHIN_TABLE_ROW_HEIGHTS)) {
+      const block = cssContent.match(
+        new RegExp(`\\[data-density="${density}"\\]\\s*\\{([\\s\\S]*?)\\}`),
+      )?.[1];
+      const raw = block?.match(/--shin-table-cell-height\s*:\s*([^;]+);/)?.[1]?.trim() ?? "";
+      const match = /^(\d*\.?\d+)(rem|px)$/.exec(raw);
+      expect(match).not.toBeNull();
+      const px = Number(match?.[1]) * (match?.[2] === "rem" ? 16 : 1);
+      expect(px).toBe(expectedPx);
+    }
+  });
+
+  test("Tailwind bridge exposes the semantic ink, border, trend, and utility tokens", () => {
+    const tailwindContent = readFileSync(join(__dirname, "../tailwind.css"), "utf-8");
+    for (const mapping of [
+      "--color-warning-text: var(--shin-warning-text);",
+      "--color-border-control: var(--shin-border-control);",
+      "--color-border-hover: var(--shin-border-hover);",
+      "--color-trend-up: var(--shin-trend-up);",
+      "--color-trend-down: var(--shin-trend-down);",
+      "--font-mono: var(--shin-font-mono);",
+      "--blur-backdrop: var(--shin-backdrop-blur);",
+    ]) {
+      expect(tailwindContent).toContain(mapping);
+    }
   });
 
   test("container tokens are defined and mapped to Tailwind --container-*", () => {

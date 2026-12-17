@@ -21,7 +21,7 @@
   .shin-date-picker-icon {
     width: 1rem;
     height: 1rem;
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
     flex-shrink: 0;
   }
 
@@ -33,7 +33,7 @@
   }
 
   .shin-date-picker-placeholder {
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
   /* Clear control is a sibling of the trigger (never nested inside the button). */
@@ -51,8 +51,8 @@
     padding: 0;
     border: none;
     border-radius: var(--shin-radius-full, 9999px);
-    background-color: var(--shin-muted);
-    color: var(--shin-muted-fg);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg-muted);
     font-size: var(--shin-text-2xs);
     cursor: pointer;
     transition:
@@ -93,18 +93,5 @@
     min-height: var(--shin-control-height);
     padding: var(--shin-space-3xs) var(--shin-control-padding-x);
     font-size: var(--shin-control-font-size);
-  }
-
-  /* Touch: invisible 44px target around the 18px clear control. */
-  @media (pointer: coarse) {
-    .shin-date-picker-clear::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: var(--shin-touch-target);
-      height: var(--shin-touch-target);
-      transform: translate(-50%, -50%);
-    }
   }
 }

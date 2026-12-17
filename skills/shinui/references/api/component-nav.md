@@ -28,7 +28,7 @@ import { NavLinkActive } from "@punctul/core/nav/interactive";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | orientation | 'horizontal' \| 'vertical' | 'vertical' | Visual flow of the links |
-| variant | 'plain' \| 'pill' | 'plain' | Link treatment; pill adds token padding, hover surface, and active tint |
+| variant | 'ghost' \| 'pill' | 'ghost' | Link treatment; pill adds token padding, hover surface, and active tint |
 | size | 'sm' \| 'md' | 'md' | Text and row sizing for links |
 | aria-label * | string | — | Accessible name for the navigation landmark |
 
@@ -44,7 +44,7 @@ import { NavLinkActive } from "@punctul/core/nav/interactive";
 | :--- | :--- | :--- | :--- |
 | isActive | boolean | false | Adds data-active and aria-current to the link |
 | currentWhenActive | 'page' \| 'location' \| … | 'page' | aria-current value applied while active |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default <a> — pass render={<Link href={href} />} for the app router |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default <a> (e.g. render={<Link href={href} />} for the app router) — shin-nav-link, active-state/ARIA props, ref and your className stay merged on the rendered link |
 | href | string | — | Link URL; optional when `render` supplies its own anchor |
 
 ### NavLinkActive

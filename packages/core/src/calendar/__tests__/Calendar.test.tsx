@@ -34,6 +34,19 @@ describe("<Calendar /> Component", () => {
     expect(screen.getByText(/June 2025/i)).toBeDefined();
   });
 
+  it("supports custom previous and next navigation labels", () => {
+    render(
+      <Calendar
+        defaultMonth={new Date(2025, 5, 1)}
+        previousLabel="Tháng trước"
+        nextLabel="Tháng sau"
+      />,
+    );
+
+    expect(screen.getByLabelText("Tháng trước")).toBeDefined();
+    expect(screen.getByLabelText("Tháng sau")).toBeDefined();
+  });
+
   it("selects a single date in single mode", () => {
     const handleSelect = mock(() => {});
     const fixedDate = new Date(2025, 5, 1); // June 2025
@@ -128,6 +141,76 @@ describe("<Calendar /> Component", () => {
 
     fireEvent.click(screen.getByText("18"));
     expect(handleSelect).toHaveBeenCalled();
+  });
+
+  it("maps horizontal arrow keys to the visual direction in RTL", () => {
+    render(<Calendar dir="rtl" defaultMonth={new Date(2025, 5, 1)} firstDayOfWeek={1} />);
+
+    const day10 = screen.getByText("10");
+    act(() => {
+      day10.focus();
+    });
+    fireEvent.focus(day10);
+
+    fireEvent.keyDown(day10, { key: "ArrowLeft" });
+    expect(document.activeElement?.textContent).toBe("11");
+
+    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "ArrowRight" });
+    expect(document.activeElement?.textContent).toBe("10");
+  });
+
+  it("respects an inner dir=ltr override nested inside a dir=rtl container", () => {
+    render(
+      <div dir="rtl">
+        <div dir="ltr">
+          <Calendar defaultMonth={new Date(2025, 5, 1)} firstDayOfWeek={1} />
+        </div>
+      </div>,
+    );
+
+    const day10 = screen.getByText("10");
+    act(() => {
+      day10.focus();
+    });
+    fireEvent.focus(day10);
+
+    fireEvent.keyDown(day10, { key: "ArrowRight" });
+    expect(document.activeElement?.textContent).toBe("11");
+  });
+
+  it("maps horizontal arrow keys in RTL month and year level grids", () => {
+    render(
+      <Calendar
+        dir="rtl"
+        captionLayout="level"
+        defaultMonth={new Date(2025, 5, 1)}
+        today={new Date(2025, 5, 15)}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "June 2025" }));
+    const july = screen.getByRole("gridcell", { name: "July 2025" });
+    act(() => {
+      july.focus();
+    });
+    fireEvent.focus(july);
+
+    fireEvent.keyDown(july, { key: "ArrowLeft" });
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("August 2025");
+  });
+
+  it("disables Today when today is outside the selectable bounds", () => {
+    render(
+      <Calendar
+        defaultMonth={new Date(2025, 5, 1)}
+        today={new Date(2025, 5, 15)}
+        minDate={new Date(2025, 5, 20)}
+        showTodayButton
+      />,
+    );
+
+    const todayButton = screen.getByRole("button", { name: "Today" }) as HTMLButtonElement;
+    expect(todayButton.disabled).toBe(true);
   });
 
   it("supports arrow key navigation across the day grid", () => {

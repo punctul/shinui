@@ -25,9 +25,9 @@ export const doc = {
     {
       component: "CodeBlock",
       name: "variant",
-      type: "'default' | 'terminal' | 'file' | 'minimal'",
+      type: "'terminal' | 'file' | 'ghost'",
       defaultValue: "'file'",
-      description: "Chrome and background style (terminal dots, file tab, or bare block)",
+      description: "Chrome and background style (terminal dots, file tab, or ghost bare block)",
     },
     {
       component: "CodeBlock",

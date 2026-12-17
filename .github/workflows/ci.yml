@@ -112,8 +112,14 @@ jobs:
       - name: Check Spacing Tokens
         run: bun run check:spacing
 
+      - name: Check Motion Contract
+        run: bun run check:motion
+
       - name: Check Color Contract
         run: bun run check:color
+
+      - name: Check Contrast Contract
+        run: bun run check:contrast
 
       - name: Check Token Parity
         run: bun run check:tokens

@@ -26,7 +26,7 @@ import { Navbar, NavbarInner } from "@punctul/core/navbar";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| variant | 'solid' \| 'blur' \| 'transparent' \| 'bare' | 'solid' | Surface treatment; bare keeps only layout and behavior |
+| variant | 'solid' \| 'blur' \| 'transparent' \| 'ghost' | 'solid' | Surface treatment; ghost keeps only layout and behavior |
 | hideOnScroll | boolean | true | Hide when scrolling down, reveal when scrolling up |
 | hideThreshold | number | 120 | Scroll depth (px) that must be exceeded before hiding |
 | children * | ReactNode | — | Brand, navigation, and actions composed by the consumer |

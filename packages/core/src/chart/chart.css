@@ -138,15 +138,12 @@
     cursor: pointer;
     transform-box: fill-box;
     transform-origin: center;
-    transition:
-      transform var(--shin-duration-fast) var(--shin-ease-spring-bounce),
-      filter var(--shin-duration-fast) var(--shin-ease-smooth);
+    transition: transform var(--shin-duration-fast) var(--shin-ease-spring-bounce);
   }
 
   .shin-chart-dot[data-hovered="true"],
   .shin-chart-dot:hover {
     transform: scale(1.6);
-    filter: brightness(1.15);
   }
 
   /* Series toggle fade: hidden series stay mounted so the fade can play */
@@ -199,7 +196,7 @@
       calc(var(--shin-tooltip-x, 0px) - 50%),
       calc(var(--shin-tooltip-y, 0px) - 100%)
     );
-    margin-top: -8px; /* optical */
+    margin-top: calc(-1 * var(--shin-space-sm));
     animation: shin-fade-in var(--shin-duration-fast) var(--shin-ease-smooth);
     transition: transform var(--shin-duration-fast) var(--shin-ease-smooth);
   }
@@ -472,8 +469,6 @@
   /* Full-width fluid fit. The SVG keeps its viewBox ratio (height follows
      width) instead of staying capped at the design width. */
   .shin-chart-container[data-fit="full"],
-  .shin-funnel-chart-container[data-fit="full"],
-  .shin-treemap-chart-container[data-fit="full"],
   .shin-heatmap-chart-container[data-fit="full"],
   .shin-donut-chart-container[data-fit="full"],
   .shin-gauge-chart-container[data-fit="full"],
@@ -484,8 +479,6 @@
   }
 
   .shin-chart-container[data-fit="full"] .shin-chart-svg,
-  .shin-funnel-chart-container[data-fit="full"] .shin-chart-svg,
-  .shin-treemap-chart-container[data-fit="full"] .shin-chart-svg,
   .shin-heatmap-chart-container[data-fit="full"] .shin-chart-svg,
   .shin-gauge-chart-container[data-fit="full"] .shin-chart-svg,
   .shin-radar-chart-container[data-fit="full"] .shin-chart-svg,

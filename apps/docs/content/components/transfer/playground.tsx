@@ -18,6 +18,8 @@ interface TransferPlaygroundProps {
   disabled: boolean;
   leftTitle: string;
   rightTitle: string;
+  moveRightLabel: string;
+  moveLeftLabel: string;
 }
 
 export const Playground = definePlayground<TransferPlaygroundProps>({
@@ -38,6 +40,16 @@ export const Playground = definePlayground<TransferPlaygroundProps>({
       default: "Enabled features",
       description: "Right panel heading",
     },
+    moveRightLabel: {
+      demo: true,
+      default: "Move selected right",
+      description: "Accessible label for the move-right button",
+    },
+    moveLeftLabel: {
+      demo: true,
+      default: "Move selected left",
+      description: "Accessible label for the move-left button",
+    },
   },
   snippet: (values) => `<Transfer
   data={features}
@@ -45,6 +57,8 @@ export const Playground = definePlayground<TransferPlaygroundProps>({
   density="${values.density}"
   titles={["${values.leftTitle}", "${values.rightTitle}"]}${values.disabled ? "\n  disabled" : ""}
   ariaLabel="Feature access"
+  moveRightLabel="${values.moveRightLabel}"
+  moveLeftLabel="${values.moveLeftLabel}"
 />`,
   render: (values) => (
     <>
@@ -64,6 +78,8 @@ export const Playground = definePlayground<TransferPlaygroundProps>({
         disabled={values.disabled}
         titles={[values.leftTitle, values.rightTitle]}
         ariaLabel="Feature access"
+        moveRightLabel={values.moveRightLabel || undefined}
+        moveLeftLabel={values.moveLeftLabel || undefined}
       />
     </>
   ),

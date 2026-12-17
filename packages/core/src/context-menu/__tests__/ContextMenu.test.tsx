@@ -36,8 +36,33 @@ describe("ContextMenu (Pointer & Keyboard Invocation)", () => {
 
     const menu = screen.getByRole("menu");
     expect(menu.getAttribute("data-state")).toBe("open");
+    expect(menu.className).toContain("shin-floating-panel");
     expect(screen.getByRole("menuitem", { name: "Copy" })).toBeDefined();
     expect(screen.getByRole("menuitem", { name: "Paste" })).toBeDefined();
+  });
+
+  test("render element owns its styling without the removed trigger class", () => {
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger
+          className="caller"
+          render={<div data-testid="custom-area" className="own" />}
+        >
+          Right-click area
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Copy</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+
+    const area = screen.getByTestId("custom-area");
+    expect(area.className).toContain("own");
+    expect(area.className).not.toContain("shin-context-menu-trigger");
+    expect(area.className.split(/\s+/).filter((name) => name === "caller")).toHaveLength(1);
+
+    fireEvent.contextMenu(area, { clientX: 10, clientY: 10 });
+    expect(screen.getByRole("menu")).toBeDefined();
   });
 
   test("opens from the keyboard (ContextMenu key and Shift+F10)", async () => {

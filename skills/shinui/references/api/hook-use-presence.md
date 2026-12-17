@@ -4,7 +4,7 @@
 
 > Headless utility hook · [Live documentation](/docs/hooks/use-presence)
 
-Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly after waitForExit settles.
+Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly once the exit settles.
 
 ## Installation
 

@@ -14,7 +14,7 @@ export const Playground = definePlayground<NavbarPlaygroundProps>({
   module: "@punctul/core/navbar",
   controls: {
     variant: {
-      options: ["solid", "blur", "transparent", "bare"],
+      options: ["solid", "blur", "transparent", "ghost"],
       default: "solid",
     },
     hideOnScroll: {

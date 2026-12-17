@@ -7,6 +7,7 @@ import { useControllableState } from "@punctul/primitives/state";
 import { formatDateInput, getCachedDateTimeFormat } from "@punctul/shared/date";
 import { useMemo } from "react";
 import { resolveCalendar } from "../calendar/resolve-calendar";
+import { renderHasOwnChildren } from "../utils/render";
 import {
   DatePickerFieldShell,
   DatePickerTriggerContent,
@@ -45,6 +46,7 @@ function SingleDatePicker(props: DatePickerProps) {
   const isOpenControlled = Object.hasOwn(props, "open");
   const {
     density = "default",
+    variant = "default",
     locale = "default",
     placeholder = "Select date...",
     placement = "bottom-start",
@@ -114,6 +116,7 @@ function SingleDatePicker(props: DatePickerProps) {
     <DatePickerFieldShell
       {...restProps}
       density={density}
+      variant={variant}
       className={className}
       isInvalid={isInvalid}
       showClear={showClear}
@@ -140,7 +143,10 @@ function SingleDatePicker(props: DatePickerProps) {
       triggerRef={triggerRef}
       contentId={contentId}
       triggerContent={
-        children ?? <DatePickerTriggerContent displayText={displayText} placeholder={placeholder} />
+        children ??
+        (renderHasOwnChildren(render) ? undefined : (
+          <DatePickerTriggerContent displayText={displayText} placeholder={placeholder} />
+        ))
       }
       hiddenInputs={
         name ? (
@@ -186,6 +192,7 @@ function RangeDatePickerImpl(props: RangeDatePickerProps) {
   const isOpenControlled = Object.hasOwn(props, "open");
   const {
     density = "default",
+    variant = "default",
     locale = "default",
     placeholder = "Select date range...",
     placement = "bottom-start",
@@ -252,6 +259,7 @@ function RangeDatePickerImpl(props: RangeDatePickerProps) {
     <DatePickerFieldShell
       {...restProps}
       density={density}
+      variant={variant}
       className={className}
       isInvalid={isInvalid}
       showClear={showClear}
@@ -278,7 +286,10 @@ function RangeDatePickerImpl(props: RangeDatePickerProps) {
       triggerRef={triggerRef}
       contentId={contentId}
       triggerContent={
-        children ?? <DatePickerTriggerContent displayText={displayText} placeholder={placeholder} />
+        children ??
+        (renderHasOwnChildren(render) ? undefined : (
+          <DatePickerTriggerContent displayText={displayText} placeholder={placeholder} />
+        ))
       }
       hiddenInputs={
         name ? (

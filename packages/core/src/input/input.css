@@ -11,17 +11,6 @@
     width: 100%;
   }
 
-  .shin-input-label {
-    font-size: var(--shin-text-base);
-    font-weight: var(--shin-weight-medium);
-    color: var(--shin-fg);
-  }
-
-  .shin-input-required {
-    color: var(--shin-danger);
-    margin-left: var(--shin-space-2xs);
-  }
-
   .shin-input-wrapper {
     display: inline-flex;
     align-items: center;
@@ -31,49 +20,6 @@
     padding-inline: var(--shin-control-padding-x);
     gap: var(--shin-control-gap);
     box-sizing: border-box;
-  }
-
-  .shin-input-wrapper:has(input:read-only:not(:disabled)) {
-    background-color: var(--shin-surface-secondary);
-  }
-
-  /* Variants */
-  .shin-input-wrapper[data-variant="filled"] {
-    background-color: var(--shin-surface-secondary);
-  }
-  .shin-input-wrapper[data-variant="filled"]:not([data-invalid="true"]):not(
-    :has([aria-invalid="true"])
-  ) {
-    border-color: transparent;
-  }
-
-  .shin-input-wrapper[data-variant="flush"] {
-    background-color: transparent;
-    border-radius: 0;
-    border-inline: none;
-    border-top: none;
-    border-bottom: 1px solid var(--shin-border);
-    padding-inline: 0;
-  }
-
-  .shin-input-wrapper[data-variant="flush"]:is([data-invalid="true"], :has([aria-invalid="true"])) {
-    border-bottom-color: var(--shin-danger);
-  }
-
-  .shin-input-wrapper[data-variant="filled"]:focus-within {
-    background-color: var(--shin-surface);
-    border-color: var(--shin-ring);
-  }
-  .shin-input-wrapper[data-variant="flush"]:focus-within {
-    border-bottom-color: var(--shin-ring);
-    box-shadow: 0 1px 0 0 var(--shin-ring);
-  }
-  .shin-input-wrapper[data-variant="flush"]:is(
-    [data-invalid="true"],
-    :has([aria-invalid="true"])
-  ):focus-within {
-    border-bottom-color: var(--shin-danger);
-    box-shadow: 0 1px 0 0 var(--shin-danger);
   }
 
   /* The actual HTML input */
@@ -91,7 +37,7 @@
   }
 
   .shin-input::placeholder {
-    color: var(--shin-fg-subtle);
+    color: var(--shin-fg-muted);
   }
 
   .shin-input:disabled {
@@ -106,17 +52,5 @@
   .shin-input-slot > svg {
     width: 1.125em;
     height: 1.125em;
-  }
-
-  .shin-input-error {
-    font-size: var(--shin-text-sm);
-    color: var(--shin-danger);
-    margin-top: var(--shin-space-3xs);
-  }
-
-  .shin-input-helper {
-    font-size: var(--shin-text-sm);
-    color: var(--shin-fg-muted);
-    margin-top: var(--shin-space-3xs);
   }
 }

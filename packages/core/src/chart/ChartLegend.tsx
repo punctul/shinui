@@ -16,6 +16,10 @@ export interface ChartLegendProps {
   onToggle?: ((key: string) => void) | undefined;
   /** Callback triggered on legend item hover/focus to highlight a series */
   onHoverSeries?: ((key: string | null) => void) | undefined;
+  /** Accessible name for the legend list (default: "Chart legend"). */
+  ariaLabel?: string | undefined;
+  /** Builds the toggle button label for a series (default: `Toggle series ${label}`). */
+  toggleLabel?: ((label: string) => string) | undefined;
   /** Custom container class */
   className?: string | undefined;
 }
@@ -31,6 +35,8 @@ export function ChartLegend({
   indicator = "dot",
   onToggle,
   onHoverSeries,
+  ariaLabel = "Chart legend",
+  toggleLabel,
   className,
 }: ChartLegendProps) {
   if (items.length === 0) return null;
@@ -40,7 +46,7 @@ export function ChartLegend({
       className={cn("shin-chart-legend", className)}
       data-position={position}
       data-align={align}
-      aria-label="Chart legend"
+      aria-label={ariaLabel}
     >
       {items.map((item) => {
         const isActive = item.active !== false;
@@ -70,7 +76,7 @@ export function ChartLegend({
                 className="shin-chart-legend-toggle"
                 data-inactive={!isActive ? "true" : undefined}
                 aria-pressed={isActive}
-                aria-label={`Toggle series ${item.label}`}
+                aria-label={toggleLabel?.(item.label) ?? `Toggle series ${item.label}`}
                 onClick={() => onToggle(item.key)}
                 onPointerEnter={onHoverSeries ? () => onHoverSeries(item.key) : undefined}
                 onPointerLeave={onHoverSeries ? () => onHoverSeries(null) : undefined}

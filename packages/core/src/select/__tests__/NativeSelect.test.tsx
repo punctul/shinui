@@ -19,7 +19,7 @@ describe("NativeSelect (RSC Form Dropdown Primitive)", () => {
   });
 
   it("renders error message and sets aria-invalid", () => {
-    render(
+    const { container } = render(
       <NativeSelect error="Selection required" label="Options">
         <option value="1">One</option>
       </NativeSelect>,
@@ -28,5 +28,8 @@ describe("NativeSelect (RSC Form Dropdown Primitive)", () => {
     const select = screen.getByRole("combobox") as HTMLSelectElement;
     expect(select.getAttribute("aria-invalid")).toBe("true");
     expect(screen.getByRole("alert").textContent).toBe("Selection required");
+    expect(container.querySelector(".shin-select-container")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
   });
 });

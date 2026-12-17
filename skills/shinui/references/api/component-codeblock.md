@@ -29,7 +29,7 @@ import { CopyButton } from "@punctul/core/codeblock/copy";
 | :--- | :--- | :--- | :--- |
 | code | string | — | Raw source code string to highlight (children are rendered as a fallback) |
 | language | string | 'tsx' | Programming language identifier for syntax grammar |
-| variant | 'default' \| 'terminal' \| 'file' \| 'minimal' | 'file' | Chrome and background style (terminal dots, file tab, or bare block) |
+| variant | 'terminal' \| 'file' \| 'ghost' | 'file' | Chrome and background style (terminal dots, file tab, or ghost bare block) |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
 | showLineNumbers | boolean | false | Displays numbered line column on left side |
 | highlightLines | number[] | [] | Array of line numbers highlighted with distinct accent |

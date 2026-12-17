@@ -73,17 +73,15 @@
     line-height: var(--shin-leading-none);
   }
 
-  .shin-stat-trend[data-trend="up"] {
-    color: color-mix(in oklch, var(--shin-trend-up) 72%, var(--shin-fg));
-    background-color: color-mix(in oklch, var(--shin-trend-up) 12%, transparent);
+  /* Trend up/down get the success/danger Intent Channel from Stat.tsx. */
+  .shin-stat-trend[data-trend="up"],
+  .shin-stat-trend[data-trend="down"],
+  .shin-stat-trend[data-color] {
+    color: var(--shin-c-ink);
+    background-color: var(--shin-c-tint);
   }
 
-  .shin-stat-trend[data-trend="down"] {
-    color: color-mix(in oklch, var(--shin-trend-down) 72%, var(--shin-fg));
-    background-color: color-mix(in oklch, var(--shin-trend-down) 12%, transparent);
-  }
-
-  .shin-stat-trend[data-trend="neutral"] {
+  .shin-stat-trend[data-trend="neutral"]:not([data-color]) {
     color: var(--shin-fg-muted);
     background-color: color-mix(in oklch, var(--shin-fg) 8%, transparent);
   }
@@ -94,13 +92,7 @@
   }
 
   .shin-stat-value[data-color] {
-    color: var(--shin-c);
-  }
-
-  .shin-stat-trend[data-color] {
-    --shin-trend-color: var(--shin-c);
-    color: color-mix(in oklch, var(--shin-trend-color) 72%, var(--shin-fg));
-    background-color: color-mix(in oklch, var(--shin-trend-color) 12%, transparent);
+    color: var(--shin-c-ink);
   }
 
   .shin-trend-icon {

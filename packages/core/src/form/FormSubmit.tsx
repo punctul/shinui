@@ -18,14 +18,13 @@ export function FormSubmit({
   children,
   loadingIndicator,
   variant = "solid",
-  density: densityProp,
+  density = "default",
   onClick,
   ...props
 }: FormSubmitProps) {
   const { pending: nativePending } = useFormStatus();
   const formContext = use(FormContext);
   const pending = nativePending || Boolean(formContext?.pending);
-  const density = densityProp ?? formContext?.density ?? "default";
   const isDisabled = disabled || pending;
 
   return (

@@ -28,13 +28,13 @@ describe("EmptyState Component", () => {
     expect(screen.getByText("Create new")).toBeDefined();
   });
 
-  it("supports minimal variant without borders", () => {
+  it("supports ghost variant without borders", () => {
     render(
-      <EmptyState variant="minimal" data-testid="empty-min">
+      <EmptyState variant="ghost" data-testid="empty-ghost">
         <EmptyState.Title>No results found</EmptyState.Title>
       </EmptyState>,
     );
 
-    expect(screen.getByTestId("empty-min").getAttribute("data-variant")).toBe("minimal");
+    expect(screen.getByTestId("empty-ghost").getAttribute("data-variant")).toBe("ghost");
   });
 });

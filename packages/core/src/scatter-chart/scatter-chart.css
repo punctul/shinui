@@ -16,8 +16,7 @@
     transform-origin: center;
     transition:
       transform var(--shin-duration-fast) var(--shin-ease-spring-bounce),
-      opacity var(--shin-duration-fast) var(--shin-ease-smooth),
-      filter var(--shin-duration-fast) var(--shin-ease-smooth);
+      opacity var(--shin-duration-fast) var(--shin-ease-smooth);
   }
 
   .shin-scatter-chart-dot[data-dimmed="true"] {
@@ -34,7 +33,6 @@
   .shin-scatter-chart-dot:focus-visible {
     transform: scale(1.3);
     opacity: 1;
-    filter: brightness(1.18);
   }
 
   .shin-scatter-chart-axis-label {

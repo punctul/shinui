@@ -216,7 +216,11 @@ export function useChartPointerInteraction({
       e.preventDefault();
       applyHover(count - 1);
     } else if (e.key === KEYS.Escape) {
-      clearHover();
+      if (hoverIndexRef.current !== null) {
+        e.preventDefault();
+        e.stopPropagation();
+        clearHover();
+      }
     }
   };
 

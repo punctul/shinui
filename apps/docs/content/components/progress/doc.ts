@@ -34,7 +34,8 @@ export const doc = {
       name: "variant",
       type: "'primary' | 'success' | 'warning' | 'danger'",
       defaultValue: "'primary'",
-      description: "Fill bar color theme",
+      description:
+        "Deprecated — use color. Preset alias of the matching intent color; color wins when both are provided",
     },
     {
       component: "Progress",
@@ -68,6 +69,13 @@ export const doc = {
       name: "formatValue",
       type: "(value: number, max: number) => string",
       description: "Custom value formatter; defaults to the rounded percentage (e.g. '75%')",
+    },
+    {
+      component: "Progress",
+      name: "indeterminateLabel",
+      type: "string",
+      defaultValue: "'Loading...'",
+      description: "Accessible value text announced while indeterminate",
     },
   ],
 } satisfies DocItem;

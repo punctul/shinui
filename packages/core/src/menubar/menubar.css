@@ -15,15 +15,31 @@
     box-shadow: var(--shin-shadow-sm);
   }
 
+  .shin-menubar[data-variant="outline"] {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .shin-menubar[data-variant="ghost"] {
+    padding: 0;
+    background-color: transparent;
+    border-width: 0;
+    box-shadow: none;
+  }
+
+  .shin-menubar[data-variant="glass"] {
+    background-color: var(--shin-overlay);
+    border-color: color-mix(in oklch, var(--shin-border) 80%, transparent);
+    -webkit-backdrop-filter: var(--shin-backdrop-blur);
+    backdrop-filter: var(--shin-backdrop-blur);
+  }
+
   .shin-menubar .shin-button {
     white-space: nowrap;
   }
 
   .shin-menubar-content {
     min-width: 12rem;
-    max-height: min(24rem, calc(100dvh - 2rem));
-    overflow-y: auto;
-    overscroll-behavior: contain;
     padding: var(--shin-space-2xs);
     display: flex;
     flex-direction: column;

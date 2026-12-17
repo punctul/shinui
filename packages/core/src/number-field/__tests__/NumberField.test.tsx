@@ -1,5 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { NumberField } from "..";
 
 describe("NumberField", () => {
@@ -141,6 +142,46 @@ describe("NumberField", () => {
 
     fireEvent.blur(input);
     expect(input.value).toBe("");
+  });
+
+  it("mirrors an external controlled value change while focused", () => {
+    const onValueChange = mock();
+    const { rerender } = render(
+      <NumberField label="Amount" value={5} onValueChange={onValueChange} locale="en-US" />,
+    );
+
+    const input = screen.getByRole("spinbutton", { name: "Amount" }) as HTMLInputElement;
+    fireEvent.focus(input);
+    expect(input.value).toBe("5");
+
+    rerender(
+      <NumberField label="Amount" value={10} onValueChange={onValueChange} locale="en-US" />,
+    );
+    expect(input.value).toBe("10");
+
+    fireEvent.blur(input);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(input.value).toBe("10");
+  });
+
+  it("mirrors an external controlled value change while focused under StrictMode", () => {
+    const onValueChange = mock();
+    const { rerender } = render(
+      <StrictMode>
+        <NumberField label="Amount" value={5} onValueChange={onValueChange} locale="en-US" />
+      </StrictMode>,
+    );
+
+    const input = screen.getByRole("spinbutton", { name: "Amount" }) as HTMLInputElement;
+    fireEvent.focus(input);
+    expect(input.value).toBe("5");
+
+    rerender(
+      <StrictMode>
+        <NumberField label="Amount" value={10} onValueChange={onValueChange} locale="en-US" />
+      </StrictMode>,
+    );
+    expect(input.value).toBe("10");
   });
 
   it("respects the disabled state", () => {

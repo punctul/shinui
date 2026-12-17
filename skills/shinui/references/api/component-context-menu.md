@@ -32,7 +32,7 @@ import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } 
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default wrapper; receives context-menu (right-click) and Shift+F10 / ContextMenu-key handlers |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default wrapper — custom elements own their styling; context-menu (right-click), keyboard handlers, data-state, tabIndex and your className are merged |
 
 ### ContextMenuContent
 

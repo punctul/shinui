@@ -20,7 +20,7 @@ export const doc = {
       name: "render",
       type: "ReactElement | (props) => ReactElement",
       description:
-        "Replaces the default wrapper; receives context-menu (right-click) and Shift+F10 / ContextMenu-key handlers",
+        "Replaces the default wrapper — custom elements own their styling; context-menu (right-click), keyboard handlers, data-state, tabIndex and your className are merged",
     },
     {
       component: "ContextMenuContent",

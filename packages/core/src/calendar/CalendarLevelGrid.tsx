@@ -1,8 +1,9 @@
 "use client";
 
 import { useRovingFocus } from "@punctul/primitives/a11y";
+import { KEYS } from "@punctul/shared/constants";
 import { type KeyboardEvent, useEffect } from "react";
-import { CALENDAR_LEVEL_COLUMNS } from "./calendar-constants";
+import { CALENDAR_LEVEL_COLUMNS, isRtlElement } from "./calendar-constants";
 
 export interface CalendarLevelItem {
   value: number;
@@ -70,6 +71,7 @@ export function CalendarLevelGrid({
             )
             .map((item, column) => {
               const index = row * CALENDAR_LEVEL_COLUMNS + column;
+              const itemProps = roving.getItemProps(index);
               return (
                 /* biome-ignore lint/a11y/useSemanticElements: interactive button in ARIA grid */
                 <button
@@ -84,7 +86,17 @@ export function CalendarLevelGrid({
                   aria-current={item.value === currentValue ? "date" : undefined}
                   aria-label={fullLabel(item.value)}
                   aria-disabled={item.disabled || undefined}
-                  {...roving.getItemProps(index)}
+                  {...itemProps}
+                  onKeyDown={(event) => {
+                    if (event.defaultPrevented) return;
+                    const isRtl = isRtlElement(event.currentTarget);
+                    if (isRtl && (event.key === KEYS.ArrowLeft || event.key === KEYS.ArrowRight)) {
+                      event.preventDefault();
+                      roving.focusIndex(index + (event.key === KEYS.ArrowLeft ? 1 : -1));
+                      return;
+                    }
+                    itemProps.onKeyDown(event);
+                  }}
                   onClick={() => {
                     if (!item.disabled) onChoose(item.value);
                   }}

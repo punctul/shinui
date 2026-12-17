@@ -80,7 +80,7 @@
     color: var(--shin-fg);
   }
   .shin-alert[data-variant="soft"] .shin-alert-slot-left {
-    color: var(--shin-alert-color);
+    color: var(--shin-c-ink);
   }
 
   /* Solid variant (high emphasis callout) */
@@ -100,13 +100,6 @@
     color: var(--shin-fg);
   }
   .shin-alert[data-variant="outline"] .shin-alert-slot-left {
-    color: var(--shin-alert-color);
-  }
-
-  /* Warning tint is pale: keep the icon on an adaptive high-contrast warning ink.
-     color-contract-allow: the warning surface needs theme-adaptive ink instead of
-     raw --shin-c / --shin-warning-fg (dark ink fails on dark surfaces). */
-  .shin-alert[data-variant="soft"][data-color="warning"] .shin-alert-slot-left {
-    color: var(--shin-warning-text);
+    color: var(--shin-c-ink);
   }
 }

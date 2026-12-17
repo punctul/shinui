@@ -26,7 +26,7 @@
      main thread (JS path takes over automatically when unsupported). */
   .shin-scroll-progress[data-native="true"] {
     opacity: 1;
-    animation: shin-scroll-progress-native linear both;
+    animation: shin-scroll-progress-native var(--shin-ease-linear) both;
     animation-timeline: scroll(root block);
   }
 

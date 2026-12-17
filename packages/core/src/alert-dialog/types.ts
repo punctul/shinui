@@ -1,8 +1,17 @@
 import type { ComponentProps, ReactNode } from "react";
-import type { ModalContentProps, ModalProps, ModalTriggerProps } from "../modal/types";
+import type {
+  ModalContentProps,
+  ModalDialogProps,
+  ModalTriggerProps,
+  ModalTriggerRenderProps,
+} from "../modal/types";
 
-export type AlertDialogProps = Omit<ModalProps, "variant" | "side" | "size" | "dragToDismiss">;
+export type AlertDialogProps = Omit<
+  ModalDialogProps,
+  "variant" | "side" | "size" | "dragToDismiss"
+>;
 export type AlertDialogTriggerProps = ModalTriggerProps;
+export type AlertDialogTriggerRenderProps = ModalTriggerRenderProps;
 
 /** AlertDialog never light-dismisses on backdrop clicks; consumers choose explicitly. */
 export type AlertDialogContentProps = Omit<ModalContentProps, "closeOnBackdropClick">;

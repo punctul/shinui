@@ -1,6 +1,7 @@
 import { describe, expect, it, mock } from "bun:test";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { FormEvent } from "react";
+import { Button } from "../../button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../HoverCard";
 
 describe("HoverCard (Rich Hover Preview)", () => {
@@ -31,6 +32,20 @@ describe("HoverCard (Rich Hover Preview)", () => {
     expect(screen.getByText("Preview").getAttribute("id")).toBe("hover-preview");
   });
 
+  it("preserves a consumer aria-describedby on the trigger", () => {
+    render(
+      <HoverCard open>
+        <HoverCardTrigger aria-describedby="field-hint">Trigger</HoverCardTrigger>
+        <HoverCardContent>Preview</HoverCardContent>
+      </HoverCard>,
+    );
+
+    const trigger = screen.getByText("Trigger");
+    const describedBy = trigger.getAttribute("aria-describedby") ?? "";
+    expect(describedBy).toContain("field-hint");
+    expect(describedBy).toContain(screen.getByText("Preview").id);
+  });
+
   it("does not submit a form when render is an explicit button", () => {
     const onSubmit = mock((event: FormEvent) => event.preventDefault());
     render(
@@ -57,6 +72,28 @@ describe("HoverCard (Rich Hover Preview)", () => {
       </HoverCard>,
     );
     expect(screen.queryByText("Preview")).toBeNull();
+  });
+
+  it("render element owns its skin when reusing Button", () => {
+    render(
+      <HoverCard>
+        <HoverCardTrigger
+          className="caller"
+          render={
+            <Button variant="outline" className="own">
+              Preview
+            </Button>
+          }
+        />
+        <HoverCardContent>Preview content</HoverCardContent>
+      </HoverCard>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Preview" });
+    expect(trigger.className).toContain("shin-button");
+    expect(trigger.className).not.toContain("shin-hover-card-trigger");
+    expect(trigger.className).toContain("own");
+    expect(trigger.className.split(/\s+/).filter((name) => name === "caller")).toHaveLength(1);
   });
 
   it("opens instantly on keyboard focus", () => {

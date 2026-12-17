@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/switch)
 
-Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions.
+Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions. The native input carries name/required and FormField aria wiring; compose FormField + FormMessage for description/error text.
 
 ## Installation
 

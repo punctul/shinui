@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../sensors/use-reduced-motion";
 
+// Mirrors --shin-duration-slow (300ms) in tokens.css.
+const DEFAULT_DURATION_MS = 300;
+
 export interface UseAnimatedNumberOptions {
-  /** Interpolation duration in milliseconds (default: 300). */
+  /** Interpolation duration in milliseconds (default: 300 = --shin-duration-slow). */
   durationMs?: number | undefined;
 }
 
@@ -15,7 +18,7 @@ export interface UseAnimatedNumberOptions {
  * server, and cancels in-flight frames when the target changes again.
  */
 export function useAnimatedNumber(value: number, options: UseAnimatedNumberOptions = {}): number {
-  const { durationMs = 300 } = options;
+  const { durationMs = DEFAULT_DURATION_MS } = options;
   const reducedMotion = useReducedMotion();
   const [display, setDisplay] = useState(value);
   const displayRef = useRef(value);

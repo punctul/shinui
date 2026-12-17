@@ -39,10 +39,12 @@
 
   @keyframes shin-tree-expand {
     from {
+      /* motion-contract-allow: native <details> grid expansion */
       grid-template-rows: 0fr;
       opacity: 0;
     }
     to {
+      /* motion-contract-allow: native <details> grid expansion */
       grid-template-rows: 1fr;
       opacity: 1;
     }
@@ -182,20 +184,6 @@
   @media (pointer: coarse) {
     .shin-tree-view-item {
       min-height: var(--shin-touch-target);
-    }
-
-    .shin-tree-view-toggle {
-      position: relative;
-    }
-
-    .shin-tree-view-toggle::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: var(--shin-touch-target);
-      height: var(--shin-touch-target);
-      transform: translate(-50%, -50%);
     }
   }
 

@@ -3,12 +3,6 @@
    * ShinUI FunnelChart Styles
    */
 
-  .shin-funnel-chart-container {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-  }
-
   .shin-funnel-chart-stage {
     fill: currentColor;
     transition:
@@ -23,7 +17,6 @@
 
   .shin-funnel-chart-stage:hover {
     opacity: 1;
-    filter: brightness(1.12);
   }
 
   .shin-funnel-chart-label {

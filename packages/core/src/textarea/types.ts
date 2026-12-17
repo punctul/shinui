@@ -1,7 +1,7 @@
-import type { ShinDensity } from "@punctul/tokens";
+import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 
-export type TextareaVariant = "default" | "filled" | "flush";
+export type TextareaVariant = ShinFieldVariant;
 export type TextareaDensity = ShinDensity;
 
 export interface TextareaProps extends ComponentProps<"textarea"> {

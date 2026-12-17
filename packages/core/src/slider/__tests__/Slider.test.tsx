@@ -56,6 +56,14 @@ describe("Slider (Accessible Range Input Primitive)", () => {
     expect(screen.getByTestId("slider-format").getAttribute("aria-valuetext")).toBe("50%");
   });
 
+  it("marks the control invalid from aria-invalid", () => {
+    const { container } = render(<Slider aria-invalid="true" />);
+    expect(container.querySelector(".shin-slider-container")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+    expect(screen.getByRole("slider").getAttribute("aria-invalid")).toBe("true");
+  });
+
   it("defaults to min when defaultValue is omitted, stays uncontrolled for value={undefined}, and fires onChange", () => {
     let changeEvents = 0;
     let lastValue = -1;

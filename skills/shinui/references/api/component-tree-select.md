@@ -28,6 +28,7 @@ import { TreeSelect } from "@punctul/core/tree-select";
 | :--- | :--- | :--- | :--- |
 | data * | readonly TreeSelectOption[] | — | Option tree flattened depth-first; each node is { value, label, disabled?, children? }, order preserved |
 | indent | string | two non-breaking spaces | Per-depth label prefix. Labels are padded because native <option> cannot nest markup |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the shared control surface |
 
 ## Source
 

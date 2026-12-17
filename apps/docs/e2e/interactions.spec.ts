@@ -261,10 +261,10 @@ test.describe("overlay interactions", () => {
 
     const variantControl = page.getByRole("radiogroup", { name: "variant" });
     await expect(variantControl).toBeVisible();
-    await variantControl.getByRole("radio", { name: "pill" }).check();
+    await variantControl.getByRole("radio", { name: "soft" }).check();
 
     const preview = page
-      .locator('.shin-radio-group[data-variant="pill"]')
+      .locator('.shin-radio-group[data-variant="soft"]')
       .filter({ hasText: "Light theme" });
     await expect(preview).toBeVisible();
     await expect(preview.locator(".shin-radio-circle").first()).toBeHidden();
@@ -274,13 +274,13 @@ test.describe("overlay interactions", () => {
     await preview.getByRole("radio", { name: "Dark theme" }).check();
     await expect(preview.getByRole("radio", { name: "Dark theme" })).toBeChecked();
 
-    await variantControl.getByRole("radio", { name: "bordered" }).check();
-    const bordered = page
-      .locator('.shin-radio-group[data-variant="bordered"]')
+    await variantControl.getByRole("radio", { name: "outline" }).check();
+    const outline = page
+      .locator('.shin-radio-group[data-variant="outline"]')
       .filter({ hasText: "Light theme" });
-    await expect(bordered).toBeVisible();
-    await expect(bordered.locator(".shin-radio-indicator")).toHaveCount(0);
-    await expect(bordered.getByRole("radio", { name: "System preference" })).toBeChecked();
+    await expect(outline).toBeVisible();
+    await expect(outline.locator(".shin-radio-indicator")).toHaveCount(0);
+    await expect(outline.getByRole("radio", { name: "System preference" })).toBeChecked();
   });
 
   test("command palette opens with the hotkey, filters, and closes", async ({ page }) => {

@@ -113,6 +113,8 @@ function EngineChartPreview({
           indicator="line"
           position="top"
           align="end"
+          ariaLabel="Latency series legend"
+          toggleLabel={(label) => `Toggle ${label} series`}
           onToggle={handleToggle}
         />
 

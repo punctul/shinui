@@ -29,7 +29,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@punctul/core/tabs";
 | value | string | — | Controlled active tab key |
 | defaultValue | string | — | Initial active tab key in uncontrolled mode; when omitted, the first TabsTrigger is selected automatically |
 | onValueChange | (value: string) => void | — | Callback fired when active tab changes |
-| variant | 'pill' \| 'line' \| 'bordered' | 'pill' | Visual indicator and background style |
+| variant | 'soft' \| 'line' \| 'outline' | 'soft' | Visual indicator and track style (soft filled track, underline, or outline track) |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Tab button size and padding scale |
 | orientation | 'horizontal' \| 'vertical' | 'horizontal' | Tabs layout axis and roving arrow key navigation |
 | activationMode | 'automatic' \| 'manual' | 'automatic' | Whether focusing a tab via arrow keys activates its panel immediately ('automatic') or requires pressing Enter/Space ('manual') |

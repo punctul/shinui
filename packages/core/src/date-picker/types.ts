@@ -1,4 +1,5 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
+import type { ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { CalendarCaptionLayout, CalendarDensity, DateRange } from "../calendar/types";
 import type { TriggerRender } from "../utils/render";
@@ -7,6 +8,7 @@ export type DatePickerMode = "single" | "range" | "multiple";
 
 export interface DatePickerTriggerRenderProps extends ComponentPropsWithRef<"button"> {
   "data-state": "open" | "closed";
+  "data-variant": ShinFieldVariant;
   "data-invalid"?: "true" | undefined;
 }
 
@@ -31,6 +33,8 @@ export interface DatePickerProps extends Omit<ComponentProps<"div">, "onSelect" 
   /** Show a "Today" shortcut in the calendar popup. */
   showTodayButton?: boolean | undefined;
   density?: CalendarDensity | undefined;
+  /** Visual skin of the trigger surface (default: "default"). */
+  variant?: ShinFieldVariant | undefined;
   /** Form field name. Renders a hidden ISO date input for FormData. */
   name?: string | undefined;
   placement?: Placement | undefined;
@@ -70,6 +74,8 @@ export interface RangeDatePickerProps
   /** Show a "Today" shortcut in the calendar popup. */
   showTodayButton?: boolean | undefined;
   density?: CalendarDensity | undefined;
+  /** Visual skin of the trigger surface (default: "default"). */
+  variant?: ShinFieldVariant | undefined;
   /** Form field name. Renders hidden ISO date inputs as `name` (from) and `${name}-end` (to). */
   name?: string | undefined;
   placement?: Placement | undefined;

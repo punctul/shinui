@@ -81,7 +81,7 @@ export function FunnelChart({
 
   return (
     <div
-      className={cn("shin-funnel-chart-container", className)}
+      className={cn("shin-chart-container", "shin-funnel-chart-container", className)}
       style={fullWidth ? undefined : { maxWidth: width }}
       data-animate={animate ? "true" : undefined}
       data-fit={fullWidth ? "full" : undefined}

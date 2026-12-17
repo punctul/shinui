@@ -9,6 +9,7 @@ describe("Nav (Navigation Landmark)", () => {
     const nav = screen.getByTestId("nav");
     expect(nav.tagName).toBe("NAV");
     expect(nav.getAttribute("data-orientation")).toBe("horizontal");
+    expect(nav.getAttribute("data-variant")).toBe("ghost");
   });
 
   it("marks active links with data-active and aria-current", () => {
@@ -34,6 +35,26 @@ describe("Nav (Navigation Landmark)", () => {
 
     const props = screen.getByText("Props").closest("a");
     expect(props?.getAttribute("aria-current")).toBe("location");
+  });
+
+  it("render prop keeps nav-link styling and merges caller class once", () => {
+    const { container } = render(
+      <NavLink href="/docs" className="caller" render={<a href="/docs" className="own" />}>
+        Docs
+      </NavLink>,
+    );
+
+    const link = container.querySelector("a") as HTMLAnchorElement;
+    expect(link.className).toContain("shin-nav-link");
+    expect(link.className).toContain("own");
+    expect(link.className.split(/\s+/).filter((name) => name === "caller")).toHaveLength(1);
+
+    render(
+      <NavLink href="/docs" render={(props) => <a {...props} data-testid="fn-nav-link" />}>
+        Fn docs
+      </NavLink>,
+    );
+    expect(screen.getByTestId("fn-nav-link").className).toContain("shin-nav-link");
   });
 
   it("render prop merges onto an arbitrary anchor element", () => {

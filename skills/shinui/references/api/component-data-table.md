@@ -50,7 +50,7 @@ import { DataTable } from "@punctul/core/table/data";
 | loading | boolean | false | Shows skeleton rows while the first page of data is loading |
 | filterPlaceholder | string | 'Filter records...' | Placeholder text for the search filter input |
 | filterLabel | string | 'Filter table' | Accessible name for the search filter input |
-| labels | DataTableLabels | — | Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, previousPage, nextPage, pageStatus(page,total,count), sortStatus(descriptors), results(count), columns |
+| labels | DataTableLabels | — | Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, pageStatus(page,total,count), sortStatus(descriptors), results(count), columns |
 | hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange | Set<string> / Set<string> / (hidden: Set<string>) => void | — | Controlled and uncontrolled column visibility state |
 | enableColumnVisibility | boolean | false | Render the built-in Columns popover in the toolbar so users can hide and restore columns |
 | toolbarActions | ReactNode | — | Extra toolbar controls such as an export button; renders the toolbar even when filtering is disabled |

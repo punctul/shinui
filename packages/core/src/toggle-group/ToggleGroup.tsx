@@ -154,7 +154,6 @@ export function ToggleGroupItem({
 }: ToggleGroupItemProps) {
   const {
     disabled: groupDisabled,
-    variant,
     density,
     color,
     values,
@@ -209,13 +208,11 @@ export function ToggleGroupItem({
     onClick?.(event);
   };
 
-  const buttonVariant = selected ? "solid" : variant === "outline" ? "outline" : "ghost";
-
   return (
     <Button
-      variant={buttonVariant}
+      variant={selected ? "solid" : "ghost"}
       density={density}
-      color={color}
+      color={selected ? color : undefined}
       aria-pressed={selected}
       data-state={selected ? "on" : "off"}
       disabled={disabled}

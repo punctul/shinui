@@ -74,4 +74,16 @@
     inline-size: 0.75em;
     block-size: 0.75em;
   }
+
+  /* The half-height stepper buttons cannot meet the 44px touch target; typing
+     remains fully usable on coarse pointers. */
+  @media (pointer: coarse) {
+    .shin-number-field .shin-input-wrapper:has(.shin-number-field-stepper) {
+      padding-inline-end: var(--shin-control-padding-x);
+    }
+
+    .shin-number-field .shin-input-slot:has(.shin-number-field-stepper) {
+      display: none;
+    }
+  }
 }

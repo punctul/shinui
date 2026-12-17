@@ -84,7 +84,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     .shin-calendar-level-cell:hover:not([aria-disabled="true"], [data-selected="true"]) {
-      background-color: var(--shin-muted);
+      background-color: var(--shin-surface-secondary);
     }
   }
 
@@ -128,7 +128,7 @@
   .shin-calendar-weekday {
     font-size: var(--shin-text-sm);
     font-weight: var(--shin-weight-medium);
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -203,12 +203,12 @@
 
   @media (hover: hover) and (pointer: fine) {
     .shin-calendar-day:hover:not([aria-disabled="true"], [data-selected="true"]) {
-      background-color: var(--shin-muted);
+      background-color: var(--shin-surface-secondary);
     }
   }
 
   .shin-calendar-day[data-outside="true"] {
-    color: var(--shin-fg-subtle, var(--shin-muted-fg));
+    color: var(--shin-fg-subtle, var(--shin-fg-muted));
   }
 
   .shin-calendar-day[data-today="true"] {
@@ -223,7 +223,7 @@
   }
 
   .shin-calendar-day[data-in-range="true"] {
-    background-color: var(--shin-muted);
+    background-color: var(--shin-surface-secondary);
     border-radius: 0;
   }
 
@@ -241,7 +241,7 @@
     inset-block: 0;
     inset-inline-start: calc(-1 * var(--shin-space-2xs));
     width: var(--shin-space-2xs);
-    background-color: var(--shin-muted);
+    background-color: var(--shin-surface-secondary);
     pointer-events: none;
   }
 

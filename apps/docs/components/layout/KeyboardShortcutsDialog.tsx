@@ -47,7 +47,7 @@ export function KeyboardShortcutsDialog({ open, onOpenChange }: KeyboardShortcut
             <X size={18} />
           </ModalClose>
         </ModalHeader>
-        <List marker="none" density="compact" className="divide-y divide-border">
+        <List marker="none" density="compact" className="shin-docs-divider-list">
           {SHORTCUTS.map((row) => (
             <ListItem key={row.label} className="flex items-center justify-between gap-lg py-sm">
               <Text as="span">{row.label}</Text>

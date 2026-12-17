@@ -11,7 +11,7 @@ export const doc = {
     {
       component: "EmptyState",
       name: "variant",
-      type: "'default' | 'dashed' | 'minimal'",
+      type: "'default' | 'dashed' | 'ghost'",
       defaultValue: "'default'",
       description: "Border and container presentation variant",
     },

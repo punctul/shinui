@@ -70,6 +70,15 @@ function handleClick() {
     expect(screen.getByText("zsh")).toBeDefined();
   });
 
+  it("renders ghost variant without a header and overlays copy", () => {
+    const { container } = render(
+      <CodeBlock code="const answer = 42;" variant="ghost" copyText="const answer = 42;" />,
+    );
+
+    expect(container.querySelector(".shin-codeblock-header")).toBeNull();
+    expect(container.querySelector(".shin-codeblock-ghost-copy")).not.toBeNull();
+  });
+
   it("keeps generated markup intact for function calls containing keyword-like attributes", () => {
     const line = highlightCode("export function HeroAction() {")[0] ?? "";
 
