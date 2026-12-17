@@ -95,7 +95,8 @@ export function StatTrend({
   ref,
   ...props
 }: StatTrendProps & { ref?: Ref<HTMLSpanElement> }) {
-  const colorProps = getColorProps(color, style);
+  const defaultTrendColor = trend === "up" ? "success" : trend === "down" ? "danger" : undefined;
+  const colorProps = getColorProps(color ?? defaultTrendColor, style);
 
   return (
     <span

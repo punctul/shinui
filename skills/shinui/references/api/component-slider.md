@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/slider)
 
-Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling.
+Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling. Invalid state follows aria-invalid; compose FormField + FormMessage for description/error text.
 
 ## Installation
 

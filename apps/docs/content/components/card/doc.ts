@@ -12,9 +12,9 @@ export const doc = {
     {
       component: "Card",
       name: "variant",
-      type: "'default' | 'elevated' | 'glass' | 'interactive'",
+      type: "'default' | 'elevated' | 'glass'",
       defaultValue: "'default'",
-      description: "Border, shadow, and hover interaction variant",
+      description: "Border and shadow surface variant",
     },
     {
       component: "Card",

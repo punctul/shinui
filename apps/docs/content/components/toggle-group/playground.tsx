@@ -4,7 +4,7 @@ import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface ToggleGroupPlaygroundProps {
-  variant: "soft" | "outline" | "pill";
+  variant: "soft" | "outline" | "ghost";
   orientation: "horizontal" | "vertical";
   density: "compact" | "default" | "ultra";
 }
@@ -14,7 +14,7 @@ export const Playground = definePlayground<ToggleGroupPlaygroundProps>({
   module: "@punctul/core/toggle-group",
   controls: {
     variant: {
-      options: ["soft", "outline", "pill"],
+      options: ["soft", "outline", "ghost"],
       default: "soft",
     },
     orientation: {

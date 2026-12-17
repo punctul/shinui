@@ -59,16 +59,16 @@
     content: "";
     position: absolute;
     inset-block: 0;
-    inset-inline-start: -7px; /* optical: center the 16px grab buffer on the 1px hairline */
-    width: 16px;
+    inset-inline-start: calc((1px - var(--shin-space-lg)) / 2);
+    width: var(--shin-space-lg);
   }
 
   .shin-split-panes[data-orientation="vertical"] > .shin-split-handle::before {
     content: "";
     position: absolute;
     inset-inline: 0;
-    inset-block-start: -7px; /* optical: center the 16px grab buffer on the 1px hairline */
-    height: 16px;
+    inset-block-start: calc((1px - var(--shin-space-lg)) / 2);
+    height: var(--shin-space-lg);
   }
 
   .shin-split-handle::after {
@@ -143,12 +143,12 @@
   /* Touch: widen the invisible grab buffer to 44px, still centered on the hairline. */
   @media (pointer: coarse) {
     .shin-split-panes[data-orientation="horizontal"] > .shin-split-handle::before {
-      inset-inline-start: -1.375rem; /* optical: center the 44px buffer on the 1px bar */
+      inset-inline-start: calc(var(--shin-touch-target) / -2);
       width: var(--shin-touch-target);
     }
 
     .shin-split-panes[data-orientation="vertical"] > .shin-split-handle::before {
-      inset-block-start: -1.375rem; /* optical: center the 44px buffer on the 1px bar */
+      inset-block-start: calc(var(--shin-touch-target) / -2);
       height: var(--shin-touch-target);
     }
   }

@@ -32,6 +32,8 @@ export function Transfer({
   density = "default",
   className,
   ariaLabel = "Transfer",
+  moveRightLabel = "Move selected right",
+  moveLeftLabel = "Move selected left",
 }: TransferProps) {
   const [value, setValue] = useControllableState<string[]>({
     value: valueProp !== undefined ? [...valueProp] : undefined,
@@ -112,7 +114,7 @@ export function Transfer({
           variant="outline"
           density={density}
           disabled={disabled || leftMovable.length === 0}
-          aria-label="Move selected right"
+          aria-label={moveRightLabel}
           onClick={moveRight}
         >
           {"\u2192"}
@@ -122,7 +124,7 @@ export function Transfer({
           variant="outline"
           density={density}
           disabled={disabled || rightMovable.length === 0}
-          aria-label="Move selected left"
+          aria-label={moveLeftLabel}
           onClick={moveLeft}
         >
           {"\u2190"}

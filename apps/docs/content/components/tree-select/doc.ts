@@ -24,5 +24,12 @@ export const doc = {
       description:
         "Per-depth label prefix. Labels are padded because native <option> cannot nest markup",
     },
+    {
+      component: "TreeSelect",
+      name: "variant",
+      type: "'default' | 'filled' | 'flush'",
+      defaultValue: "'default'",
+      description: "Visual skin of the shared control surface",
+    },
   ],
 } satisfies DocItem;

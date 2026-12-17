@@ -36,17 +36,19 @@ const DRAG_DISMISS_THRESHOLD_PX = 120;
  * from the platform; background scroll locking is applied in CSS while a modal
  * dialog is open.
  */
-export function Modal({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  variant = "dialog",
-  side = "right",
-  size = "md",
-  dragToDismiss = false,
-  id,
-  children,
-}: ModalProps) {
+export function Modal(props: ModalProps) {
+  const {
+    open: controlledOpen,
+    defaultOpen = false,
+    onOpenChange,
+    variant = "dialog",
+    size = "md",
+    id,
+    children,
+  } = props;
+  const drawerProps = props.variant === "drawer" ? props : undefined;
+  const side = drawerProps?.side ?? "right";
+  const dragToDismiss = drawerProps?.dragToDismiss ?? false;
   const [open, setOpen] = useControllableState({
     value: controlledOpen,
     defaultValue: defaultOpen,

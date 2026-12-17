@@ -89,7 +89,7 @@ export function TreemapChart({
 
   return (
     <div
-      className={cn("shin-treemap-chart-container", className)}
+      className={cn("shin-chart-container", "shin-treemap-chart-container", className)}
       style={fullWidth ? undefined : { maxWidth: width }}
       data-animate={animate ? "true" : undefined}
       data-fit={fullWidth ? "full" : undefined}

@@ -16,6 +16,36 @@ describe("<DateTimePicker /> Component", () => {
     expect((screen.getByLabelText("Time") as HTMLInputElement).type).toBe("time");
   });
 
+  it("forwards the variant skin to the trigger surface", () => {
+    render(<DateTimePicker variant="filled" placeholder="Pick a slot..." />);
+    expect(screen.getByRole("button", { name: /Pick a slot/i }).getAttribute("data-variant")).toBe(
+      "filled",
+    );
+  });
+
+  it("forwards the variant skin to the popup time field", () => {
+    render(<DateTimePicker variant="flush" placeholder="Pick a slot..." />);
+    fireEvent.click(screen.getByRole("button", { name: /Pick a slot/i }));
+    const timeInput = screen.getByLabelText("Time");
+    expect(timeInput.closest(".shin-input-wrapper")?.getAttribute("data-variant")).toBe("flush");
+  });
+
+  it("render element with its own children keeps them and skips default content", () => {
+    render(
+      <DateTimePicker
+        render={
+          <button type="button" data-testid="custom-datetime-trigger">
+            Own slot
+          </button>
+        }
+      />,
+    );
+
+    const trigger = screen.getByTestId("custom-datetime-trigger");
+    expect(trigger.textContent).toBe("Own slot");
+    expect(trigger.querySelector(".shin-date-picker-icon")).toBeNull();
+  });
+
   it("selects a day with the default time and keeps the popup open until Done", async () => {
     const onValueChange = mock((_date: Date | undefined) => {});
     render(

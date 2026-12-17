@@ -56,6 +56,8 @@ export function Calendar(props: AnyCalendarProps) {
     yearFormat = "numeric",
     showTodayButton = false,
     todayLabel = "Today",
+    previousLabel,
+    nextLabel,
     label = "Calendar",
     monthLabel = "Select month",
     yearLabel = "Select year",
@@ -286,8 +288,11 @@ export function Calendar(props: AnyCalendarProps) {
     if (target) focusDate(target);
   };
 
+  const todayDisabled = today ? isDayDisabled(today) : false;
+
   const handleToday = () => {
     const target = today ?? new Date();
+    if (isDayDisabled(target)) return;
     setSlideDirection(undefined);
     setCurrentMonth(calendarSystem.startOfMonth(target));
     focusDate(target);
@@ -357,6 +362,8 @@ export function Calendar(props: AnyCalendarProps) {
         showYearSelect={showYearSelect}
         monthLabel={monthLabel}
         yearLabel={yearLabel}
+        previousLabel={previousLabel}
+        nextLabel={nextLabel}
         onStep={step}
         onSelectMonth={selectMonth}
         onSelectYear={selectYear}
@@ -417,6 +424,7 @@ export function Calendar(props: AnyCalendarProps) {
         density={density}
         showTodayButton={showTodayButton}
         todayLabel={todayLabel}
+        todayDisabled={todayDisabled}
         onToday={handleToday}
       />
     </div>

@@ -4,7 +4,7 @@ export const doc = {
   slug: "switch",
   title: "Switch",
   description:
-    "Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions.",
+    "Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions. The native input carries name/required and FormField aria wiring; compose FormField + FormMessage for description/error text.",
   rsc: false,
   npmImport: 'import { Switch } from "@punctul/core/switch";',
   props: [

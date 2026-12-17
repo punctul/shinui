@@ -140,7 +140,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "color-picker",
     title: "ColorPicker",
     description:
-      "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values.",
+      "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. It has no required/error/helper props — validate colors through a Form schema when needed.",
     cliEject: "npx shinui add color-picker",
     rsc: false,
   },
@@ -148,7 +148,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "combobox",
     title: "Combobox",
     description:
-      "Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies.",
+      "Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
     cliEject: "npx shinui add combobox",
     rsc: false,
   },
@@ -180,7 +180,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "date-picker",
     title: "DatePicker",
     description:
-      "Anchored popover date picker with formatted input display, clear button, and single/range date selection.",
+      "Anchored popover date picker with formatted input display, clear button, and single/range date selection. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
     cliEject: "npx shinui add date-picker",
     rsc: false,
   },
@@ -188,7 +188,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "date-time-picker",
     title: "DateTimePicker",
     description:
-      "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes.",
+      "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
     cliEject: "npx shinui add date-time-picker",
     rsc: false,
   },
@@ -220,7 +220,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "dropzone",
     title: "Dropzone",
     description:
-      "Accessible HTML5 Drag & Drop file uploader with MIME type filtering, max/min file size constraints, and visual rejection feedback.",
+      "Accessible HTML5 Drag & Drop file uploader with MIME type filtering, max/min file size constraints, and visual rejection feedback. name participates in FormData only when clickToBrowse is true; file count/size validation stays in onReject or a Form schema.",
     cliEject: "npx shinui add dropzone",
     rsc: false,
   },
@@ -284,7 +284,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "input",
     title: "Input",
     description:
-      "Native text input with constraint validation, floating labels, helper text, and start/end adornment icons.",
+      "Native text input with constraint validation, a top label, helper text, and start/end adornment icons.",
     cliEject: "npx shinui add input",
     rsc: true,
   },
@@ -347,7 +347,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "number-field",
     title: "Number Field",
     description:
-      "Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping.",
+      "Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping. The stepper hides on coarse pointers; native FormData receives the formatted display string, so parse it via schema or onValueChange.",
     cliEject: "npx shinui add number-field",
     rsc: false,
   },
@@ -403,7 +403,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "radio-group",
     title: "RadioGroup",
     description:
-      "A native radio group for mutually exclusive choices, with pill and bordered segmented variants for compact single selection.",
+      "A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant) and composes with FormField + FormLabel via aria-labelledby.",
     cliEject: "npx shinui add radio-group",
     rsc: false,
   },
@@ -451,7 +451,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "select",
     title: "Select & NativeSelect",
     description:
-      "Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option.",
+      "Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option. The custom Select trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
     cliEject: "npx shinui add select",
     rsc: true,
   },
@@ -475,7 +475,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "slider",
     title: "Slider",
     description:
-      "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling.",
+      "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling. Invalid state follows aria-invalid; compose FormField + FormMessage for description/error text.",
     cliEject: "npx shinui add slider",
     rsc: false,
   },
@@ -515,7 +515,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "switch",
     title: "Switch",
     description:
-      "Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions.",
+      "Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions. The native input carries name/required and FormField aria wiring; compose FormField + FormMessage for description/error text.",
     cliEject: "npx shinui add switch",
     rsc: false,
   },
@@ -718,7 +718,7 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     slug: "use-flip-transition",
     title: "useFlipTransition",
     description:
-      "Plays a one-shot FLIP-lite translate for reordered list items. Read the previous offsets before changing state, then pass the moved items after render so CSS glides them from the old position to the live layout position.",
+      "Plays a one-shot FLIP-lite translate for reordered list items. Read the previous offsets before changing state, then pass the moved items after render so CSS glides them from the old position to the live layout position. Becomes a no-op under prefers-reduced-motion: reduce.",
     cliEject: "npx shinui add use-flip-transition",
     rsc: false,
   },
@@ -846,7 +846,7 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     slug: "use-presence",
     title: "usePresence",
     description:
-      "Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly after waitForExit settles.",
+      "Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly once the exit settles.",
     cliEject: "npx shinui add use-presence",
     rsc: false,
   },

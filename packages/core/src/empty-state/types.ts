@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-export type EmptyStateVariant = "default" | "dashed" | "minimal";
+export type EmptyStateVariant = "default" | "dashed" | "ghost";
 
 export interface EmptyStateProps extends ComponentProps<"div"> {
   variant?: EmptyStateVariant;

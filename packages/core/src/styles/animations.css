@@ -2,7 +2,9 @@
   /* ==========================================================================
      Shared keyframe library.
      Naming: shin-[component-]action[-direction] (see docs/css-naming.md).
-     Only composited properties (transform, opacity) — never width/height/top/left.
+     Only composited properties (transform, opacity) and cheap SVG paint
+     (stroke-dashoffset) — never width/height/top/left. Documented exceptions
+     require a `motion-contract-allow` comment.
      Infinite loops must set `animation-iteration-count: var(--shin-animation-iteration, infinite)`
      so prefers-reduced-motion caps them at one iteration via tokens.css.
      ========================================================================== */
@@ -16,15 +18,6 @@
     }
   }
 
-  @keyframes shin-fade-out {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-
   @keyframes shin-scale-in {
     from {
       opacity: 0;
@@ -33,17 +26,6 @@
     to {
       opacity: 1;
       transform: scale(1);
-    }
-  }
-
-  @keyframes shin-scale-out {
-    from {
-      opacity: 1;
-      transform: scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: scale(0.96);
     }
   }
 

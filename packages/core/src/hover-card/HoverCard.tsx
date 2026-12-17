@@ -3,8 +3,9 @@
 import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { TIMING } from "@punctul/shared/constants";
+import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { type CSSProperties, isValidElement, useCallback, useId, useMemo, useRef } from "react";
+import { type CSSProperties, useCallback, useId, useMemo, useRef } from "react";
 import { Portal } from "../utils/Portal";
 import { renderTrigger } from "../utils/renderTrigger";
 import { useHoverSurface } from "../utils/use-hover-surface";
@@ -111,11 +112,6 @@ export function HoverCardTrigger({
   );
   const mergedTriggerRef = useMergedRefs<HTMLButtonElement>(forwardedRef, setTriggerRef);
 
-  // A default button and an explicit `<button>` render both need type="button"
-  // so a hover preview inside a form cannot submit it. Anchors are handled by
-  // `Slot` (which strips `type`), and custom render targets own their semantics.
-  const rendersButton = !render || (isValidElement(render) && render.type === "button");
-
   const handlers = getTriggerHandlers<HTMLButtonElement>({
     onPointerDown,
     onPointerEnter,
@@ -127,16 +123,16 @@ export function HoverCardTrigger({
   const triggerProps = {
     ...props,
     ref: mergedTriggerRef,
-    ...(rendersButton ? { type: "button" as const } : {}),
+    type: "button" as const,
     "data-state": open ? ("open" as const) : ("closed" as const),
-    "aria-describedby": open ? contentId : undefined,
+    "aria-describedby": describedBy(props["aria-describedby"], open ? contentId : undefined),
     ...handlers,
     className,
     children,
   };
 
   return renderTrigger(render, triggerProps, children, "button", {
-    className: cn("shin-hover-card-trigger", className),
+    className: "shin-hover-card-trigger",
   });
 }
 
@@ -153,6 +149,7 @@ export function HoverCardContent({
   className,
   sideOffset = 8,
   showArrow = false,
+  id: _providedId,
   style,
   ref: forwardedRef,
   children,

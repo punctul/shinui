@@ -141,7 +141,7 @@ shinui/
 
 #### 1.3. Design Tokens (`@shinui/tokens`) & CSS Engine
 - Central stylesheet `tokens.css`:
-  - Modern HSL/OKLCH color palettes: `--shin-bg`, `--shin-fg`, `--shin-primary`, `--shin-muted`, `--shin-border`, `--shin-accent`.
+  - Modern HSL/OKLCH color palettes: `--shin-bg`, `--shin-fg`, `--shin-primary`, `--shin-fg-muted`, `--shin-border`, `--shin-accent`.
   - Spacing, radii, typography, and elevation scales.
   - Native dark and light mode support via CSS variables.
 

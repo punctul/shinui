@@ -6,7 +6,10 @@ import {
   type HeadingVisualSize,
   InlineCode,
   Text,
+  type TextSize,
+  type TextTone,
   type TextVariant,
+  type TextWeight,
 } from "@punctul/core/typography";
 import type { ShinColorProp } from "@punctul/tokens";
 import { definePlayground } from "@/components/playground/define-playground";
@@ -17,6 +20,9 @@ interface TypographyPlaygroundProps {
   gradient: boolean;
   anchor: boolean;
   textVariant: TextVariant;
+  textSize: "inherit" | TextSize;
+  textTone: "inherit" | TextTone;
+  textWeight: "inherit" | TextWeight;
   content: string;
 }
 
@@ -57,6 +63,21 @@ export const Playground = definePlayground<TypographyPlaygroundProps>({
       default: "lead",
       description: "Body typographic role and weight",
     },
+    textSize: {
+      options: ["inherit", "sm", "base", "md", "lg", "2xl"],
+      default: "inherit",
+      description: "Orthogonal font size + line-height override",
+    },
+    textTone: {
+      options: ["inherit", "default", "muted", "subtle"],
+      default: "inherit",
+      description: "Orthogonal tone override",
+    },
+    textWeight: {
+      options: ["inherit", "regular", "medium", "semibold", "bold", "extrabold"],
+      default: "inherit",
+      description: "Orthogonal font weight override",
+    },
     content: {
       default: "Ultra-Lightweight React 19 UI",
       description: "Heading text content",
@@ -65,10 +86,13 @@ export const Playground = definePlayground<TypographyPlaygroundProps>({
   snippet: (values) => {
     const colorAttr = values.color && values.color !== "default" ? ` color="${values.color}"` : "";
     const anchorAttr = values.anchor ? ' id="playground-heading" anchor' : "";
+    const sizeAttr = values.textSize !== "inherit" ? ` size="${values.textSize}"` : "";
+    const toneAttr = values.textTone !== "inherit" ? ` tone="${values.textTone}"` : "";
+    const weightAttr = values.textWeight !== "inherit" ? ` weight="${values.textWeight}"` : "";
     return `<Heading size="${values.headingSize}"${values.gradient ? " gradient" : ""}${colorAttr}${anchorAttr}>
   ${values.content}
 </Heading>
-<Text variant="${values.textVariant}">
+<Text variant="${values.textVariant}"${sizeAttr}${toneAttr}${weightAttr}>
   Zero bloatware architecture with 100% native Web APIs.
 </Text>
 <Blockquote author="ShinUI Architecture Lead">
@@ -86,7 +110,12 @@ export const Playground = definePlayground<TypographyPlaygroundProps>({
       >
         {values.content}
       </Heading>
-      <Text variant={values.textVariant}>
+      <Text
+        variant={values.textVariant}
+        size={values.textSize === "inherit" ? undefined : values.textSize}
+        tone={values.textTone === "inherit" ? undefined : values.textTone}
+        weight={values.textWeight === "inherit" ? undefined : values.textWeight}
+      >
         Zero bloatware architecture featuring inline code like{" "}
         <InlineCode
           color={values.color === "default" ? undefined : (values.color as ShinColorProp)}

@@ -15,7 +15,7 @@ import type {
  */
 export function Nav({
   orientation = "vertical",
-  variant = "plain",
+  variant = "ghost",
   size = "md",
   className,
   children,
@@ -84,9 +84,14 @@ export function NavLink({
     children,
   };
 
-  return renderTrigger(render, linkProps, children, "a", {
-    className: cn("shin-nav-link", className),
-  });
+  return renderTrigger(
+    render,
+    linkProps,
+    children,
+    "a",
+    { className: "shin-nav-link" },
+    "shin-nav-link",
+  );
 }
 
 /**

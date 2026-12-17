@@ -14,7 +14,7 @@ export const doc = {
       type: "'solid' | 'soft' | 'outline' | 'ghost'",
       defaultValue: "'solid'",
       description:
-        "Visual surface style (solid background, soft-tint pastel, clean outline, or ghost borderless)",
+        "Visual surface style (solid background, soft-tint pastel, clean outline, or ghost transparent text-only)",
     },
     colorProp({
       component: "Badge",

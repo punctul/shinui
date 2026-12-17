@@ -1,5 +1,5 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
-import type { ShinDensity } from "@punctul/tokens";
+import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import type {
   ComponentProps,
   ComponentPropsWithRef,
@@ -20,11 +20,13 @@ export interface ComboboxContextValue {
   query: string;
   setQuery: (q: string) => void;
   density: ComboboxDensity;
+  variant: ShinFieldVariant;
   disabled: boolean;
   triggerId?: string | undefined;
   required?: boolean | undefined;
   isInvalid?: boolean | undefined;
   ariaDescribedBy?: string | undefined;
+  ariaLabelledBy?: string | undefined;
   ariaRequired?: boolean | "true" | "false" | undefined;
   ariaErrormessage?: string | undefined;
   triggerRef: RefObject<HTMLButtonElement | null>;
@@ -55,7 +57,12 @@ export interface ComboboxContextValue {
 export interface ComboboxProps
   extends Pick<
     ComponentProps<"button">,
-    "id" | "aria-invalid" | "aria-describedby" | "aria-required" | "aria-errormessage"
+    | "id"
+    | "aria-invalid"
+    | "aria-describedby"
+    | "aria-labelledby"
+    | "aria-required"
+    | "aria-errormessage"
   > {
   value?: string | string[] | undefined;
   defaultValue?: string | string[] | undefined;
@@ -65,6 +72,8 @@ export interface ComboboxProps
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
   density?: ComboboxDensity | undefined;
+  /** Visual skin of the trigger surface (default: "default"). */
+  variant?: ShinFieldVariant | undefined;
   disabled?: boolean | undefined;
   required?: boolean | undefined;
   /** Form field name. Renders hidden input(s) so the value participates in FormData. */
@@ -88,6 +97,7 @@ export interface ComboboxTriggerRenderProps extends ComponentPropsWithRef<"butto
   role: "combobox" | undefined;
   "data-state": "open" | "closed";
   "data-density": ComboboxDensity;
+  "data-variant": ShinFieldVariant;
   "data-invalid"?: "true" | undefined;
 }
 

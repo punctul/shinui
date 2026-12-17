@@ -23,14 +23,14 @@
     /** Visible sliver of every card fanned behind the front one. */
     --shin-toast-peek: var(--shin-space-md);
     --shin-toast-max-width: 26rem;
-    --shin-toast-edge-gutter: 2rem;
+    --shin-toast-edge-gutter: var(--shin-space-2xl);
     --shin-toast-enter-y: var(--shin-space-sm);
     --shin-toast-exit-scale: 0.96;
     --shin-toast-stack-scale-step: 0.04;
     --shin-toast-icon-size: 1.125rem;
     --shin-toast-progress-height: 2px;
     --shin-toast-accent-width: 3px;
-    --shin-toast-hover-bridge: 4px;
+    --shin-toast-hover-bridge: var(--shin-space-2xs);
   }
 
   /* The hotkey moves focus into the region programmatically, where
@@ -86,7 +86,7 @@
   .shin-toast-stack::after {
     content: "";
     position: absolute;
-    inset: calc(var(--shin-toast-hover-bridge, 4px) * -1) 0; /* optical */
+    inset: calc(var(--shin-toast-hover-bridge) * -1) 0;
     pointer-events: auto;
     z-index: var(--shin-z-below);
   }
@@ -146,7 +146,9 @@
     height: var(--shin-toast-progress-height, 2px);
     background-color: var(--shin-toast-accent, var(--shin-primary));
     transform-origin: left center;
-    animation: shin-toast-progress var(--shin-toast-duration, 4000ms) linear forwards;
+    /* motion-contract-allow: JS-driven countdown duration */
+    animation: shin-toast-progress var(--shin-toast-duration, 4000ms) var(--shin-ease-linear)
+      forwards;
   }
 
   /* The bar drains from the inline-start edge, which flips in RTL.
@@ -168,7 +170,7 @@
   .shin-toast[data-state="closed"] {
     animation: none;
     opacity: 0;
-    translate: 0 var(--shin-toast-enter-y, 8px);
+    translate: 0 var(--shin-toast-enter-y, var(--shin-space-sm));
     scale: var(--shin-toast-exit-scale, 0.96);
     pointer-events: none;
   }
@@ -177,29 +179,11 @@
     transition: none;
   }
 
-  /* ---- Variant accents (single source of truth) ------------------------- */
-  .shin-toast[data-variant="success"] {
-    --shin-toast-accent: var(--shin-success);
-    --shin-toast-accent-text: var(--shin-success);
-    --shin-toast-accent-fg: var(--shin-success-fg);
-  }
-
-  .shin-toast[data-variant="danger"] {
-    --shin-toast-accent: var(--shin-danger);
-    --shin-toast-accent-text: var(--shin-danger);
-    --shin-toast-accent-fg: var(--shin-danger-fg);
-  }
-
-  .shin-toast[data-variant="warning"] {
-    --shin-toast-accent: var(--shin-warning);
-    --shin-toast-accent-text: var(--shin-warning-text);
-    --shin-toast-accent-fg: var(--shin-warning-fg);
-  }
-
-  .shin-toast[data-variant="info"] {
-    --shin-toast-accent: var(--shin-accent);
-    --shin-toast-accent-text: var(--shin-accent);
-    --shin-toast-accent-fg: var(--shin-accent-fg);
+  /* ---- Status accents (Intent Channel; card sets data-color) ------------ */
+  .shin-toast[data-color] {
+    --shin-toast-accent: var(--shin-c);
+    --shin-toast-accent-text: var(--shin-c-ink);
+    --shin-toast-accent-fg: var(--shin-c-fg, var(--shin-primary-fg));
   }
 
   /* Coloured inline-start accent + tinted icon on the plain (non-rich) surface. */
@@ -213,8 +197,8 @@
 
   /* ---- Rich colours ---------------------------------------------------- */
   .shin-toast[data-rich="true"]:not([data-variant="default"]) {
-    background-color: color-mix(in oklch, var(--shin-toast-accent) 12%, var(--shin-surface));
-    border-color: color-mix(in oklch, var(--shin-toast-accent) 35%, transparent);
+    background-color: var(--shin-c-soft);
+    border-color: var(--shin-c-outline);
     border-inline-start-width: 1px;
   }
 
@@ -231,11 +215,7 @@
   @media (hover: hover) and (pointer: fine) {
     .shin-toast[data-rich="true"]:not([data-variant="default"])
       .shin-toast-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
-      background-color: color-mix(
-        in oklch,
-        var(--shin-toast-accent) 88%,
-        var(--shin-toast-accent-fg)
-      );
+      background-color: var(--shin-c-hover);
       color: var(--shin-toast-accent-fg);
     }
   }
@@ -278,7 +258,8 @@
   @media (prefers-reduced-motion: reduce) {
     .shin-toast,
     .shin-toast-stack,
-    .shin-toast-spinner {
+    .shin-toast-spinner,
+    .shin-toast-progress {
       animation: none;
       transition: none;
     }
@@ -338,7 +319,7 @@
   @keyframes shin-toast-slide {
     from {
       opacity: 0;
-      transform: translateY(var(--shin-toast-enter-y, 8px))
+      transform: translateY(var(--shin-toast-enter-y, var(--shin-space-sm)))
         scale(var(--shin-toast-exit-scale, 0.96));
     }
     to {

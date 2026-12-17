@@ -12,8 +12,17 @@ import type { FormControlFieldProps, FormControlProps } from "./types";
  * to the form input via render prop or `<Slot>` composition.
  */
 export function FormControl({ className, children }: FormControlProps) {
-  const { id, name, isInvalid, errorId, descriptionId, hasDescription, required } =
-    useFormFieldContext();
+  const {
+    id,
+    labelId,
+    name,
+    isInvalid,
+    errorId,
+    descriptionId,
+    hasLabel,
+    hasDescription,
+    required,
+  } = useFormFieldContext();
 
   // The error id is referenced via `aria-describedby` (broadest AT support) and
   // `aria-errormessage` (the dedicated channel) below.
@@ -24,12 +33,14 @@ export function FormControl({ className, children }: FormControlProps) {
 
   const fieldProps: FormControlFieldProps = {
     id,
+    labelId,
     name,
     isInvalid,
     errorId,
     descriptionId,
     "aria-invalid": isInvalid ? "true" : undefined,
     "aria-describedby": describedByValue,
+    "aria-labelledby": hasLabel ? labelId : undefined,
     "aria-required": required ? "true" : undefined,
     "aria-errormessage": isInvalid ? errorId : undefined,
     required: required ? true : undefined,
@@ -49,6 +60,15 @@ export function FormControl({ className, children }: FormControlProps) {
 
   // Element composition: merge accessible attributes onto the child via Slot.
   if (isValidElement(children)) {
+    const childProps = children.props as {
+      "aria-label"?: unknown;
+      "aria-labelledby"?: unknown;
+    };
+    const canInjectLabel =
+      hasLabel &&
+      childProps["aria-label"] === undefined &&
+      childProps["aria-labelledby"] === undefined;
+
     return (
       <div
         className={cn("shin-form-control", className)}
@@ -60,6 +80,7 @@ export function FormControl({ className, children }: FormControlProps) {
           required={required ? true : undefined}
           aria-invalid={isInvalid ? "true" : undefined}
           aria-describedby={describedByValue}
+          aria-labelledby={canInjectLabel ? labelId : undefined}
           aria-required={required ? "true" : undefined}
           aria-errormessage={isInvalid ? errorId : undefined}
         >

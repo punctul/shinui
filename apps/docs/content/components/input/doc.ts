@@ -4,7 +4,7 @@ export const doc = {
   slug: "input",
   title: "Input",
   description:
-    "Native text input with constraint validation, floating labels, helper text, and start/end adornment icons.",
+    "Native text input with constraint validation, a top label, helper text, and start/end adornment icons.",
   rsc: true,
   npmImport: 'import { Input } from "@punctul/core/input";',
   props: [
@@ -26,7 +26,7 @@ export const doc = {
       component: "Input",
       name: "label",
       type: "ReactNode",
-      description: "Field label text rendered above or floating inside input",
+      description: "Field label text rendered above the input",
     },
     {
       component: "Input",

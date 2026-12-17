@@ -205,6 +205,20 @@ export const doc = {
       description: "Called on legend item hover/focus to highlight a series and dim siblings",
     },
     {
+      component: "ChartLegend",
+      name: "ariaLabel",
+      type: "string",
+      defaultValue: "'Chart legend'",
+      description: "Accessible name for the legend list",
+    },
+    {
+      component: "ChartLegend",
+      name: "toggleLabel",
+      type: "(label: string) => string",
+      defaultValue: "(label) => 'Toggle series ' + label",
+      description: "Builds the accessible label for each interactive series toggle",
+    },
+    {
       component: "ChartReferenceLines",
       name: "lines",
       type: "readonly ChartReferenceLine[]",

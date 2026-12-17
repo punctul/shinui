@@ -18,13 +18,19 @@
     animation: shin-fade-in var(--shin-duration-normal) var(--shin-ease-smooth);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .shin-empty-state {
+      animation: none;
+    }
+  }
+
   .shin-empty-state[data-variant="dashed"] {
     border-style: dashed;
     border-color: var(--shin-border);
     background-color: color-mix(in oklch, var(--shin-surface) 70%, transparent);
   }
 
-  .shin-empty-state[data-variant="minimal"] {
+  .shin-empty-state[data-variant="ghost"] {
     border: none;
     background-color: transparent;
     padding: var(--shin-space-2xl) var(--shin-space-lg);

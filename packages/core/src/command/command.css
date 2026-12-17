@@ -51,7 +51,7 @@
   .shin-command-search-icon {
     width: 1.125rem;
     height: 1.125rem;
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
     flex-shrink: 0;
   }
 
@@ -65,7 +65,7 @@
   }
 
   .shin-command-input::placeholder {
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
   .shin-command-clear-button {
@@ -76,8 +76,8 @@
     height: 1.25rem;
     padding: 0;
     border: none;
-    background: var(--shin-muted);
-    color: var(--shin-muted-fg);
+    background: var(--shin-surface-secondary);
+    color: var(--shin-fg-muted);
     border-radius: var(--shin-radius-full, 9999px);
     font-size: var(--shin-text-2xs);
     cursor: pointer;
@@ -108,7 +108,7 @@
     padding: var(--shin-space-2xl) var(--shin-space-lg);
     text-align: center;
     font-size: var(--shin-text-md);
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
   /* Group */
@@ -126,7 +126,7 @@
     font-weight: var(--shin-weight-semibold);
     text-transform: uppercase;
     letter-spacing: var(--shin-tracking-wider);
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
   .shin-command-group-items {
@@ -162,8 +162,8 @@
     font-family: inherit;
     padding: var(--shin-space-3xs) var(--shin-space-xs);
     border-radius: var(--shin-radius-sm, 0.25rem);
-    background-color: var(--shin-muted);
-    color: var(--shin-muted-fg);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg-muted);
     border: 1px solid var(--shin-border);
     letter-spacing: var(--shin-tracking-wider);
   }
@@ -183,22 +183,5 @@
   .shin-command[data-density="ultra"] .shin-command-item {
     padding: var(--shin-space-2xs) var(--shin-space-sm);
     font-size: var(--shin-text-sm);
-  }
-
-  /* Touch: invisible 44px target on the clear button (row height comes from .shin-option-item). */
-  @media (pointer: coarse) {
-    .shin-command-clear-button {
-      position: relative;
-    }
-
-    .shin-command-clear-button::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: var(--shin-touch-target);
-      height: var(--shin-touch-target);
-      transform: translate(-50%, -50%);
-    }
   }
 }

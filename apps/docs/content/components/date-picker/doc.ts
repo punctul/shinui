@@ -4,7 +4,7 @@ export const doc = {
   slug: "date-picker",
   title: "DatePicker",
   description:
-    "Anchored popover date picker with formatted input display, clear button, and single/range date selection.",
+    "Anchored popover date picker with formatted input display, clear button, and single/range date selection. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
   rsc: false,
   npmImport: 'import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";',
   props: [
@@ -95,6 +95,13 @@ export const doc = {
     },
     {
       component: "DatePicker",
+      name: "variant",
+      type: "'default' | 'filled' | 'flush'",
+      defaultValue: "'default'",
+      description: "Visual skin of the trigger surface (single and range modes)",
+    },
+    {
+      component: "DatePicker",
       name: "placement",
       type: "Placement",
       defaultValue: "'bottom-start'",
@@ -118,14 +125,14 @@ export const doc = {
       name: "render",
       type: "ReactElement | (props) => ReactElement",
       description:
-        "Replaces the default trigger element — display text and clear control (or children) are forwarded into it",
+        "Replaces the default trigger element — an empty rendered element receives display text + icon (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged",
     },
     {
       component: "DatePicker",
       name: "children",
       type: "ReactNode",
       description:
-        "Custom trigger content when using render (replaces the default display text + clear control)",
+        "Custom trigger content when using render (replaces the default display text + icon; the clear button stays a sibling)",
     },
     {
       component: "DatePicker",
@@ -176,6 +183,13 @@ export const doc = {
       type: "'range'",
       description:
         "Range mode returning { from, to }. Optional on the dedicated RangeDatePicker export, which always uses range; required on DatePicker.",
+    },
+    {
+      component: "RangeDatePicker",
+      name: "variant",
+      type: "'default' | 'filled' | 'flush'",
+      defaultValue: "'default'",
+      description: "Visual skin of the trigger surface",
     },
     {
       component: "RangeDatePicker",
@@ -315,7 +329,7 @@ export const doc = {
       name: "render",
       type: "TriggerRender<DatePickerTriggerRenderProps>",
       description:
-        "Replaces the default trigger `<button>`; accepts an element or a render function",
+        "Replaces the default trigger `<button>` — accepts an element or a render function; custom elements own their styling and keep behavior, ARIA, ref and className merged",
     },
   ],
 } satisfies DocItem;

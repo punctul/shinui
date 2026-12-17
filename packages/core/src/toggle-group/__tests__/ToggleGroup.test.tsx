@@ -34,16 +34,39 @@ describe("ToggleGroup (Segmented Toggles)", () => {
     void container;
   });
 
-  it("switches outline items to solid when selected for contrast", () => {
-    renderGroup({ variant: "outline" });
+  it("keeps items ghost and only the selected item solid across variants", () => {
+    const { rerender } = renderGroup({ variant: "outline" });
+    let compact = screen.getByRole("button", { name: "Compact" });
+    const fallback = screen.getByRole("button", { name: "Default" });
+
+    expect(compact.getAttribute("data-variant")).toBe("ghost");
+    expect(fallback.getAttribute("data-variant")).toBe("ghost");
+    fireEvent.click(compact);
+    expect(compact.getAttribute("data-variant")).toBe("solid");
+    expect(fallback.getAttribute("data-variant")).toBe("ghost");
+
+    rerender(
+      <ToggleGroup aria-label="Density" variant="ghost">
+        <ToggleGroupItem value="compact">Compact</ToggleGroupItem>
+        <ToggleGroupItem value="default">Default</ToggleGroupItem>
+      </ToggleGroup>,
+    );
+    expect(screen.getByRole("group", { name: "Density" }).getAttribute("data-variant")).toBe(
+      "ghost",
+    );
+    compact = screen.getByRole("button", { name: "Compact" });
+    const fallbackAfterRerender = screen.getByRole("button", { name: "Default" });
+    expect(compact.getAttribute("data-variant")).toBe("solid");
+    expect(fallbackAfterRerender.getAttribute("data-variant")).toBe("ghost");
+  });
+
+  it("applies the intent color only to the selected item", () => {
+    renderGroup({ color: "accent", defaultValue: "compact" });
     const compact = screen.getByRole("button", { name: "Compact" });
     const fallback = screen.getByRole("button", { name: "Default" });
 
-    expect(compact.getAttribute("data-variant")).toBe("outline");
-    expect(fallback.getAttribute("data-variant")).toBe("outline");
-    fireEvent.click(compact);
-    expect(compact.getAttribute("data-variant")).toBe("solid");
-    expect(fallback.getAttribute("data-variant")).toBe("outline");
+    expect(compact.getAttribute("data-color")).toBe("accent");
+    expect(fallback.getAttribute("data-color")).toBeNull();
   });
 
   it("supports controlled single values", () => {

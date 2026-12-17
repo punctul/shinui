@@ -37,6 +37,7 @@ const DURATIONS = [
   ["--shin-duration-pulse", "1500ms", "Skeleton pulse loop"],
   ["--shin-duration-ping", "1600ms", "Status radar ping loop"],
   ["--shin-duration-indeterminate", "1500ms", "Indeterminate progress loop"],
+  ["--shin-duration-stagger", "40ms", "Staggered chart/mark entrance step"],
 ] as const;
 
 const EASINGS = [
@@ -53,18 +54,40 @@ const EASINGS = [
 ] as const;
 
 const KEYFRAMES = [
-  ["shin-fade-in / shin-fade-out", "Shared", "opacity"],
-  ["shin-scale-in / shin-scale-out", "Shared", "opacity + scale"],
-  ["shin-slide-in-from-{top,bottom}", "Shared", "opacity + translate"],
+  ["shin-fade-in", "Shared", "opacity"],
+  ["shin-scale-in", "Shared", "opacity + scale"],
+  ["shin-floating-in", "Shared", "opacity + translate + scale"],
+  ["shin-slide-in-from-top / shin-slide-in-from-bottom", "Shared", "opacity + translate"],
+  ["shin-tab-panel-in", "Shared", "opacity + translate"],
   ["shin-spin", "Shared", "rotate"],
   ["shin-chart-draw", "Shared (charts)", "stroke-dashoffset"],
-  ["shin-bar-grow", "Shared (charts)", "scaleY"],
+  ["shin-bar-grow / shin-bar-grow-x", "Shared (charts)", "scaleY / scaleX"],
   ["shin-chart-pop-in / shin-chart-soft-in", "Shared (charts)", "opacity + scale (independent)"],
   ["shin-chart-fill-in", "Shared (charts)", "from-only stroke-dashoffset (rings/arcs)"],
-  ["shin-modal-scale-in", "Modal", "opacity + scale/translateY"],
-  ["shin-toast-slide", "Toast", "opacity + translateY/scale"],
-  ["shin-tooltip-fade", "Tooltip", "opacity + scale"],
-  ["shin-radar-ping", "StatusIndicator", "scale + opacity"],
+  [
+    "shin-modal-scale-in / shin-modal-backdrop-fade",
+    "Modal",
+    "opacity + scale/translateY; backdrop opacity",
+  ],
+  [
+    "shin-toast-slide / shin-toast-progress / shin-toast-spin",
+    "Toast",
+    "opacity + translate; scaleX countdown; rotate",
+  ],
+  ["shin-shimmer / shin-shimmer-rtl", "Skeleton", "translateX"],
+  ["shin-pulse", "Skeleton + Dropzone (identical copy)", "opacity"],
+  ["shin-radar-ping", "StatusIndicator + Avatar (identical copy)", "scale + opacity"],
+  [
+    "shin-progress-indeterminate-anim / shin-progress-indeterminate-anim-rtl",
+    "Progress",
+    "translateX",
+  ],
+  ["shin-tree-expand", "TreeView", "grid-template-rows (documented exception) + opacity"],
+  ["shin-calendar-slide-next / shin-calendar-slide-prev", "Calendar", "opacity + translate"],
+  ["shin-form-message-appear", "Form", "opacity + translate"],
+  ["shin-step-check-draw / shin-step-rail-fill", "Steps", "stroke-dashoffset; scaleY"],
+  ["shin-button-ripple-anim", "Button", "transform + opacity"],
+  ["shin-scroll-progress-native", "ScrollProgress", "scaleX (scroll-driven timeline)"],
 ] as const;
 
 const MOTION_TOC: readonly TocItem[] = [
@@ -100,7 +123,7 @@ export default function MotionPage() {
         <DocSection
           id="principles"
           title="What we animate — and what we never do"
-          description="Animation is limited to composited or paint-bounded properties. Layout-affecting properties are avoided entirely."
+          description="Animation is limited to composited properties and cheap SVG paint, with a few documented single-container layout exceptions."
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
             <Card>
@@ -119,8 +142,13 @@ export default function MotionPage() {
                     <InlineCode>stroke-dashoffset</InlineCode> (chart draw / value glide)
                   </ListItem>
                   <ListItem>
-                    <InlineCode>fill</InlineCode> / <InlineCode>stroke</InlineCode> color (short
-                    hover feedback)
+                    <InlineCode>fill</InlineCode> / <InlineCode>stroke</InlineCode> and SVG geometry
+                    (<InlineCode>stroke-width</InlineCode>, <InlineCode>r</InlineCode>,{" "}
+                    <InlineCode>x</InlineCode>/<InlineCode>y</InlineCode>) for short hover/focus
+                    feedback
+                  </ListItem>
+                  <ListItem>
+                    Colour, border and shadow transitions on hover/focus (paint-bounded, short)
                   </ListItem>
                 </List>
               </CardContent>
@@ -147,9 +175,15 @@ export default function MotionPage() {
                     <InlineCode>transition: all</InlineCode> (unpredictable)
                   </ListItem>
                   <ListItem>
-                    (exception: the Tabs sliding indicator transitions{" "}
-                    <InlineCode>width</InlineCode>/<InlineCode>height</InlineCode> — a single
-                    absolutely-positioned overlay, no sibling reflow)
+                    Documented exceptions: the Tabs/RadioGroup sliding indicator transitions{" "}
+                    <InlineCode>width</InlineCode>/<InlineCode>height</InlineCode> on a single
+                    absolute overlay; Accordion, DataTable expand and TreeView reveal{" "}
+                    <InlineCode>grid-template-rows: 0fr → 1fr</InlineCode> on one container track (a
+                    single layout pass per toggle, no per-sibling reflow); Modal uses discrete{" "}
+                    <InlineCode>display</InlineCode>/<InlineCode>overlay</InlineCode> transitions
+                    with <InlineCode>allow-discrete</InlineCode>. Each exception carries a{" "}
+                    <InlineCode>motion-contract-allow</InlineCode> marker and is enforced by{" "}
+                    <InlineCode>check:motion</InlineCode>.
                   </ListItem>
                 </List>
               </CardContent>
@@ -172,6 +206,11 @@ export default function MotionPage() {
               <InlineCode>useAnimatedNumber</InlineCode> (from{" "}
               <InlineCode>@punctul/primitives/motion</InlineCode>) — the one sanctioned JS tween,
               for numeric counters (text cannot animate with CSS). Reduced-motion snaps.
+            </ListItem>
+            <ListItem>
+              <InlineCode>useFlipTransition</InlineCode> (Toast stack shifts, DataTable sort FLIP)
+              is a no-op under reduced motion; DataTable and Form gates also read{" "}
+              <InlineCode>useReducedMotion</InlineCode> directly.
             </ListItem>
             <ListItem>
               Gestures are always opt-in: <InlineCode>Modal dragToDismiss</InlineCode> and{" "}
@@ -235,10 +274,9 @@ export default function MotionPage() {
             </TableBody>
           </Table>
           <Text variant="muted" className="mt-sm">
-            Shorthands: <InlineCode>--shin-transition-fast</InlineCode>,{" "}
-            <InlineCode>--shin-transition-normal</InlineCode>,{" "}
-            <InlineCode>--shin-transition-slow</InlineCode>,{" "}
-            <InlineCode>--shin-transition-spring</InlineCode>.
+            Shorthand: <InlineCode>--shin-transition-fast</InlineCode>. Compose other transitions
+            from <InlineCode>--shin-duration-*</InlineCode> and{" "}
+            <InlineCode>--shin-ease-*</InlineCode>.
           </Text>
         </DocSection>
 
@@ -315,7 +353,9 @@ export default function MotionPage() {
               exit animation settles — so closing Popover, Tooltip, Select, Combobox, ContextMenu,
               DatePicker and Toast feels as polished as opening them. Modal relies on CSS{" "}
               <InlineCode>@starting-style</InlineCode> +{" "}
-              <InlineCode>transition-behavior: allow-discrete</InlineCode> instead (zero JS).
+              <InlineCode>transition-behavior: allow-discrete</InlineCode> instead (zero JS). Exit
+              pairing is required for dismissible overlays and transient surfaces; one-shot feedback
+              entrances (badge pop, chart entrance, form message, step draw) may be entrance-only.
             </>
           }
         >
@@ -334,19 +374,31 @@ function Panel({ open }: { open: boolean }) {
         <DocSection
           id="reduced-motion"
           title="Reduced motion"
-          description={
-            <>
-              Under <InlineCode>prefers-reduced-motion: reduce</InlineCode>, every{" "}
-              <InlineCode>--shin-duration-*</InlineCode> token collapses to{" "}
-              <InlineCode>1ms</InlineCode> and <InlineCode>--shin-animation-iteration</InlineCode>{" "}
-              becomes <InlineCode>1</InlineCode> — animations and transitions become instant but
-              still fire their end events, so exit animations and{" "}
-              <InlineCode>usePresence</InlineCode> keep working correctly. A belt-and-braces kill
-              switch in <InlineCode>styles/base.css</InlineCode> disables overlay keyframes
-              outright.
-            </>
-          }
-        />
+          description="Three layers keep reduced-motion handling safe and predictable."
+        >
+          <List tone="muted" className="gap-sm">
+            <ListItem>
+              <InlineCode>tokens.css</InlineCode> collapses every{" "}
+              <InlineCode>--shin-duration-*</InlineCode> token to <InlineCode>1ms</InlineCode> and
+              sets <InlineCode>--shin-animation-iteration</InlineCode> to <InlineCode>1</InlineCode>{" "}
+              — token-driven motion becomes instant but still fires end events, so exit animations
+              and <InlineCode>usePresence</InlineCode> keep working.
+            </ListItem>
+            <ListItem>
+              Component stylesheets add local{" "}
+              <InlineCode>prefers-reduced-motion: reduce</InlineCode> rules where a 1ms collapse is
+              not enough (chart entrances, transform hover feedback, indeterminate progress, Toast
+              countdown bar).
+            </ListItem>
+            <ListItem>
+              <InlineCode>styles/base.css</InlineCode> is the final kill switch for overlay
+              keyframes/transitions. JS motion respects <InlineCode>useReducedMotion</InlineCode>:{" "}
+              <InlineCode>useAnimatedNumber</InlineCode> snaps,{" "}
+              <InlineCode>useFlipTransition</InlineCode> no-ops, and DataTable/Form skip FLIP and
+              smooth scroll.
+            </ListItem>
+          </List>
+        </DocSection>
 
         <DocSection id="performance" title="Performance rules for contributors">
           <List tone="muted" className="gap-sm">
@@ -362,11 +414,18 @@ function Panel({ open }: { open: boolean }) {
             </ListItem>
             <ListItem>
               Every duration/easing comes from a token — no magic numbers, no{" "}
-              <InlineCode>transition: all</InlineCode>.
+              <InlineCode>transition: all</InlineCode>. JS-driven exception durations (Toast
+              countdown) require a <InlineCode>motion-contract-allow</InlineCode> comment and a
+              matching reduced-motion rule; <InlineCode>bun run check:motion</InlineCode> enforces
+              this.
             </ListItem>
             <ListItem>
               Infinite decorative loops must use{" "}
-              <InlineCode>var(--shin-animation-iteration, infinite)</InlineCode>.
+              <InlineCode>var(--shin-animation-iteration, infinite)</InlineCode>. Keyframes may
+              animate only allowlisted properties (layout exceptions need a{" "}
+              <InlineCode>motion-contract-allow</InlineCode> marker); duplicate keyframe copies must
+              stay identical, unused keyframes fail the gate, and the table above must list every
+              defined keyframe.
             </ListItem>
             <ListItem>
               Charts animate values with <InlineCode>stroke-dasharray</InlineCode>/

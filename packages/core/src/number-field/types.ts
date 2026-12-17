@@ -1,4 +1,4 @@
-import type { ShinDensity } from "@punctul/tokens";
+import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 
 export interface NumberFieldProps
@@ -19,5 +19,5 @@ export interface NumberFieldProps
   error?: ReactNode;
   helperText?: ReactNode;
   density?: ShinDensity;
-  variant?: "default" | "filled" | "flush";
+  variant?: ShinFieldVariant;
 }

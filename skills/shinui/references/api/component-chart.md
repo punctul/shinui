@@ -66,6 +66,8 @@ import { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";
 | indicator | 'dot' \| 'line' \| 'rect' | 'dot' | Series color swatch shape |
 | onToggle | (key: string) => void | — | Series toggle handler; omit for a static legend |
 | onHoverSeries | (key: string \| null) => void | — | Called on legend item hover/focus to highlight a series and dim siblings |
+| ariaLabel | string | 'Chart legend' | Accessible name for the legend list |
+| toggleLabel | (label: string) => string | (label) => 'Toggle series ' + label | Builds the accessible label for each interactive series toggle |
 
 ### ChartReferenceLines
 

@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/date-picker)
 
-Anchored popover date picker with formatted input display, clear button, and single/range date selection.
+Anchored popover date picker with formatted input display, clear button, and single/range date selection. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).
 
 ## Installation
 
@@ -39,11 +39,12 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | captionLayout | 'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years' \| 'level' | 'label' | Calendar header layout |
 | showTodayButton | boolean | false | Show a Today shortcut inside the calendar popup |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Button and popover density |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger surface (single and range modes) |
 | placement | Placement | 'bottom-start' | Floating position alignment |
 | closeOnSelect | boolean | true | Automatically closes calendar popover immediately after date click |
 | open | boolean | — | Controlled popover open state |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — display text and clear control (or children) are forwarded into it |
-| children | ReactNode | — | Custom trigger content when using render (replaces the default display text + clear control) |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — an empty rendered element receives display text + icon (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged |
+| children | ReactNode | — | Custom trigger content when using render (replaces the default display text + icon; the clear button stays a sibling) |
 | defaultOpen | boolean | false | Initial popover open state (also available on RangeDatePicker) |
 | onOpenChange | (open: boolean) => void | — | Callback fired when the popover opens or closes (also on RangeDatePicker) |
 | disabled | boolean \| ((date: Date) => boolean) | false | Disables the trigger (boolean) or individual calendar dates (predicate) (also on RangeDatePicker) |
@@ -56,6 +57,7 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | mode | 'range' | — | Range mode returning { from, to }. Optional on the dedicated RangeDatePicker export, which always uses range; required on DatePicker. |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger surface |
 | value | DateRange \| undefined | — | Controlled selected range |
 | onValueChange | (range: DateRange \| undefined) => void | — | Callback fired when range selection changes |
 | formatRange | (range: DateRange, locale?: string, calendar?: string) => string | — | Custom range text formatting function |
@@ -76,7 +78,7 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | open | boolean | — | Controlled popover open state (pair with `onOpenChange`) |
 | defaultOpen | boolean | false | Initial popover open state for uncontrolled usage |
 | onOpenChange | (open: boolean) => void | — | Fired when the calendar opens or closes |
-| render | TriggerRender<DatePickerTriggerRenderProps> | — | Replaces the default trigger `<button>`; accepts an element or a render function |
+| render | TriggerRender<DatePickerTriggerRenderProps> | — | Replaces the default trigger `<button>` — accepts an element or a render function; custom elements own their styling and keep behavior, ARIA, ref and className merged |
 
 ## Source
 

@@ -6,7 +6,7 @@ import { Plus } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface EmptyStatePlaygroundProps {
-  variant: "default" | "dashed";
+  variant: "default" | "dashed" | "ghost";
   icon: string;
   title: string;
   description: string;
@@ -18,7 +18,7 @@ export const Playground = definePlayground<EmptyStatePlaygroundProps>({
   controls: {
     variant: {
       demo: true,
-      options: ["default", "dashed", "minimal"],
+      options: ["default", "dashed", "ghost"],
       default: "dashed",
     },
     icon: {

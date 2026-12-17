@@ -9,7 +9,7 @@ import { definePlayground } from "@/components/playground/define-playground";
 interface IconTilePlaygroundProps {
   color: string;
   size: "sm" | "md" | "lg" | "xl";
-  variant: "plain" | "soft" | "solid" | "outline";
+  variant: "neutral" | "soft" | "solid" | "outline";
 }
 
 export const Playground = definePlayground<IconTilePlaygroundProps>({
@@ -27,8 +27,8 @@ export const Playground = definePlayground<IconTilePlaygroundProps>({
       default: "md",
     },
     variant: {
-      options: ["plain", "soft", "solid", "outline"],
-      default: "plain",
+      options: ["neutral", "soft", "solid", "outline"],
+      default: "neutral",
     },
   },
   snippet: (values) => {

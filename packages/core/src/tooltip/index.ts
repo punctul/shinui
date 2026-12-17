@@ -8,4 +8,5 @@ export type {
   TooltipContentProps,
   TooltipProps,
   TooltipTriggerProps,
+  TooltipTriggerRenderProps,
 } from "./types";

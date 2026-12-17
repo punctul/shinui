@@ -31,7 +31,7 @@ export function DataTablePagination({
       <PaginationRoot
         className="shin-table-pagination-nav"
         density={density}
-        aria-label="Table pagination"
+        aria-label={labels?.tablePagination ?? "Table pagination"}
       >
         <PaginationContent>
           <PaginationPrev

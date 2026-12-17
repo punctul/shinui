@@ -11,7 +11,7 @@ describe("IconTile (RSC Icon Surface)", () => {
     expect(tile.tagName.toLowerCase()).toBe("span");
     expect(tile.className).toContain("shin-icon-tile");
     expect(tile.getAttribute("data-size")).toBe("md");
-    expect(tile.getAttribute("data-variant")).toBe("plain");
+    expect(tile.getAttribute("data-variant")).toBe("neutral");
     expect(tile.getAttribute("data-color")).toBe("primary");
     expect(tile.textContent).toBe("★");
   });

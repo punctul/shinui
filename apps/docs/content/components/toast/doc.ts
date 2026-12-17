@@ -20,7 +20,8 @@ export const doc = {
       name: "richColors",
       type: "boolean",
       defaultValue: "false",
-      description: "Enables distinct variant backgrounds (success, error, warning)",
+      description:
+        "Enables tinted status backgrounds for every non-default variant (success, danger, warning, info)",
     },
     {
       component: "Toaster",
@@ -146,7 +147,7 @@ export const doc = {
       type: "'default' | 'success' | 'warning' | 'danger' | 'error' | 'info'",
       defaultValue: "'default'",
       description:
-        "Toast accent variant (presets: toast.success/error/warning/info). 'error' is normalized to 'danger'",
+        "Toast status accent: default neutral or a status color (presets: toast.success/error/warning/info). 'error' is normalized to 'danger'",
     },
     {
       component: "toast()",

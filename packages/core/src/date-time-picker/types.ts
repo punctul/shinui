@@ -1,5 +1,6 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
 import type { TimeParts } from "@punctul/shared/date";
+import type { ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 import type { CalendarCaptionLayout, CalendarDensity } from "../calendar/types";
 import type { DatePickerTriggerRenderProps } from "../date-picker/types";
@@ -26,6 +27,8 @@ export interface DateTimePickerProps
   /** Show a "Today" shortcut in the calendar popup. */
   showTodayButton?: boolean | undefined;
   density?: CalendarDensity | undefined;
+  /** Visual skin of the trigger surface (default: "default"). */
+  variant?: ShinFieldVariant | undefined;
   /** Form field name. Renders a hidden local datetime input for FormData. */
   name?: string | undefined;
   /** Time precision in seconds (default: 60; values below 60 display seconds). */

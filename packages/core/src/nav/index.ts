@@ -4,6 +4,7 @@ export type {
   NavLinkCurrent,
   NavLinkInteractiveProps,
   NavLinkProps,
+  NavLinkRenderProps,
   NavOrientation,
   NavProps,
   NavSectionProps,

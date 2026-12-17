@@ -41,11 +41,11 @@ Read only the component reference you need. Do not load every file in this direc
 - [DateTimePicker](component-date-time-picker.md) — Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes.
 - [Dropzone](component-dropzone.md) — Accessible HTML5 Drag & Drop file uploader with MIME type filtering, max/min file size constraints, and visual rejection feedback.
 - [Form & Validation](component-form.md) — Web Platform-First, progressively enhanced compound form suite with HTML5 balloon suppression, Standard Schema (Zod/Valibot) validation, and React 19 Server Actions integration.
-- [Input](component-input.md) — Native text input with constraint validation, floating labels, helper text, and start/end adornment icons.
+- [Input](component-input.md) — Native text input with constraint validation, a top label, helper text, and start/end adornment icons.
 - [Number Field](component-number-field.md) — Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping.
 - [OTP Input](component-otp-input.md) — One-time-code input with a single accessible native field, visual digit slots, and optional masking.
 - [Progress](component-progress.md) — Accessible progress bar with determinate values, indeterminate buffers, and intent colors.
-- [RadioGroup](component-radio-group.md) — A native radio group for mutually exclusive choices, with pill and bordered segmented variants for compact single selection.
+- [RadioGroup](component-radio-group.md) — A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection.
 - [Select & NativeSelect](component-select.md) — Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option.
 - [Slider](component-slider.md) — Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling.
 - [Switch](component-switch.md) — Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions.

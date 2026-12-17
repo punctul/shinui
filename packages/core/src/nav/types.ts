@@ -1,17 +1,17 @@
-import type { ComponentProps, ComponentPropsWithRef, ReactElement, ReactNode } from "react";
+import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { TriggerRender } from "../utils/render";
 
 export type NavOrientation = "horizontal" | "vertical";
-export type NavVariant = "plain" | "pill";
+export type NavVariant = "ghost" | "pill";
 export type NavSize = "sm" | "md";
 
 export interface NavProps extends ComponentProps<"nav"> {
   /** Visual flow of the links (default: "vertical"). */
   orientation?: NavOrientation;
   /**
-   * Link treatment. `"plain"` keeps the minimal text/color styling;
+   * Link treatment. `"ghost"` keeps the minimal text/color styling;
    * `"pill"` adds token padding, a rounded hover surface, and an active tint
-   * (default: "plain").
+   * (default: "ghost").
    */
   variant?: NavVariant;
   /** Text and row sizing for links (default: "md"). */
@@ -50,7 +50,7 @@ export interface NavLinkProps extends Omit<ComponentProps<"a">, "children"> {
    * Replaces the default `<a>`. Accepts an element (`render={<Link href={href} />}`)
    * or a function receiving the merged link props.
    */
-  render?: TriggerRender<ComponentPropsWithRef<"a">>;
+  render?: TriggerRender<NavLinkRenderProps>;
   children?: ReactNode;
 }
 
@@ -63,7 +63,7 @@ export interface NavLinkInteractiveProps extends Omit<NavLinkProps, "isActive" |
    * Replaces the default `<a>` element; active-state behavior props are merged
    * onto it (e.g. `render={<Link href={href} />}` for the app router).
    */
-  render?: ReactElement;
+  render?: TriggerRender<NavLinkRenderProps>;
 }
 
 export interface NavSkipLinkProps extends ComponentProps<"a"> {

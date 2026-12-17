@@ -130,6 +130,64 @@
     color: var(--shin-fg);
   }
 
+  /* Orthogonal Text axes: override the variant preset when provided. */
+  .shin-text[data-size="sm"] {
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-text[data-size="base"] {
+    font-size: var(--shin-text-base);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-text[data-size="md"] {
+    font-size: var(--shin-text-md);
+    line-height: var(--shin-leading-relaxed);
+  }
+
+  .shin-text[data-size="lg"] {
+    font-size: var(--shin-text-lg);
+    line-height: var(--shin-leading-loose);
+  }
+
+  .shin-text[data-size="2xl"] {
+    font-size: var(--shin-text-2xl);
+    line-height: var(--shin-leading-loose);
+  }
+
+  .shin-text[data-tone="default"] {
+    color: var(--shin-fg);
+  }
+
+  .shin-text[data-tone="muted"] {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-text[data-tone="subtle"] {
+    color: var(--shin-fg-subtle);
+  }
+
+  .shin-text[data-weight="regular"] {
+    font-weight: var(--shin-weight-regular);
+  }
+
+  .shin-text[data-weight="medium"] {
+    font-weight: var(--shin-weight-medium);
+  }
+
+  .shin-text[data-weight="semibold"] {
+    font-weight: var(--shin-weight-semibold);
+  }
+
+  .shin-text[data-weight="bold"] {
+    font-weight: var(--shin-weight-bold);
+  }
+
+  .shin-text[data-weight="extrabold"] {
+    font-weight: var(--shin-weight-extrabold);
+  }
+
   /* Truncation & Clamp via behavioral flags */
   .shin-text[data-pretty="true"] {
     text-wrap: pretty;

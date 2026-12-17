@@ -31,9 +31,10 @@ export const doc = {
     {
       component: "ToggleGroup",
       name: "variant",
-      type: "'soft' | 'outline' | 'pill'",
+      type: "'soft' | 'outline' | 'ghost'",
       defaultValue: "'soft'",
-      description: 'Group chrome variant ("pill" is deprecated and maps to "soft")',
+      description:
+        "Track chrome: filled soft surface, single outline border, or borderless ghost track for toolbars",
     },
     {
       component: "ToggleGroup",
@@ -46,7 +47,7 @@ export const doc = {
       component: "ToggleGroup",
       name: "color",
       type: "ShinColorProp",
-      description: "Intent Channel color token or custom CSS color for active items",
+      description: "Intent Channel color token or custom CSS color for the selected item",
     },
     {
       component: "ToggleGroup",

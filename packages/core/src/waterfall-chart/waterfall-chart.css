@@ -3,22 +3,13 @@
    * ShinUI WaterfallChart Styles
    */
 
-  .shin-waterfall-chart-container {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-  }
-
   .shin-waterfall-chart-bar {
     fill: currentColor;
-    transition:
-      opacity var(--shin-transition-fast),
-      filter var(--shin-transition-fast);
+    transition: opacity var(--shin-transition-fast);
   }
 
   .shin-waterfall-chart-bar:hover {
     opacity: 0.85;
-    filter: brightness(1.1);
   }
 
   .shin-waterfall-chart-connector {
@@ -54,15 +45,6 @@
   .shin-waterfall-chart-container[data-animate="true"]
     .shin-waterfall-chart-bar[data-direction="decrease"] {
     transform-origin: top;
-  }
-
-  .shin-waterfall-chart-container[data-fit="full"] {
-    max-width: none;
-    width: 100%;
-  }
-
-  .shin-waterfall-chart-container[data-fit="full"] .shin-chart-svg {
-    height: auto;
   }
 
   @media (prefers-reduced-motion: reduce) {

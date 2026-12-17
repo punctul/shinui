@@ -2,6 +2,7 @@
 
 import { useReducedMotion } from "@punctul/primitives/sensors";
 import { cn } from "@punctul/shared/style";
+import { SHIN_TABLE_ROW_HEIGHTS } from "@punctul/tokens";
 import {
   type CSSProperties,
   Fragment,
@@ -31,18 +32,11 @@ import {
   TableRow,
 } from "./Table";
 import { DEFAULT_COLUMN_WIDTH } from "./table-constants";
-import type { HeaderContext, TableDensity } from "./table-types";
+import type { HeaderContext } from "./table-types";
 import { useDataTable } from "./use-data-table";
 import { useSortAnnouncement } from "./use-sort-announcement";
 import { useSortFlip } from "./use-sort-flip";
 import { VirtualizedTableBody } from "./VirtualizedTableBody";
-
-/** Row heights matching the CSS density scales in table.css. */
-const DENSITY_ROW_HEIGHTS: Record<TableDensity, number> = {
-  compact: 32,
-  default: 44,
-  ultra: 24,
-};
 
 /** Exit window for the expanded detail row: grid-rows transition + buffer. */
 const EXPAND_CLOSE_WINDOW_MS = 400;
@@ -167,7 +161,7 @@ export function DataTable<TData extends Record<string, unknown>>({
   const virtualContainerRef = useRef<HTMLDivElement>(null);
   const tableId = useId();
   const selectionGroupName = `shin-table-selection-${tableId}`;
-  const resolvedVirtualRowHeight = virtualRowHeight ?? DENSITY_ROW_HEIGHTS[density];
+  const resolvedVirtualRowHeight = virtualRowHeight ?? SHIN_TABLE_ROW_HEIGHTS[density];
 
   const sortAnnouncement = useSortAnnouncement({
     sortDescriptors,

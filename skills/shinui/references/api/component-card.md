@@ -26,7 +26,7 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| variant | 'default' \| 'elevated' \| 'glass' \| 'interactive' | 'default' | Border, shadow, and hover interaction variant |
+| variant | 'default' \| 'elevated' \| 'glass' | 'default' | Border and shadow surface variant |
 | interactive | boolean | false | Enable interactive hover/press feedback orthogonally on any card variant |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Internal padding scale |
 | as | ElementType | 'div' | HTML element to render as (e.g. 'article', 'section', 'a') |

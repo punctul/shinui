@@ -14,7 +14,8 @@ export const doc = {
       name: "variant",
       type: '"dialog" | "drawer"',
       defaultValue: '"dialog"',
-      description: "Centered dialog skin or edge drawer skin",
+      description:
+        "Centered dialog skin or edge drawer skin (drawer enables side and dragToDismiss in the prop types)",
     },
     {
       component: "Modal",

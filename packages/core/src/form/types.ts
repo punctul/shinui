@@ -49,12 +49,14 @@ export interface FormLabelProps extends ComponentProps<"label"> {
 
 export interface FormControlFieldProps {
   id: string;
+  labelId: string;
   name: string;
   isInvalid: boolean;
   errorId: string;
   descriptionId: string;
   "aria-invalid": "true" | undefined;
   "aria-describedby": string | undefined;
+  "aria-labelledby": string | undefined;
   "aria-required": "true" | undefined;
   "aria-errormessage": string | undefined;
   /** Native required attribute, propagated from <FormLabel required>. */

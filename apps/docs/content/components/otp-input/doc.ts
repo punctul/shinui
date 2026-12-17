@@ -72,5 +72,12 @@ export const doc = {
       defaultValue: "'default'",
       description: "Slot height, gap, and font size scale",
     },
+    {
+      component: "OtpInput",
+      name: "variant",
+      type: "'default' | 'filled' | 'flush'",
+      defaultValue: "'default'",
+      description: "Visual skin of the OTP control surface",
+    },
   ],
 } satisfies DocItem;

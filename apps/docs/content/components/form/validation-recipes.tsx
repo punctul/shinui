@@ -31,6 +31,7 @@ export function ValidationRecipes() {
           <TabsTrigger value="valibot">2. Valibot (Recommended ~500B)</TabsTrigger>
           <TabsTrigger value="zod">3. Zod v3.24+ (Industry Standard)</TabsTrigger>
           <TabsTrigger value="server-action">4. React 19 Server Actions</TabsTrigger>
+          <TabsTrigger value="custom-controls">5. Trigger & Choice Controls</TabsTrigger>
         </TabsList>
 
         <TabsContent value="html5">
@@ -240,6 +241,65 @@ export function ServerActionForm() {
 
       {/* useFormStatus automatically captures isPending to disable & spin */}
       <FormSubmit>Create Account</FormSubmit>
+    </Form>
+  );
+}`}
+          />
+        </TabsContent>
+
+        <TabsContent value="custom-controls">
+          <Alert variant="soft" color="accent" className="mb-xl">
+            <AlertTitle>🧩 Trigger & Choice Controls Compose Through FormField</AlertTitle>
+            <AlertDescription>
+              Select, Combobox, DatePicker, DateTimePicker, RadioGroup, Checkbox, Switch, and Slider
+              get their label, description, error state, and native <InlineCode>name</InlineCode>{" "}
+              from <InlineCode>FormField</InlineCode> + <InlineCode>FormControl</InlineCode>. Only{" "}
+              <InlineCode>Input</InlineCode>, <InlineCode>Textarea</InlineCode>,{" "}
+              <InlineCode>NativeSelect</InlineCode>, <InlineCode>NumberField</InlineCode>,{" "}
+              <InlineCode>TimePicker</InlineCode>, and <InlineCode>OtpInput</InlineCode> also have
+              built-in <InlineCode>label</InlineCode>/<InlineCode>error</InlineCode>/
+              <InlineCode>helperText</InlineCode> props.
+            </AlertDescription>
+          </Alert>
+          <CodeBlock
+            language="tsx"
+            filename="FormField with Select and RadioGroup"
+            code={`import { Form, FormField, FormLabel, FormControl, FormDescription, FormMessage, FormSubmit } from "@punctul/core/form";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@punctul/core/select";
+import { RadioGroup, RadioGroupItem } from "@punctul/core/radio-group";
+
+export function AccessForm() {
+  return (
+    <Form schema={accessSchema}>
+      <FormField name="role">
+        <FormLabel required>Role</FormLabel>
+        <FormControl>
+          <Select required>
+            <SelectTrigger>
+              <SelectValue placeholder="Select a role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="editor">Editor</SelectItem>
+              <SelectItem value="viewer">Viewer</SelectItem>
+            </SelectContent>
+          </Select>
+        </FormControl>
+        <FormDescription>The trigger inherits its accessible name from FormLabel.</FormDescription>
+        <FormMessage />
+      </FormField>
+
+      <FormField name="plan">
+        <FormLabel required>Plan</FormLabel>
+        <FormControl>
+          <RadioGroup required>
+            <RadioGroupItem value="free" label="Free" />
+            <RadioGroupItem value="pro" label="Pro" />
+          </RadioGroup>
+        </FormControl>
+        <FormMessage />
+      </FormField>
+
+      <FormSubmit>Save Access</FormSubmit>
     </Form>
   );
 }`}

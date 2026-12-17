@@ -11,9 +11,9 @@ export const doc = {
     {
       component: "Navbar",
       name: "variant",
-      type: "'solid' | 'blur' | 'transparent' | 'bare'",
+      type: "'solid' | 'blur' | 'transparent' | 'ghost'",
       defaultValue: "'solid'",
-      description: "Surface treatment; bare keeps only layout and behavior",
+      description: "Surface treatment; ghost keeps only layout and behavior",
     },
     {
       component: "Navbar",

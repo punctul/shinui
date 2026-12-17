@@ -4,7 +4,7 @@ export const doc = {
   slug: "color-picker",
   title: "ColorPicker",
   description:
-    "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values.",
+    "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. It has no required/error/helper props — validate colors through a Form schema when needed.",
   rsc: false,
   npmImport: 'import { ColorPicker } from "@punctul/core/color-picker";',
   props: [

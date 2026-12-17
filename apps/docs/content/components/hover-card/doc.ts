@@ -47,7 +47,8 @@ export const doc = {
       component: "HoverCardTrigger",
       name: "render",
       type: "ReactElement | (props) => ReactElement",
-      description: "Replaces the default trigger — typically an anchor or <Link>",
+      description:
+        "Replaces the default trigger (typically an anchor or <Link>) — custom elements own their styling; ref, ARIA, handlers and your className are merged",
     },
     {
       component: "HoverCardContent",

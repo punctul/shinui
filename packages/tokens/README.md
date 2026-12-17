@@ -21,12 +21,12 @@ import "@punctul/tokens/css";
 @import "@punctul/tokens/tailwind";
 ```
 
-The Tailwind bridge maps tokens into `@theme` so utilities like `bg-surface`, `text-muted-fg`, and `border-border` resolve to ShinUI variables in both light and dark mode.
+The Tailwind bridge maps tokens into `@theme` so utilities like `bg-surface`, `text-foreground-muted`, and `border-border` resolve to ShinUI variables in both light and dark mode.
 
 ## What's inside
 
-- Semantic color tokens: `--shin-bg`, `--shin-surface`, `--shin-fg`, `--shin-muted-fg`, `--shin-primary`, `--shin-accent`, `--shin-border`, chart palette `--shin-chart-1…8`
-- Dark mode via `.dark` class
+- Semantic color tokens: `--shin-bg`, `--shin-surface`, `--shin-fg`, `--shin-fg-muted`, `--shin-primary`, `--shin-accent`, `--shin-border`, chart palette `--shin-chart-1…8`
+- Dark mode via `.dark` class or nested `[data-theme="light"]` / `[data-theme="dark"]` subtrees
 - Density scale (`compact` / `default` / `ultra`)
 - Radii, spacing, typography, elevation
 

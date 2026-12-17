@@ -42,10 +42,10 @@ export function RadioGroup({
     onChange: onValueChange,
   });
 
-  // Mirrors the Tabs pill indicator: measure the active option and move one
+  // Mirrors the Tabs soft indicator: measure the active option and move one
   // absolutely-positioned overlay instead of animating each item's background.
   const { containerRef: groupRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
-    enabled: variant === "pill",
+    enabled: variant === "soft",
     updateKey: `${value ?? ""}:${density}:${resolvedOrientation}:${variant}`,
     resolveTarget: (group) => {
       const checked = group.querySelector<HTMLInputElement>(".shin-radio-input:checked");
@@ -85,7 +85,7 @@ export function RadioGroup({
         {...colorProps}
         {...props}
       >
-        {variant === "pill" && (
+        {variant === "soft" && (
           <span ref={indicatorRef} className="shin-radio-indicator" aria-hidden="true" />
         )}
         {children}
@@ -162,7 +162,7 @@ export function RadioGroupItem({
         <div className="shin-radio-text">
           {label && <span className="shin-radio-label">{label}</span>}
           {description && (
-            <span id={descId} className="shin-radio-description">
+            <span id={descId} className="shin-field-description">
               {description}
             </span>
           )}

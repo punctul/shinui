@@ -41,7 +41,7 @@ export const Playground = definePlayground<ModalPlaygroundProps>({
     size: {
       options: ["sm", "md", "lg", "full"],
       default: "md",
-      description: "Drawer thickness preset (drawer variant only)",
+      description: "Surface size preset: dialog max-width or drawer thickness",
     },
     dragToDismiss: {
       default: false,
@@ -82,13 +82,17 @@ export const Playground = definePlayground<ModalPlaygroundProps>({
 </Modal>`;
   },
   render: (values) => {
+    const modalProps =
+      values.variant === "drawer"
+        ? {
+            variant: "drawer" as const,
+            side: values.side,
+            dragToDismiss: values.dragToDismiss,
+          }
+        : { variant: "dialog" as const };
+
     return (
-      <Modal
-        variant={values.variant}
-        side={values.side}
-        size={values.size}
-        dragToDismiss={values.dragToDismiss}
-      >
+      <Modal {...modalProps} size={values.size}>
         <ModalTrigger render={<Button variant="solid">{values.triggerText}</Button>} />
         <ModalContent closeOnBackdropClick={values.closeOnBackdropClick}>
           <ModalHeader>

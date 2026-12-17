@@ -7,6 +7,7 @@ import { Button } from "@punctul/core/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@punctul/core/card";
 import { DonutChart } from "@punctul/core/donut-chart";
 import { Sparkline } from "@punctul/core/sparkline";
+import { StatusIndicator } from "@punctul/core/status-indicator";
 import { type ColumnDef, DataTable } from "@punctul/core/table/data";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@punctul/core/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
@@ -261,16 +262,17 @@ export function BenchmarkStressSuite() {
           className="h-125"
         >
           {(log) => (
-            <div className="shin-docs-log-row flex items-center gap-lg px-lg h-11 border-b border-border">
+            <div className="shin-docs-log-row flex items-center gap-lg px-lg h-11">
               <span className="shin-docs-log-muted w-14 shrink-0">#{log.id}</span>
               <span className="shin-docs-log-muted w-40 shrink-0">{log.timestamp}</span>
               <span className="flex items-center gap-2xs w-16 shrink-0">
-                <span
+                <StatusIndicator
                   aria-hidden="true"
-                  className="shin-docs-status-dot"
-                  data-color={
+                  size="sm"
+                  color={
                     log.level === "ERROR" ? "danger" : log.level === "WARN" ? "warning" : "success"
                   }
+                  className="shrink-0"
                 />
                 <strong>[{log.level}]</strong>
               </span>

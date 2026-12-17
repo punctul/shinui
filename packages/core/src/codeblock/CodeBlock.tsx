@@ -44,8 +44,8 @@ export function CodeBlock({
       data-language={language}
       {...props}
     >
-      {/* Header bar (omitted in minimal variant) */}
-      {variant !== "minimal" && (
+      {/* Header bar (omitted in ghost variant) */}
+      {variant !== "ghost" && (
         <div className="shin-codeblock-header">
           {variant === "terminal" ? (
             <div className="shin-codeblock-terminal-left">
@@ -72,8 +72,8 @@ export function CodeBlock({
         tabIndex={0}
         style={maxHeight ? { maxHeight, overflowY: "auto" } : undefined}
       >
-        {variant === "minimal" && copyable && copyText && (
-          <span className="shin-codeblock-minimal-copy">
+        {variant === "ghost" && copyable && copyText && (
+          <span className="shin-codeblock-ghost-copy">
             <CopyButton text={copyText} />
           </span>
         )}

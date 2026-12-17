@@ -23,6 +23,7 @@ export function OtpInput({
   error,
   helperText,
   density = "default",
+  variant = "default",
   id: providedId,
   disabled,
   required,
@@ -62,10 +63,10 @@ export function OtpInput({
       data-invalid={isInvalid ? "true" : undefined}
     >
       {label && (
-        <label htmlFor={inputId} className="shin-otp-input-label">
+        <label htmlFor={inputId} className="shin-field-label">
           {label}
           {required && (
-            <span className="shin-otp-input-required" aria-hidden="true">
+            <span className="shin-field-required" aria-hidden="true">
               *
             </span>
           )}
@@ -73,7 +74,8 @@ export function OtpInput({
       )}
 
       <div
-        className="shin-otp-input-boxes shin-control"
+        className="shin-otp-input-boxes"
+        data-variant={variant}
         data-invalid={isInvalid ? "true" : undefined}
         data-disabled={disabled ? "true" : undefined}
       >
@@ -124,13 +126,13 @@ export function OtpInput({
       </div>
 
       {error && (
-        <span id={errorId} className="shin-otp-input-error" role="alert">
+        <span id={errorId} className="shin-field-error" role="alert">
           {error}
         </span>
       )}
 
       {!error && helperText && (
-        <span id={helperId} className="shin-otp-input-helper">
+        <span id={helperId} className="shin-field-helper">
           {helperText}
         </span>
       )}

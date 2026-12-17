@@ -3,12 +3,6 @@
    * ShinUI TreemapChart Styles
    */
 
-  .shin-treemap-chart-container {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-  }
-
   /* Map non-inheriting Intent Channel variables onto inheriting custom
      properties so the cell fill and label contrast stay paired cleanly. */
   .shin-treemap-chart-node[data-color] {
@@ -26,7 +20,6 @@
 
   .shin-treemap-chart-cell:hover {
     opacity: 1;
-    filter: brightness(1.12);
   }
 
   .shin-treemap-chart-label {

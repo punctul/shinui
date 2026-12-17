@@ -39,6 +39,7 @@
   /* Inherit root color onto composed items without React context (keeps Pagination RSC-safe). */
   .shin-pagination[data-color] {
     --shin-pagination-color: var(--shin-c);
+    --shin-pagination-ink: var(--shin-c-ink);
     --shin-pagination-fg: var(--shin-c-fg, var(--shin-primary-fg));
     --shin-pagination-hover: var(--shin-c-hover);
     --shin-pagination-tint: var(--shin-c-tint);
@@ -47,7 +48,7 @@
   .shin-pagination[data-color] .shin-button:not([data-color]):focus-visible {
     box-shadow:
       0 0 0 2px var(--shin-bg),
-      0 0 0 4px var(--shin-pagination-color);
+      0 0 0 4px var(--shin-pagination-ink);
   }
 
   .shin-pagination[data-color] .shin-button[data-variant="solid"]:not([data-color]) {
@@ -56,7 +57,7 @@
   }
 
   .shin-pagination[data-color] .shin-button[data-variant="ghost"]:not([data-color]) {
-    color: var(--shin-pagination-color);
+    color: var(--shin-pagination-ink);
   }
 
   @media (hover: hover) and (pointer: fine) {

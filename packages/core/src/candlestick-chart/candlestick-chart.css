@@ -26,9 +26,7 @@
   .shin-candlestick-chart-body {
     fill: currentColor;
     cursor: pointer;
-    transition:
-      filter var(--shin-duration-fast) var(--shin-ease-smooth),
-      fill var(--shin-duration-fast) var(--shin-ease-smooth);
+    transition: fill var(--shin-duration-fast) var(--shin-ease-smooth);
   }
 
   .shin-candlestick-chart-body[data-color] {
@@ -41,9 +39,5 @@
     fill: var(--shin-surface);
     stroke: currentColor;
     stroke-width: 1.5px;
-  }
-
-  .shin-candlestick-chart-body:hover {
-    filter: brightness(1.15);
   }
 }

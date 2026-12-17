@@ -12,20 +12,35 @@ export function FormLabel({
   className,
   required,
   children,
+  id: providedId,
   htmlFor: providedHtmlFor,
   ...props
 }: FormLabelProps) {
-  const { id, setRequired } = useFormFieldContext();
+  const { id, labelId, setHasLabel, setLabelId, setRequired } = useFormFieldContext();
   const htmlFor = providedHtmlFor || id;
 
-  // Propagate required semantics to the control (`aria-required`).
+  // Propagate label presence/id and required semantics to the control.
+  useEffect(() => {
+    setHasLabel(true);
+    setLabelId(providedId);
+    return () => {
+      setHasLabel(false);
+      setLabelId(undefined);
+    };
+  }, [providedId, setHasLabel, setLabelId]);
+
   useEffect(() => {
     setRequired(Boolean(required));
     return () => setRequired(false);
   }, [required, setRequired]);
 
   return (
-    <label htmlFor={htmlFor} className={cn("shin-form-label", className)} {...props}>
+    <label
+      id={providedId || labelId}
+      htmlFor={htmlFor}
+      className={cn("shin-form-label", className)}
+      {...props}
+    >
       {children}
       {required && (
         <span className="shin-form-required" aria-hidden="true">

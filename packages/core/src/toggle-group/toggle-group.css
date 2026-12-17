@@ -2,7 +2,9 @@
   /**
    * ShinUI ToggleGroup Stylesheet
    * Items are real Buttons (variant/density/color come from the button
-   * styles); this file only handles the group shell and orientation.
+   * styles); this file owns the track chrome and orientation. The group
+   * variant only changes the track: items are solid when pressed and ghost
+   * otherwise.
    */
 
   .shin-toggle-group {
@@ -15,12 +17,41 @@
     border: 1px solid var(--shin-border-subtle);
   }
 
+  .shin-toggle-group .shin-button {
+    border-radius: var(--shin-radius-sm);
+  }
+
+  .shin-toggle-group .shin-button[aria-pressed="false"] {
+    color: var(--shin-fg-muted);
+  }
+
   .shin-toggle-group[data-variant="outline"] {
     background-color: transparent;
+    border-color: var(--shin-border-control);
+  }
+
+  .shin-toggle-group[data-variant="ghost"] {
+    padding: 0;
+    background-color: transparent;
+    border-color: transparent;
   }
 
   .shin-toggle-group[data-orientation="vertical"] {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-toggle-group
+      .shin-button[aria-pressed="false"]:hover:not(:disabled):not([aria-disabled="true"]) {
+      color: var(--shin-fg);
+    }
+
+    /* Button ghost hover uses surface-secondary; the soft track is that same
+       surface, so lift hover feedback to the raised surface token. */
+    .shin-toggle-group[data-variant="soft"]
+      .shin-button[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--shin-surface);
+    }
   }
 }

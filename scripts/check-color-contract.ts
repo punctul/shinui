@@ -137,7 +137,9 @@ for (const { name, cssPath, selector } of COMPONENT_CSS_CONTRACTS) {
 
     // Verify it connects to var(--shin-c) or one of its channel variants (not --shin-control-* etc.)
     if (
-      !/var\(--shin-c(?:-fg|-soft|-hover|-soft-hover|-outline|-tint)?(?=[,)\s])/.test(cssContent)
+      !/var\(--shin-c(?:-fg|-soft|-hover|-soft-hover|-outline|-tint|-ink)?(?=[,)\s])/.test(
+        cssContent,
+      )
     ) {
       violations.push(
         `${name} (${cssPath}) does not reference Intent Channel variable var(--shin-c).`,

@@ -116,4 +116,14 @@ describe("Card (RSC Surface Primitive)", () => {
       "horizontal",
     );
   });
+
+  it("enables interaction through the interactive flag on any variant", () => {
+    const { rerender } = render(<Card data-testid="card-static" />);
+    expect(screen.getByTestId("card-static").getAttribute("data-interactive")).toBeNull();
+
+    rerender(<Card variant="glass" interactive data-testid="card-interactive" />);
+    const card = screen.getByTestId("card-interactive");
+    expect(card.getAttribute("data-variant")).toBe("glass");
+    expect(card.getAttribute("data-interactive")).toBe("true");
+  });
 });

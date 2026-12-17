@@ -2,6 +2,7 @@
 
 import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
+import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { useCallback, useId, useMemo, useRef } from "react";
 import { Portal } from "../utils/Portal";
@@ -140,14 +141,14 @@ export function TooltipTrigger({
     ref: mergedTriggerRef,
     type: "button",
     "data-state": open ? "open" : "closed",
-    "aria-describedby": open ? tooltipId : undefined,
+    "aria-describedby": describedBy(props["aria-describedby"], open ? tooltipId : undefined),
     ...handlers,
     className,
     children,
   };
 
   return renderTrigger(render, triggerProps, children, "button", {
-    className: cn("shin-tooltip-trigger", className),
+    className: "shin-tooltip-trigger",
   });
 }
 

@@ -3,23 +3,14 @@
    * ShinUI SankeyChart Styles
    */
 
-  .shin-sankey-chart-container {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-  }
-
   .shin-sankey-chart-link {
     fill: currentColor;
     opacity: 0.32;
-    transition:
-      opacity var(--shin-transition-fast),
-      filter var(--shin-transition-fast);
+    transition: opacity var(--shin-transition-fast);
   }
 
   .shin-sankey-chart-link:hover {
     opacity: 0.78;
-    filter: brightness(1.08);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -31,13 +22,11 @@
 
   .shin-sankey-chart-node-bar {
     fill: currentColor;
-    transition:
-      opacity var(--shin-transition-fast),
-      filter var(--shin-transition-fast);
+    transition: opacity var(--shin-transition-fast);
   }
 
   .shin-sankey-chart-node:hover .shin-sankey-chart-node-bar {
-    filter: brightness(1.12);
+    opacity: 0.8;
   }
 
   .shin-sankey-chart-label {
@@ -45,15 +34,6 @@
     fill: var(--shin-fg-muted);
     user-select: none;
     pointer-events: none;
-  }
-
-  .shin-sankey-chart-container[data-fit="full"] {
-    max-width: none;
-    width: 100%;
-  }
-
-  .shin-sankey-chart-container[data-fit="full"] .shin-chart-svg {
-    height: auto;
   }
 
   .shin-sankey-chart-container[data-animate="true"] .shin-sankey-chart-node {

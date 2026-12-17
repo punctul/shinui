@@ -1,5 +1,6 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Button } from "../../button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../Select";
 
 describe("Custom Floating Select Primitive", () => {
@@ -35,6 +36,21 @@ describe("Custom Floating Select Primitive", () => {
     // The surface stays mounted for its exit animation (up to ~1s), which can
     // exceed the default 1s waitFor under full-suite CPU load.
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull(), { timeout: 3000 });
+  });
+
+  it("forwards the variant skin to the trigger surface", () => {
+    render(
+      <Select variant="filled">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    expect(screen.getByRole("combobox").getAttribute("data-variant")).toBe("filled");
   });
 
   it("focuses the first option without scrolling the page on open", () => {
@@ -177,6 +193,71 @@ describe("Custom Floating Select Primitive", () => {
     expect(trigger.querySelector(".shin-select-chevron")).not.toBeNull();
   });
 
+  it("render element with its own children keeps them and skips default content", () => {
+    render(
+      <Select>
+        <SelectTrigger
+          render={
+            <button type="button" data-testid="custom-select-trigger">
+              Own label
+            </button>
+          }
+        />
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const trigger = screen.getByTestId("custom-select-trigger");
+    expect(trigger.textContent).toBe("Own label");
+    expect(trigger.querySelector(".shin-select-chevron")).toBeNull();
+  });
+
+  it("explicit trigger children override children on the rendered element", () => {
+    render(
+      <Select>
+        <SelectTrigger
+          render={
+            <button type="button" data-testid="custom-select-trigger">
+              Own label
+            </button>
+          }
+        >
+          <SelectValue placeholder="Pick one" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const trigger = screen.getByTestId("custom-select-trigger");
+    expect(trigger.textContent).toContain("Pick one");
+    expect(trigger.querySelector(".shin-select-chevron")).not.toBeNull();
+  });
+
+  it("render element owns its skin when reusing Button", () => {
+    render(
+      <Select>
+        <SelectTrigger
+          className="caller"
+          render={<Button variant="outline" data-testid="custom-select-trigger" className="own" />}
+        />
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const trigger = screen.getByTestId("custom-select-trigger");
+    expect(trigger.className).toContain("shin-button");
+    expect(trigger.className).not.toContain("shin-select-trigger");
+    expect(trigger.className).not.toContain("shin-control");
+    expect(trigger.className).toContain("own");
+    expect(trigger.className.split(/\s+/).filter((name) => name === "caller")).toHaveLength(1);
+  });
+
   it("render (function form) receives the resolved content and opens on click", () => {
     render(
       <Select>
@@ -280,6 +361,22 @@ describe("Select pre-selected label resolution", () => {
     const trigger = screen.getByRole("combobox");
     expect(trigger.textContent).toContain("Tokyo (ap-northeast-1)");
     expect(trigger.textContent).not.toContain("tok");
+  });
+
+  it("disables the hidden form input when the select is disabled", () => {
+    const { container } = render(
+      <Select name="fruit" defaultValue="apple" disabled>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const hidden = container.querySelector<HTMLInputElement>('input[type="hidden"][name="fruit"]');
+    expect(hidden?.disabled).toBe(true);
   });
 
   it("keeps the runtime label of wrapper-rendered items after the dropdown closes", async () => {

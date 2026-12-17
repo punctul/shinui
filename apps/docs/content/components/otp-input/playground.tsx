@@ -9,6 +9,7 @@ interface OtpInputPlaygroundProps {
   length: number;
   mask: boolean;
   density: "compact" | "default" | "ultra";
+  variant: "default" | "filled" | "flush";
   label: string;
   disabled: boolean;
   hasError: boolean;
@@ -26,6 +27,7 @@ function OtpPreview({ values }: { values: OtpInputPlaygroundProps }) {
         length={length}
         mask={values.mask}
         density={values.density}
+        variant={values.variant}
         disabled={values.disabled}
         value={code}
         onValueChange={setCode}
@@ -55,6 +57,10 @@ export const Playground = definePlayground<OtpInputPlaygroundProps>({
       options: ["compact", "default", "ultra"],
       default: "default",
     },
+    variant: {
+      options: ["default", "filled", "flush"],
+      default: "default",
+    },
     label: {
       default: "Verification code",
     },
@@ -69,7 +75,8 @@ export const Playground = definePlayground<OtpInputPlaygroundProps>({
   snippet: (values) => `<OtpInput
   label="${values.label}"
   length={${values.length}}${values.mask ? "\n  mask" : ""}
-  density="${values.density}"${values.disabled ? "\n  disabled" : ""}
+  density="${values.density}"
+  variant="${values.variant}"${values.disabled ? "\n  disabled" : ""}
   onComplete={(code) => console.log("Verified", code)}
 />`,
   render: (values) => (

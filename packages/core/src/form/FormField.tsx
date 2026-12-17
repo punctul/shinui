@@ -13,6 +13,7 @@ export function FormField({ name, className, children, id: providedId, ...props 
   const { formId, getFieldError, subscribeField } = useFormContext();
 
   const id = providedId || `${formId}-${name}`;
+  const defaultLabelId = `${id}-label`;
   const errorId = `${id}-error`;
   const descriptionId = `${id}-description`;
 
@@ -25,6 +26,9 @@ export function FormField({ name, className, children, id: providedId, ...props 
   const error = useSyncExternalStore(subscribe, getErrorSnapshot, () => undefined);
   const isInvalid = Boolean(error);
 
+  const [customLabelId, setCustomLabelId] = useState<string | undefined>(undefined);
+  const labelId = customLabelId ?? defaultLabelId;
+  const [hasLabel, setHasLabel] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
   const [required, setRequired] = useState(false);
 
@@ -32,16 +36,31 @@ export function FormField({ name, className, children, id: providedId, ...props 
     () => ({
       name,
       id,
+      labelId,
       errorId,
       descriptionId,
       error,
       isInvalid,
+      hasLabel,
+      setHasLabel,
+      setLabelId: setCustomLabelId,
       hasDescription,
       setHasDescription,
       required,
       setRequired,
     }),
-    [descriptionId, error, errorId, hasDescription, id, isInvalid, name, required],
+    [
+      descriptionId,
+      error,
+      errorId,
+      hasDescription,
+      hasLabel,
+      id,
+      isInvalid,
+      labelId,
+      name,
+      required,
+    ],
   );
 
   return (

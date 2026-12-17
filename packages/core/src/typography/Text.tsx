@@ -10,6 +10,9 @@ import type { TextProps } from "./types";
 export function Text({
   as = "p",
   variant = "body",
+  size,
+  tone,
+  weight,
   truncate = false,
   clamp,
   pretty = false,
@@ -26,6 +29,9 @@ export function Text({
     <Component
       className={cn("shin-text", className)}
       data-variant={variant}
+      data-size={size}
+      data-tone={tone}
+      data-weight={weight}
       data-clamp={clamp}
       data-truncate={truncate ? "true" : undefined}
       data-pretty={pretty ? "true" : undefined}

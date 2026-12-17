@@ -57,7 +57,7 @@ export function Checkbox({
       {...colorProps}
     >
       <label htmlFor={inputId} className="shin-checkbox-label-wrapper">
-        <span className="shin-checkbox-control">
+        <span className="shin-checkbox-control shin-touch-target">
           <input
             ref={mergeRefs(innerRef, externalRef)}
             id={inputId}
@@ -108,7 +108,7 @@ export function Checkbox({
           <div className="shin-checkbox-text">
             {label && <span className="shin-checkbox-label">{label}</span>}
             {description && (
-              <span id={descId} className="shin-checkbox-description">
+              <span id={descId} className="shin-field-description">
                 {description}
               </span>
             )}
@@ -117,7 +117,7 @@ export function Checkbox({
       </label>
 
       {error && (
-        <span id={errorId} className="shin-checkbox-error" role="alert">
+        <span id={errorId} className="shin-field-error" role="alert">
           {error}
         </span>
       )}

@@ -1,9 +1,9 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
-import type { ShinDensity } from "@punctul/tokens";
+import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { TriggerRender } from "../utils/render";
 
-export type NativeSelectVariant = "default" | "filled" | "flush";
+export type NativeSelectVariant = ShinFieldVariant;
 export type NativeSelectDensity = ShinDensity;
 
 export interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"> {
@@ -22,7 +22,12 @@ export type SelectDensity = ShinDensity;
 export interface SelectProps
   extends Pick<
     ComponentProps<"button">,
-    "id" | "aria-invalid" | "aria-describedby" | "aria-required" | "aria-errormessage"
+    | "id"
+    | "aria-invalid"
+    | "aria-describedby"
+    | "aria-labelledby"
+    | "aria-required"
+    | "aria-errormessage"
   > {
   value?: string | undefined;
   defaultValue?: string | undefined;
@@ -31,6 +36,8 @@ export interface SelectProps
   defaultOpen?: boolean | undefined;
   onOpenChange?: (open: boolean) => void;
   density?: SelectDensity;
+  /** Visual skin of the trigger surface (default: "default"). */
+  variant?: ShinFieldVariant;
   disabled?: boolean;
   required?: boolean | undefined;
   /** Form field name. Renders a hidden input so the value participates in FormData. */
@@ -50,6 +57,7 @@ export interface SelectTriggerRenderProps extends ComponentPropsWithRef<"button"
   role: "combobox";
   "data-state": "open" | "closed";
   "data-density": SelectDensity;
+  "data-variant": ShinFieldVariant;
   "data-disabled"?: "true" | undefined;
   "data-invalid"?: "true" | undefined;
 }

@@ -29,7 +29,7 @@ export function SegmentedControl({
 }: SegmentedControlProps) {
   return (
     <RadioGroup
-      variant="pill"
+      variant="soft"
       density="ultra"
       value={value}
       onValueChange={onChange}

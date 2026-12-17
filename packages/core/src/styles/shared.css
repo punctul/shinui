@@ -18,6 +18,23 @@
     display: block;
   }
 
+  /* Invisible coarse-pointer hit target for small icon controls. */
+  .shin-touch-target {
+    position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .shin-touch-target::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+
   /* Shared positioning guard, directional enter spring, and directional exit
      transition for every anchored floating surface. Components can set
      `--shin-exit-transform` when their closed pose differs.
@@ -49,11 +66,11 @@
       transform var(--shin-duration-fast) var(--shin-ease-out);
   }
 
-  /* Shared form control surface (Input, NativeSelect, SelectTrigger, ComboboxTrigger, DatePickerTrigger). */
+  /* Shared form control surface (Input, Textarea, NativeSelect, SelectTrigger, ComboboxTrigger, DatePickerTrigger). */
   .shin-control {
     min-height: var(--shin-control-height);
     border-radius: var(--shin-radius-md);
-    border: 1px solid var(--shin-border);
+    border: 1px solid var(--shin-border-control);
     background-color: var(--shin-surface);
     color: var(--shin-fg);
     font-family: inherit;
@@ -63,22 +80,48 @@
       box-shadow var(--shin-transition-fast);
   }
 
+  @media (pointer: coarse) {
+    .shin-control {
+      min-height: var(--shin-touch-target);
+    }
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .shin-control:hover:where(
       :not(:disabled):not([data-disabled="true"]):not([data-state="open"]):not(
         [aria-expanded="true"]
       ):not(:focus-within):not(:has(input:disabled)):not(:has(select:disabled)):not(
-        [data-invalid="true"]
-      ):not([aria-invalid="true"]):not(:has([aria-invalid="true"]))
+        :has(textarea:disabled)
+      ):not([data-invalid="true"]):not([aria-invalid="true"]):not(:has([aria-invalid="true"]))
     ) {
       border-color: var(--shin-border-hover);
     }
   }
 
+  /* Variants live on the shared surface; components set data-variant. */
+  .shin-control[data-variant="filled"] {
+    background-color: var(--shin-surface-secondary);
+  }
+
+  .shin-control[data-variant="flush"] {
+    background-color: transparent;
+    border-radius: 0;
+    border-inline: none;
+    border-top: none;
+    border-bottom: 1px solid var(--shin-border-control);
+    padding-inline: 0;
+  }
+
+  .shin-control:has(input:read-only:not(:disabled)),
+  .shin-control:has(textarea:read-only:not(:disabled)) {
+    background-color: var(--shin-surface-secondary);
+  }
+
   .shin-control:disabled,
   .shin-control[data-disabled="true"],
   .shin-control:has(input:disabled),
-  .shin-control:has(select:disabled) {
+  .shin-control:has(select:disabled),
+  .shin-control:has(textarea:disabled) {
     opacity: 0.5;
     background-color: var(--shin-surface-secondary);
     cursor: not-allowed;
@@ -86,6 +129,14 @@
 
   .shin-control:is([data-invalid="true"], [aria-invalid="true"], :has([aria-invalid="true"])) {
     border-color: var(--shin-danger);
+  }
+
+  .shin-control[data-variant="flush"]:is(
+    [data-invalid="true"],
+    [aria-invalid="true"],
+    :has([aria-invalid="true"])
+  ) {
+    border-bottom-color: var(--shin-danger);
   }
 
   .shin-control:focus-visible {
@@ -111,7 +162,65 @@
     box-shadow: 0 0 0 2px var(--shin-danger);
   }
 
-  /* Shared anchored floating panel surface (Popover, HoverCard, Select, Combobox, DatePicker). */
+  .shin-control[data-variant="filled"]:not([data-invalid="true"]):not([aria-invalid="true"]):not(
+    :has([aria-invalid="true"])
+  ):focus-within {
+    border-color: var(--shin-ring);
+  }
+
+  .shin-control[data-variant="flush"]:focus-within {
+    border-bottom-color: var(--shin-ring);
+    box-shadow: 0 1px 0 0 var(--shin-ring);
+  }
+
+  .shin-control[data-variant="flush"]:is(
+    [data-invalid="true"],
+    [aria-invalid="true"],
+    :has([aria-invalid="true"])
+  ):focus-within {
+    border-bottom-color: var(--shin-danger);
+    box-shadow: 0 1px 0 0 var(--shin-danger);
+  }
+
+  /* Shared form-field scaffold (Input, Textarea, NativeSelect, OtpInput, Checkbox, RadioGroup). */
+  .shin-field-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-2xs);
+    font-size: var(--shin-text-base);
+    font-weight: var(--shin-weight-medium);
+    color: var(--shin-fg);
+  }
+
+  .shin-field-required {
+    color: var(--shin-danger);
+  }
+
+  .shin-field-description,
+  .shin-field-helper {
+    margin: 0;
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-field-error {
+    margin: 0;
+    font-size: var(--shin-text-sm);
+    font-weight: var(--shin-weight-medium);
+    line-height: var(--shin-leading-normal);
+    color: var(--shin-danger);
+  }
+
+  /* Standalone field labels mirror the FormField invalid label color. */
+  .shin-input-container[data-invalid="true"] > .shin-field-label,
+  .shin-textarea-container[data-invalid="true"] > .shin-field-label,
+  .shin-select-container[data-invalid="true"] > .shin-field-label,
+  .shin-otp-input-container[data-invalid="true"] > .shin-field-label {
+    color: var(--shin-danger);
+  }
+
+  /* Shared anchored floating panel surface (Popover, HoverCard, Select, Combobox, DatePicker, ContextMenu). */
   .shin-floating-panel {
     position: absolute;
     top: 0;

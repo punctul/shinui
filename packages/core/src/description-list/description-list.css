@@ -17,7 +17,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--shin-space-3xs);
-    padding-block: var(--shin-space-sm);
+    padding-block: var(--shin-list-item-padding-y);
   }
 
   .shin-description-list-term {
@@ -37,16 +37,6 @@
     grid-template-columns: minmax(7rem, 0.35fr) minmax(0, 1fr);
     align-items: baseline;
     gap: var(--shin-space-lg);
-  }
-
-  .shin-description-list[data-density="compact"] .shin-description-list-item {
-    gap: var(--shin-space-3xs);
-    padding-block: var(--shin-space-xs);
-  }
-
-  .shin-description-list[data-density="ultra"] .shin-description-list-item {
-    gap: var(--shin-space-2xs);
-    padding-block: var(--shin-space-3xs);
   }
 
   .shin-description-list[data-divided="true"]

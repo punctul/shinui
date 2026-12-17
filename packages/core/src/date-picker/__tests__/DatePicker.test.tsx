@@ -1,5 +1,6 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { Button } from "../../button";
 import { DatePicker, RangeDatePicker } from "../index";
 
 describe("<DatePicker /> Component", () => {
@@ -15,6 +16,18 @@ describe("<DatePicker /> Component", () => {
     fireEvent.click(trigger);
     expect(screen.getByRole("dialog")).toBeDefined();
     expect(screen.getByRole("grid")).toBeDefined();
+  });
+
+  it("forwards the variant skin to single and range triggers", () => {
+    const { rerender } = render(<DatePicker variant="filled" placeholder="Pick a date..." />);
+    expect(screen.getByRole("button", { name: /Pick a date/i }).getAttribute("data-variant")).toBe(
+      "filled",
+    );
+
+    rerender(<RangeDatePicker variant="flush" aria-label="Range" />);
+    expect(screen.getByRole("button", { name: /Range/i }).getAttribute("data-variant")).toBe(
+      "flush",
+    );
   });
 
   it("moves focus into the calendar without scrolling the page on open", () => {
@@ -110,6 +123,36 @@ describe("<DatePicker /> Component", () => {
     );
 
     expect(screen.getByTestId("custom-date-trigger").textContent).toBe("Custom label");
+  });
+
+  it("render element with its own children keeps them and skips default content", () => {
+    render(
+      <DatePicker
+        render={
+          <button type="button" data-testid="custom-date-trigger">
+            Own date
+          </button>
+        }
+      />,
+    );
+
+    const trigger = screen.getByTestId("custom-date-trigger");
+    expect(trigger.textContent).toBe("Own date");
+    expect(trigger.querySelector(".shin-date-picker-icon")).toBeNull();
+  });
+
+  it("render element owns its skin when reusing Button", () => {
+    render(
+      <DatePicker
+        render={<Button variant="outline" data-testid="custom-date-trigger" className="own" />}
+      />,
+    );
+
+    const trigger = screen.getByTestId("custom-date-trigger");
+    expect(trigger.className).toContain("shin-button");
+    expect(trigger.className).not.toContain("shin-date-picker-trigger");
+    expect(trigger.className).not.toContain("shin-control");
+    expect(trigger.className).toContain("own");
   });
 
   it("render (function form) receives merged props and toggles the calendar", () => {

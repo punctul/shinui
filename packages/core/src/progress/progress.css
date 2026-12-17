@@ -116,14 +116,14 @@
 
   /* Density Heights */
   .shin-progress-container[data-density="default"] .shin-progress-track {
-    height: 0.5rem;
+    height: var(--shin-space-sm);
   }
 
   .shin-progress-container[data-density="compact"] .shin-progress-track {
-    height: 0.375rem;
+    height: var(--shin-space-xs);
   }
 
   .shin-progress-container[data-density="ultra"] .shin-progress-track {
-    height: 0.25rem;
+    height: var(--shin-space-2xs);
   }
 }

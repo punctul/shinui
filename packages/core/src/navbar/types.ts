@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
-/** Surface treatment for the navbar. `"bare"` keeps only behavior/layout. */
-export type NavbarVariant = "solid" | "blur" | "transparent" | "bare";
+/** Surface treatment for the navbar. `"ghost"` keeps only behavior/layout. */
+export type NavbarVariant = "solid" | "blur" | "transparent" | "ghost";
 
 export interface NavbarProps extends ComponentProps<"header"> {
   /** Surface treatment (default: "solid"). */

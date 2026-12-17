@@ -1,5 +1,6 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
 import type { RovingRegistry } from "@punctul/primitives/a11y";
+import type { ShinFieldVariant } from "@punctul/tokens";
 import { createContext, type RefObject, use } from "react";
 import type { SelectDensity } from "./types";
 
@@ -9,11 +10,13 @@ export interface SelectContextValue {
   open: boolean;
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   density: SelectDensity;
+  variant: ShinFieldVariant;
   disabled?: boolean;
   triggerId?: string | undefined;
   required?: boolean | undefined;
   isInvalid?: boolean | undefined;
   ariaDescribedBy?: string | undefined;
+  ariaLabelledBy?: string | undefined;
   ariaRequired?: boolean | "true" | "false" | undefined;
   ariaErrormessage?: string | undefined;
   triggerRef: RefObject<HTMLElement | null>;

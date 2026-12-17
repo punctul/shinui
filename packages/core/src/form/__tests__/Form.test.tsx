@@ -2,6 +2,8 @@ import { describe, expect, mock, test } from "bun:test";
 import { useForm } from "@punctul/primitives/form";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Input } from "../../input";
+import { RadioGroup, RadioGroupItem } from "../../radio-group";
+import { Select, SelectTrigger, SelectValue } from "../../select";
 import {
   Form,
   FormControl,
@@ -277,6 +279,128 @@ describe("ShinUI Form Component Suite", () => {
     // only the affected field's own subscription updates.
     expect(screen.getByRole("alert")).toBeDefined();
     expect(subtreeRenders).toBe(before);
+  });
+});
+
+describe("Form group and density wiring", () => {
+  test("wires FormLabel, FormDescription, required, and errors to RadioGroup", () => {
+    render(
+      <Form serverErrors={{ plan: "Choose a plan" }}>
+        <FormField name="plan">
+          <FormLabel required>Plan</FormLabel>
+          <FormControl>
+            <RadioGroup>
+              <RadioGroupItem value="free" label="Free" />
+              <RadioGroupItem value="pro" label="Pro" />
+            </RadioGroup>
+          </FormControl>
+          <FormDescription>Pick one option.</FormDescription>
+          <FormMessage />
+        </FormField>
+      </Form>,
+    );
+
+    const group = screen.getByRole("radiogroup", { name: /Plan/ });
+    const label = document.querySelector(".shin-form-label") as HTMLElement;
+    expect(group.getAttribute("aria-labelledby")).toBe(label.id);
+    expect(group.getAttribute("aria-invalid")).toBe("true");
+    expect(group.getAttribute("aria-required")).toBe("true");
+
+    const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+    expect(radios.every((radio) => radio.required)).toBe(true);
+
+    const describedBy = group.getAttribute("aria-describedby") ?? "";
+    const description = screen.getByText("Pick one option.");
+    const error = screen.getByText("Choose a plan");
+    expect(describedBy).toContain(description.id);
+    expect(describedBy).toContain(error.id);
+  });
+
+  test("wires FormLabel to Select triggers through FormControl", () => {
+    render(
+      <Form>
+        <FormField name="role">
+          <FormLabel required>Role</FormLabel>
+          <FormControl>
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Pick a role" />
+              </SelectTrigger>
+            </Select>
+          </FormControl>
+          <FormMessage />
+        </FormField>
+      </Form>,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: /Role/ });
+    const label = document.querySelector(".shin-form-label") as HTMLElement;
+    expect(trigger.getAttribute("aria-labelledby")).toBe(label.id);
+    expect(trigger.getAttribute("aria-required")).toBe("true");
+  });
+
+  test("updates labelId and aria-labelledby when FormField name changes", () => {
+    const { rerender } = render(
+      <Form id="my-form">
+        <FormField name="first">
+          <FormLabel>Field</FormLabel>
+          <FormControl>
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Pick" />
+              </SelectTrigger>
+            </Select>
+          </FormControl>
+        </FormField>
+      </Form>,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "Field" });
+    const label = document.querySelector(".shin-form-label") as HTMLElement;
+    expect(label.id).toBe("my-form-first-label");
+    expect(trigger.getAttribute("aria-labelledby")).toBe("my-form-first-label");
+
+    rerender(
+      <Form id="my-form">
+        <FormField name="second">
+          <FormLabel>Field</FormLabel>
+          <FormControl>
+            <Select>
+              <SelectTrigger>
+                <SelectValue placeholder="Pick" />
+              </SelectTrigger>
+            </Select>
+          </FormControl>
+        </FormField>
+      </Form>,
+    );
+
+    expect(label.id).toBe("my-form-second-label");
+    expect(trigger.getAttribute("aria-labelledby")).toBe("my-form-second-label");
+  });
+
+  test("Form density scales spacing only and FormSubmit keeps its own density", () => {
+    render(
+      <Form density="compact">
+        <FormField name="email">
+          <FormLabel>Email</FormLabel>
+          <FormControl>
+            <Input />
+          </FormControl>
+        </FormField>
+        <FormSubmit>Send</FormSubmit>
+        <FormSubmit density="compact">Compact</FormSubmit>
+      </Form>,
+    );
+
+    const form = document.querySelector("form") as HTMLFormElement;
+    expect(form.getAttribute("data-density")).toBe("compact");
+    expect(screen.getByRole("button", { name: "Send" }).getAttribute("data-density")).toBe(
+      "default",
+    );
+    expect(screen.getByRole("button", { name: "Compact" }).getAttribute("data-density")).toBe(
+      "compact",
+    );
   });
 });
 

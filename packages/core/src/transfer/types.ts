@@ -17,4 +17,8 @@ export interface TransferProps {
   density?: ShinDensity;
   className?: string | undefined;
   ariaLabel?: string | undefined;
+  /** Accessible label for the move-right button (default: "Move selected right"). */
+  moveRightLabel?: string | undefined;
+  /** Accessible label for the move-left button (default: "Move selected left"). */
+  moveLeftLabel?: string | undefined;
 }

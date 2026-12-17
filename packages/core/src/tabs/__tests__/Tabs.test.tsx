@@ -132,9 +132,9 @@ describe("Tabs (Accessible Navigation & Content Disclosure)", () => {
     expect(triggerDanger.style.getPropertyValue("--shin-c")).toBe("#ef4444");
   });
 
-  it("renders sliding indicator element in horizontal pill variant", () => {
+  it("renders sliding indicator element in horizontal soft variant", () => {
     const { container } = render(
-      <Tabs defaultValue="t1" variant="pill" orientation="horizontal">
+      <Tabs defaultValue="t1" variant="soft" orientation="horizontal">
         <TabsList>
           <TabsTrigger value="t1">Overview</TabsTrigger>
           <TabsTrigger value="t2">Performance</TabsTrigger>

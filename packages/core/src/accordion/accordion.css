@@ -78,6 +78,7 @@
     grid-template-rows: 0fr;
     opacity: 0;
     visibility: hidden;
+    /* motion-contract-allow: single-container grid expansion */
     transition:
       grid-template-rows var(--shin-duration-normal) var(--shin-ease-spring),
       opacity var(--shin-duration-fast) var(--shin-ease-smooth),

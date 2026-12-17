@@ -1,3 +1,4 @@
+import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 
 /** Marker treatment for a semantic list. */
@@ -7,7 +8,7 @@ export type ListMarker = "none" | "disc" | "decimal";
 export type ListOrientation = "vertical" | "horizontal";
 
 /** Density scale shared with the rest of ShinUI. */
-export type ListDensity = "compact" | "default" | "ultra";
+export type ListDensity = ShinDensity;
 
 /** Text tone for items and markers. */
 export type ListTone = "default" | "muted";

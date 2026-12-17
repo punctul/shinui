@@ -3,24 +3,15 @@
    * ShinUI BoxPlotChart Styles
    */
 
-  .shin-box-plot-chart-container {
-    position: relative;
-    display: inline-block;
-    width: 100%;
-  }
-
   .shin-box-plot-chart-box {
     fill: var(--shin-c-soft, color-mix(in oklch, currentColor 12%, var(--shin-surface)));
     stroke: currentColor;
     stroke-width: 1.5;
-    transition:
-      opacity var(--shin-transition-fast),
-      filter var(--shin-transition-fast);
+    transition: opacity var(--shin-transition-fast);
   }
 
   .shin-box-plot-chart-box:hover {
     opacity: 0.85;
-    filter: brightness(1.06);
   }
 
   .shin-box-plot-chart-whisker {
@@ -65,15 +56,6 @@
     transform-box: fill-box;
     transform-origin: center;
     animation: shin-chart-pop-in var(--shin-duration-slow) var(--shin-ease-spring-bounce) both;
-  }
-
-  .shin-box-plot-chart-container[data-fit="full"] {
-    max-width: none;
-    width: 100%;
-  }
-
-  .shin-box-plot-chart-container[data-fit="full"] .shin-chart-svg {
-    height: auto;
   }
 
   @media (prefers-reduced-motion: reduce) {

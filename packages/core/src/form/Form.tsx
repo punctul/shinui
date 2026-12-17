@@ -244,7 +244,6 @@ export function Form({
   const contextValue: FormContextValue = useMemo(
     () => ({
       formId,
-      density,
       setFieldError,
       clearFieldError,
       formInstance,
@@ -254,7 +253,7 @@ export function Form({
       getErrors: errorStore.getSnapshot,
       subscribeErrors: errorStore.subscribeAll,
     }),
-    [clearFieldError, density, errorStore, formId, formInstance, pending, setFieldError],
+    [clearFieldError, errorStore, formId, formInstance, pending, setFieldError],
   );
 
   const mergedFormRef = useMemo(

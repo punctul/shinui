@@ -27,7 +27,7 @@ import { ModalHeader, ModalTitle, ModalDescription, ModalFooter } from "@punctul
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| variant | "dialog" \| "drawer" | "dialog" | Centered dialog skin or edge drawer skin |
+| variant | "dialog" \| "drawer" | "dialog" | Centered dialog skin or edge drawer skin (drawer enables side and dragToDismiss in the prop types) |
 | open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void | — | Controlled and uncontrolled open state synchronized with native <dialog> |
 | side | "top" \| "right" \| "bottom" \| "left" | "right" | Edge the drawer slides from (drawer variant only) |
 | size | "sm" \| "md" \| "lg" \| "full" | "md" | Surface size preset: dialog max-width (24/32/48rem/92vw) or drawer thickness |

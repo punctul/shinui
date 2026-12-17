@@ -19,7 +19,8 @@ export const doc = {
       component: "AlertDialogTrigger",
       name: "render",
       type: "ReactElement | (props) => ReactElement",
-      description: "Replaces the default trigger with any element that spreads props",
+      description:
+        "Replaces the default trigger with any element that spreads props — custom elements own their styling; behavior, ARIA, ref and your className are merged",
     },
     {
       component: "AlertDialogContent",

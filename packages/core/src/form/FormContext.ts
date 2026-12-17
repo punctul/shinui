@@ -1,12 +1,10 @@
 "use client";
 
 import type { UseFormReturn } from "@punctul/primitives/form";
-import type { ShinDensity } from "@punctul/tokens";
 import { createContext, use, useSyncExternalStore } from "react";
 
 export interface FormContextValue {
   formId: string;
-  density: ShinDensity;
   setFieldError: (name: string, error: string) => void;
   clearFieldError: (name: string) => void;
   formInstance?: UseFormReturn<Record<string, unknown>> | undefined;
@@ -47,10 +45,15 @@ const EMPTY_ERRORS: Record<string, string> = {};
 export interface FormFieldContextValue {
   name: string;
   id: string;
+  labelId: string;
   errorId: string;
   descriptionId: string;
   error?: string | undefined;
   isInvalid: boolean;
+  /** Whether a `<FormLabel>` is rendered so `aria-labelledby` only points at real text. */
+  hasLabel: boolean;
+  setHasLabel: (value: boolean) => void;
+  setLabelId: (value: string | undefined) => void;
   /** Whether a `<FormDescription>` is rendered (avoids dangling `aria-describedby`). */
   hasDescription: boolean;
   setHasDescription: (value: boolean) => void;

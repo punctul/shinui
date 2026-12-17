@@ -24,11 +24,23 @@ function readControlElement(
   el: Element,
   name: string,
   checkboxCounts: Map<string, number>,
+  arrayNames: Set<string>,
   result: Record<string, unknown>,
 ): void {
   if ((el as { disabled?: boolean }).disabled) return;
   const tag = el.tagName;
   if (tag === "BUTTON") return;
+
+  if (arrayNames.has(name)) {
+    const existing = getFormField(result, name);
+    const list = Array.isArray(existing) ? existing : [];
+    const value = (el as { value?: unknown }).value;
+    if (value !== undefined) {
+      list.push(value);
+      setFormField(result, name, list);
+    }
+    return;
+  }
 
   if (tag === "SELECT") {
     const select = el as HTMLSelectElement;
@@ -98,9 +110,16 @@ export function readFormValues(
   // Count checkboxes per name: a single checkbox stays boolean, while a group
   // (several inputs sharing a name) becomes an array of checked values.
   const checkboxCounts = new Map<string, number>();
+  // Custom multi-value controls (e.g. Combobox multiple) mark their hidden
+  // inputs so repeated names stay an array even with a single selection.
+  const arrayNames = new Set<string>();
   for (const el of elements) {
-    if (el.tagName !== "INPUT" || (el as { disabled?: boolean }).disabled) continue;
-    if ((el as HTMLInputElement).type !== "checkbox") continue;
+    if ((el as { disabled?: boolean }).disabled) continue;
+    if (el.getAttribute?.("data-shin-value-type") === "array") {
+      const markerName = (el as { name?: unknown }).name;
+      if (typeof markerName === "string" && markerName.length > 0) arrayNames.add(markerName);
+    }
+    if (el.tagName !== "INPUT" || (el as HTMLInputElement).type !== "checkbox") continue;
     const name = (el as { name?: unknown }).name;
     if (typeof name === "string" && name.length > 0) {
       checkboxCounts.set(name, (checkboxCounts.get(name) ?? 0) + 1);
@@ -110,7 +129,7 @@ export function readFormValues(
   for (const el of elements) {
     const name = (el as { name?: unknown }).name;
     if (typeof name !== "string" || name.length === 0) continue;
-    readControlElement(el, name, checkboxCounts, result);
+    readControlElement(el, name, checkboxCounts, arrayNames, result);
   }
 
   if (overlay) {
@@ -123,8 +142,12 @@ export function readFormValues(
     );
 
     const overlayCheckboxCounts = new Map<string, number>();
+    const overlayArrayNames = new Set(arrayNames);
     for (const { name, element } of extraEntries) {
       if (!element) continue;
+      if (element.getAttribute?.("data-shin-value-type") === "array") {
+        overlayArrayNames.add(name);
+      }
       if ((element as { type?: string }).type === "checkbox") {
         overlayCheckboxCounts.set(name, (overlayCheckboxCounts.get(name) ?? 0) + 1);
       }
@@ -132,7 +155,7 @@ export function readFormValues(
 
     for (const { name, element } of extraEntries) {
       if (!element || typeof name !== "string" || name.length === 0) continue;
-      readControlElement(element, name, overlayCheckboxCounts, result);
+      readControlElement(element, name, overlayCheckboxCounts, overlayArrayNames, result);
     }
   }
 

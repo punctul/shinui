@@ -7,6 +7,7 @@ import { definePlayground } from "@/components/playground/define-playground";
 interface DatePickerPlaygroundProps {
   mode: "single" | "range";
   density: "compact" | "default" | "ultra";
+  variant: "default" | "filled" | "flush";
   disabled: boolean;
   placeholder: string;
   locale: "en-US" | "vi-VN" | "fr-FR" | "ja-JP" | "th-TH" | "fa-IR";
@@ -28,6 +29,10 @@ export const Playground = definePlayground<DatePickerPlaygroundProps>({
     },
     density: {
       options: ["compact", "default", "ultra"],
+      default: "default",
+    },
+    variant: {
+      options: ["default", "filled", "flush"],
       default: "default",
     },
     disabled: {
@@ -82,6 +87,7 @@ export const Playground = definePlayground<DatePickerPlaygroundProps>({
   snippet: (values) => `<DatePicker
   mode="${values.mode}"
   density="${values.density}"
+  variant="${values.variant}"
   locale="${values.locale}"
   calendar="${values.calendar}"
   captionLayout="${values.captionLayout}"
@@ -105,6 +111,7 @@ export const Playground = definePlayground<DatePickerPlaygroundProps>({
       <DatePicker
         mode={values.mode}
         density={values.density}
+        variant={values.variant}
         disabled={values.disabled}
         placeholder={values.placeholder}
         locale={values.locale}

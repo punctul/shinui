@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 export type IconTileSize = "sm" | "md" | "lg" | "xl";
 
-export type IconTileVariant = "plain" | "soft" | "solid" | "outline";
+export type IconTileVariant = "neutral" | "soft" | "solid" | "outline";
 
 export interface IconTileProps extends ComponentProps<"span"> {
   /** Intent color channel for the icon (primary, accent, success, …). */

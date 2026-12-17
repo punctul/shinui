@@ -36,7 +36,7 @@ import { HoverCard, HoverCardTrigger, HoverCardContent } from "@punctul/core/hov
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger — typically an anchor or <Link> |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger (typically an anchor or <Link>) — custom elements own their styling; ref, ARIA, handlers and your className are merged |
 
 ### HoverCardContent
 

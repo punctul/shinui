@@ -8,7 +8,7 @@ interface RadioGroupPlaygroundProps {
   density: "compact" | "default" | "ultra";
   color: string;
   orientation: "vertical" | "horizontal";
-  variant: "default" | "pill" | "bordered";
+  variant: "default" | "soft" | "outline";
   disabled: boolean;
   value: "light" | "dark" | "system";
 }
@@ -30,9 +30,9 @@ export const Playground = definePlayground<RadioGroupPlaygroundProps>({
       default: "vertical",
     },
     variant: {
-      options: ["default", "pill", "bordered"],
+      options: ["default", "soft", "outline"],
       default: "default",
-      description: "Standard radio list, pill segmented control, or bordered segmented control",
+      description: "Standard radio list, soft segmented control, or outline segmented control",
     },
     disabled: {
       default: false,

@@ -75,6 +75,41 @@ describe("readFormValues", () => {
     form.remove();
   });
 
+  test("aggregates marked multi-value controls into an array even with one value", () => {
+    const form = document.createElement("form");
+    const first = document.createElement("input");
+    first.type = "hidden";
+    first.name = "frameworks";
+    first.value = "react";
+    first.setAttribute("data-shin-value-type", "array");
+    form.append(first);
+    document.body.append(form);
+
+    expect(readFormValues(form).frameworks).toEqual(["react"]);
+
+    const second = document.createElement("input");
+    second.type = "hidden";
+    second.name = "frameworks";
+    second.value = "vue";
+    second.setAttribute("data-shin-value-type", "array");
+    form.append(second);
+
+    expect(readFormValues(form).frameworks).toEqual(["react", "vue"]);
+
+    const emptyForm = document.createElement("form");
+    const overlayInput = document.createElement("input");
+    overlayInput.type = "hidden";
+    overlayInput.value = "svelte";
+    overlayInput.setAttribute("data-shin-value-type", "array");
+    document.body.append(emptyForm);
+    expect(
+      readFormValues(emptyForm, [{ name: "frameworks", element: overlayInput }]).frameworks,
+    ).toEqual(["svelte"]);
+
+    form.remove();
+    emptyForm.remove();
+  });
+
   test("accepts a live iterator as overlay without consuming it twice", () => {
     const form = makeForm();
     const hidden = document.createElement("input");

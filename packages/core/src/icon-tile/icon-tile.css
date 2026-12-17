@@ -25,7 +25,7 @@
 
   /* Intent Channel color bridge via data-color */
   .shin-icon-tile[data-color] {
-    color: var(--shin-c);
+    color: var(--shin-c-ink);
   }
 
   /* Sizes */
@@ -52,6 +52,10 @@
   .shin-icon-tile[data-variant="solid"] {
     background-color: var(--shin-c);
     color: var(--shin-c-fg);
+  }
+
+  .shin-icon-tile[data-variant="neutral"] {
+    background-color: var(--shin-surface-secondary);
   }
 
   .shin-icon-tile[data-variant="outline"] {

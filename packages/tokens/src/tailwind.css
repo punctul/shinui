@@ -15,6 +15,9 @@
 
   --color-border: var(--shin-border);
   --color-border-subtle: var(--shin-border-subtle);
+  --color-border-hover: var(--shin-border-hover);
+  --color-border-control: var(--shin-border-control);
+  --color-kbd-edge: var(--shin-kbd-edge);
   --color-ring: var(--shin-ring);
 
   --color-primary: var(--shin-primary);
@@ -27,6 +30,7 @@
   --color-success-foreground: var(--shin-success-fg);
   --color-warning: var(--shin-warning);
   --color-warning-foreground: var(--shin-warning-fg);
+  --color-warning-text: var(--shin-warning-text);
   --color-danger: var(--shin-danger);
   --color-danger-foreground: var(--shin-danger-fg);
 
@@ -38,6 +42,11 @@
   --color-chart-6: var(--shin-chart-6);
   --color-chart-7: var(--shin-chart-7);
   --color-chart-8: var(--shin-chart-8);
+
+  --color-trend-up: var(--shin-trend-up);
+  --color-trend-down: var(--shin-trend-down);
+
+  --font-mono: var(--shin-font-mono);
 
   --radius-xs: var(--shin-radius-xs);
   --radius-sm: var(--shin-radius-sm);
@@ -51,6 +60,8 @@
   --shadow-md: var(--shin-shadow-md);
   --shadow-lg: var(--shin-shadow-lg);
   --shadow-xl: var(--shin-shadow-xl);
+
+  --blur-backdrop: var(--shin-backdrop-blur);
 
   /*
    * Typography bridge (namespaced).
@@ -85,14 +96,8 @@
   --text-shin-6xl--line-height: var(--shin-leading-tight);
   --text-shin-7xl: var(--shin-text-7xl);
   --text-shin-7xl--line-height: var(--shin-leading-tight);
-  --text-shin-8xl: var(--shin-text-8xl);
-  --text-shin-8xl--line-height: var(--shin-leading-none);
   --text-shin-9xl: var(--shin-text-9xl);
   --text-shin-9xl--line-height: var(--shin-leading-none);
-  --text-shin-10xl: var(--shin-text-10xl);
-  --text-shin-10xl--line-height: var(--shin-leading-none);
-  --text-shin-11xl: var(--shin-text-11xl);
-  --text-shin-11xl--line-height: var(--shin-leading-tight);
   --text-shin-display: var(--shin-text-display);
   --text-shin-display--line-height: var(--shin-leading-tight);
 
@@ -107,7 +112,6 @@
 
   --tracking-shin-tight: var(--shin-tracking-tight);
   --tracking-shin-snug: var(--shin-tracking-snug);
-  --tracking-shin-normal: var(--shin-tracking-normal);
   --tracking-shin-wide: var(--shin-tracking-wide);
   --tracking-shin-wider: var(--shin-tracking-wider);
 
@@ -132,7 +136,6 @@
    */
   --container-page: var(--shin-container-page);
   --container-shell: var(--shin-container-shell);
-  --container-wide: var(--shin-container-wide);
   --container-hero: var(--shin-container-hero);
   --container-content: var(--shin-container-content);
   --container-copy: var(--shin-container-copy);

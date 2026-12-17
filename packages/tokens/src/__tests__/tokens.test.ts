@@ -31,6 +31,18 @@ describe("@punctul/tokens - resolveColor & token mapping", () => {
     expect(resolveColor("chart-8")).toBe("var(--shin-chart-8)");
   });
 
+  test("resolves extended semantic, derived, syntax, and trend tokens", () => {
+    expect(resolveColor("warning-text")).toBe("var(--shin-warning-text)");
+    expect(resolveColor("border-hover")).toBe("var(--shin-border-hover)");
+    expect(resolveColor("border-control")).toBe("var(--shin-border-control)");
+    expect(resolveColor("kbd-edge")).toBe("var(--shin-kbd-edge)");
+    expect(resolveColor("primary-hover")).toBe("var(--shin-primary-hover)");
+    expect(resolveColor("secondary-hover")).toBe("var(--shin-secondary-hover)");
+    expect(resolveColor("syntax-keyword")).toBe("var(--shin-syntax-keyword)");
+    expect(resolveColor("trend-up")).toBe("var(--shin-trend-up)");
+    expect(resolveColor("backdrop")).toBe("var(--shin-backdrop)");
+  });
+
   test("preserves existing raw CSS variables and custom hex/rgb colors", () => {
     expect(resolveColor("var(--shin-primary)")).toBe("var(--shin-primary)");
     expect(resolveColor("var(--custom-accent)")).toBe("var(--custom-accent)");

@@ -173,7 +173,7 @@ export const doc = {
       name: "labels",
       type: "DataTableLabels",
       description:
-        "Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, previousPage, nextPage, pageStatus(page,total,count), sortStatus(descriptors), results(count), columns",
+        "Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, pageStatus(page,total,count), sortStatus(descriptors), results(count), columns",
     },
     {
       component: "DataTable",

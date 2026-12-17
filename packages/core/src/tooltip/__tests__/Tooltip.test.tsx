@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { Button } from "../../button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../Tooltip";
 
 describe("Tooltip (Anchored Micro-Guidance Primitive)", () => {
@@ -18,6 +19,29 @@ describe("Tooltip (Anchored Micro-Guidance Primitive)", () => {
     const tooltip = screen.getByRole("tooltip");
     expect(tooltip).toBeDefined();
     expect(tooltip.textContent).toBe("Helpful info");
+  });
+
+  it("preserves a consumer aria-describedby on the trigger when closed and open", () => {
+    const { rerender } = render(
+      <Tooltip open={false}>
+        <TooltipTrigger aria-describedby="field-hint">Hover me</TooltipTrigger>
+        <TooltipContent>Helpful info</TooltipContent>
+      </Tooltip>,
+    );
+
+    const trigger = screen.getByRole("button");
+    expect(trigger.getAttribute("aria-describedby")).toBe("field-hint");
+
+    rerender(
+      <Tooltip open={true}>
+        <TooltipTrigger aria-describedby="field-hint">Hover me</TooltipTrigger>
+        <TooltipContent>Helpful info</TooltipContent>
+      </Tooltip>,
+    );
+
+    const describedBy = trigger.getAttribute("aria-describedby") ?? "";
+    expect(describedBy).toContain("field-hint");
+    expect(describedBy).toContain(screen.getByRole("tooltip").id);
   });
 
   it("does not render tooltip content in DOM when open is false", () => {
@@ -64,6 +88,43 @@ describe("Tooltip (Anchored Micro-Guidance Primitive)", () => {
     expect(trigger.getAttribute("data-state")).toBe("open");
     expect(trigger.getAttribute("aria-describedby")).toBeDefined();
     expect(screen.getByRole("tooltip").textContent).toBe("Helpful info");
+  });
+
+  it("render element owns its skin when reusing Button", () => {
+    render(
+      <Tooltip>
+        <TooltipTrigger
+          className="caller"
+          render={
+            <Button variant="outline" className="own">
+              Hover me
+            </Button>
+          }
+        />
+        <TooltipContent>Button tip</TooltipContent>
+      </Tooltip>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Hover me" });
+    expect(trigger.className).toContain("shin-button");
+    expect(trigger.className).not.toContain("shin-tooltip-trigger");
+    expect(trigger.className).toContain("own");
+    expect(trigger.className.split(/\s+/).filter((name) => name === "caller")).toHaveLength(1);
+  });
+
+  it("does not inject type=button into a custom anchor component", () => {
+    function CustomLink(props: { href: string; "data-testid": string }) {
+      return <a {...props}>Documentation link</a>;
+    }
+
+    render(
+      <Tooltip>
+        <TooltipTrigger render={<CustomLink href="/docs" data-testid="custom-link" />} />
+        <TooltipContent>Link tip</TooltipContent>
+      </Tooltip>,
+    );
+
+    expect(screen.getByTestId("custom-link").getAttribute("type")).toBeNull();
   });
 
   it("render (function form) receives the merged trigger props", () => {

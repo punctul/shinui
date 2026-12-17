@@ -216,6 +216,29 @@ describe("ButtonInteractive (Client Component)", () => {
     expect(ripple).not.toBeNull();
   });
 
+  test("skips the ripple under prefers-reduced-motion", () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("prefers-reduced-motion: reduce"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => true,
+    })) as unknown as typeof window.matchMedia;
+
+    try {
+      render(<ButtonInteractive>Reduced motion</ButtonInteractive>);
+      const btn = screen.getByRole("button", { name: "Reduced motion" });
+      fireEvent.click(btn, { clientX: 50, clientY: 20 });
+      expect(btn.querySelector(".shin-button-ripple")).toBeNull();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   test("centers ripple on keyboard activation (clientX === 0 && clientY === 0)", () => {
     render(<ButtonInteractive>Keyboard Ripple</ButtonInteractive>);
     const btn = screen.getByRole("button");

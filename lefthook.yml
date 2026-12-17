@@ -14,6 +14,9 @@ pre-commit:
     spacing:
       glob: "packages/core/src/**/*.css"
       run: bun run check:spacing
+    motion:
+      glob: "{packages/core/src/**/*.css,apps/docs/app/docs/motion/page.tsx}"
+      run: bun run check:motion
     docs:
       glob: "**/*.md"
       run: bun run check:docs
@@ -49,8 +52,12 @@ pre-push:
       run: bun run check:node-interop
     spacing:
       run: bun run check:spacing
+    motion:
+      run: bun run check:motion
     color:
       run: bun run check:color
+    contrast:
+      run: bun run check:contrast
     widths:
       run: bun run check:widths
     tokens:

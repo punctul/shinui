@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/combobox)
 
-Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies.
+Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).
 
 ## Installation
 
@@ -34,6 +34,7 @@ import { Combobox, ComboboxTrigger, ComboboxInput, ComboboxContent, ComboboxList
 | defaultOpen | boolean | false | Initial open state |
 | onOpenChange | (open: boolean) => void | — | Callback fired on dropdown toggle |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger surface |
 | disabled | boolean | false | Disables combobox trigger and input |
 | required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl |
 | name | string | — | Form field name; renders hidden input(s) so single or multiple selections participate in FormData |
@@ -48,7 +49,7 @@ import { Combobox, ComboboxTrigger, ComboboxInput, ComboboxContent, ComboboxList
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | placeholder | string | 'Select an option...' | Placeholder text shown when no item is selected |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — placeholder/tags display and arrow (or children) are forwarded into it |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — an empty rendered element receives the display content and arrow (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged |
 
 ### ComboboxInput
 

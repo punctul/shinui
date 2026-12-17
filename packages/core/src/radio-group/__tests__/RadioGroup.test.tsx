@@ -27,7 +27,7 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
     expect(radiogroup.getAttribute("data-density")).toBe("compact");
 
     const desc = screen.getByText("Bright mode");
-    expect(desc.className).toContain("shin-radio-description");
+    expect(desc.className).toContain("shin-field-description");
 
     const radios = screen.getAllByRole("radio") as HTMLInputElement[];
     expect(radios.length).toBe(3);
@@ -43,16 +43,16 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
     }
   });
 
-  it("renders the pill variant with a sliding indicator and radio semantics", () => {
+  it("renders the soft variant with a sliding indicator and radio semantics", () => {
     const { container } = render(
-      <RadioGroup variant="pill" defaultValue="compact">
+      <RadioGroup variant="soft" defaultValue="compact">
         <RadioGroupItem value="compact" label="Compact" />
         <RadioGroupItem value="default" label="Default" />
       </RadioGroup>,
     );
 
     const radiogroup = screen.getByRole("radiogroup");
-    expect(radiogroup.getAttribute("data-variant")).toBe("pill");
+    expect(radiogroup.getAttribute("data-variant")).toBe("soft");
     expect(radiogroup.getAttribute("data-orientation")).toBe("horizontal");
     expect(radiogroup.getAttribute("aria-orientation")).toBe("horizontal");
 
@@ -69,9 +69,9 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
     expect(radios[1]?.checked).toBe(true);
   });
 
-  it("respects an explicit orientation for the pill variant", () => {
+  it("respects an explicit orientation for the soft variant", () => {
     render(
-      <RadioGroup variant="pill" orientation="vertical" defaultValue="compact">
+      <RadioGroup variant="soft" orientation="vertical" defaultValue="compact">
         <RadioGroupItem value="compact" label="Compact" />
         <RadioGroupItem value="default" label="Default" />
       </RadioGroup>,
@@ -82,16 +82,16 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
     expect(radiogroup.getAttribute("aria-orientation")).toBe("vertical");
   });
 
-  it("renders the bordered variant without a sliding indicator", () => {
+  it("renders the outline variant without a sliding indicator", () => {
     const { container } = render(
-      <RadioGroup variant="bordered" defaultValue="compact">
+      <RadioGroup variant="outline" defaultValue="compact">
         <RadioGroupItem value="compact" label="Compact" />
         <RadioGroupItem value="default" label="Default" />
       </RadioGroup>,
     );
 
     const radiogroup = screen.getByRole("radiogroup");
-    expect(radiogroup.getAttribute("data-variant")).toBe("bordered");
+    expect(radiogroup.getAttribute("data-variant")).toBe("outline");
     expect(radiogroup.getAttribute("data-orientation")).toBe("horizontal");
     expect(container.querySelector(".shin-radio-indicator")).toBeNull();
 

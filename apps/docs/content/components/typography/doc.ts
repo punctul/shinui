@@ -63,7 +63,26 @@ export const doc = {
       name: "variant",
       type: "'body' | 'lead' | 'muted' | 'caption' | 'small' | 'semibold'",
       defaultValue: "'body'",
-      description: "Text styling preset",
+      description:
+        "Text styling preset shorthand (size + line-height + weight + tone); explicit axes override it",
+    },
+    {
+      component: "Text",
+      name: "size",
+      type: "'sm' | 'base' | 'md' | 'lg' | '2xl'",
+      description: "Font size and paired line-height axis; overrides the variant preset",
+    },
+    {
+      component: "Text",
+      name: "tone",
+      type: "'default' | 'muted' | 'subtle'",
+      description: "Text color tone axis; overrides the variant preset (color still wins)",
+    },
+    {
+      component: "Text",
+      name: "weight",
+      type: "'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold'",
+      description: "Font weight axis; overrides the variant preset",
     },
     {
       component: "Text",

@@ -11,17 +11,6 @@
     width: 100%;
   }
 
-  .shin-otp-input-label {
-    font-size: var(--shin-text-base);
-    font-weight: var(--shin-weight-medium);
-    color: var(--shin-fg);
-  }
-
-  .shin-otp-input-required {
-    color: var(--shin-danger);
-    margin-left: var(--shin-space-2xs);
-  }
-
   .shin-otp-input-boxes {
     position: relative;
     display: flex;
@@ -32,11 +21,20 @@
     block-size: var(--shin-control-height);
     max-inline-size: 100%;
     padding: var(--shin-space-3xs);
+    border-radius: var(--shin-radius-md);
   }
 
   .shin-otp-input-boxes:focus-within {
-    border-color: var(--shin-ring);
     box-shadow: 0 0 0 2px var(--shin-ring);
+  }
+
+  .shin-otp-input-boxes[data-invalid="true"]:focus-within {
+    box-shadow: 0 0 0 2px var(--shin-danger);
+  }
+
+  .shin-otp-input-boxes[data-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .shin-otp-input-slot {
@@ -47,9 +45,9 @@
     min-inline-size: 0;
     block-size: 100%;
     aspect-ratio: 1;
-    border: 1px solid var(--shin-border-subtle);
+    border: 1px solid var(--shin-border-control);
     border-radius: var(--shin-radius-sm);
-    background-color: var(--shin-surface-secondary);
+    background-color: var(--shin-surface);
     color: var(--shin-fg);
     font-size: var(--shin-control-font-size);
     font-weight: var(--shin-weight-semibold);
@@ -60,9 +58,13 @@
       background-color var(--shin-transition-fast);
   }
 
-  .shin-otp-input-slot[data-filled="true"] {
-    border-color: var(--shin-border);
-    background-color: var(--shin-surface);
+  @media (hover: hover) and (pointer: fine) {
+    .shin-otp-input-boxes:not([data-disabled="true"]):not([data-invalid="true"]):not(
+        :has(.shin-otp-input-native:user-invalid)
+      ):hover
+      .shin-otp-input-slot:not([data-active="true"]) {
+      border-color: var(--shin-border-hover);
+    }
   }
 
   .shin-otp-input-slot[data-active="true"] {
@@ -70,8 +72,48 @@
     box-shadow: 0 0 0 1px var(--shin-ring);
   }
 
-  .shin-otp-input-boxes[data-invalid="true"] .shin-otp-input-slot {
+  .shin-otp-input-boxes[data-invalid="true"] .shin-otp-input-slot,
+  .shin-otp-input-boxes:has(.shin-otp-input-native:user-invalid) .shin-otp-input-slot {
     border-color: var(--shin-danger);
+  }
+
+  .shin-otp-input-boxes[data-invalid="true"] .shin-otp-input-slot[data-active="true"],
+  .shin-otp-input-boxes:has(.shin-otp-input-native:user-invalid)
+    .shin-otp-input-slot[data-active="true"] {
+    box-shadow: 0 0 0 1px var(--shin-danger);
+  }
+
+  /* Filled: each digit tile carries the filled surface. */
+  .shin-otp-input-boxes[data-variant="filled"] .shin-otp-input-slot {
+    background-color: var(--shin-surface-secondary);
+  }
+
+  /* Flush: each tile keeps only a bottom rule. */
+  .shin-otp-input-boxes[data-variant="flush"] .shin-otp-input-slot {
+    border: 0;
+    border-bottom: 1px solid var(--shin-border-control);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .shin-otp-input-boxes[data-variant="flush"] .shin-otp-input-slot[data-active="true"] {
+    border-bottom-color: var(--shin-ring);
+    box-shadow: inset 0 -2px 0 0 var(--shin-ring);
+  }
+
+  .shin-otp-input-boxes[data-variant="flush"][data-invalid="true"] .shin-otp-input-slot,
+  .shin-otp-input-boxes[data-variant="flush"]:has(.shin-otp-input-native:user-invalid)
+    .shin-otp-input-slot {
+    border-bottom-color: var(--shin-danger);
+  }
+
+  .shin-otp-input-boxes[data-variant="flush"][data-invalid="true"]
+    .shin-otp-input-slot[data-active="true"],
+  .shin-otp-input-boxes[data-variant="flush"]:has(.shin-otp-input-native:user-invalid)
+    .shin-otp-input-slot[data-active="true"] {
+    border-bottom-color: var(--shin-danger);
+    box-shadow: inset 0 -2px 0 0 var(--shin-danger);
   }
 
   .shin-otp-input-native {
@@ -95,15 +137,9 @@
     cursor: not-allowed;
   }
 
-  .shin-otp-input-error {
-    font-size: var(--shin-text-sm);
-    color: var(--shin-danger);
-    margin-top: var(--shin-space-3xs);
-  }
-
-  .shin-otp-input-helper {
-    font-size: var(--shin-text-sm);
-    color: var(--shin-fg-muted);
-    margin-top: var(--shin-space-3xs);
+  @media (pointer: coarse) {
+    .shin-otp-input-boxes {
+      block-size: var(--shin-touch-target);
+    }
   }
 }

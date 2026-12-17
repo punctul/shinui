@@ -32,45 +32,31 @@ While modern component libraries have advanced styling mechanisms, significant g
 
 ---
 
-## 2. ShinUI 3-Tier Token Architecture
+## 2. Token Architecture
 
-ShinUI organizes tokens across a strict three-tier hierarchy from raw primitives to contextual abstractions:
+ShinUI ships semantic tokens directly as OKLCH values — there is no generated primitive palette layer:
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│ Tier 1: Primitive Tokens (Raw palettes: Slate, Emerald...)  │
-└─────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ Tier 2: Semantic Intent Tokens (Surface, Primary, Muted...) │
-└─────────────────────────────────────────────────────────────┘
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│ Tier 3: Domain & Specialized Tokens                         │
-│ ├── Layout & Density (compact, default, ultra)              │
-│ ├── Performance Data UI (Table zebra, Chart-1..8, Sparkline)│
-│ └── Motion & Elevation (Top Layer blur, Spring easings)     │
-└─────────────────────────────────────────────────────────────┘
-```
+- **Theme tokens** (surfaces, elevation, foregrounds, borders, intent pairs, chart/syntax palettes) live in two theme blocks: light on `:root, [data-theme="light"]` and dark on `.dark, [data-theme="dark"]`. Derived theme values (`--shin-primary-hover`, `--shin-ring-shadow`, `--shin-trend-up/down`, etc.) are re-declared in both blocks so nested `[data-theme]` subtrees resolve their own values.
+- **Static scales** (spacing, containers, typography, radius, z-index, motion) are declared once on `:root` and never reset inside nested theme subtrees.
+- **Domain tokens** add density tiers (`[data-density]`) and Intent Channel helpers (`--shin-c-soft`, `--shin-c-tint`, `--shin-c-outline`, `--shin-c-ink`, …) derived per `[data-color]` scope.
 
 ---
 
 ## 3. Token Hierarchy Specifications
 
-### 3.1. Tier 2: Semantic System Tokens
+### 3.1. Semantic System Tokens
 
-ShinUI components **must only reference** Tier 2 and Tier 3 tokens, never raw Tier 1 primitives.
+ShinUI components **must only reference** these semantic/domain tokens, never raw color literals.
 
 #### A. Background & Elevation Surfaces
 - `--shin-bg`: Primary background for the entire application viewport.
 - `--shin-surface`: Container background for level-1 cards, panels, and sidebars.
-- `--shin-surface-secondary`: Secondary surface background derived via `color-mix()`.
+- `--shin-surface-secondary`: Secondary surface background (tracks, hover fills, secondary panels) declared as OKLCH per theme.
 - `--shin-overlay`: Elevated background dedicated to browser Top Layer elements (`<dialog>`, native Popover, Dropdown).
+- Theme blocks are nestable: `[data-theme="light"]` inside a dark subtree restores the light theme and vice versa.
 
 #### B. Intent Roles & Paired Foregrounds
-Every intent role pairs with a dedicated `-fg` token meeting WCAG 2.1 AA contrast requirements (**4.5:1** minimum):
+Every intent role pairs with a dedicated `-fg` token verified by `bun run check:contrast` to meet WCAG 2.1 AA (**4.5:1** minimum) in both themes:
 - `--shin-primary` & `--shin-primary-fg`: Brand identity, primary call-to-action (CTA).
 - `--shin-secondary` & `--shin-secondary-fg`: Secondary actions, auxiliary badges.
 - `--shin-accent` & `--shin-accent-fg`: Interactive highlights, active tabs, focus states.
@@ -78,17 +64,21 @@ Every intent role pairs with a dedicated `-fg` token meeting WCAG 2.1 AA contras
 - `--shin-warning` & `--shin-warning-fg`: Alerts, pending states.
 - `--shin-danger` & `--shin-danger-fg`: Errors, destructive actions, negative trends.
 
+Text and icons on transparent/soft/outline surfaces use `--shin-c-ink` via the Intent Channel (`--shin-warning-text` for warning in light mode; secondary uses `--shin-secondary-fg`). `--shin-c-ink` is validated to ≥4.5:1 on both `surface` and the 12% soft tint. Arbitrary custom colors (`data-color="custom"`) use a relative-color lightness heuristic that is approximate and requires CSS relative color syntax support; verify critical custom colors manually.
+
 #### C. Typography & Borders
 - `--shin-fg`: Primary text color (highest contrast rating).
 - `--shin-fg-muted`: Secondary descriptions, timestamps, placeholders.
-- `--shin-fg-subtle`: Disabled controls, subtle metadata.
-- `--shin-border`: Standard component border color.
-- `--shin-border-subtle`: Dividers, table gridlines.
-- `--shin-ring`: Focus outline ring for keyboard navigation (`Tab`).
+- `--shin-fg-subtle`: Subtle metadata and captions (disabled controls use reduced opacity instead).
+- `--shin-border`: Standard component/card border and dividers.
+- `--shin-border-subtle`: Subtle dividers, table gridlines, filled tracks.
+- `--shin-border-control`: Interactive control boundary (inputs, selects, checkboxes, radios, switches, outline buttons) calibrated to ≥3:1 against page/surface backgrounds in both themes.
+- `--shin-border-hover`: Hover state for control borders (≥3:1 on surface).
+- `--shin-ring`: Focus outline ring for keyboard navigation (`Tab`), ≥3:1 on page/surface.
 
 ---
 
-### 3.2. Tier 3A: Spacing, Layout & Density Tokens
+### 3.2. Spacing, Layout & Density Tokens
 
 #### A. Spacing Scale (t-shirt primitives)
 All layout spacing (`padding`, `margin`, `gap`) derives from a t-shirt scale in `tokens.css` (Tailwind bridge: `--spacing-*`):
@@ -107,44 +97,54 @@ All layout spacing (`padding`, `margin`, `gap`) derives from a t-shirt scale in 
 | `--shin-space-3xl` | `3rem` | 48px |
 
 Rules of engagement:
-- Off-grid literals are forbidden except **optical micro-adjustments** (sub-2px nudges, SVG label/thumb centering), which stay literal and carry an `/* optical */` comment.
+- Off-grid literals are forbidden except **optical micro-adjustments** — sub-2px nudges or `em`-relative optical lengths — which stay literal and carry an `/* optical */` comment. Larger optical offsets must be derived from tokens (`calc(var(--shin-touch-target) / -2)`, `calc(-1 * var(--shin-space-sm))`, …).
 - Negative margins that bleed past a container edge must be derived: `calc(-1 * var(--shin-space-*))` with the same step as the padding they cancel.
-- `var()` fallbacks (e.g. `var(--shin-control-padding-x, 0.875rem)`) are forbidden — tokens are always defined, and fallbacks silently break density scaling.
+- `var()` fallbacks on spacing/density tokens are forbidden — tokens are always defined, and fallbacks silently break density scaling.
 
 #### B. Semantic Spacing (density-aware)
-ShinUI provides three density tiers controlled via the `density?: "compact" | "default" | "ultra"` property. Components reference semantic tokens for cross-component metrics; density tiers remap them:
+ShinUI provides three density tiers passed via each component's `density?: "compact" | "default" | "ultra"` prop. Components set `data-density` and read semantic tokens from `tokens.css`, which remaps them per tier. A wrapper `[data-density]` rescopes raw CSS inside it, but components that declare their own `density` render `data-density="default"` and reset the tier — pass the prop explicitly (or omit the attribute when composing, as Pagination does for Button).
 
 | Token Property | `density="compact"` | `density="default"` | `density="ultra"` |
 | :--- | :---: | :---: | :---: |
 | `--shin-control-height` (Button/Input height) | `2rem` (32px) | `2.5rem` (40px) | `1.625rem` (26px) |
 | `--shin-control-padding-x` (Horizontal padding) | `0.625rem` (10px) | `0.875rem` (14px) | `0.375rem` (6px) |
 | `--shin-control-gap` (Icon-text gap) | `0.375rem` (6px) | `0.5rem` (8px) | `0.25rem` (4px) |
-| `--shin-control-font-size` | `0.8125rem` (13px)| `0.875rem` (14px) | `0.75rem` (12px) |
+| `--shin-control-font-size` | `0.8125rem` (13px) | `0.875rem` (14px) | `0.75rem` (12px) |
 | `--shin-table-cell-padding-y` (Table row padding) | `0.375rem` (6px) | `0.75rem` (12px) | `0.1875rem` (3px) |
-| `--shin-table-cell-height` | `32px` | `44px` | `24px` |
+| `--shin-table-cell-height` | `2rem` (32px) | `2.75rem` (44px) | `1.5rem` (24px) |
 | `--shin-form-gap` (Form field stack gap) | `0.75rem` (12px) | `1.25rem` (20px) | `0.5rem` (8px) |
-| `--shin-surface-padding` (Popover/Modal/Toast/Command) | `0.75rem` (12px) | `1rem` (16px) | `0.5rem` (8px) |
-| `--shin-panel-padding` (Card/Stat/Codeblock/Alert/EmptyState) | `1rem` (16px) | `1.5rem` (24px) | `0.75rem` (12px) |
-| `--shin-list-item-padding-y` (Menu/Option/Tab rows) | `0.375rem` (6px) | `0.5rem` (8px) | `0.25rem` (4px) |
+| `--shin-surface-padding` (Alert, Stat, Chart toolbar, Card block inset) | `0.75rem` (12px) | `1rem` (16px) | `0.5rem` (8px) |
+| `--shin-panel-padding` (Modal drawer body, Card inline inset) | `1rem` (16px) | `1.5rem` (24px) | `0.75rem` (12px) |
+| `--shin-list-item-padding-y` (Menu/Option/VirtualList/Accordion/DescriptionList) | `0.375rem` (6px) | `0.5rem` (8px) | `0.25rem` (4px) |
 | `--shin-list-item-padding-x` | `0.5rem` (8px) | `0.75rem` (12px) | `0.375rem` (6px) |
 | `--shin-list-item-font-size` (VirtualList rows) | `0.8125rem` (13px) | `0.875rem` (14px) | `0.75rem` (12px) |
+| `--shin-chip-padding-x` (Badge/Kbd) | `0.375rem` (6px) | `0.5rem` (8px) | `0.25rem` (4px) |
+| `--shin-chip-height` | `1.25rem` (20px) | `1.5rem` (24px) | `1rem` (16px) |
+| `--shin-chip-font-size` | `0.6875rem` (11px) | `0.75rem` (12px) | `0.625rem` (10px) |
+| `--shin-chip-dot-size` | `0.375rem` (6px) | `0.375rem` (6px) | `0.25rem` (4px) |
+| `--shin-tab-height` / `--shin-tab-padding-x` | `1.875rem` / `0.75rem` | `2.25rem` / `1rem` | `1.5rem` / `0.5rem` |
+| `--shin-switch-track-width` / `--shin-switch-track-height` / `--shin-switch-thumb-size` | `2.25rem` / `1.25rem` / `0.875rem` | `2.75rem` / `1.5rem` / `1.125rem` | `1.75rem` / `1rem` / `0.625rem` |
+| `--shin-card-title-font-size` | `1rem` (16px) | `1.125rem` (18px) | `0.875rem` (14px) |
 | `--shin-calendar-cell-size` (day/month/year cells) | `1.875rem` (30px) | `2.25rem` (36px) | `1.625rem` (26px) |
 | `--shin-calendar-level-min-width` (month/year grid) | `16.875rem` | `19.5rem` | `15.125rem` |
 | `--shin-calendar-level-cell-height` | `1.875rem` | `2.25rem` | `1.625rem` |
-| `--shin-touch-target` (coarse-pointer target) | `2.75rem` (44px) | `2.75rem` (44px) | `2.75rem` (44px) |
-| `--shin-chip-padding-y` (Badge/Kbd/Tooltip/Legend) | `0.125rem` (2px) | `0.125rem` (2px) | `0.125rem` (2px) |
-| `--shin-chip-padding-x` | `0.375rem` (6px) | `0.5rem` (8px) | `0.25rem` (4px) |
+| `--shin-choice-size` / `--shin-choice-dot-size` (Checkbox/RadioGroup) | `1rem` / `0.4375rem` | `1.125rem` / `0.5rem` | `0.875rem` / `0.375rem` |
+| `--shin-slider-track-height` / `--shin-slider-thumb-size` | `0.25rem` / `0.875rem` | `0.375rem` / `1.125rem` | `0.1875rem` / `0.75rem` |
+| `--shin-dropzone-min-height` / `--shin-dropzone-icon-size` | `6.875rem` / `1.75rem` | `10rem` / `2.25rem` | `5rem` / `1.5rem` |
+| `--shin-timeline-marker-size` | `1rem` (16px) | `1.25rem` (20px) | `0.875rem` (14px) |
 
-Semantic tokens may carry pixel-tuned values that intentionally sit off the primitive grid (e.g. `--shin-control-padding-x: 0.875rem`); per-size overrides inside components use tuned `rem` literals, never `var()` fallbacks.
+Semantic tokens may carry pixel-tuned values that intentionally sit off the spacing grid (e.g. `0.625rem`, `0.875rem`, `1.625rem`, `0.1875rem`, `0.4375rem`, `1.25rem`); these are documented tuning steps, not accidental drift. Components must still reference tokens, never literals.
+
+**Touch target (static, not density-varying):** `--shin-touch-target: 2.75rem` (44px) lives in the static `:root` layout tokens. Under `@media (pointer: coarse)`, controls promote to it: Button, Tabs, Accordion, Menu/Option items, Slider input, Switch hit area, Checkbox/Radio labels, ColorPicker swatches, OTP boxes, and `.shin-control` form surfaces; Calendar cell tokens are overridden to the same 44px target. On fine pointers the density heights apply.
 
 ---
 
-### 3.3. Tier 3B: Performance Data UI & Chart Tokens
+### 3.3. Performance Data UI & Chart Tokens
 
 Dedicated token scales for data-dense grids, tables, and metric visualizations:
 
 #### A. Data Visualization Palette (`--shin-chart-1` through `--shin-chart-8`)
-Eight harmonized, color-blind friendly OKLCH hues that adapt cleanly between light and dark modes:
+Eight categorical OKLCH hues recalibrated to ≥3:1 against light and dark surfaces (`check:contrast`). Hue alone is not color-blind safe — pair multi-series charts with direct labels, legends, or patterns. Solid fills pick an explicit foreground for mid-tone light hues (chart-2/4/6/7) so text stays ≥4.5:1:
 - `--shin-chart-1`: Ocean Blue (Primary metric).
 - `--shin-chart-2`: Emerald Green (Revenue / Positive trend).
 - `--shin-chart-3`: Amethyst Purple (Segments / Distributions).
@@ -154,21 +154,18 @@ Eight harmonized, color-blind friendly OKLCH hues that adapt cleanly between lig
 - `--shin-chart-7`: Amber Gold (Forecasts / Targets).
 - `--shin-chart-8`: Deep Indigo (Benchmarks / Averages).
 
-#### B. Data Table & Metric Tokens
-- `--shin-table-header-bg`: Sticky header column background.
-- `--shin-table-row-hover`: Hover state background for rows.
-- `--shin-table-row-zebra`: Alternating zebra striping for large datasets.
-- `--shin-sparkline-stroke`: Default path stroke for micro-sparklines.
+#### B. Metric Tokens
 - `--shin-trend-up`: Positive metric indicator (aliases `--shin-success`).
 - `--shin-trend-down`: Negative metric indicator (aliases `--shin-danger`).
 
 ---
 
-### 3.4. Tier 3C: Motion & Acceleration Tokens
+### 3.4. Motion & Acceleration Tokens
 
 **Easings:**
 
 - `--shin-ease-spring`: `cubic-bezier(0.16, 1, 0.3, 1)` (Responsive, smooth spring curve for dialogs and popovers).
+- `--shin-ease-spring-bounce`: `linear(0, 0.25, 0.55, 0.85, 1.05, 1.12, 1.1, 1.05, 1.01, 1)` (Playful overshoot: counter pop, tab indicator, check draw).
 - `--shin-ease-smooth`: `cubic-bezier(0.4, 0, 0.2, 1)` (Accordion collapse/expansion and color transitions).
 - `--shin-ease-out`: `cubic-bezier(0, 0, 0.2, 1)` (Decorative loops: radar ping, ripples, form messages).
 - `--shin-ease-in-out`: `cubic-bezier(0.4, 0, 0.6, 1)` (Symmetric loops: skeleton pulse).
@@ -183,19 +180,22 @@ Eight harmonized, color-blind friendly OKLCH hues that adapt cleanly between lig
 - `--shin-duration-slower`: `500ms` (Button ripple).
 - `--shin-duration-draw`: `800ms` (Chart draw-in / value glide: stroke-dashoffset).
 - Loop durations (decorative, one token per loop): `--shin-duration-spin` (`650ms`), `--shin-duration-shimmer` (`1800ms`), `--shin-duration-pulse` (`1500ms`), `--shin-duration-ping` (`1600ms`), `--shin-duration-indeterminate` (`1500ms`).
+- `--shin-duration-stagger`: `40ms` (Staggered chart/mark entrance step: `calc(var(--shin-stagger) * var(--shin-duration-stagger))`).
 
 **Shorthands & loop control:**
 
-- `--shin-transition-fast` / `-normal` / `-slow`: `duration` + `--shin-ease-smooth` pairs.
-- `--shin-transition-spring`: `--shin-duration-normal` + `--shin-ease-spring`.
+- `--shin-transition-fast`: `--shin-duration-fast` + `--shin-ease-smooth` shorthand.
 - `--shin-animation-iteration`: `infinite`. Infinite loops declare `animation-iteration-count: var(--shin-animation-iteration, infinite)` so reduced motion can cap them at one iteration.
 
-**Reduced motion (two tiers):**
+**Reduced motion (three layers):**
 
 1. `tokens.css` overrides every `--shin-duration-*` to `1ms` and sets `--shin-animation-iteration: 1` under `@media (prefers-reduced-motion: reduce)` — token-driven motion becomes instant while still firing end events (required by `usePresence` exit animations).
-2. `styles/base.css` keeps an explicit `animation: none; transition: none` kill switch for overlay keyframes as a safety net.
+2. Component stylesheets add local `@media (prefers-reduced-motion: reduce)` overrides where a 1ms collapse is not enough (chart entrances, transform feedback, indeterminate progress, Toast countdown bar).
+3. `styles/base.css` keeps an explicit `animation: none; transition: none` kill switch for overlay keyframes as a safety net.
 
-**What we animate:** `transform`, `opacity`, `stroke-dashoffset`, `fill`, `stroke` (short paint). **What we never animate:** `width`, `height`, `top`, `left`, `background-position`, `filter` — all motion in `packages/core` is composited or paint-bounded.
+JS motion also honors `useReducedMotion`: `useAnimatedNumber` snaps, `useFlipTransition` no-ops, DataTable sort FLIP skips, and Form scrolling uses `auto`.
+
+**What we animate:** `transform`, `opacity`, `stroke-dashoffset`, `fill`, `stroke` (short paint), and SVG paint/geometry (`stroke-width`, `r`, `x`, `y`) for short hover/focus feedback. **What we never animate:** `top`, `left`, `background-position`, `filter`; `width`/`height` are avoided except the absolute Tabs/RadioGroup indicator overlay, and `grid-template-rows` expansion (`0fr → 1fr` on one container) is limited to Accordion, DataTable expand, and TreeView. Modal discrete `display`/`overlay` transitions use `allow-discrete`. Enforced by `bun run check:motion` ([scripts/check-motion.ts](../scripts/check-motion.ts)).
 
 - `--shin-backdrop-blur`: `blur(12px)` (Frosted glass effect for native dialog backdrops).
 
@@ -248,14 +248,17 @@ Consumers include `tokens.css` and map properties within their root stylesheet:
 }
 ```
 
+The shipped bridge also maps `--color-border-control`, `--color-border-hover`, `--color-warning-text`, `--color-trend-up/down`, `--color-kbd-edge`, `--font-mono`, and `--blur-backdrop`. Avoid using raw `--color-warning` as text on light surfaces; prefer `warning-text` or the `--shin-c-ink` channel.
+
 ### 4.2. Dynamic Shades via `color-mix()`
 ShinUI generates auxiliary shades natively without stylesheet bloat:
 ```css
-/* Hover shades automatically lighten in dark mode and darken in light mode */
---shin-primary-hover: color-mix(in oklch, var(--shin-primary) 88%, white);
+/* Hover shades mix toward each intent's paired fg token (correct direction in both themes) */
+--shin-primary-hover: color-mix(in oklch, var(--shin-primary) 88%, var(--shin-primary-fg));
 --shin-primary-subtle: color-mix(in oklch, var(--shin-primary) 12%, transparent);
---shin-surface-secondary: color-mix(in oklch, var(--shin-surface) 94%, var(--shin-fg));
+--shin-ring-shadow: 0 0 0 2px var(--shin-bg), 0 0 0 4px var(--shin-ring);
 ```
+Intent Channel helpers (`--shin-c-soft`, `--shin-c-soft-hover`, `--shin-c-hover`, `--shin-c-outline`, `--shin-c-tint`, `--shin-c-ink`) centralize the standard 12%/22%/88%/30% mixes under `[data-color]`.
 
 ### 4.3. Layout Container Widths (`max-w-*`)
 
@@ -268,7 +271,6 @@ ships semantic container tokens in a non-colliding namespace:
 | :--- | :--- | :--- |
 | `max-w-page` | 90rem (1440px) | Navbar and docs shell |
 | `max-w-shell` | 80rem (1280px) | Landing sections |
-| `max-w-wide` | 72rem (1152px) | Benchmark dashboards |
 | `max-w-hero` | 64rem (1024px) | Hero title |
 | `max-w-content` | 56.25rem (900px) | Docs article column |
 | `max-w-copy` | 48rem (768px) | Long-form copy |
@@ -322,15 +324,12 @@ inside ShinUI consumer-app shells.
 | `--shin-text-md` | 0.875rem (14px) | `--shin-text-5xl` | 1.875rem (30px) |
 | `--shin-text-lg` | 0.9375rem (15px) | `--shin-text-6xl` | 2.25rem (36px) |
 | | | `--shin-text-7xl` | 2.5rem (40px) |
-| | | `--shin-text-8xl` | 3rem (48px) |
 | | | `--shin-text-9xl` | 3.75rem (60px) |
-| | | `--shin-text-10xl` | 4.5rem (72px) |
-| | | `--shin-text-11xl` | 6rem (96px) |
 | | | `--shin-text-display` | 4rem (64px) |
 
 Line heights: `--shin-leading-none` (1), `tight` (1.1), `snug` (1.25), `compact` (1.3),
 `normal` (1.4), `relaxed` (1.5), `loose` (1.6), `display` (1.75). Tracking:
-`--shin-tracking-tight` (-0.03em), `snug` (-0.015em), `normal` (0), `wide` (0.02em),
+`--shin-tracking-tight` (-0.03em), `snug` (-0.015em), `wide` (0.02em),
 `wider` (0.05em). Weights: `--shin-weight-regular` (400) through
 `--shin-weight-extrabold` (800).
 
@@ -344,11 +343,9 @@ Line heights: `--shin-leading-none` (1), `tight` (1.1), `snug` (1.25), `compact`
 | `--shin-z-cell` | 5 | Sticky table cell/row |
 | `--shin-z-sticky` | 10 | Sticky table header |
 | `--shin-z-sticky-corner` | 15 | Sticky table header/column corner cell |
-| `--shin-z-elevated` | 30 | Virtual table / elevated section |
 | `--shin-z-header` | 40 | App header |
 | `--shin-z-overlay` | 50 | Popover, menu, tooltip, select |
 | `--shin-z-toast` | 100 | Toast region |
-| `--shin-z-modal` | 1000 | Modal fallback |
 | `--shin-z-max` | 9999 | Legacy maximum layer |
 
 Native `<dialog>` uses the browser Top Layer and does not depend on z-index. Component CSS
@@ -367,19 +364,20 @@ The shipped token definition lives in [`packages/tokens/src/tokens.css`](../pack
 
 | Group | Representative tokens | Notes |
 | :--- | :--- | :--- |
-| Surfaces | `--shin-bg`, `--shin-surface`, `--shin-surface-secondary`, `--shin-overlay` | Light and dark themes declare the same names. |
-| Foreground | `--shin-fg`, `--shin-fg-muted`, `--shin-fg-subtle` | Muted/subtle text must still meet WCAG AA on its surface. |
-| Intent roles | `--shin-primary`, `--shin-accent`, `--shin-success`, `--shin-warning`, `--shin-danger` (+ `-fg`) | Components consume the Intent Channel (`data-color` + `--shin-c`), not per-component colors. |
-| Data UI | `--shin-table-*`, `--shin-chart-1..8` | Fixed categorical palette; adapts to dark mode without JS. |
+| Surfaces | `--shin-bg`, `--shin-surface`, `--shin-surface-secondary`, `--shin-overlay` | Declared in light/dark theme blocks; nested `[data-theme]` subtrees resolve their own values. |
+| Foreground | `--shin-fg`, `--shin-fg-muted`, `--shin-fg-subtle` | Muted/subtle text meets WCAG AA on its surface (`check:contrast`). |
+| Borders | `--shin-border`, `--shin-border-subtle`, `--shin-border-control`, `--shin-border-hover`, `--shin-ring` | `border-control`/`border-hover`/`ring` meet ≥3:1 UI contrast. |
+| Intent roles | `--shin-primary`, `--shin-accent`, `--shin-success`, `--shin-warning`, `--shin-danger` (+ `-fg`, `warning-text`) | Components consume the Intent Channel (`data-color` + `--shin-c`/`--shin-c-ink`), not per-component colors. |
+| Data UI | `--shin-chart-1..8`, `--shin-trend-up/down` | Categorical palette ≥3:1 on surfaces; `trend-*` re-declared in both theme blocks. |
 | Spacing / radius | `--shin-space-*`, `--shin-radius-*` | Scale primitives; density tokens reference them. |
 | Density | `--shin-control-*`, `--shin-table-cell-*`, `--shin-surface-padding` | Re-declared per `[data-density="compact|default|ultra"]`. |
-| Motion | `--shin-duration-*`, `--shin-ease-*`, `--shin-animation-iteration` | Honors `prefers-reduced-motion`. |
+| Motion | `--shin-duration-*`, `--shin-ease-*`, `--shin-animation-iteration` | Honors `prefers-reduced-motion`; enforced by `check:motion`. |
 
 ### Maintaining Tokens
 
 1. Change the token in [`packages/tokens/src/tokens.css`](../packages/tokens/src/tokens.css) first.
 2. Update the Intent Channel tests and any component contract that references the token.
-3. Run `bun run check:color` and `bun run check:spacing`.
+3. Run `bun run check:color`, `bun run check:contrast`, `bun run check:spacing`, and `bun run check:motion`.
 4. Update this page only when the **model** or **categories** change; do not paste the stylesheet into Markdown.
 
 Consumers import `@punctul/tokens/css`; Tailwind v4 users also import `@punctul/tokens/tailwind`. The bridge is documented in `packages/tokens/src/tailwind.css`.

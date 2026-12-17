@@ -45,7 +45,7 @@ import type {
  * Horizontal `role="menubar"` with roving focus between triggers; each menu is
  * an anchored popover sharing the internal menu core with DropdownMenu.
  */
-export function Menubar({ className, children, ...props }: MenubarProps) {
+export function Menubar({ variant = "surface", className, children, ...props }: MenubarProps) {
   const roving = useMenuRoving(false, "horizontal");
   const menuOrderRef = useRef<string[]>([]);
   const menuSettersRef = useRef<Map<string, (open: boolean) => void>>(new Map());
@@ -116,7 +116,12 @@ export function Menubar({ className, children, ...props }: MenubarProps) {
 
   return (
     <MenubarContext value={contextValue}>
-      <div role="menubar" className={cn("shin-menubar", className)} {...props}>
+      <div
+        role="menubar"
+        data-variant={variant}
+        className={cn("shin-menubar", className)}
+        {...props}
+      >
         {children}
       </div>
     </MenubarContext>

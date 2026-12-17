@@ -264,10 +264,10 @@
   .shin-table-resizer::before {
     content: "";
     position: absolute;
-    /* optical */ inset-inline-start: -7px;
+    inset-inline-start: calc((var(--shin-space-3xs) - var(--shin-space-lg)) / 2);
     top: 0;
     bottom: 0;
-    width: 16px;
+    width: var(--shin-space-lg);
   }
 
   /* While a drag is in flight the pointer travels over arbitrary cells; keep
@@ -413,6 +413,7 @@
     grid-template-rows: minmax(0, 0fr);
     opacity: 0;
     overflow: hidden;
+    /* motion-contract-allow: single-container grid expansion */
     transition:
       grid-template-rows var(--shin-duration-normal) var(--shin-ease-spring),
       opacity var(--shin-duration-fast) var(--shin-ease-smooth);
@@ -513,21 +514,5 @@
   .shin-table-detail-cell {
     background-color: var(--shin-surface-secondary);
     padding: 0;
-  }
-
-  @media (pointer: coarse) {
-    .shin-table-expand-trigger {
-      position: relative;
-    }
-
-    .shin-table-expand-trigger::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: var(--shin-touch-target);
-      height: var(--shin-touch-target);
-      transform: translate(-50%, -50%);
-    }
   }
 }

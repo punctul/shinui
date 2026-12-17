@@ -1,7 +1,7 @@
-import type { ShinColorProp } from "@punctul/tokens";
+import type { ShinColorProp, ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 
-export type PaginationDensity = "compact" | "default" | "ultra";
+export type PaginationDensity = ShinDensity;
 
 export interface PaginationProps extends ComponentProps<"nav"> {
   density?: PaginationDensity | undefined;

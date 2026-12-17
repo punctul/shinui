@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/select)
 
-Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option.
+Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option. The custom Select trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).
 
 ## Installation
 
@@ -34,6 +34,7 @@ import { NativeSelect } from "@punctul/core/select/native";
 | defaultOpen | boolean | false | Initial uncontrolled open state |
 | onOpenChange | (open: boolean) => void | — | Callback fired when menu toggles |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and height density scale |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger surface |
 | disabled | boolean | false | Disables interaction with select trigger |
 | required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl |
 | name | string | — | Form field name; renders a hidden input so the value participates in FormData |
@@ -45,8 +46,8 @@ import { NativeSelect } from "@punctul/core/select/native";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — default content (SelectValue + chevron) or children are forwarded into it |
-| children | ReactNode | — | Overrides the default trigger content (SelectValue + chevron) forwarded into the rendered element |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default trigger element — an empty rendered element receives SelectValue + chevron (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged |
+| children | ReactNode | — | Custom label used in place of SelectValue; the chevron is still appended |
 
 ### SelectValue
 
@@ -86,7 +87,7 @@ import { NativeSelect } from "@punctul/core/select/native";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| variant | 'default' \| 'filled' \| 'flush' | 'default' | Zero JS lightweight native <select> wrapper |
+| variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the native <select> surface |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Height and padding density |
 | label | ReactNode | — | Accessible top label |
 | error | ReactNode | — | Validation error status |

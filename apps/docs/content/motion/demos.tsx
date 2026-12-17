@@ -26,13 +26,13 @@ export function CounterDemo() {
 export function TabsMotionDemo() {
   return (
     <div className="flex flex-col gap-xl">
-      <Tabs defaultValue="overview" variant="pill">
+      <Tabs defaultValue="overview" variant="soft">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview">Pill variant — indicator slides with a spring.</TabsContent>
+        <TabsContent value="overview">Soft variant — indicator slides with a spring.</TabsContent>
         <TabsContent value="performance">Composited transform, zero reflow.</TabsContent>
         <TabsContent value="settings">Panel swaps fade in from below.</TabsContent>
       </Tabs>

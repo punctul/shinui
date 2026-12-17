@@ -4,7 +4,7 @@ export const doc = {
   slug: "use-presence",
   title: "usePresence",
   description:
-    "Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly after waitForExit settles.",
+    "Keeps an exiting element mounted in the DOM while its CSS exit animation or transition plays, unmounting cleanly once the exit settles.",
   rsc: false,
   npmImport: 'import { usePresence } from "@punctul/primitives/motion";',
   returnType: "UsePresenceResult<TElement>",

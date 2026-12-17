@@ -28,8 +28,8 @@
   .shin-kbd[data-color] {
     --shin-kbd-color: var(--shin-c);
     background-color: var(--shin-c-soft);
-    color: var(--shin-kbd-color);
+    color: var(--shin-c-ink);
     border-color: var(--shin-c-outline);
-    border-bottom: 2px solid var(--shin-kbd-color);
+    border-bottom: 2px solid var(--shin-c-ink);
   }
 }

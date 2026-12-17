@@ -19,7 +19,7 @@ import { definePlayground } from "@/components/playground/define-playground";
 const SAMPLE_COVER = "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=800";
 
 interface CardPlaygroundProps {
-  variant: "default" | "elevated" | "glass" | "interactive";
+  variant: "default" | "elevated" | "glass";
   interactive: boolean;
   density: "default" | "compact" | "ultra";
   orientation: "vertical" | "horizontal";
@@ -37,7 +37,7 @@ export const Playground = definePlayground<CardPlaygroundProps>({
   component: "Card",
   controls: {
     variant: {
-      options: ["default", "elevated", "glass", "interactive"],
+      options: ["default", "elevated", "glass"],
       default: "default",
     },
     interactive: {

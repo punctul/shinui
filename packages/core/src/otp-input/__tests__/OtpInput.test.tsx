@@ -71,6 +71,13 @@ describe("OtpInput", () => {
     expect(slots[2]?.getAttribute("data-active")).toBeNull();
   });
 
+  it("applies the variant skin to the digit tiles without an outer control box", () => {
+    const { container } = render(<OtpInput aria-label="Code" variant="filled" />);
+    const boxes = container.querySelector(".shin-otp-input-boxes");
+    expect(boxes?.getAttribute("data-variant")).toBe("filled");
+    expect(boxes?.className).not.toContain("shin-control");
+  });
+
   it("wires disabled and error state to the label and description", () => {
     const { container } = render(
       <OtpInput label="Security code" error="Code is invalid" disabled length={4} />,

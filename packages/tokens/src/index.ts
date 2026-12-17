@@ -5,6 +5,16 @@
 
 export type ShinDensity = "compact" | "default" | "ultra";
 
+/** Shared visual skin for form controls and trigger surfaces. */
+export type ShinFieldVariant = "default" | "filled" | "flush";
+
+/** Row heights (px) matching --shin-table-cell-height per density tier. */
+export const SHIN_TABLE_ROW_HEIGHTS = {
+  compact: 32,
+  default: 44,
+  ultra: 24,
+} as const;
+
 export const SHIN_SPACES = {
   "0": "0",
   "3xs": "var(--shin-space-3xs)",
@@ -27,7 +37,6 @@ export type ShinSpace = keyof typeof SHIN_SPACES;
 export const SHIN_CONTAINERS = {
   page: "var(--shin-container-page)",
   shell: "var(--shin-container-shell)",
-  wide: "var(--shin-container-wide)",
   hero: "var(--shin-container-hero)",
   content: "var(--shin-container-content)",
   copy: "var(--shin-container-copy)",
@@ -50,10 +59,7 @@ export const SHIN_TEXT_SIZES = {
   "5xl": "var(--shin-text-5xl)",
   "6xl": "var(--shin-text-6xl)",
   "7xl": "var(--shin-text-7xl)",
-  "8xl": "var(--shin-text-8xl)",
   "9xl": "var(--shin-text-9xl)",
-  "10xl": "var(--shin-text-10xl)",
-  "11xl": "var(--shin-text-11xl)",
   display: "var(--shin-text-display)",
 } as const;
 export type ShinTextSize = keyof typeof SHIN_TEXT_SIZES;
@@ -73,7 +79,6 @@ export type ShinLineHeight = keyof typeof SHIN_LINE_HEIGHTS;
 export const SHIN_TRACKINGS = {
   tight: "var(--shin-tracking-tight)",
   snug: "var(--shin-tracking-snug)",
-  normal: "var(--shin-tracking-normal)",
   wide: "var(--shin-tracking-wide)",
   wider: "var(--shin-tracking-wider)",
 } as const;
@@ -113,11 +118,9 @@ export const SHIN_Z_INDEX = {
   raised: "var(--shin-z-raised)",
   cell: "var(--shin-z-cell)",
   sticky: "var(--shin-z-sticky)",
-  elevated: "var(--shin-z-elevated)",
   header: "var(--shin-z-header)",
   overlay: "var(--shin-z-overlay)",
   toast: "var(--shin-z-toast)",
-  modal: "var(--shin-z-modal)",
   max: "var(--shin-z-max)",
 } as const;
 export type ShinZIndex = keyof typeof SHIN_Z_INDEX;
@@ -173,6 +176,7 @@ export const SHIN_COLOR_TOKENS = {
   "success-fg": "var(--shin-success-fg)",
   warning: "var(--shin-warning)",
   "warning-fg": "var(--shin-warning-fg)",
+  "warning-text": "var(--shin-warning-text)",
   danger: "var(--shin-danger)",
   "danger-fg": "var(--shin-danger-fg)",
   neutral: "var(--shin-fg)",
@@ -192,7 +196,11 @@ export const SHIN_COLOR_TOKENS = {
   // Borders & Rings
   border: "var(--shin-border)",
   "border-subtle": "var(--shin-border-subtle)",
+  "border-hover": "var(--shin-border-hover)",
+  "border-control": "var(--shin-border-control)",
+  "kbd-edge": "var(--shin-kbd-edge)",
   ring: "var(--shin-ring)",
+  backdrop: "var(--shin-backdrop)",
 
   // Data Visualization Palette (8 colors)
   "chart-1": "var(--shin-chart-1)",
@@ -204,13 +212,18 @@ export const SHIN_COLOR_TOKENS = {
   "chart-7": "var(--shin-chart-7)",
   "chart-8": "var(--shin-chart-8)",
 
-  // Specialized UI & Metric Tokens
-  "table-header-bg": "var(--shin-table-header-bg)",
-  "table-row-hover": "var(--shin-table-row-hover)",
-  "table-row-zebra": "var(--shin-table-row-zebra)",
-  "sparkline-stroke": "var(--shin-sparkline-stroke)",
+  // Derived & Specialized UI Tokens
+  "primary-hover": "var(--shin-primary-hover)",
+  "primary-subtle": "var(--shin-primary-subtle)",
+  "secondary-hover": "var(--shin-secondary-hover)",
   "trend-up": "var(--shin-trend-up)",
   "trend-down": "var(--shin-trend-down)",
+  "syntax-keyword": "var(--shin-syntax-keyword)",
+  "syntax-string": "var(--shin-syntax-string)",
+  "syntax-comment": "var(--shin-syntax-comment)",
+  "syntax-fn": "var(--shin-syntax-fn)",
+  "syntax-number": "var(--shin-syntax-number)",
+  "syntax-literal": "var(--shin-syntax-literal)",
 } as const;
 
 export type ShinColorToken = keyof typeof SHIN_COLOR_TOKENS;

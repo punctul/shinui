@@ -1,6 +1,7 @@
 import { Badge } from "@punctul/core/badge";
 import { List, ListItem } from "@punctul/core/list";
 import { Nav, NavLink, NavSection } from "@punctul/core/nav";
+import { Separator } from "@punctul/core/separator";
 import { Heading, Text } from "@punctul/core/typography";
 import { FOOTER_GROUPS } from "@/content/nav";
 import { GITHUB_URL, SHINUI_VERSION } from "@/lib/site";
@@ -51,7 +52,8 @@ function FooterColumn({ title, items, external = false }: FooterColumnProps) {
  */
 export function Footer() {
   return (
-    <footer className="mt-3xl border-t border-border">
+    <footer className="mt-3xl">
+      <Separator />
       <div className="max-w-page mx-auto px-xl py-xl flex flex-col gap-xl md:flex-row md:justify-between">
         <div className="flex flex-col gap-sm">
           <div className="flex items-center gap-sm">
@@ -79,7 +81,8 @@ export function Footer() {
         </Nav>
       </div>
 
-      <div className="border-t border-border">
+      <div>
+        <Separator />
         <div className="max-w-page mx-auto px-xl py-lg flex flex-col gap-2xs sm:flex-row sm:items-center sm:justify-between">
           <Text as="p" variant="caption" color="muted">
             © {new Date().getFullYear()} ShinUI — Released under the MIT License.

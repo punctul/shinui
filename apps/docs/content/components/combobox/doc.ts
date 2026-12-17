@@ -4,7 +4,7 @@ export const doc = {
   slug: "combobox",
   title: "Combobox",
   description:
-    "Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies.",
+    "Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
   rsc: false,
   npmImport:
     'import { Combobox, ComboboxTrigger, ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator } from "@punctul/core/combobox";',
@@ -59,6 +59,13 @@ export const doc = {
       type: "'compact' | 'default' | 'ultra'",
       defaultValue: "'default'",
       description: "Padding and font size density",
+    },
+    {
+      component: "Combobox",
+      name: "variant",
+      type: "'default' | 'filled' | 'flush'",
+      defaultValue: "'default'",
+      description: "Visual skin of the trigger surface",
     },
     {
       component: "Combobox",
@@ -129,7 +136,7 @@ export const doc = {
       name: "render",
       type: "ReactElement | (props) => ReactElement",
       description:
-        "Replaces the default trigger element — placeholder/tags display and arrow (or children) are forwarded into it",
+        "Replaces the default trigger element — an empty rendered element receives the display content and arrow (or children); an element with its own children keeps them unless children is set. Custom elements own their styling; behavior, ARIA, ref and your className are merged",
     },
     {
       component: "ComboboxInput",

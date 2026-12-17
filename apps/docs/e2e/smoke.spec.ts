@@ -122,4 +122,42 @@ test.describe("docs smoke", () => {
     const missing = await request.get("/md/components/not-a-real-component");
     expect(missing.status()).toBe(404);
   });
+
+  test("serves brand icons, manifest, and metadata links", async ({ page, request }) => {
+    test.skip(test.info().project.name !== "desktop-chromium");
+
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    await expect(page.locator('head link[rel="icon"][href*="favicon.ico"]')).toHaveCount(1);
+    await expect(page.locator('head link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1);
+    await expect(page.locator('head link[rel="apple-touch-icon"]')).toHaveCount(1);
+    await expect(page.locator('head link[rel="mask-icon"]')).toHaveCount(1);
+    await expect(page.locator('head link[rel="manifest"]')).toHaveCount(1);
+
+    await expect(page.locator("header .shin-docs-brand-mark svg")).toHaveCount(1);
+    await expect(page.locator("footer .shin-docs-brand-mark svg")).toHaveCount(1);
+
+    const faviconResponse = await request.get("/favicon.ico");
+    expect(faviconResponse.ok()).toBe(true);
+
+    const manifestResponse = await request.get("/manifest.webmanifest");
+    expect(manifestResponse.ok()).toBe(true);
+    const manifestJson = (await manifestResponse.json()) as {
+      name: string;
+      icons: Array<{ src: string }>;
+    };
+    expect(manifestJson.name).toBe("ShinUI");
+    expect(manifestJson.icons.some((icon) => icon.src === "/icons/icon-192x192.png")).toBe(true);
+
+    for (const [assetPath, expectedContentType] of [
+      ["/icons/icon-192x192.png", "image/png"],
+      ["/icons/icon-512x512.png", "image/png"],
+      ["/icons/logo-dark.svg", "image/svg+xml"],
+      ["/icons/logo-transparent-flat.svg", "image/svg+xml"],
+    ] as const) {
+      const response = await request.get(assetPath);
+      expect(response.ok(), `Expected 200 OK for ${assetPath}`).toBe(true);
+      expect(response.headers()["content-type"]).toContain(expectedContentType);
+    }
+  });
 });

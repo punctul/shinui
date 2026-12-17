@@ -25,7 +25,7 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const isInteractive = interactive ?? variant === "interactive";
+  const isInteractive = Boolean(interactive);
 
   return (
     <Component

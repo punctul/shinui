@@ -137,9 +137,7 @@ export function ContextMenuTrigger({
     children,
   };
 
-  return renderTrigger(render, triggerProps, children, "div", {
-    className: cn("shin-context-menu-trigger", className),
-  });
+  return renderTrigger(render, triggerProps, children, "div");
 }
 
 export function ContextMenuContent({
@@ -194,7 +192,12 @@ export function ContextMenuContent({
         role="menu"
         data-state={state}
         inert={!open || undefined}
-        className={cn("shin-context-menu", "shin-floating-surface", className)}
+        className={cn(
+          "shin-context-menu",
+          "shin-floating-panel",
+          "shin-floating-surface",
+          className,
+        )}
         style={{ position: "fixed", ...style }}
       >
         {children}

@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 export type RadioGroupDensity = ShinDensity;
 export type RadioGroupOrientation = "horizontal" | "vertical";
-export type RadioGroupVariant = "default" | "pill" | "bordered";
+export type RadioGroupVariant = "default" | "soft" | "outline";
 
 export interface RadioGroupProps extends Omit<ComponentProps<"div">, "onChange"> {
   value?: string;
@@ -14,7 +14,7 @@ export interface RadioGroupProps extends Omit<ComponentProps<"div">, "onChange">
   required?: boolean | undefined;
   density?: RadioGroupDensity;
   orientation?: RadioGroupOrientation;
-  /** Visual presentation. "pill" adds a sliding indicator; "bordered" uses a boxed active fill. */
+  /** Visual presentation. "soft" adds a sliding indicator; "outline" uses a boxed active fill. */
   variant?: RadioGroupVariant;
   color?: ShinColorProp | undefined;
   children?: ReactNode;

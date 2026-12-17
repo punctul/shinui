@@ -8,7 +8,7 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 160px;
+    min-height: var(--shin-dropzone-min-height);
     padding: var(--shin-space-xl);
     border: 2px dashed var(--shin-border);
     border-radius: var(--shin-radius-lg, 0.75rem);
@@ -29,7 +29,7 @@
       [data-reject="true"]
     ) {
       border-color: var(--shin-primary);
-      background-color: var(--shin-muted);
+      background-color: var(--shin-surface-secondary);
     }
   }
 
@@ -52,7 +52,7 @@
   .shin-dropzone[data-state="active"]:not([data-reject="true"])::after {
     content: "";
     position: absolute;
-    inset: -2px; /* optical */
+    inset: calc(-1 * var(--shin-space-3xs));
     border: 2px dashed var(--shin-primary);
     border-radius: inherit;
     pointer-events: none;
@@ -68,6 +68,20 @@
     }
     50% {
       opacity: 0.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-dropzone {
+      transition: none;
+    }
+
+    .shin-dropzone[data-state="active"]:not([data-reject="true"]) {
+      transform: none;
+    }
+
+    .shin-dropzone[data-state="active"]:not([data-reject="true"])::after {
+      animation: none;
     }
   }
 
@@ -103,9 +117,9 @@
   }
 
   .shin-dropzone-icon {
-    width: 2.25rem;
-    height: 2.25rem;
-    color: var(--shin-muted-fg);
+    width: var(--shin-dropzone-icon-size);
+    height: var(--shin-dropzone-icon-size);
+    color: var(--shin-fg-muted);
     margin-bottom: var(--shin-space-2xs);
   }
 
@@ -117,27 +131,15 @@
 
   .shin-dropzone-subtitle {
     font-size: var(--shin-text-sm);
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
-  /* Densities via data-density */
+  /* Densities via data-density (min-height/icon size come from tokens) */
   .shin-dropzone[data-density="compact"] {
-    min-height: 110px;
     padding: var(--shin-space-lg);
   }
 
-  .shin-dropzone[data-density="compact"] .shin-dropzone-icon {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
   .shin-dropzone[data-density="ultra"] {
-    min-height: 80px;
     padding: var(--shin-space-md);
-  }
-
-  .shin-dropzone[data-density="ultra"] .shin-dropzone-icon {
-    width: 1.5rem;
-    height: 1.5rem;
   }
 }

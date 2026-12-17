@@ -2,6 +2,7 @@ import { Badge } from "@punctul/core/badge";
 import { Nav, NavLabel, NavSection } from "@punctul/core/nav";
 import { NavLinkActive } from "@punctul/core/nav/interactive";
 import { ScrollArea } from "@punctul/core/scroll-area";
+import { Separator } from "@punctul/core/separator";
 import Link from "next/link";
 import { type NavBadgeMode, OVERVIEW_GROUPS } from "@/content/nav";
 import { COMPONENT_GROUP_ENTRIES, HOOK_GROUP_ENTRIES } from "@/content/nav-index";
@@ -74,12 +75,18 @@ export function Sidebar() {
     <>
       <aside
         aria-label="Documentation navigation"
-        className="shin-docs-sticky-pane hidden md:block w-70 shrink-0 border-r border-border"
+        className="shin-docs-sticky-pane hidden md:flex w-70 shrink-0"
       >
         <SidebarActiveScroller />
-        <Nav aria-label="Documentation" variant="pill" size="md" className="h-full pl-lg py-xl">
+        <Nav
+          aria-label="Documentation"
+          variant="pill"
+          size="md"
+          className="h-full min-w-0 flex-1 pl-lg py-xl"
+        >
           {content}
         </Nav>
+        <Separator orientation="vertical" />
       </aside>
 
       <DocsMobileNavDrawer>

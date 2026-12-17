@@ -53,7 +53,7 @@ export const doc = {
       name: "render",
       type: "ReactElement | (props) => ReactElement",
       description:
-        "Replaces the default hover/focus trigger element — element form works from Server Components, function form requires a Client Component",
+        "Replaces the default hover/focus trigger element — element form works from Server Components, function form requires a Client Component. Custom elements own their styling; ref, ARIA, handlers and your className are merged",
     },
     {
       component: "TooltipTrigger",

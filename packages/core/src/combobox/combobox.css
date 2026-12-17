@@ -26,7 +26,7 @@
   }
 
   .shin-combobox-placeholder {
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
   .shin-combobox-tags {
@@ -43,7 +43,7 @@
     font-size: var(--shin-text-sm);
     font-weight: var(--shin-weight-medium);
     border-radius: var(--shin-radius-sm, 0.25rem);
-    background-color: var(--shin-muted);
+    background-color: var(--shin-surface-secondary);
     color: var(--shin-fg);
     border: 1px solid var(--shin-border);
   }
@@ -70,7 +70,7 @@
   .shin-combobox-arrow {
     width: 1rem;
     height: 1rem;
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
     flex-shrink: 0;
     margin-left: var(--shin-control-gap);
     transition: transform var(--shin-transition-fast);
@@ -98,7 +98,7 @@
   .shin-combobox-search-icon {
     width: 0.875rem;
     height: 0.875rem;
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
     flex-shrink: 0;
   }
 
@@ -112,7 +112,7 @@
   }
 
   .shin-combobox-input::placeholder {
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
   .shin-combobox-list {
@@ -127,7 +127,7 @@
     padding: var(--shin-space-xl) var(--shin-space-md);
     text-align: center;
     font-size: var(--shin-text-base);
-    color: var(--shin-muted-fg);
+    color: var(--shin-fg-muted);
   }
 
   .shin-combobox-group {
@@ -154,7 +154,7 @@
   }
 
   .shin-combobox-item[data-active="true"] {
-    background-color: var(--shin-muted);
+    background-color: var(--shin-surface-secondary);
   }
 
   .shin-combobox-item[aria-selected="true"] {

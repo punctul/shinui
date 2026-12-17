@@ -13,22 +13,18 @@
     fill: currentColor;
     /* Opacity is data-driven; hover must not overwrite the value encoding. */
     transition:
-      filter var(--shin-duration-fast) var(--shin-ease-smooth),
-      fill var(--shin-duration-fast) var(--shin-ease-smooth);
+      fill var(--shin-duration-fast) var(--shin-ease-smooth),
+      stroke var(--shin-duration-fast) var(--shin-ease-smooth);
   }
 
   .shin-heatmap-chart-cell[data-color] {
     color: var(--shin-c);
   }
 
-  .shin-heatmap-chart-cell[data-focused="true"] {
+  .shin-heatmap-chart-cell[data-focused="true"],
+  .shin-heatmap-chart-cell:hover {
     stroke: var(--shin-ring);
     stroke-width: 1.5px;
-    filter: brightness(1.15);
-  }
-
-  .shin-heatmap-chart-cell:hover {
-    filter: brightness(1.15);
   }
 
   .shin-heatmap-chart-label {

@@ -103,6 +103,40 @@ describe("chart interactivity", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
+  test("clears hover on Escape without closing a parent overlay", async () => {
+    const parentKeyDown = mock();
+    const { container } = render(
+      // biome-ignore lint/a11y/noStaticElementInteractions: verifies Escape does not bubble to a parent overlay
+      <div onKeyDown={parentKeyDown}>
+        <LineChart data={[10, 20, 30, 40, 50]} width={480} />
+      </div>,
+    );
+
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+    svg.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 480,
+        height: 240,
+        right: 480,
+        bottom: 240,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    await act(async () => {
+      fireEvent.mouseMove(svg, { clientX: 100, clientY: 120 });
+      await flush();
+    });
+    expect(screen.getByRole("tooltip")).toBeDefined();
+
+    fireEvent.keyDown(svg, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(parentKeyDown).not.toHaveBeenCalled();
+  });
+
   test("supports keyboard brushing on a focusable chart", async () => {
     const onBrushChange = mock();
     const { container } = render(

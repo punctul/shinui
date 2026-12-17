@@ -25,6 +25,7 @@ export type {
   ComboboxProps,
   ComboboxSeparatorProps,
   ComboboxTriggerProps,
+  ComboboxTriggerRenderProps,
 } from "./types";
 export type {
   RegisteredItem,

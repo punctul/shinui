@@ -38,7 +38,7 @@ export function GuideCard({
 }: GuideCardProps) {
   return (
     <Link href={href} className={cn("group shin-docs-card-link", className)}>
-      <Card variant="interactive" className="h-full" density="compact">
+      <Card className="h-full" density="compact" interactive>
         <CardHeader className="gap-sm">
           <div className="flex items-start justify-between gap-md">
             {eyebrow ? (

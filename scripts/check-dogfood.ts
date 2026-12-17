@@ -29,6 +29,7 @@ import { walkFiles } from "./lib/files";
  *   - typography utilities                 → `<Text>` / `<Heading>` / `<Stat>` / `Prose`
  *   - text color utilities                 → component `color` props (icons excepted)
  *   - surface utilities                    → `<Card>` / `<Alert>` / `<Badge>` / `<IconTile>`
+ *   - border / divider utilities           → `<Separator />` / a named `shin-docs-*` class
  *   - padding overrides on the Card family → `CardHeader` / `CardContent`
  */
 
@@ -138,6 +139,11 @@ const COMPONENT_RULES: LineRule[] = [
     pattern:
       /\b(?:bg-(?:background|surface(?:-secondary)?|overlay|primary|accent|success|warning|danger)|rounded(?:-(?:xs|sm|md|lg|xl|2xl|3xl|full))?|shadow(?:-(?:xs|sm|soft|md|lg|xl))?)\b/,
     hint: "use `<Card>` / `<Alert>` / `<Badge>` / `<IconTile>` from `@punctul/core/icon-tile`, or a named `shin-docs-*` class, instead of surface utilities",
+  },
+  {
+    id: "component-first-border",
+    pattern: /(?<![a-z0-9-])(?:border(?:-[trblxy])?|divide-[xy])(?:-[a-z0-9-]+)?(?![a-z0-9-])/,
+    hint: "use `<Separator />` from `@punctul/core/separator`, a component-owned border, or a named `shin-docs-*` class instead of border/divide utilities",
   },
 ];
 
