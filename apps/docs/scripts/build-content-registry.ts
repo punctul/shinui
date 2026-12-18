@@ -416,9 +416,12 @@ writeFileSync(REGISTRY_FILE, generateRegistrySource());
 
 // `check --write` (not just `format`) so generated output is also lint-clean:
 // it applies the organize-imports assist alongside formatting.
+// Use `bun x` via process.execPath — some build images (e.g. Vercel) ship `bun`
+// without a `bunx` executable on PATH.
 const formatted = Bun.spawnSync(
   [
-    "bunx",
+    process.execPath,
+    "x",
     "biome",
     "check",
     "--write",

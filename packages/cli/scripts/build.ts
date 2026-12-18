@@ -1,7 +1,11 @@
 import { chmodSync } from "node:fs";
 import { resolve } from "node:path";
+import { reexecWithoutSideEffectsIfNeeded } from "../../../scripts/lib/build-package";
 
 const PKG_DIR = resolve(import.meta.dirname, "..");
+if (reexecWithoutSideEffectsIfNeeded(PKG_DIR, resolve(import.meta.dirname, "build.ts"))) {
+  process.exit(0);
+}
 const SRC_INDEX = resolve(PKG_DIR, "src/index.ts");
 const OUT_DIR = resolve(PKG_DIR, "dist");
 

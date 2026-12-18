@@ -14,6 +14,47 @@ const DEFAULT_DEFINE = {
   "process.env.NODE_ENV": JSON.stringify("production"),
 };
 
+// Bun 1.3.10–1.4.0 applies a package's own `package.json` "sideEffects" field
+// to pure re-export entrypoints and drops their declarations (oven-sh/bun#27709,
+// #40578), even with `ignoreDCEAnnotations: true`. Because Bun caches
+// `package.json` at process startup, re-exec the build script in a fresh child
+// process while temporarily omitting `"sideEffects"`, then restore the exact
+// original manifest bytes in `finally`.
+const SIDE_EFFECTS_WORKAROUND_ENV = "SHINUI_SKIP_SIDE_EFFECTS_WORKAROUND";
+
+export function reexecWithoutSideEffectsIfNeeded(
+  pkgDir: string,
+  scriptPath: string,
+  bunVersion: string = Bun.version,
+): boolean {
+  if (process.env[SIDE_EFFECTS_WORKAROUND_ENV] === "1") return false;
+  if (!Bun.semver.satisfies(bunVersion, ">=1.3.10 <1.4.1")) return false;
+
+  const manifestPath = resolve(pkgDir, "package.json");
+  const original = readFileSync(manifestPath, "utf-8");
+  const parsed = JSON.parse(original) as Record<string, unknown>;
+  if (!("sideEffects" in parsed)) return false;
+
+  delete parsed.sideEffects;
+  writeFileSync(manifestPath, `${JSON.stringify(parsed, null, 2)}\n`, "utf-8");
+  let exitCode = 0;
+  try {
+    const result = Bun.spawnSync([process.execPath, "run", scriptPath], {
+      cwd: pkgDir,
+      env: { ...process.env, [SIDE_EFFECTS_WORKAROUND_ENV]: "1" },
+      stdio: ["inherit", "inherit", "inherit"],
+    });
+    exitCode = result.exitCode ?? 1;
+  } finally {
+    writeFileSync(manifestPath, original, "utf-8");
+  }
+
+  if (exitCode !== 0) {
+    throw new Error(`Build subprocess failed with exit code ${exitCode} (${scriptPath})`);
+  }
+  return true;
+}
+
 function assertBuildSuccess(result: Awaited<ReturnType<typeof Bun.build>>, label: string): void {
   if (!result.success) {
     for (const log of result.logs) console.error(log);
