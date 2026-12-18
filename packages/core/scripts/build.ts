@@ -1,6 +1,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
-import { prependUseClientWithSourcemap, toCjsOutdir } from "../../../scripts/lib/build-package";
+import {
+  prependUseClientWithSourcemap,
+  SAFE_MINIFY,
+  toCjsOutdir,
+} from "../../../scripts/lib/build-package";
 import { walkFiles } from "../../../scripts/lib/files";
 import { collectReachableFiles } from "../../../scripts/lib/module-graph";
 
@@ -104,7 +108,7 @@ const esmResult = await Bun.build({
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
   },
-  minify: true,
+  minify: SAFE_MINIFY,
   sourcemap: "external",
 });
 if (!esmResult.success) {
@@ -182,7 +186,7 @@ for (const { entry, outdir } of subpaths) {
     define: {
       "process.env.NODE_ENV": JSON.stringify("production"),
     },
-    minify: true,
+    minify: SAFE_MINIFY,
     sourcemap: "external",
   });
   if (!cjsResult.success) {

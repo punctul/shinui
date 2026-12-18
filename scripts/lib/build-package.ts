@@ -14,6 +14,15 @@ const DEFAULT_DEFINE = {
   "process.env.NODE_ENV": JSON.stringify("production"),
 };
 
+// shortcut: identifier minification can drop declarations while keeping their
+// renamed exports in barrel builds (Bun minifier bug, broken chunks surface as
+// `"x" is not declared in this file`); re-enable when Bun ships a stable fix.
+export const SAFE_MINIFY = {
+  whitespace: true,
+  syntax: true,
+  identifiers: false,
+} as const satisfies NonNullable<BuildConfig["minify"]>;
+
 function assertBuildSuccess(result: Awaited<ReturnType<typeof Bun.build>>, label: string): void {
   if (!result.success) {
     for (const log of result.logs) console.error(log);
@@ -43,7 +52,7 @@ export async function buildEsmEntry({
     ...(naming ? { naming } : {}),
     external: [...external],
     define,
-    minify: true,
+    minify: SAFE_MINIFY,
     sourcemap: "external",
   } satisfies BuildConfig);
   assertBuildSuccess(result, entry);
@@ -64,7 +73,7 @@ export async function buildCjsEntry({
     naming,
     external: [...external],
     define,
-    minify: true,
+    minify: SAFE_MINIFY,
     sourcemap: "external",
   } satisfies BuildConfig);
   assertBuildSuccess(result, `${entry} (cjs)`);
