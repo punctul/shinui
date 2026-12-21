@@ -37,7 +37,7 @@
     "build": "rm -rf dist tsconfig.build.tsbuildinfo && bun run scripts/build-registry.ts && bun run scripts/build.ts && tsc -p ./tsconfig.build.json"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.0"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }
