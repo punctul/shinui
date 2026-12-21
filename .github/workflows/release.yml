@@ -150,14 +150,14 @@ jobs:
 
       - name: Select Changesets mode
         id: changesets-mode
-        uses: changesets/action/select-mode@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/github-packages.npmrc
 
       - name: Create or update version PR
         if: steps.changesets-mode.outputs.mode == 'version'
-        uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: bun run version-packages
@@ -166,7 +166,7 @@ jobs:
 
       - name: Publish unpublished packages
         if: steps.changesets-mode.outputs.mode == 'publish'
-        uses: changesets/action/publish@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: bun run release
