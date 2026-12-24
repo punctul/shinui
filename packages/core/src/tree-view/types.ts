@@ -1,4 +1,17 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, PointerEvent as ReactPointerEvent } from "react";
+
+export type TreeDropPosition = "before" | "after" | "inside";
+
+export interface TreeMoveEvent {
+  dragIds: string[];
+  targetId: string;
+  position: TreeDropPosition;
+}
+
+export interface TreeDragHandleProps {
+  "data-tree-drag-handle": "";
+  onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
+}
 
 export interface TreeNode<TData = unknown> {
   /** Unique key across the whole tree. */
@@ -24,6 +37,12 @@ export interface TreeItemContext {
   expanded: boolean;
   selected: boolean;
   hasChildren: boolean;
+  /** True while this row is part of the active drag set. */
+  dragging: boolean;
+  /** Drop edge/target highlight for the row currently under the pointer. */
+  dropPosition: TreeDropPosition | null;
+  /** Spread onto a drag handle inside `renderItem` (touch-safe drag affordance). */
+  dragHandleProps: TreeDragHandleProps | undefined;
 }
 
 export interface TreeToggleIconContext<TData = unknown> {
@@ -52,6 +71,12 @@ export interface TreeViewProps<TData = unknown> extends Omit<ComponentProps<"div
   selectionMode?: TreeSelectionMode;
   /** Replaces the default label rendering. */
   renderItem?: (node: TreeNode<TData>, context: TreeItemContext) => ReactNode;
+  /**
+   * Opt-in drag-reorder/reparent. The component only emits the drop; the
+   * consumer owns the data change. Mouse rows and `dragHandleProps` (touch)
+   * drag via pointer, with Mod+Arrow keyboard equivalents.
+   */
+  onMove?: (event: TreeMoveEvent) => void;
   /** Custom toggle icon or render function for expandable nodes. */
   toggleIcon?: ReactNode | ((context: TreeToggleIconContext<TData>) => ReactNode);
   /** Replaces the default toggle/chevron icon. */

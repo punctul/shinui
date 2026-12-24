@@ -1,5 +1,6 @@
 "use client";
 
+import { prefersReducedMotion } from "@punctul/primitives/motion";
 import { useModalMeta, useNativeDialog } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
@@ -309,10 +310,13 @@ export function ModalContent({
             : side === "bottom"
               ? "0 100%"
               : "0 -100%";
-      dragTimerRef.current = setTimeout(() => {
-        dragTimerRef.current = null;
-        setOpen(false);
-      }, 150);
+      dragTimerRef.current = setTimeout(
+        () => {
+          dragTimerRef.current = null;
+          setOpen(false);
+        },
+        prefersReducedMotion() ? 0 : 150,
+      );
     } else {
       el.style.translate = "";
     }

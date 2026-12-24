@@ -46,6 +46,7 @@
   --color-trend-up: var(--shin-trend-up);
   --color-trend-down: var(--shin-trend-down);
 
+  --font-sans: var(--shin-font-sans);
   --font-mono: var(--shin-font-mono);
 
   --radius-xs: var(--shin-radius-xs);

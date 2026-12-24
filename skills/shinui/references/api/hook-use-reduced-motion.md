@@ -4,7 +4,7 @@
 
 > Headless utility hook · [Live documentation](/docs/hooks/use-reduced-motion)
 
-Reactive prefers-reduced-motion sensor for JavaScript-driven motion. CSS motion should keep using the duration tokens, which collapse in the reduced-motion media query; use this hook for numeric tweens, FLIP, and scroll behavior.
+Reactive prefers-reduced-motion sensor for JavaScript-driven motion. CSS motion should keep using the duration tokens, which collapse in the reduced-motion media query; use this hook for numeric tweens, FLIP, and scroll behavior. Outside React (renderer tweens, rAF loops), use the pure prefersReducedMotion() helper from @punctul/primitives/motion.
 
 ## Installation
 

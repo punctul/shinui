@@ -18,8 +18,10 @@
     cursor: pointer;
   }
 
-  .shin-treemap-chart-cell:hover {
-    opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    .shin-treemap-chart-cell:hover {
+      opacity: 1;
+    }
   }
 
   .shin-treemap-chart-label {

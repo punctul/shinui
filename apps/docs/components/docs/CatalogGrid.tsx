@@ -10,7 +10,7 @@ export interface CatalogItem {
   rsc?: boolean | undefined;
 }
 
-export interface CatalogGridProps {
+interface CatalogGridProps {
   items: readonly CatalogItem[];
   animateTransitions?: boolean | undefined;
   className?: string | undefined;

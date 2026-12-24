@@ -11,7 +11,7 @@
   }
 
   .shin-slider-container[data-disabled="true"] {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
   }
 

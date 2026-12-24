@@ -10,8 +10,10 @@
     transition: opacity var(--shin-transition-fast);
   }
 
-  .shin-box-plot-chart-box:hover {
-    opacity: 0.85;
+  @media (hover: hover) and (pointer: fine) {
+    .shin-box-plot-chart-box:hover {
+      opacity: 0.85;
+    }
   }
 
   .shin-box-plot-chart-whisker {

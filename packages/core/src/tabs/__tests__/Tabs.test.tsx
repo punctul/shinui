@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock, spyOn } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../Tabs";
 
@@ -172,5 +172,37 @@ describe("Tabs initial selection", () => {
     expect(screen.getByRole("tab", { name: "First" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByText("First panel")).toBeDefined();
     expect(screen.queryByText("Second panel")).toBeNull();
+  });
+
+  it("stays controlled when initialized with value={undefined}", () => {
+    const warnSpy = spyOn(console, "warn").mockImplementation(() => {});
+    const onValueChange = mock(() => {});
+    try {
+      render(
+        <Tabs value={undefined} onValueChange={onValueChange}>
+          <TabsList>
+            <TabsTrigger value="first">First</TabsTrigger>
+            <TabsTrigger value="second">Second</TabsTrigger>
+          </TabsList>
+          <TabsContent value="first">First panel</TabsContent>
+          <TabsContent value="second">Second panel</TabsContent>
+        </Tabs>,
+      );
+
+      const first = screen.getByRole("tab", { name: "First" });
+      const second = screen.getByRole("tab", { name: "Second" });
+      expect(first.getAttribute("aria-selected")).toBe("false");
+      expect(second.getAttribute("aria-selected")).toBe("false");
+
+      fireEvent.click(second);
+      expect(onValueChange).toHaveBeenCalledWith("second");
+      // Parent kept value undefined, so the selection must not move internally.
+      expect(second.getAttribute("aria-selected")).toBe("false");
+      expect(warnSpy.mock.calls.some((call) => String(call[0]).includes("switching between"))).toBe(
+        false,
+      );
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 });

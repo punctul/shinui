@@ -1,6 +1,6 @@
 import type { DocPropItem } from "./types";
 
-export interface PropPresetOptions {
+interface PropPresetOptions {
   component: string;
   description?: string | undefined;
   defaultValue?: string | undefined;

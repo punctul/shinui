@@ -19,8 +19,8 @@
 
   .shin-modal::backdrop {
     background-color: var(--shin-backdrop);
-    backdrop-filter: var(--shin-backdrop-blur, blur(12px));
-    -webkit-backdrop-filter: var(--shin-backdrop-blur, blur(12px));
+    backdrop-filter: var(--shin-backdrop-blur);
+    -webkit-backdrop-filter: var(--shin-backdrop-blur);
     animation: shin-modal-backdrop-fade var(--shin-duration-normal) var(--shin-ease-smooth);
     opacity: 1;
     transition: opacity var(--shin-duration-normal) var(--shin-ease-smooth);
@@ -59,7 +59,7 @@
 
   .shin-modal[data-variant="dialog"] .shin-modal-body {
     border: 1px solid var(--shin-border);
-    border-radius: var(--shin-radius-lg, 0.75rem);
+    border-radius: var(--shin-radius-lg);
     box-shadow: var(--shin-shadow-xl);
     padding: var(--shin-space-xl);
     max-height: 85vh;
@@ -360,6 +360,20 @@
     }
     to {
       opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-modal,
+    .shin-modal::backdrop,
+    .shin-modal[open]::backdrop,
+    .shin-modal-body,
+    .shin-modal[data-variant="dialog"][open],
+    .shin-modal[data-variant="dialog"] .shin-modal-body,
+    .shin-modal[data-variant="dialog"][open] .shin-modal-body,
+    .shin-modal[data-variant="drawer"] {
+      animation: none;
+      transition: none;
     }
   }
 }

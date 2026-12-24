@@ -8,8 +8,10 @@
     transition: opacity var(--shin-transition-fast);
   }
 
-  .shin-waterfall-chart-bar:hover {
-    opacity: 0.85;
+  @media (hover: hover) and (pointer: fine) {
+    .shin-waterfall-chart-bar:hover {
+      opacity: 0.85;
+    }
   }
 
   .shin-waterfall-chart-connector {

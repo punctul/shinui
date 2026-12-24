@@ -72,5 +72,19 @@ export const doc = {
       defaultValue: "'Move selected left'",
       description: "Accessible label for the move-left button",
     },
+    {
+      component: "Transfer",
+      name: "emptyLeftLabel",
+      type: "string",
+      defaultValue: "'No items available'",
+      description: "Empty-state text shown when the source panel has no items",
+    },
+    {
+      component: "Transfer",
+      name: "emptyRightLabel",
+      type: "string",
+      defaultValue: "'No items selected'",
+      description: "Empty-state text shown when the selected panel has no items",
+    },
   ],
 } satisfies DocItem;

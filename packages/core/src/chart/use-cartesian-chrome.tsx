@@ -19,7 +19,7 @@ import { useChartSyncPublisher } from "./use-chart-sync-publisher";
 
 type ChartBrushDomain = [number, number];
 
-export interface UseCartesianChromeOptions {
+interface UseCartesianChromeOptions {
   dataLength: number;
   normalized: readonly ChartDataPoint[];
   computedSeries: readonly ChartSeries[] | undefined;

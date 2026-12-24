@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { isDocsRoute } from "@/lib/site";
 
-export interface NavbarShellProps {
+interface NavbarShellProps {
   menu: ReactNode;
   brand: ReactNode;
   navigation: ReactNode;

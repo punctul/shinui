@@ -174,6 +174,60 @@ describe("ToggleGroup (Segmented Toggles)", () => {
     expect(fallback?.getAttribute("tabindex")).toBe("0");
   });
 
+  it("does not render a sliding indicator by default or for multiple selection", () => {
+    const { container, rerender } = renderGroup();
+    expect(container.querySelector(".shin-toggle-group-indicator")).toBeNull();
+    expect(
+      screen.getByRole("group", { name: "Density" }).getAttribute("data-indicator"),
+    ).toBeNull();
+
+    rerender(
+      <ToggleGroup aria-label="Density" type="multiple" indicator="sliding">
+        <ToggleGroupItem value="compact">Compact</ToggleGroupItem>
+        <ToggleGroupItem value="default">Default</ToggleGroupItem>
+      </ToggleGroup>,
+    );
+    expect(container.querySelector(".shin-toggle-group-indicator")).toBeNull();
+    expect(
+      screen.getByRole("group", { name: "Density" }).getAttribute("data-indicator"),
+    ).toBeNull();
+  });
+
+  it("renders an opt-in sliding indicator and keeps selection semantics across variants", () => {
+    for (const variant of ["soft", "outline", "ghost"] as const) {
+      const { container, unmount } = render(
+        <ToggleGroup
+          aria-label="Density"
+          variant={variant}
+          orientation="vertical"
+          indicator="sliding"
+          defaultValue="default"
+        >
+          <ToggleGroupItem value="compact">Compact</ToggleGroupItem>
+          <ToggleGroupItem value="default">Default</ToggleGroupItem>
+        </ToggleGroup>,
+      );
+
+      const group = screen.getByRole("group", { name: "Density" });
+      expect(group.getAttribute("data-indicator")).toBe("sliding");
+      expect(group.getAttribute("data-orientation")).toBe("vertical");
+      const indicator = container.querySelector(".shin-toggle-group-indicator");
+      expect(indicator?.getAttribute("aria-hidden")).toBe("true");
+      expect(screen.getByRole("button", { name: "Default" }).getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Compact" }));
+      expect(screen.getByRole("button", { name: "Compact" }).getAttribute("aria-pressed")).toBe(
+        "true",
+      );
+      expect(screen.getByRole("button", { name: "Default" }).getAttribute("aria-pressed")).toBe(
+        "false",
+      );
+      unmount();
+    }
+  });
+
   it("supports group-level density, color, and disabled props", () => {
     render(
       <ToggleGroup aria-label="Filters" density="compact" color="accent" disabled>

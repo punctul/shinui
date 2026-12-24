@@ -41,7 +41,7 @@
 
   .shin-form-required {
     color: var(--shin-danger);
-    margin-left: var(--shin-space-2xs);
+    margin-inline-start: var(--shin-space-2xs);
     font-weight: var(--shin-weight-semibold);
   }
 

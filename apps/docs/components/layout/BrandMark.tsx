@@ -1,6 +1,6 @@
 import { cn } from "@punctul/shared/style";
 
-export interface BrandMarkProps {
+interface BrandMarkProps {
   /** Wordmark scale: "md" for the navbar, "sm" for the footer. */
   size?: "sm" | "md" | undefined;
   className?: string | undefined;

@@ -23,6 +23,16 @@ export function toDateKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }
 
+/** First selected date from any calendar selection shape, for initial month. */
+function selectedAnchor(value: CalendarSelectionValue | undefined): Date | undefined {
+  if (value instanceof Date) return value;
+  if (Array.isArray(value)) return value[0];
+  if (typeof value === "object" && value !== null && "from" in value) {
+    return value.from instanceof Date ? value.from : undefined;
+  }
+  return undefined;
+}
+
 export interface UseCalendarOptions {
   mode?: CalendarMode | undefined;
   selected?: CalendarSelectionValue;
@@ -113,23 +123,18 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
 
   const [hoveredDate, setHoveredDate] = useState<Date | null>(null);
   const mounted = useMounted();
+  const selectedPropAnchor = selectedAnchor(selectedProp);
+  const defaultSelectedAnchor = selectedAnchor(defaultSelectedProp);
 
   const initialMonth = useCallback((): Date => {
     if (controlledMonth) return controlledMonth;
     if (defaultMonth) return defaultMonth;
-    if (selectedProp instanceof Date) return selectedProp;
-    if (
-      typeof selectedProp === "object" &&
-      selectedProp !== null &&
-      "from" in selectedProp &&
-      selectedProp.from instanceof Date
-    ) {
-      return selectedProp.from;
-    }
+    const anchor = selectedPropAnchor ?? defaultSelectedAnchor;
+    if (anchor) return anchor;
     // Deterministic pre-hydration month; the effect below switches to the
     // real "today" after hydration.
     return mounted ? new Date() : new Date(2000, 0, 1);
-  }, [controlledMonth, defaultMonth, selectedProp, mounted]);
+  }, [controlledMonth, defaultMonth, selectedPropAnchor, defaultSelectedAnchor, mounted]);
 
   const [currentMonth, setCurrentMonth] = useControllableState<Date>({
     value: controlledMonth,
@@ -140,9 +145,24 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
   });
 
   useEffect(() => {
-    if (!mounted || controlledMonth || defaultMonth || selectedProp) return;
+    if (
+      !mounted ||
+      controlledMonth ||
+      defaultMonth ||
+      selectedPropAnchor ||
+      defaultSelectedAnchor
+    ) {
+      return;
+    }
     setCurrentMonth(new Date());
-  }, [mounted, controlledMonth, defaultMonth, selectedProp, setCurrentMonth]);
+  }, [
+    mounted,
+    controlledMonth,
+    defaultMonth,
+    selectedPropAnchor,
+    defaultSelectedAnchor,
+    setCurrentMonth,
+  ]);
 
   const visibleDate = calendarSystem.getDate(currentMonth);
 
@@ -178,16 +198,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
   // Keep roving focus in sync when the selected value changes externally
   // (controlled `selected` prop), so the tab stop never points at a stale day.
   useEffect(() => {
-    const next =
-      selected instanceof Date
-        ? selected
-        : selected &&
-            typeof selected === "object" &&
-            !Array.isArray(selected) &&
-            "from" in selected &&
-            selected.from instanceof Date
-          ? selected.from
-          : undefined;
+    const next = selectedAnchor(selected);
     if (!next) return;
     setFocusedDate((prev) => (isSameDay(prev, next) ? prev : next));
   }, [selected]);
@@ -195,7 +206,7 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
   // Keep the roving focus inside the visible grid when navigation changes the
   // month (and after the post-hydration current-month correction).
   useEffect(() => {
-    if (selectedProp) return;
+    if (selectedPropAnchor) return;
     if (gridDays.some(({ date }) => isSameDay(date, focusedDate))) return;
     const focusedParts = calendarSystem.getDate(focusedDate);
     const daysInMonth = calendarSystem.getDaysInMonth(visibleDate.year, visibleDate.month);
@@ -206,7 +217,14 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
         day: Math.min(focusedParts.day, daysInMonth),
       }),
     );
-  }, [calendarSystem, gridDays, selectedProp, focusedDate, visibleDate.year, visibleDate.month]);
+  }, [
+    calendarSystem,
+    gridDays,
+    selectedPropAnchor,
+    focusedDate,
+    visibleDate.year,
+    visibleDate.month,
+  ]);
 
   const moveFocus = useCallback(
     (next: Date) => {

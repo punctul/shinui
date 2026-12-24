@@ -1,7 +1,7 @@
 import { TableCell } from "@punctul/core/table";
 import type { ReactNode } from "react";
 
-export interface TableCellTextProps {
+interface TableCellTextProps {
   className?: string | undefined;
   children: ReactNode;
 }

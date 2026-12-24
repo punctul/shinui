@@ -2,7 +2,7 @@
 
 import { Switch } from "@punctul/core/switch";
 
-export interface SwitchControlProps {
+interface SwitchControlProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label?: string | undefined;

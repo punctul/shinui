@@ -56,7 +56,7 @@ describe("@punctul/tokens - Token Parity & CSS Sync", () => {
     expect(cssContent).toMatch(/:root,\s*\[data-theme="light"\]\s*\{/);
     const darkBlock =
       cssContent.match(/\.dark,\s*\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
-    expect(darkBlock).toContain("--shin-ring-shadow:");
+    expect(darkBlock).toContain("--shin-secondary-hover:");
     expect(darkBlock).toContain("--shin-trend-up:");
     expect(darkBlock).toContain("--shin-trend-down:");
     expect(darkBlock).toContain("--shin-border-control:");

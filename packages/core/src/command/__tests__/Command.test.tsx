@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import {
   Command,
@@ -13,6 +13,20 @@ import {
 } from "../index";
 
 describe("<Command /> Component", () => {
+  it("uses a custom accessible label for the clear-query button", () => {
+    render(
+      <Command>
+        <CommandInput placeholder="Search..." clearLabel="Xoá tìm kiếm" />
+        <CommandList>
+          <CommandItem value="billing">Manage Billing</CommandItem>
+        </CommandList>
+      </Command>,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Search..."), { target: { value: "bill" } });
+    expect(screen.getByRole("button", { name: "Xoá tìm kiếm" })).toBeDefined();
+  });
+
   it("renders command with items and groups", () => {
     render(
       <Command>
@@ -236,6 +250,33 @@ describe("<Command /> Component", () => {
 
     // The caret must be able to move to the end of the query.
     expect(endEvent.defaultPrevented).toBe(false);
+  });
+
+  it("reports completion after the closing transition settles", async () => {
+    const onExitComplete = mock(() => {});
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(false)}>
+            close palette
+          </button>
+          <CommandDialog
+            open={open}
+            onOpenChange={setOpen}
+            onExitComplete={onExitComplete}
+            hotkey={false}
+          >
+            <CommandInput placeholder="Exit palette" />
+          </CommandDialog>
+        </>
+      );
+    }
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "close palette" }));
+
+    await waitFor(() => expect(onExitComplete).toHaveBeenCalledTimes(1), { timeout: 1000 });
   });
 
   it("autofocuses CommandInput inside CommandDialog but not in standalone inline Command", () => {

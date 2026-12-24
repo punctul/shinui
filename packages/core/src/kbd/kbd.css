@@ -26,7 +26,6 @@
   }
 
   .shin-kbd[data-color] {
-    --shin-kbd-color: var(--shin-c);
     background-color: var(--shin-c-soft);
     color: var(--shin-c-ink);
     border-color: var(--shin-c-outline);

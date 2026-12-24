@@ -8,10 +8,14 @@ export type ToggleGroupOrientation = "horizontal" | "vertical";
  * border, `"ghost"` drops the track entirely (toolbar embedding).
  */
 export type ToggleGroupVariant = "soft" | "outline" | "ghost";
+/** Active-item highlight: `"none"` keeps the static solid fill; `"sliding"` animates one overlay (single type only). */
+export type ToggleGroupIndicator = "none" | "sliding";
 interface ToggleGroupBaseProps
   extends Omit<ComponentProps<"div">, "onChange" | "children" | "defaultValue" | "color"> {
   orientation?: ToggleGroupOrientation;
   variant?: ToggleGroupVariant;
+  /** Opt-in sliding active indicator (default: "none"). Applies to `type="single"`. */
+  indicator?: ToggleGroupIndicator | undefined;
   /** Density scale applied to the group items (default: "default"). */
   density?: ShinDensity | undefined;
   /** Intent Channel color token or custom CSS color. */

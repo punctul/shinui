@@ -12,7 +12,7 @@ import { cn } from "@punctul/shared/style";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export interface GuideCardProps {
+interface GuideCardProps {
   href: string;
   title: string;
   description: ReactNode;

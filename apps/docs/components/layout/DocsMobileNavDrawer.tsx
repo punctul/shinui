@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { useMobileNav } from "./MobileNavProvider";
 import { SidebarActiveScroller } from "./SidebarActiveScroller";
 
-export interface DocsMobileNavDrawerProps {
+interface DocsMobileNavDrawerProps {
   children: ReactNode;
   /** Drawer id referenced by the navbar trigger. */
   id?: string | undefined;

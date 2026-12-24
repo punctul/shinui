@@ -15,8 +15,10 @@
     color: var(--shin-c);
   }
 
-  .shin-funnel-chart-stage:hover {
-    opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    .shin-funnel-chart-stage:hover {
+      opacity: 1;
+    }
   }
 
   .shin-funnel-chart-label {

@@ -38,7 +38,7 @@ const hookExportMap = buildHookExportMap();
 const PRIMITIVES_IMPORT_RE =
   /import\s+(type\s+)?\{([^}]*)\}\s+from\s+["']@punctul\/primitives(?:\/[a-z0-9-]+)*["'];?/g;
 
-export interface NormalizeAliases {
+interface NormalizeAliases {
   /** Import alias for ejected hooks (e.g. "@/hooks/shinui"). */
   hooks: string;
   /** Import alias prefix for shared lib helpers (e.g. "@/lib"). */

@@ -13,11 +13,11 @@
     padding: var(--shin-space-sm) var(--shin-space-md);
     font-size: var(--shin-text-md);
     line-height: var(--shin-leading-snug);
-    border-radius: var(--shin-radius-sm, 0.25rem);
+    border-radius: var(--shin-radius-sm);
     cursor: pointer;
     border: none;
     background: transparent;
-    text-align: left;
+    text-align: start;
     color: var(--shin-fg);
     outline: none;
     user-select: none;
@@ -43,18 +43,18 @@
 
   .shin-menu-item[data-disabled="true"],
   .shin-menu-item:disabled {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
     pointer-events: none;
   }
 
   .shin-menu-item-text {
     flex: 1 1 0%;
-    text-align: left;
+    text-align: start;
   }
 
   .shin-menu-item-slot-right {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--shin-fg-muted);
   }
 

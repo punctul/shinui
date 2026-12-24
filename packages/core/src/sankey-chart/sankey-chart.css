@@ -9,11 +9,11 @@
     transition: opacity var(--shin-transition-fast);
   }
 
-  .shin-sankey-chart-link:hover {
-    opacity: 0.78;
-  }
-
   @media (hover: hover) and (pointer: fine) {
+    .shin-sankey-chart-link:hover {
+      opacity: 0.78;
+    }
+
     .shin-sankey-chart-container:has(.shin-sankey-chart-link:hover)
       .shin-sankey-chart-link:not(:hover) {
       opacity: 0.12;
@@ -25,8 +25,10 @@
     transition: opacity var(--shin-transition-fast);
   }
 
-  .shin-sankey-chart-node:hover .shin-sankey-chart-node-bar {
-    opacity: 0.8;
+  @media (hover: hover) and (pointer: fine) {
+    .shin-sankey-chart-node:hover .shin-sankey-chart-node-bar {
+      opacity: 0.8;
+    }
   }
 
   .shin-sankey-chart-label {

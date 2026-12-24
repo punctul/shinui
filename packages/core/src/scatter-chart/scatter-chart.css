@@ -29,10 +29,16 @@
     }
   }
 
-  .shin-scatter-chart-dot:hover,
   .shin-scatter-chart-dot:focus-visible {
     transform: scale(1.3);
     opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-scatter-chart-dot:hover {
+      transform: scale(1.3);
+      opacity: 1;
+    }
   }
 
   .shin-scatter-chart-axis-label {

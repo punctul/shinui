@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock, spyOn } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { RadioGroup, RadioGroupItem } from "../RadioGroup";
 
@@ -151,5 +151,32 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
     item2 = radiogroup.children[1] as HTMLElement;
     expect(item2.getAttribute("data-color")).toBe("custom");
     expect(item2.style.getPropertyValue("--shin-c")).toBe("#ef4444");
+  });
+
+  it("stays controlled when initialized with value={undefined}", () => {
+    const warnSpy = spyOn(console, "warn").mockImplementation(() => {});
+    const onValueChange = mock(() => {});
+    try {
+      render(
+        <RadioGroup value={undefined} onValueChange={onValueChange}>
+          <RadioGroupItem value="a" label="A" />
+          <RadioGroupItem value="b" label="B" />
+        </RadioGroup>,
+      );
+
+      const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+      expect(radios[0]?.checked).toBe(false);
+      expect(radios[1]?.checked).toBe(false);
+
+      fireEvent.click(radios[1]!);
+      expect(onValueChange).toHaveBeenCalledWith("b");
+      // Parent kept value undefined, so the selection must not move internally.
+      expect(radios[1]?.checked).toBe(false);
+      expect(warnSpy.mock.calls.some((call) => String(call[0]).includes("switching between"))).toBe(
+        false,
+      );
+    } finally {
+      warnSpy.mockRestore();
+    }
   });
 });

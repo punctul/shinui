@@ -38,6 +38,14 @@ export const doc = {
     },
     {
       component: "ToggleGroup",
+      name: "indicator",
+      type: "'none' | 'sliding'",
+      defaultValue: "'none'",
+      description:
+        "Opt-in sliding active indicator (single type only; ignored for multiple). Honors reduced motion.",
+    },
+    {
+      component: "ToggleGroup",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
       defaultValue: "'default'",

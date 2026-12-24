@@ -4,7 +4,7 @@ import { SegmentedControl } from "../../docs/SegmentedControl";
 import { getPresetIcon } from "../PlaygroundControls";
 import { SelectControl } from "./select-control";
 
-export interface SlotControlProps {
+interface SlotControlProps {
   options?: readonly string[] | string[] | undefined;
   value: string;
   onChange: (value: string) => void;

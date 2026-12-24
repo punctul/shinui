@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { SHIN_DURATIONS, SHIN_EASINGS } from "../packages/tokens/src/index";
+import { SHIN_DURATIONS, SHIN_EASINGS, SHIN_MOTIONS } from "../packages/tokens/src/index";
 import { walkFiles } from "./lib/files";
 
 /**
@@ -225,8 +225,8 @@ const ALLOWED_KEYFRAME_PROPS = new Set([
 const TIME_LITERAL = /-?(?:\d*\.?\d+)(?:ms|s)\b/g;
 const EASING_LITERAL =
   /(?:^|[\s,])(?:ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)(?=$|[\s,])|(?:cubic-bezier|steps|linear)\(/;
-const MOTION_TOKEN_FALLBACK = /var\(\s*--shin-(?:duration|ease|transition)-[a-z0-9-]+\s*,/g;
-const MOTION_TOKEN_REF = /var\(\s*(--shin-(?:duration|ease|transition)-[a-z0-9-]+)/g;
+const MOTION_TOKEN_FALLBACK = /var\(\s*--shin-(?:duration|ease|transition|motion)-[a-z0-9-]+\s*,/g;
+const MOTION_TOKEN_REF = /var\(\s*(--shin-(?:duration|ease|transition|motion)-[a-z0-9-]+)/g;
 const PURE_TOKEN_VAR = /var\(\s*--shin-[a-z0-9-]+\s*\)/g;
 const INFINITE_ITERATION = "var(--shin-animation-iteration, infinite)";
 
@@ -303,7 +303,11 @@ export function analyzeMotionSources(
   const motionTokenDefinitions = new Set([
     ...Object.keys(SHIN_DURATIONS).map((key) => `--shin-duration-${key}`),
     ...Object.keys(SHIN_EASINGS).map((key) => `--shin-ease-${key}`),
+    ...Object.keys(SHIN_MOTIONS).map((key) => `--shin-motion-${key}`),
     "--shin-transition-fast",
+    "--shin-transition-normal",
+    "--shin-transition-slow",
+    "--shin-transition-spatial",
     "--shin-animation-iteration",
   ]);
 

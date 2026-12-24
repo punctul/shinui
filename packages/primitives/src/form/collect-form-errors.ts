@@ -8,6 +8,20 @@ export interface ValidatableField {
   options?: RegisterOptions | undefined;
 }
 
+/**
+ * Constraint-validation messages for a field: a string `required` option is
+ * that field's custom `valueMissing` message. Shared by submit-time and
+ * field-level validation so both paths report the same text.
+ */
+export function getFieldConstraintMessages(
+  field: Pick<ValidatableField, "options"> | undefined,
+  messages?: ConstraintValidationMessages,
+): ConstraintValidationMessages | undefined {
+  return typeof field?.options?.required === "string"
+    ? { ...messages, valueMissing: field.options.required }
+    : messages;
+}
+
 export interface CollectFormErrorsOptions<TValues extends Record<string, unknown>> {
   values: TValues;
   fields: Iterable<ValidatableField>;
@@ -56,11 +70,10 @@ export function collectConstraintErrors({
     }
 
     if (!Object.hasOwn(errors, field.name) && "checkValidity" in el && !el.checkValidity()) {
-      const fieldMessages =
-        typeof field.options?.required === "string"
-          ? { ...messages, valueMissing: field.options.required }
-          : messages;
-      errors[field.name] = getConstraintErrorMessage(el, fieldMessages);
+      errors[field.name] = getConstraintErrorMessage(
+        el,
+        getFieldConstraintMessages(field, messages),
+      );
     }
   }
 

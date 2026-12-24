@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 type ChartPlaceholderState = "loading" | "error" | "empty";
 
-export interface ChartPlaceholderProps {
+interface ChartPlaceholderProps {
   /** Viewport width in pixels (matches the chart's `width` prop). */
   width: number;
   /** Viewport height in pixels (matches the chart's `height` prop). */

@@ -13,7 +13,7 @@ import {
 } from "react";
 import { createSVGProjector, type SVGProjector } from "./chart-utils";
 
-export interface UseChartPointerInteractionOptions {
+interface UseChartPointerInteractionOptions {
   interactive: boolean;
   count: number;
   orientation?: "x" | "y" | undefined;

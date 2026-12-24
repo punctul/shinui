@@ -19,7 +19,7 @@ export interface CalendarYearOptionItem {
   disabled: boolean;
 }
 
-export interface CalendarHeaderProps {
+interface CalendarHeaderProps {
   density: ShinDensity;
   captionLayout: CalendarCaptionLayout;
   view: CalendarView;

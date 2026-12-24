@@ -14,13 +14,23 @@ import {
   type KeyboardEvent,
   memo,
   type ReactNode,
+  type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import type { FlatTreeNode, TreeToggleIconContext, TreeViewProps } from "./types";
+import type {
+  FlatTreeNode,
+  TreeDragHandleProps,
+  TreeDropPosition,
+  TreeMoveEvent,
+  TreeNode,
+  TreeSelectionMode,
+  TreeToggleIconContext,
+  TreeViewProps,
+} from "./types";
 import { flattenTree } from "./use-tree-flatten";
 
 export interface TreeViewChevronProps extends ComponentProps<"svg"> {}
@@ -47,12 +57,94 @@ export function TreeViewChevron({ className, ...props }: TreeViewChevronProps) {
   );
 }
 
+const DRAG_THRESHOLD_PX = 5;
+const AUTO_SCROLL_EDGE_PX = 28;
+const AUTO_SCROLL_STEP_PX = 12;
+
+const EMPTY_DRAG_VISUAL = {
+  active: false,
+  dragIds: new Set<string>(),
+  targetKey: null as string | null,
+  position: null as TreeDropPosition | null,
+};
+
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  dragIds: string[];
+  active: boolean;
+  targetKey: string | null;
+  position: TreeDropPosition | null;
+  invalidTargets: Set<string>;
+}
+
+function collectSubtreeKeys<TData>(node: TreeNode<TData>, acc: Set<string>): void {
+  acc.add(node.key);
+  for (const child of node.children ?? []) {
+    collectSubtreeKeys(child, acc);
+  }
+}
+
+function markSubtreeForKeys<TData>(
+  nodes: readonly TreeNode<TData>[],
+  keys: readonly string[],
+  acc: Set<string>,
+): void {
+  const pending = new Set(keys);
+  const visit = (list: readonly TreeNode<TData>[]) => {
+    for (const node of list) {
+      if (pending.has(node.key)) {
+        collectSubtreeKeys(node, acc);
+      } else if (node.children && node.children.length > 0) {
+        visit(node.children);
+      }
+    }
+  };
+  visit(nodes);
+}
+
+function resolveDropPosition(rowEl: HTMLElement, clientY: number): TreeDropPosition {
+  const rect = rowEl.getBoundingClientRect();
+  if (rect.height <= 0) return "inside";
+  const ratio = (clientY - rect.top) / rect.height;
+  if (ratio < 0.25) return "before";
+  if (ratio > 0.75) return "after";
+  return "inside";
+}
+
+function getDragIds<TData>(
+  rows: readonly FlatTreeNode<TData>[],
+  selectedKeys: ReadonlySet<string>,
+  selectionMode: TreeSelectionMode,
+  rowKey: string,
+): string[] {
+  if (selectionMode === "multiple" && selectedKeys.has(rowKey)) {
+    const ids = rows
+      .filter((row) => selectedKeys.has(row.key) && !row.disabled)
+      .map((row) => row.key);
+    if (!ids.includes(rowKey)) ids.push(rowKey);
+    return ids;
+  }
+  return [rowKey];
+}
+
+function closestTreeRow(target: EventTarget | null): HTMLElement | null {
+  if (!(target instanceof Element)) return null;
+  return target.closest<HTMLElement>('[role="treeitem"][data-tree-key]');
+}
+
 interface TreeRowProps<TData> {
   row: FlatTreeNode<TData>;
   selected: boolean;
   focused: boolean;
   selectable: boolean;
   rotateToggleIcon: boolean;
+  dragging: boolean;
+  dropPosition: TreeDropPosition | null;
+  dragEnabled: boolean;
   /** Absolute offset for virtualized rows; omitted in the non-virtualized list. */
   start?: number | undefined;
   size?: number | undefined;
@@ -64,6 +156,12 @@ interface TreeRowProps<TData> {
   onSelect: (row: FlatTreeNode<TData>) => void;
   onRowFocus: (index: number) => void;
   onRowKeyDown: (event: KeyboardEvent<HTMLDivElement>, row: FlatTreeNode<TData>) => void;
+  onRowPointerDown: (event: ReactPointerEvent<HTMLDivElement>, row: FlatTreeNode<TData>) => void;
+  onDragHandlePointerDown: (
+    event: ReactPointerEvent<HTMLElement>,
+    row: FlatTreeNode<TData>,
+  ) => void;
+  isClickSuppressed: () => boolean;
 }
 
 /**
@@ -77,6 +175,9 @@ function TreeRowInner<TData>({
   focused,
   selectable,
   rotateToggleIcon,
+  dragging,
+  dropPosition,
+  dragEnabled,
   start,
   size,
   renderItem,
@@ -87,6 +188,9 @@ function TreeRowInner<TData>({
   onSelect,
   onRowFocus,
   onRowKeyDown,
+  onRowPointerDown,
+  onDragHandlePointerDown,
+  isClickSuppressed,
 }: TreeRowProps<TData>) {
   const nodeRef = useCallback(
     (node: HTMLDivElement | null) => registerRef(row.index, node),
@@ -150,6 +254,13 @@ function TreeRowInner<TData>({
     style.transform = `translate3d(0, ${start}px, 0)`;
   }
 
+  const dragHandleProps: TreeDragHandleProps | undefined = dragEnabled
+    ? {
+        "data-tree-drag-handle": "",
+        onPointerDown: (event) => onDragHandlePointerDown(event, row),
+      }
+    : undefined;
+
   return (
     <div
       ref={nodeRef}
@@ -160,19 +271,24 @@ function TreeRowInner<TData>({
       aria-expanded={row.hasChildren ? row.expanded : undefined}
       aria-selected={selectable ? selected : undefined}
       aria-disabled={row.disabled || undefined}
+      data-tree-key={row.key}
       data-nested={row.level > 1 ? "true" : undefined}
       data-state={row.hasChildren ? (row.expanded ? "expanded" : "collapsed") : undefined}
       data-selected={selected ? "true" : undefined}
       data-disabled={row.disabled ? "true" : undefined}
+      data-dragging={dragging ? "true" : undefined}
+      data-drop-position={dropPosition ?? undefined}
       tabIndex={focused ? 0 : -1}
       className="shin-tree-view-item"
       style={style}
       onClick={() => {
+        if (isClickSuppressed()) return;
         onRowFocus(row.index);
         onSelect(row);
       }}
       onFocus={() => onRowFocus(row.index)}
       onKeyDown={(event) => onRowKeyDown(event, row)}
+      onPointerDown={(event) => onRowPointerDown(event, row)}
     >
       {row.hasChildren ? (
         <button
@@ -211,6 +327,9 @@ function TreeRowInner<TData>({
               expanded: row.expanded,
               selected,
               hasChildren: row.hasChildren,
+              dragging,
+              dropPosition,
+              dragHandleProps,
             })
           : row.node.label}
       </span>
@@ -232,6 +351,9 @@ const TreeRow = memo(
     prev.focused === next.focused &&
     prev.selectable === next.selectable &&
     prev.rotateToggleIcon === next.rotateToggleIcon &&
+    prev.dragging === next.dragging &&
+    prev.dropPosition === next.dropPosition &&
+    prev.dragEnabled === next.dragEnabled &&
     prev.start === next.start &&
     prev.size === next.size &&
     prev.renderItem === next.renderItem &&
@@ -254,6 +376,7 @@ export function TreeView<TData = unknown>({
   onSelectedChange,
   selectionMode = "none",
   renderItem,
+  onMove,
   toggleIcon,
   renderToggleIcon,
   rotateToggleIcon = true,
@@ -303,6 +426,25 @@ export function TreeView<TData = unknown>({
   const itemRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const containerRef = useRef<HTMLDivElement>(null);
   const pendingFocusRef = useRef<number | null>(null);
+
+  const rowByKey = useMemo(() => new Map(rows.map((row) => [row.key, row] as const)), [rows]);
+  const rowByKeyRef = useRef(rowByKey);
+  rowByKeyRef.current = rowByKey;
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const selectedKeysRef = useRef(selectedKeys);
+  selectedKeysRef.current = selectedKeys;
+  const selectionModeRef = useRef(selectionMode);
+  selectionModeRef.current = selectionMode;
+  const onMoveRef = useRef(onMove);
+  onMoveRef.current = onMove;
+  const dragEnabled = onMove !== undefined;
+  const dragRef = useRef<DragState | null>(null);
+  const suppressClickRef = useRef(false);
+  const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [dragVisual, setDragVisual] = useState(EMPTY_DRAG_VISUAL);
 
   // Track the focused row by key, not index: collapsing an ancestor shifts every
   // following index and would otherwise move focus to an unrelated row.
@@ -374,8 +516,296 @@ export function TreeView<TData = unknown>({
     [selectionMode, setNodeExpanded, setSelectedKeys],
   );
 
+  const beginDrag = useCallback((event: ReactPointerEvent<HTMLElement>, rowKey: string) => {
+    if (dragRef.current || !onMoveRef.current) return;
+    const row = rowByKeyRef.current.get(rowKey);
+    if (!row || row.disabled) return;
+    const dragIds = getDragIds(
+      rowsRef.current,
+      selectedKeysRef.current,
+      selectionModeRef.current,
+      rowKey,
+    );
+    const invalidTargets = new Set<string>(dragIds);
+    markSubtreeForKeys(itemsRef.current, dragIds, invalidTargets);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      dragIds,
+      active: false,
+      targetKey: null,
+      position: null,
+      invalidTargets,
+    };
+  }, []);
+
+  const handleRowPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLDivElement>, row: FlatTreeNode<TData>) => {
+      if (!dragEnabled || event.pointerType !== "mouse" || event.button !== 0) return;
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest(
+          "button, a, input, select, textarea, [role='button'], [data-tree-drag-handle]",
+        )
+      ) {
+        return;
+      }
+      beginDrag(event, row.key);
+    },
+    [dragEnabled, beginDrag],
+  );
+
+  const handleDragHandlePointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLElement>, row: FlatTreeNode<TData>) => {
+      if (!dragEnabled) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      event.stopPropagation();
+      beginDrag(event, row.key);
+    },
+    [dragEnabled, beginDrag],
+  );
+
+  const isClickSuppressed = useCallback(() => {
+    if (!suppressClickRef.current) return false;
+    suppressClickRef.current = false;
+    return true;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current !== null) {
+        clearTimeout(suppressTimerRef.current);
+        suppressTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!dragEnabled) return;
+    let autoScrollFrame: number | null = null;
+    const stopAutoScroll = () => {
+      if (autoScrollFrame !== null) {
+        cancelAnimationFrame(autoScrollFrame);
+        autoScrollFrame = null;
+      }
+    };
+    const clearTarget = () => {
+      const drag = dragRef.current;
+      if (!drag || (drag.targetKey === null && drag.position === null)) return;
+      drag.targetKey = null;
+      drag.position = null;
+      setDragVisual({
+        active: drag.active,
+        dragIds: new Set(drag.dragIds),
+        targetKey: null,
+        position: null,
+      });
+    };
+    const applyTarget = (rowEl: HTMLElement, clientY: number) => {
+      const drag = dragRef.current;
+      if (!drag?.active) return;
+      const key = rowEl.dataset.treeKey ?? null;
+      const position = resolveDropPosition(rowEl, clientY);
+      const row = key ? rowByKeyRef.current.get(key) : undefined;
+      const valid = !!key && !!row && !row.disabled && !drag.invalidTargets.has(key);
+      const nextKey = valid ? key : null;
+      const nextPosition = valid ? position : null;
+      if (drag.targetKey !== nextKey || drag.position !== nextPosition) {
+        drag.targetKey = nextKey;
+        drag.position = nextPosition;
+        setDragVisual({
+          active: true,
+          dragIds: new Set(drag.dragIds),
+          targetKey: nextKey,
+          position: nextPosition,
+        });
+      }
+    };
+    const inTree = (el: HTMLElement | null): HTMLElement | null =>
+      el && containerRef.current?.contains(el) ? el : null;
+    const rowFromPoint = (x: number, y: number): HTMLElement | null => {
+      if (typeof document.elementFromPoint !== "function") return null;
+      return inTree(closestTreeRow(document.elementFromPoint(x, y)));
+    };
+    const autoScrollTick = () => {
+      autoScrollFrame = null;
+      const drag = dragRef.current;
+      const container = containerRef.current;
+      if (!drag?.active || !container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      let delta = 0;
+      if (drag.y < rect.top + AUTO_SCROLL_EDGE_PX) delta = -AUTO_SCROLL_STEP_PX;
+      else if (drag.y > rect.bottom - AUTO_SCROLL_EDGE_PX) delta = AUTO_SCROLL_STEP_PX;
+      if (delta === 0) return;
+      const before = container.scrollTop;
+      container.scrollTop = before + delta;
+      if (container.scrollTop === before) return;
+      const rowEl = rowFromPoint(drag.x, drag.y);
+      if (rowEl) applyTarget(rowEl, drag.y);
+      autoScrollFrame = requestAnimationFrame(autoScrollTick);
+    };
+    const ensureAutoScroll = () => {
+      if (autoScrollFrame === null) autoScrollFrame = requestAnimationFrame(autoScrollTick);
+    };
+    const finishDrag = (commit: boolean) => {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      stopAutoScroll();
+      if (!drag?.active) return;
+      setDragVisual(EMPTY_DRAG_VISUAL);
+      suppressClickRef.current = true;
+      if (suppressTimerRef.current !== null) clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = setTimeout(() => {
+        suppressClickRef.current = false;
+        suppressTimerRef.current = null;
+      }, 0);
+      if (commit && drag.targetKey && drag.position) {
+        onMoveRef.current?.({
+          dragIds: drag.dragIds,
+          targetId: drag.targetKey,
+          position: drag.position,
+        });
+      }
+    };
+    const handlePointerMove = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      if (!drag.active) {
+        const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+        if (distance < DRAG_THRESHOLD_PX) return;
+        drag.active = true;
+        setDragVisual({
+          active: true,
+          dragIds: new Set(drag.dragIds),
+          targetKey: null,
+          position: null,
+        });
+        if (event.cancelable) event.preventDefault();
+      }
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+      // Touch pointers implicitly capture to the handle, so prefer the element
+      // under the coordinates and fall back to the event target (tests/engines
+      // without elementFromPoint).
+      const rowEl =
+        rowFromPoint(event.clientX, event.clientY) ?? inTree(closestTreeRow(event.target));
+      if (rowEl) applyTarget(rowEl, event.clientY);
+      else clearTarget();
+      ensureAutoScroll();
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      finishDrag(true);
+    };
+    const handlePointerCancel = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      finishDrag(false);
+    };
+    const handleDragKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === KEYS.Escape && dragRef.current) {
+        event.preventDefault();
+        finishDrag(false);
+      }
+    };
+    const handleWindowBlur = () => {
+      if (dragRef.current) finishDrag(false);
+    };
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerCancel);
+    window.addEventListener("keydown", handleDragKeyDown);
+    window.addEventListener("blur", handleWindowBlur);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
+      window.removeEventListener("keydown", handleDragKeyDown);
+      window.removeEventListener("blur", handleWindowBlur);
+      stopAutoScroll();
+      if (dragRef.current?.active) setDragVisual(EMPTY_DRAG_VISUAL);
+      dragRef.current = null;
+    };
+  }, [dragEnabled]);
+
   const handleKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>, row: FlatTreeNode<TData>) => {
+      const isRtl =
+        typeof getComputedStyle === "function" &&
+        getComputedStyle(event.currentTarget).direction === "rtl";
+
+      if (dragEnabled && onMoveRef.current && (event.metaKey || event.ctrlKey)) {
+        const isArrow =
+          event.key === KEYS.ArrowUp ||
+          event.key === KEYS.ArrowDown ||
+          event.key === KEYS.ArrowLeft ||
+          event.key === KEYS.ArrowRight;
+        if (isArrow) {
+          event.preventDefault();
+          if (row.disabled) return;
+          const currentRows = rowsRef.current;
+          const dragIds = getDragIds(
+            currentRows,
+            selectedKeysRef.current,
+            selectionModeRef.current,
+            row.key,
+          );
+          const invalidTargets = new Set<string>(dragIds);
+          markSubtreeForKeys(itemsRef.current, dragIds, invalidTargets);
+          const validTarget = (key: string | undefined): FlatTreeNode<TData> | undefined => {
+            if (!key) return undefined;
+            const target = rowByKeyRef.current.get(key);
+            if (!target || target.disabled || invalidTargets.has(key)) return undefined;
+            return target;
+          };
+          const siblings = currentRows.filter((candidate) => candidate.parentKey === row.parentKey);
+          const siblingIndex = siblings.findIndex((candidate) => candidate.key === row.key);
+          const indent = event.key === (isRtl ? KEYS.ArrowLeft : KEYS.ArrowRight);
+          const outdent = event.key === (isRtl ? KEYS.ArrowRight : KEYS.ArrowLeft);
+          let moveEvent: TreeMoveEvent | null = null;
+
+          if (event.key === KEYS.ArrowUp) {
+            for (let index = siblingIndex - 1; index >= 0; index--) {
+              const target = validTarget(siblings[index]?.key);
+              if (target) {
+                moveEvent = { dragIds, targetId: target.key, position: "before" };
+                break;
+              }
+            }
+          } else if (event.key === KEYS.ArrowDown) {
+            for (let index = siblingIndex + 1; index < siblings.length; index++) {
+              const target = validTarget(siblings[index]?.key);
+              if (target) {
+                moveEvent = { dragIds, targetId: target.key, position: "after" };
+                break;
+              }
+            }
+          } else if (indent) {
+            for (let index = siblingIndex - 1; index >= 0; index--) {
+              const target = validTarget(siblings[index]?.key);
+              if (target) {
+                moveEvent = { dragIds, targetId: target.key, position: "inside" };
+                break;
+              }
+            }
+          } else if (outdent && row.parentKey) {
+            const target = validTarget(row.parentKey);
+            if (target) {
+              moveEvent = { dragIds, targetId: target.key, position: "after" };
+            }
+          }
+
+          if (moveEvent) onMoveRef.current(moveEvent);
+          return;
+        }
+      }
+
       const move = getRovingKeyMove(event.key, { orientation: "vertical" });
       if (move) {
         event.preventDefault();
@@ -389,9 +819,6 @@ export function TreeView<TData = unknown>({
         return;
       }
 
-      const isRtl =
-        typeof getComputedStyle === "function" &&
-        getComputedStyle(event.currentTarget).direction === "rtl";
       const expandKey = isRtl ? KEYS.ArrowLeft : KEYS.ArrowRight;
       const collapseKey = isRtl ? KEYS.ArrowRight : KEYS.ArrowLeft;
 
@@ -450,7 +877,7 @@ export function TreeView<TData = unknown>({
         }
       }
     },
-    [focusRow, indexByKey, rows, selectRow, setNodeExpanded],
+    [dragEnabled, focusRow, indexByKey, rows, selectRow, setNodeExpanded],
   );
 
   const registerRef = useCallback((index: number, node: HTMLDivElement | null) => {
@@ -502,6 +929,7 @@ export function TreeView<TData = unknown>({
         ref={containerRef}
         {...treeAttributes}
         data-virtualized="true"
+        data-tree-dragging={dragVisual.active ? "true" : undefined}
         className={cn("shin-tree-view", className)}
         style={{ height: virtualHeight, ...style }}
         {...props}
@@ -519,6 +947,9 @@ export function TreeView<TData = unknown>({
                 focused={row.key === effectiveFocusedKey}
                 selectable={selectionMode !== "none"}
                 rotateToggleIcon={rotateToggleIcon}
+                dragging={dragVisual.dragIds.has(row.key)}
+                dropPosition={dragVisual.targetKey === row.key ? dragVisual.position : null}
+                dragEnabled={dragEnabled}
                 start={virtualItem.start}
                 size={virtualItem.size}
                 renderItem={renderItem}
@@ -529,6 +960,9 @@ export function TreeView<TData = unknown>({
                 onSelect={selectRow}
                 onRowFocus={handleRowFocus}
                 onRowKeyDown={handleKeyDown}
+                onRowPointerDown={handleRowPointerDown}
+                onDragHandlePointerDown={handleDragHandlePointerDown}
+                isClickSuppressed={isClickSuppressed}
               />
             );
           })}
@@ -539,8 +973,10 @@ export function TreeView<TData = unknown>({
 
   return (
     <div
+      ref={containerRef}
       {...treeAttributes}
       data-content-visibility={contentVisibility ? "true" : undefined}
+      data-tree-dragging={dragVisual.active ? "true" : undefined}
       className={cn("shin-tree-view", className)}
       style={{
         ["--shin-tree-row-height" as string]: `${rowHeight}px`,
@@ -564,6 +1000,9 @@ export function TreeView<TData = unknown>({
                 focused={row.key === effectiveFocusedKey}
                 selectable={selectionMode !== "none"}
                 rotateToggleIcon={rotateToggleIcon}
+                dragging={dragVisual.dragIds.has(row.key)}
+                dropPosition={dragVisual.targetKey === row.key ? dragVisual.position : null}
+                dragEnabled={dragEnabled}
                 renderItem={renderItem}
                 toggleIcon={toggleIcon}
                 renderToggleIcon={renderToggleIcon}
@@ -572,6 +1011,9 @@ export function TreeView<TData = unknown>({
                 onSelect={selectRow}
                 onRowFocus={handleRowFocus}
                 onRowKeyDown={handleKeyDown}
+                onRowPointerDown={handleRowPointerDown}
+                onDragHandlePointerDown={handleDragHandlePointerDown}
+                isClickSuppressed={isClickSuppressed}
               />
             </div>
           </div>

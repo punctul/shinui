@@ -29,7 +29,7 @@ import { Textarea } from "@punctul/core/textarea";
 | variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual border and background style |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
 | autoResize | boolean | false | Automatically expands height based on text content lines |
-| showCount | boolean | false | Displays live character counter (requires maxLength prop) |
+| showCount | boolean | false | Displays a live character counter while `value` is controlled (requires maxLength); uncontrolled textareas show the max length |
 | label | ReactNode | — | Textarea title label |
 | error | ReactNode | — | Error flag or message string |
 | helperText | ReactNode | — | Explanatory guidance text below textarea |

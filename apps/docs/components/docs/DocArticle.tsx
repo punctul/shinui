@@ -13,7 +13,7 @@ import { OverviewPage } from "./OverviewPage";
 import { PropsTable } from "./PropsTable";
 import type { TocItem } from "./toc-types";
 
-export interface DocArticleProps {
+interface DocArticleProps {
   doc: DocItemView;
   kind: "component" | "hook";
   /** TOC entries for content-rendered extra sections, inserted after the playground. */

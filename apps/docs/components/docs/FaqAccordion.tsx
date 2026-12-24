@@ -7,7 +7,7 @@ import {
 import { Text } from "@punctul/core/typography";
 import type { FaqItem } from "@/content/faq";
 
-export interface FaqAccordionProps {
+interface FaqAccordionProps {
   items: readonly FaqItem[];
   idPrefix?: string | undefined;
 }

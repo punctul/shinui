@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "../motion/prefers-reduced-motion";
 import { findFirstInvalidElement } from "./constraint-validation";
 
 interface FocusableField {
@@ -6,10 +7,7 @@ interface FocusableField {
 
 /** Honors the user's reduced-motion preference when auto-scrolling to errors. */
 function errorScrollBehavior(): ScrollBehavior {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return "smooth";
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  return prefersReducedMotion() ? "auto" : "smooth";
 }
 
 function focusAndReveal(element: HTMLElement): void {

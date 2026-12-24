@@ -7,7 +7,7 @@ import { Modal, ModalClose, ModalContent, ModalHeader, ModalTitle } from "@punct
 import { Text } from "@punctul/core/typography";
 import { X } from "lucide-react";
 
-export interface KeyboardShortcutsDialogProps {
+interface KeyboardShortcutsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }

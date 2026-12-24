@@ -53,8 +53,74 @@ const EASINGS = [
   ["--shin-ease-linear", "linear", "Spinners, indeterminate progress"],
 ] as const;
 
+const TRANSITIONS = [
+  ["--shin-transition-fast", "fast + smooth", "Micro feedback, hover/focus, palette highlight"],
+  [
+    "--shin-transition-normal",
+    "normal + smooth",
+    "Local surfaces: indicator, accordion, inline reveal",
+  ],
+  ["--shin-transition-slow", "slow + smooth", "Drawers, sheets, larger local transitions"],
+  [
+    "--shin-transition-spatial",
+    "slow + smooth",
+    "Spatial movement (camera/board/app-owned overlays)",
+  ],
+  ["--shin-motion-enter", "normal + spring", "Semantic entrance shorthand (SHIN_MOTIONS.enter)"],
+  ["--shin-motion-exit", "fast + out", "Semantic exit shorthand (SHIN_MOTIONS.exit)"],
+  ["--shin-motion-hover", "fast + smooth", "Semantic hover shorthand (SHIN_MOTIONS.hover)"],
+  ["--shin-motion-expand", "normal + smooth", "Semantic expand shorthand (SHIN_MOTIONS.expand)"],
+] as const;
+
+const MOTION_ROLES = [
+  [
+    "Micro",
+    "--shin-transition-fast",
+    "150ms · smooth",
+    "Hover, focus, color, instant palette feedback",
+  ],
+  ["Local", "--shin-transition-normal", "250ms · smooth", "Indicators, accordion, inline reveal"],
+  [
+    "Spatial",
+    "--shin-transition-spatial",
+    "300ms · smooth",
+    "Drawers, sheets, board/camera transitions",
+  ],
+] as const;
+
+const OVERLAY_MOTION = [
+  [
+    "Modal / AlertDialog",
+    "dialog scale / drawer slide",
+    "allow-discrete exit",
+    "Reduced-motion media rule",
+  ],
+  [
+    "Command / CommandDialog",
+    "Modal enter",
+    "usePresence + Modal exit",
+    "Token collapse + Modal rule",
+  ],
+  [
+    "Popover / ContextMenu / Dropdown / Menubar",
+    "shin-floating-in",
+    "useFloatingOverlay",
+    "shared floating-surface rule",
+  ],
+  ["Toast", "shin-toast-slide", "useAnimatedList", "toast.css media + helper timers"],
+  ["Tabs", "panel fade/translate", "CSS transition", "tabs.css media + token collapse"],
+  ["ToggleGroup", "indicator slide", "CSS transition", "toggle-group.css media + token collapse"],
+  [
+    "TreeView",
+    "row expand / drag highlight",
+    "CSS transition",
+    "tree-view.css media + token collapse",
+  ],
+] as const;
+
 const KEYFRAMES = [
   ["shin-fade-in", "Shared", "opacity"],
+  ["shin-rise-in", "Shared (entrance utility)", "opacity + translate"],
   ["shin-scale-in", "Shared", "opacity + scale"],
   ["shin-floating-in", "Shared", "opacity + translate + scale"],
   ["shin-slide-in-from-top / shin-slide-in-from-bottom", "Shared", "opacity + translate"],
@@ -96,9 +162,11 @@ const MOTION_TOC: readonly TocItem[] = [
   { id: "progressive", label: "Progressive & opt-in motion" },
   { id: "demos", label: "Live demos" },
   { id: "durations", label: "Duration tokens" },
+  { id: "roles", label: "Motion roles & transition tokens" },
   { id: "easings", label: "Easing tokens" },
   { id: "keyframes", label: "Keyframe library" },
   { id: "enter-exit", label: "Enter & exit animations" },
+  { id: "overlay-matrix", label: "Overlay motion audit" },
   { id: "reduced-motion", label: "Reduced motion" },
   { id: "performance", label: "Performance rules for contributors" },
 ];
@@ -175,9 +243,9 @@ export default function MotionPage() {
                     <InlineCode>transition: all</InlineCode> (unpredictable)
                   </ListItem>
                   <ListItem>
-                    Documented exceptions: the Tabs/RadioGroup sliding indicator transitions{" "}
-                    <InlineCode>width</InlineCode>/<InlineCode>height</InlineCode> on a single
-                    absolute overlay; Accordion, DataTable expand and TreeView reveal{" "}
+                    Documented exceptions: the Tabs/RadioGroup/ToggleGroup sliding indicator
+                    transitions <InlineCode>width</InlineCode>/<InlineCode>height</InlineCode> on a
+                    single absolute overlay; Accordion, DataTable expand and TreeView reveal{" "}
                     <InlineCode>grid-template-rows: 0fr → 1fr</InlineCode> on one container track (a
                     single layout pass per toggle, no per-sibling reflow); Modal uses discrete{" "}
                     <InlineCode>display</InlineCode>/<InlineCode>overlay</InlineCode> transitions
@@ -274,10 +342,58 @@ export default function MotionPage() {
             </TableBody>
           </Table>
           <Text variant="muted" className="mt-sm">
-            Shorthand: <InlineCode>--shin-transition-fast</InlineCode>. Compose other transitions
-            from <InlineCode>--shin-duration-*</InlineCode> and{" "}
-            <InlineCode>--shin-ease-*</InlineCode>.
+            Composite transition tokens: <InlineCode>--shin-transition-fast</InlineCode>,{" "}
+            <InlineCode>--shin-transition-normal</InlineCode>,{" "}
+            <InlineCode>--shin-transition-slow</InlineCode>, and{" "}
+            <InlineCode>--shin-transition-spatial</InlineCode>. They compose{" "}
+            <InlineCode>--shin-duration-*</InlineCode> and <InlineCode>--shin-ease-*</InlineCode>{" "}
+            and collapse automatically under reduced motion.
           </Text>
+        </DocSection>
+
+        <DocSection
+          id="roles"
+          title="Motion roles & transition tokens"
+          description="Pick the role first, then use its composite transition token; app-owned overlays stay on the same scale."
+        >
+          <Table density="compact">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">Role</TableHead>
+                <TableHead scope="col">Token</TableHead>
+                <TableHead scope="col">Timing</TableHead>
+                <TableHead scope="col">Use</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {MOTION_ROLES.map(([role, token, timing, use]) => (
+                <TableRow key={role}>
+                  <CodeCell>{role}</CodeCell>
+                  <CodeCell>{token}</CodeCell>
+                  <MutedCell>{timing}</MutedCell>
+                  <MutedCell>{use}</MutedCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Table density="compact" className="mt-md">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">Transition token</TableHead>
+                <TableHead scope="col">Composition</TableHead>
+                <TableHead scope="col">Use</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {TRANSITIONS.map(([token, composition, use]) => (
+                <TableRow key={token}>
+                  <CodeCell>{token}</CodeCell>
+                  <CodeCell>{composition}</CodeCell>
+                  <MutedCell>{use}</MutedCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </DocSection>
 
         <DocSection
@@ -339,6 +455,12 @@ export default function MotionPage() {
               ))}
             </TableBody>
           </Table>
+          <Text variant="muted" className="mt-sm">
+            App-owned overlays can reuse <InlineCode>.shin-fade-in</InlineCode> and{" "}
+            <InlineCode>.shin-rise-in</InlineCode> from{" "}
+            <InlineCode>@punctul/core/styles.css</InlineCode>; both use the duration/easing tokens
+            above and collapse to 1ms under reduced motion.
+          </Text>
         </DocSection>
 
         <DocSection
@@ -372,6 +494,40 @@ function Panel({ open }: { open: boolean }) {
         </DocSection>
 
         <DocSection
+          id="overlay-matrix"
+          title="Overlay motion audit"
+          description="Every overlay pairs an entrance with an exit presence mechanism and a reduced-motion guarantee."
+        >
+          <Table density="compact">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">Component</TableHead>
+                <TableHead scope="col">Enter</TableHead>
+                <TableHead scope="col">Exit / presence</TableHead>
+                <TableHead scope="col">Reduced motion</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {OVERLAY_MOTION.map(([component, enter, exit, reduced]) => (
+                <TableRow key={component}>
+                  <CodeCell>{component}</CodeCell>
+                  <MutedCell>{enter}</MutedCell>
+                  <MutedCell>{exit}</MutedCell>
+                  <MutedCell>{reduced}</MutedCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Text variant="muted" className="mt-sm">
+            Contributor checklist: pair enter/exit states, keep nodes mounted via{" "}
+            <InlineCode>usePresence</InlineCode>/<InlineCode>useFloatingOverlay</InlineCode>/
+            <InlineCode>useAnimatedList</InlineCode>, use motion tokens only, cap infinite loops
+            with <InlineCode>--shin-animation-iteration</InlineCode>, and add a reduced-motion test
+            for any JS-driven timer.
+          </Text>
+        </DocSection>
+
+        <DocSection
           id="reduced-motion"
           title="Reduced motion"
           description="Three layers keep reduced-motion handling safe and predictable."
@@ -392,10 +548,14 @@ function Panel({ open }: { open: boolean }) {
             </ListItem>
             <ListItem>
               <InlineCode>styles/base.css</InlineCode> is the final kill switch for overlay
-              keyframes/transitions. JS motion respects <InlineCode>useReducedMotion</InlineCode>:{" "}
+              keyframes/transitions, and the shared floating surface/modal stylesheets add
+              matching-specificity rules so overlays never animate. JS motion respects{" "}
+              <InlineCode>useReducedMotion</InlineCode> inside React and the pure{" "}
+              <InlineCode>prefersReducedMotion()</InlineCode> helper (from{" "}
+              <InlineCode>@punctul/primitives/motion</InlineCode>) outside React:{" "}
               <InlineCode>useAnimatedNumber</InlineCode> snaps,{" "}
-              <InlineCode>useFlipTransition</InlineCode> no-ops, and DataTable/Form skip FLIP and
-              smooth scroll.
+              <InlineCode>useFlipTransition</InlineCode> no-ops, DataTable/Form skip FLIP and smooth
+              scroll, and Toast swipe / Modal drag-close timers finish immediately.
             </ListItem>
           </List>
         </DocSection>

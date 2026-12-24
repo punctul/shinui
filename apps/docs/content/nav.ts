@@ -1,12 +1,12 @@
 export type NavBadgeMode = "rsc" | "none";
 
-export interface OverviewNavItem {
+interface OverviewNavItem {
   href: string;
   label: string;
   description?: string;
 }
 
-export interface OverviewNavGroup {
+interface OverviewNavGroup {
   id: string;
   title: string;
   items: readonly OverviewNavItem[];
@@ -126,7 +126,7 @@ const OVERVIEW_NAV: readonly OverviewNavItem[] = OVERVIEW_GROUPS.flatMap((group)
 
 const OVERVIEW_NAV_BY_HREF = new Map(OVERVIEW_NAV.map((item) => [item.href, item]));
 
-export interface FooterNavGroup {
+interface FooterNavGroup {
   id: string;
   title: string;
   items: readonly OverviewNavItem[];

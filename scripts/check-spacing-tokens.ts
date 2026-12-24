@@ -214,6 +214,60 @@ for (const targetDir of TARGET_DIRS) {
   }
 }
 
+const coreSourceTexts: string[] = [];
+const coreTypeScriptTexts: string[] = [];
+for (const dir of ["packages/core/src", "packages/primitives/src", "packages/tokens/src"]) {
+  for (const file of walkFiles(resolve(ROOT_DIR, dir), {
+    extensions: [".ts", ".tsx", ".css"],
+    skipDirs: ["__tests__"],
+  })) {
+    const text = readFileSync(file, "utf-8");
+    coreSourceTexts.push(text);
+    if (file.endsWith(".ts") || file.endsWith(".tsx")) coreTypeScriptTexts.push(text);
+  }
+}
+const coreSource = coreSourceTexts.join("\n");
+const coreTypeScript = coreTypeScriptTexts.join("\n");
+
+// 4. Component-local custom properties must be read somewhere; dead
+//    declarations drift silently when a component stops consuming them.
+for (const targetDir of TARGET_DIRS) {
+  for (const file of walkFiles(resolve(ROOT_DIR, targetDir), { extensions: [".css"] })) {
+    const relativePath = relative(ROOT_DIR, file);
+    for (const { property, line } of parseDeclarations(readFileSync(file, "utf-8"))) {
+      if (!property.startsWith("--shin-")) continue;
+      const read = new RegExp(`var\\(\\s*${property}(?![a-z0-9-])`);
+      if (!read.test(coreSource)) {
+        violations.push(
+          `${relativePath}:${line}  ${property} is declared but never read via var() → remove it or wire it into a rule`,
+        );
+      }
+    }
+  }
+}
+
+// 5. Every data-* attribute selector must be emitted somewhere in core or
+//    primitives TypeScript; otherwise the styled state is dead (or a missing set).
+for (const targetDir of TARGET_DIRS) {
+  for (const file of walkFiles(resolve(ROOT_DIR, targetDir), { extensions: [".css"] })) {
+    const relativePath = relative(ROOT_DIR, file);
+    const cssText = readFileSync(file, "utf-8");
+    const strippedCss = cssText.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
+      comment.replace(/[^\n]/g, " "),
+    );
+    for (const match of strippedCss.matchAll(/\[(data-[a-z0-9-]+)/g)) {
+      const attr = match[1];
+      if (!attr) continue;
+      if (!new RegExp(`(?<![a-z0-9-])${attr}(?![a-z0-9-])`).test(coreTypeScript)) {
+        const line = cssText.slice(0, match.index ?? 0).split("\n").length;
+        violations.push(
+          `${relativePath}:${line}  [${attr}] selector has no matching data attribute in core/primitives source`,
+        );
+      }
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`✖ Found ${violations.length} spacing/density token violation(s):\n`);
   for (const violation of violations) console.error(`  ${violation}`);

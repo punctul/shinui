@@ -17,7 +17,7 @@ import {
 import { logger } from "../utils/logger";
 import { normalizeImports } from "../utils/normalize";
 
-export interface AddOptions {
+interface AddOptions {
   overwrite?: boolean | undefined;
   all?: boolean | undefined;
 }

@@ -2,7 +2,7 @@ import { Text } from "@punctul/core/typography";
 import { cn } from "@punctul/shared/style";
 import type { ReactNode } from "react";
 
-export interface EyebrowProps {
+interface EyebrowProps {
   className?: string | undefined;
   children: ReactNode;
 }

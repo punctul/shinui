@@ -6,8 +6,8 @@ export type RadioGroupOrientation = "horizontal" | "vertical";
 export type RadioGroupVariant = "default" | "soft" | "outline";
 
 export interface RadioGroupProps extends Omit<ComponentProps<"div">, "onChange"> {
-  value?: string;
-  defaultValue?: string;
+  value?: string | undefined;
+  defaultValue?: string | undefined;
   onValueChange?: (value: string) => void;
   name?: string;
   disabled?: boolean;

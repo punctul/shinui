@@ -16,7 +16,7 @@ export const SHINUI_VERSION = `v${corePkg.version}`;
  */
 export const GITHUB_URL: string | null = null;
 
-export interface SiteNavLink {
+interface SiteNavLink {
   href: string;
   label: string;
   /**

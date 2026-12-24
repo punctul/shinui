@@ -5,7 +5,7 @@ import {
   resolveCalendarId,
 } from "@punctul/shared/date";
 
-export interface ResolvedCalendar {
+interface ResolvedCalendar {
   /** Calendar id requested by the consumer/locale. */
   requestedId: string;
   /** Calendar used for rendering/formatting (Gregorian when unsupported). */

@@ -11,5 +11,6 @@ export interface TextareaProps extends ComponentProps<"textarea"> {
   error?: ReactNode;
   helperText?: ReactNode;
   autoResize?: boolean;
+  /** Live counter requires a controlled `value`; uncontrolled renders the max length. */
   showCount?: boolean;
 }

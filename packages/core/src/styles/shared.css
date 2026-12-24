@@ -66,6 +66,16 @@
       transform var(--shin-duration-fast) var(--shin-ease-out);
   }
 
+  /* Reduced motion: kill the shared floating surface enter/exit animations at
+     matching specificity (the token collapse already makes them 1ms). */
+  @media (prefers-reduced-motion: reduce) {
+    .shin-floating-surface[data-state],
+    .shin-floating-surface[data-state][data-positioned] {
+      animation: none;
+      transition: none;
+    }
+  }
+
   /* Shared form control surface (Input, Textarea, NativeSelect, SelectTrigger, ComboboxTrigger, DatePickerTrigger). */
   .shin-control {
     min-height: var(--shin-control-height);
@@ -122,7 +132,7 @@
   .shin-control:has(input:disabled),
   .shin-control:has(select:disabled),
   .shin-control:has(textarea:disabled) {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     background-color: var(--shin-surface-secondary);
     cursor: not-allowed;
   }
@@ -140,26 +150,25 @@
   }
 
   .shin-control:focus-visible {
-    outline: none;
     border-color: var(--shin-ring);
-    box-shadow: var(--shin-ring-shadow);
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
   }
 
   .shin-control:is([data-invalid="true"], [aria-invalid="true"]):focus-visible {
     border-color: var(--shin-danger);
-    box-shadow:
-      0 0 0 2px var(--shin-bg),
-      0 0 0 4px var(--shin-danger);
+    outline-color: var(--shin-danger);
   }
 
   div.shin-control:focus-within {
     border-color: var(--shin-ring);
-    box-shadow: 0 0 0 2px var(--shin-ring);
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
   }
 
   div.shin-control:is([data-invalid="true"], :has([aria-invalid="true"])):focus-within {
     border-color: var(--shin-danger);
-    box-shadow: 0 0 0 2px var(--shin-danger);
+    outline-color: var(--shin-danger);
   }
 
   .shin-control[data-variant="filled"]:not([data-invalid="true"]):not([aria-invalid="true"]):not(
@@ -168,7 +177,9 @@
     border-color: var(--shin-ring);
   }
 
-  .shin-control[data-variant="flush"]:focus-within {
+  .shin-control[data-variant="flush"]:focus-within,
+  .shin-control[data-variant="flush"]:focus-visible {
+    outline: none;
     border-bottom-color: var(--shin-ring);
     box-shadow: 0 1px 0 0 var(--shin-ring);
   }
@@ -177,7 +188,12 @@
     [data-invalid="true"],
     [aria-invalid="true"],
     :has([aria-invalid="true"])
-  ):focus-within {
+  ):focus-within,
+  .shin-control[data-variant="flush"]:is(
+    [data-invalid="true"],
+    [aria-invalid="true"]
+  ):focus-visible {
+    outline: none;
     border-bottom-color: var(--shin-danger);
     box-shadow: 0 1px 0 0 var(--shin-danger);
   }
@@ -259,7 +275,7 @@
   }
 
   .shin-option-item:is([data-disabled="true"], [aria-disabled="true"], :disabled) {
-    opacity: 0.45;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
     pointer-events: none;
   }

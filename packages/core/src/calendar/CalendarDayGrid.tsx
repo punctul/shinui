@@ -8,7 +8,7 @@ import { isRtlElement } from "./calendar-constants";
 import type { CalendarMode, DateRange } from "./types";
 import type { CalendarSelectionValue } from "./use-calendar";
 
-export interface CalendarDayGridProps {
+interface CalendarDayGridProps {
   mode: CalendarMode;
   selected: CalendarSelectionValue;
   gridDays: readonly CalendarDay[];

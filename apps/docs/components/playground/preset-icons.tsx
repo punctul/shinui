@@ -41,7 +41,7 @@ const PRESET_ICONS: Record<string, LucideIcon> = {
   file: File,
 };
 
-export interface PresetIconProps extends LucideProps {
+interface PresetIconProps extends LucideProps {
   name: string;
 }
 

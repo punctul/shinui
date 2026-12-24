@@ -5,7 +5,7 @@ import { useClipboard } from "@punctul/primitives/a11y";
 import { Check, FileText } from "lucide-react";
 import { useState } from "react";
 
-export interface DocPageActionsProps {
+interface DocPageActionsProps {
   /** Same-origin Markdown endpoint for the current page. */
   markdownPath: string;
 }

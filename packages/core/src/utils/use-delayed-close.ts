@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-export interface UseDelayedCloseResult {
+interface UseDelayedCloseResult {
   /** Cancels a pending graceful close. */
   cancelClose: () => void;
   /** Schedules a graceful close after `delay` ms, replacing any pending timer. */

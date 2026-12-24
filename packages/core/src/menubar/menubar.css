@@ -11,7 +11,7 @@
     padding: var(--shin-space-2xs);
     background-color: var(--shin-surface);
     border: 1px solid var(--shin-border);
-    border-radius: var(--shin-radius-md, 0.5rem);
+    border-radius: var(--shin-radius-md);
     box-shadow: var(--shin-shadow-sm);
   }
 

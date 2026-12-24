@@ -36,6 +36,8 @@ import { Transfer } from "@punctul/core/transfer";
 | ariaLabel | string | 'Transfer' | Accessible name for the root group |
 | moveRightLabel | string | 'Move selected right' | Accessible label for the move-right button |
 | moveLeftLabel | string | 'Move selected left' | Accessible label for the move-left button |
+| emptyLeftLabel | string | 'No items available' | Empty-state text shown when the source panel has no items |
+| emptyRightLabel | string | 'No items selected' | Empty-state text shown when the selected panel has no items |
 
 ## Source
 

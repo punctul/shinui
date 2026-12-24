@@ -146,6 +146,19 @@ describe("DataTable Component", () => {
     expect(screen.queryByText("Alice")).toBeNull();
   });
 
+  test("resets pagination to the first page when sorting", () => {
+    render(<DataTable data={testUsers} columns={columns} pageSize={2} enableSorting />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Charlie")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /Sort by Name/i }));
+
+    expect(screen.getByText("Page 1 of 2 (4 results)")).toBeDefined();
+    expect(screen.getByText("Alice")).toBeDefined();
+    expect(screen.queryByText("Charlie")).toBeNull();
+  });
+
   test("supports a localized pagination nav label", () => {
     render(
       <DataTable

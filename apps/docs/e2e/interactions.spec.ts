@@ -450,6 +450,21 @@ test.describe("overlay interactions", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("opens keyboard shortcuts from the command palette after it closes", async ({ page }) => {
+    await page.goto("/docs/components/button", { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(500);
+
+    await page.getByRole("button", { name: /Search docs/ }).click();
+    const input = page.getByPlaceholder("Search components, hooks, or guides...");
+    await expect(input).toBeVisible();
+    await input.fill("keyboard");
+    await page.getByRole("option", { name: /Keyboard shortcuts/ }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("dialog.shin-command-modal[open]")).toHaveCount(0);
+  });
+
   test("data table column visibility popover hides a column", async ({ page }) => {
     await page.goto("/docs/components/data-table", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(500);

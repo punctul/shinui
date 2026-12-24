@@ -1,6 +1,7 @@
 "use client";
 
 import { Textarea } from "@punctul/core/textarea";
+import { useEffect, useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface TextareaPlaygroundProps {
@@ -14,6 +15,30 @@ interface TextareaPlaygroundProps {
   placeholder: string;
   helperText: string;
   defaultValue: string;
+}
+
+function TextareaDemo({ values }: { values: TextareaPlaygroundProps }) {
+  const [text, setText] = useState(values.defaultValue);
+  useEffect(() => {
+    setText(values.defaultValue);
+  }, [values.defaultValue]);
+
+  return (
+    <Textarea
+      variant={values.variant}
+      density={values.density}
+      autoResize={values.autoResize}
+      showCount={values.showCount}
+      disabled={values.disabled}
+      maxLength={200}
+      label={values.label.length > 0 ? values.label : undefined}
+      placeholder={values.placeholder}
+      value={text}
+      onChange={(event) => setText(event.target.value)}
+      error={values.hasError ? "Project description is too short" : undefined}
+      helperText={!values.hasError ? values.helperText : undefined}
+    />
+  );
 }
 
 export const Playground = definePlayground<TextareaPlaygroundProps>({
@@ -55,34 +80,27 @@ export const Playground = definePlayground<TextareaPlaygroundProps>({
       default: "ShinUI is an ultra-fast, modern React UI library.",
     },
   },
-  snippet: (values) => `<Textarea
+  snippet: (values) =>
+    `${
+      values.showCount
+        ? `const [text, setText] = useState(${JSON.stringify(values.defaultValue)});\n\n`
+        : ""
+    }<Textarea
   variant="${values.variant}"
   density="${values.density}"
   label="${values.label}"
   placeholder="${values.placeholder}"
-  defaultValue="${values.defaultValue}"${values.autoResize ? "\n  autoResize" : ""}${
-    values.showCount ? "\n  showCount" : ""
+  ${
+    values.showCount
+      ? "value={text}\n  onChange={(event) => setText(event.target.value)}"
+      : `defaultValue="${values.defaultValue}"`
+  }${values.autoResize ? "\n  autoResize" : ""}${
+    values.showCount ? "\n  showCount\n  maxLength={200}" : ""
   }${values.disabled ? "\n  disabled" : ""}${
     values.hasError
       ? '\n  error="Project description is too short"'
       : `\n  helperText="${values.helperText}"`
   }
 />`,
-  render: (values) => {
-    return (
-      <Textarea
-        variant={values.variant}
-        density={values.density}
-        autoResize={values.autoResize}
-        showCount={values.showCount}
-        disabled={values.disabled}
-        maxLength={200}
-        label={values.label.length > 0 ? values.label : undefined}
-        placeholder={values.placeholder}
-        defaultValue={values.defaultValue}
-        error={values.hasError ? "Project description is too short" : undefined}
-        helperText={!values.hasError ? values.helperText : undefined}
-      />
-    );
-  },
+  render: (values) => <TextareaDemo values={values} />,
 });

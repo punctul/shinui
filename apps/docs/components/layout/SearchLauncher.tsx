@@ -29,8 +29,10 @@ export function SearchLauncher() {
   const [open, setOpen] = useState(false);
   const [shortcutsLoaded, setShortcutsLoaded] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [shortcutsAfterPalette, setShortcutsAfterPalette] = useState(false);
 
   const openPalette = () => {
+    setShortcutsAfterPalette(false);
     setLoaded(true);
     setOpen(true);
   };
@@ -40,12 +42,17 @@ export function SearchLauncher() {
     setShortcutsOpen(true);
   };
 
-  // The palette exit animation keeps the native dialog in the top layer for
-  // one frame or two; sequence the help dialog after it to avoid two modals
-  // competing for focus.
+  // Open the help dialog only after the palette's exit transition has fully
+  // settled, so two native modal dialogs never compete for focus/top layer.
   const openShortcutsFromPalette = () => {
     setShortcutsLoaded(true);
-    window.setTimeout(openShortcuts, 180);
+    setShortcutsAfterPalette(true);
+  };
+
+  const handlePaletteExitComplete = () => {
+    if (!shortcutsAfterPalette) return;
+    setShortcutsAfterPalette(false);
+    setShortcutsOpen(true);
   };
 
   // Own the global shortcut here so Cmd+K works before the palette chunk loads.
@@ -87,13 +94,13 @@ export function SearchLauncher() {
         type="button"
         variant="soft"
         onClick={openPalette}
-        aria-label="Search docs ⌘K"
+        aria-label="Search docs... Ctrl/⌘ K"
         aria-haspopup="dialog"
         density="compact"
         leftSlot={<Search size={14} />}
         rightSlot={
           <Kbd aria-hidden="true" className="inline-flex md:hidden lg:inline-flex">
-            ⌘K
+            Ctrl/⌘ K
           </Kbd>
         }
       >
@@ -105,6 +112,7 @@ export function SearchLauncher() {
           open={open}
           onOpenChange={setOpen}
           onOpenShortcuts={openShortcutsFromPalette}
+          onExitComplete={handlePaletteExitComplete}
         />
       )}
 

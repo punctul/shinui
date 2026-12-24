@@ -18,7 +18,7 @@
     transition: opacity var(--shin-duration-fast) var(--shin-ease-smooth);
   }
 
-  :dir(rtl) .shin-scroll-progress {
+  [dir="rtl"] .shin-scroll-progress {
     transform-origin: right center;
   }
 

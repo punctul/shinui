@@ -1,7 +1,11 @@
 "use client";
 
 import { useHotkey } from "@punctul/primitives/a11y";
-import { useAnimatedList, useFlipTransition } from "@punctul/primitives/motion";
+import {
+  prefersReducedMotion,
+  useAnimatedList,
+  useFlipTransition,
+} from "@punctul/primitives/motion";
 import { useIsomorphicLayoutEffect } from "@punctul/primitives/performance";
 import { useMediaQuery } from "@punctul/primitives/sensors";
 import { KEYS } from "@punctul/shared/constants";
@@ -199,10 +203,13 @@ function ToastCardBase({
       el.style.transform =
         swipeAxis === "x" ? `translateX(${swipe.delta * 2}px)` : `translateY(${swipe.delta * 2}px)`;
       el.style.opacity = "0";
-      swipeTimerRef.current = setTimeout(() => {
-        swipeTimerRef.current = null;
-        onDismiss(item.id);
-      }, SWIPE_EXIT_MS);
+      swipeTimerRef.current = setTimeout(
+        () => {
+          swipeTimerRef.current = null;
+          onDismiss(item.id);
+        },
+        prefersReducedMotion() ? 0 : SWIPE_EXIT_MS,
+      );
     } else {
       el.style.transform = "";
       el.style.opacity = "";

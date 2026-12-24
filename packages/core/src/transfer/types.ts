@@ -21,4 +21,8 @@ export interface TransferProps {
   moveRightLabel?: string | undefined;
   /** Accessible label for the move-left button (default: "Move selected left"). */
   moveLeftLabel?: string | undefined;
+  /** Empty-state text for the source panel (default: "No items available"). */
+  emptyLeftLabel?: string | undefined;
+  /** Empty-state text for the selected panel (default: "No items selected"). */
+  emptyRightLabel?: string | undefined;
 }

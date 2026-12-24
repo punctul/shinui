@@ -10,7 +10,7 @@ import {
   type SyntheticEvent,
 } from "react";
 
-export interface SlotProps<T extends Element = Element> {
+interface SlotProps<T extends Element = Element> {
   /** The single element the behavior props are merged onto. */
   children?: ReactNode;
   /** Resolved children from the trigger (`children ?? defaultContent`) — overrides the element's own children. */

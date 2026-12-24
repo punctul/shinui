@@ -7,6 +7,7 @@ interface ToggleGroupPlaygroundProps {
   variant: "soft" | "outline" | "ghost";
   orientation: "horizontal" | "vertical";
   density: "compact" | "default" | "ultra";
+  indicator: "none" | "sliding";
 }
 
 export const Playground = definePlayground<ToggleGroupPlaygroundProps>({
@@ -25,6 +26,10 @@ export const Playground = definePlayground<ToggleGroupPlaygroundProps>({
       options: ["compact", "default", "ultra"],
       default: "default",
     },
+    indicator: {
+      options: ["none", "sliding"],
+      default: "none",
+    },
   },
   render: (values) => (
     <div className="p-2xl flex items-center justify-center">
@@ -33,6 +38,7 @@ export const Playground = definePlayground<ToggleGroupPlaygroundProps>({
         variant={values.variant}
         orientation={values.orientation}
         density={values.density}
+        indicator={values.indicator}
         defaultValue="default"
       >
         <ToggleGroupItem value="compact">Compact</ToggleGroupItem>

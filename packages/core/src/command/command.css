@@ -8,7 +8,7 @@
     max-width: 640px;
     background-color: var(--shin-surface);
     color: var(--shin-fg);
-    border-radius: var(--shin-radius-lg, 0.75rem);
+    border-radius: var(--shin-radius-lg);
     overflow: hidden;
     box-shadow: var(--shin-shadow-xl);
     border: 1px solid var(--shin-border);
@@ -27,7 +27,7 @@
   .shin-modal[data-variant="dialog"].shin-command-modal .shin-modal-body {
     padding: 0;
     border: 0;
-    border-radius: var(--shin-radius-lg, 0.75rem);
+    border-radius: var(--shin-radius-lg);
     background: transparent;
     box-shadow: none;
     overflow: visible;
@@ -78,7 +78,7 @@
     border: none;
     background: var(--shin-surface-secondary);
     color: var(--shin-fg-muted);
-    border-radius: var(--shin-radius-full, 9999px);
+    border-radius: var(--shin-radius-full);
     font-size: var(--shin-text-2xs);
     cursor: pointer;
     transition:
@@ -109,6 +109,38 @@
     text-align: center;
     font-size: var(--shin-text-md);
     color: var(--shin-fg-muted);
+  }
+
+  .shin-command-loading {
+    padding: var(--shin-space-lg) var(--shin-space-lg);
+    text-align: center;
+    font-size: var(--shin-text-md);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-command-list[data-virtualized="true"] {
+    position: relative;
+  }
+
+  .shin-command-virtual-track {
+    position: relative;
+    width: 100%;
+  }
+
+  .shin-command-virtual-row {
+    overflow: hidden;
+  }
+
+  .shin-command-virtual-row .shin-command-item {
+    box-sizing: border-box;
+    height: 100%;
+  }
+
+  .shin-command-virtual-row .shin-command-group-heading {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: 100%;
   }
 
   /* Group */
@@ -157,11 +189,11 @@
 
   /* Shortcut badge */
   .shin-command-shortcut {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-size: var(--shin-text-xs);
     font-family: inherit;
     padding: var(--shin-space-3xs) var(--shin-space-xs);
-    border-radius: var(--shin-radius-sm, 0.25rem);
+    border-radius: var(--shin-radius-sm);
     background-color: var(--shin-surface-secondary);
     color: var(--shin-fg-muted);
     border: 1px solid var(--shin-border);

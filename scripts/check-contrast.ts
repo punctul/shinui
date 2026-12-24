@@ -183,6 +183,16 @@ if (import.meta.main) {
 
     for (const intent of INTENTS) {
       text(`${intent}/${intent}-fg`, c(intent), c(`${intent}-fg`));
+      const base = c(intent);
+      const fg = c(`${intent}-fg`);
+      // Primary/secondary read their declared hover tokens directly; every other
+      // intent hovers away from its foreground (inverse lightness) so contrast
+      // never drops below the base pair.
+      const hover =
+        intent === "primary" || intent === "secondary"
+          ? c(`${intent}-hover`)
+          : mixOklch(base, [1 - fg[0], 0, 0] as Oklch, 0.88);
+      text(`${intent}-hover/${intent}-fg`, hover, fg);
     }
     text("warning-text/surface", c("warning-text"), c("surface"));
     text("warning-text/surface-secondary", c("warning-text"), c("surface-secondary"));
@@ -216,6 +226,8 @@ if (import.meta.main) {
           ? WHITE
           : BLACK;
       text(`${token}/${token}-fg(auto)`, color, autoFg);
+      const hoverFg: Oklch = [1 - autoFg[0], 0, 0];
+      text(`${token}-hover/${token}-fg`, mixOklch(color, hoverFg, 0.88), autoFg);
     }
 
     for (const surface of ["bg", "surface", "surface-secondary"]) {

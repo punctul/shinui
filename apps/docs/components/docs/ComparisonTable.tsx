@@ -4,7 +4,7 @@ import { cn } from "@punctul/shared/style";
 import type { ComparisonRow } from "@/content/comparison";
 import { MutedCell, StrongCell } from "./TableCellText";
 
-export interface ComparisonTableProps {
+interface ComparisonTableProps {
   rows: readonly ComparisonRow[];
   className?: string | undefined;
   showNote?: boolean;

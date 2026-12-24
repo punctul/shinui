@@ -30,6 +30,32 @@ describe("Checkbox (Native Accessible Form Control)", () => {
     expect(checkbox.indeterminate).toBe(true);
   });
 
+  it("clears mixed state after toggling an uncontrolled indeterminate checkbox", () => {
+    render(<Checkbox indeterminate defaultChecked={false} label="Select all" />);
+    const checkbox = screen.getByRole("checkbox") as HTMLInputElement;
+    expect(checkbox.getAttribute("aria-checked")).toBe("mixed");
+
+    fireEvent.click(checkbox);
+
+    expect(checkbox.indeterminate).toBe(false);
+    expect(checkbox.getAttribute("aria-checked")).toBeNull();
+    expect(checkbox.checked).toBe(true);
+  });
+
+  it("preserves controlled indeterminate when the parent keeps indeterminate={true}", () => {
+    render(
+      <Checkbox checked={false} indeterminate onCheckedChange={() => {}} label="Select all" />,
+    );
+    const checkbox = screen.getByRole("checkbox") as HTMLInputElement;
+    expect(checkbox.getAttribute("aria-checked")).toBe("mixed");
+    expect(checkbox.indeterminate).toBe(true);
+
+    fireEvent.click(checkbox);
+
+    expect(checkbox.indeterminate).toBe(true);
+    expect(checkbox.getAttribute("aria-checked")).toBe("mixed");
+  });
+
   it("respects disabled state", () => {
     render(<Checkbox disabled label="Disabled option" />);
     const checkbox = screen.getByRole("checkbox") as HTMLInputElement;

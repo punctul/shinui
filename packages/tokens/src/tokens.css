@@ -85,7 +85,6 @@
   --shin-primary-hover: color-mix(in oklch, var(--shin-primary) 88%, var(--shin-primary-fg));
   --shin-primary-subtle: color-mix(in oklch, var(--shin-primary) 12%, transparent);
   --shin-secondary-hover: color-mix(in oklch, var(--shin-secondary) 88%, var(--shin-secondary-fg));
-  --shin-ring-shadow: 0 0 0 2px var(--shin-bg), 0 0 0 4px var(--shin-ring);
 }
 
 /* Static scales are theme-independent and declared once on :root so nested
@@ -122,6 +121,7 @@
   /* Layout chrome */
   --shin-navbar-height: 3.75rem; /* 60px */
   --shin-touch-target: 2.75rem; /* 44px coarse-pointer target */
+  --shin-disabled-opacity: 0.5;
 
   /* Typography Scale */
   --shin-text-2xs: 0.625rem; /* 10px */
@@ -141,6 +141,9 @@
   --shin-text-display: 4rem; /* 64px, fluid display max */
 
   /* Font Families */
+  --shin-font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
   --shin-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --shin-leading-none: 1;
@@ -198,6 +201,15 @@
   --shin-duration-stagger: 40ms;
   --shin-animation-iteration: infinite;
   --shin-transition-fast: var(--shin-duration-fast) var(--shin-ease-smooth);
+  --shin-transition-normal: var(--shin-duration-normal) var(--shin-ease-smooth);
+  --shin-transition-slow: var(--shin-duration-slow) var(--shin-ease-smooth);
+  --shin-transition-spatial: var(--shin-duration-slow) var(--shin-ease-smooth);
+  /* Semantic motion shorthands (duration + easing, resolved per use so
+     prefers-reduced-motion still collapses them to 1ms). */
+  --shin-motion-enter: var(--shin-duration-normal) var(--shin-ease-spring);
+  --shin-motion-exit: var(--shin-duration-fast) var(--shin-ease-out);
+  --shin-motion-hover: var(--shin-duration-fast) var(--shin-ease-smooth);
+  --shin-motion-expand: var(--shin-duration-normal) var(--shin-ease-smooth);
   --shin-backdrop-blur: blur(12px);
 
   /* Semantic Spacing & Default Density (scale: default) */
@@ -294,7 +306,6 @@
   --shin-primary-hover: color-mix(in oklch, var(--shin-primary) 88%, var(--shin-primary-fg));
   --shin-primary-subtle: color-mix(in oklch, var(--shin-primary) 12%, transparent);
   --shin-secondary-hover: color-mix(in oklch, var(--shin-secondary) 88%, var(--shin-secondary-fg));
-  --shin-ring-shadow: 0 0 0 2px var(--shin-bg), 0 0 0 4px var(--shin-ring);
 
   --shin-chart-1: oklch(0.65 0.2 260);
   --shin-chart-2: oklch(0.68 0.18 145);
@@ -439,7 +450,9 @@
 :where([data-color]) {
   --shin-c-soft: color-mix(in oklch, var(--shin-c) 12%, var(--shin-surface));
   --shin-c-soft-hover: color-mix(in oklch, var(--shin-c) 22%, var(--shin-surface));
-  --shin-c-hover: color-mix(in oklch, var(--shin-c) 88%, var(--shin-c-fg));
+  /* Hover moves away from the pair foreground so text contrast never drops. */
+  --shin-c-opposite: oklch(from var(--shin-c-fg) calc(1 - l) 0 0);
+  --shin-c-hover: color-mix(in oklch, var(--shin-c) 88%, var(--shin-c-opposite));
   --shin-c-outline: color-mix(in oklch, var(--shin-c) 30%, transparent);
   --shin-c-tint: color-mix(in oklch, var(--shin-c) 12%, transparent);
   /* Readable ink for text/icons on light tints or transparent surfaces. */
@@ -449,11 +462,13 @@
 :where([data-color="primary"]) {
   --shin-c: var(--shin-primary);
   --shin-c-fg: var(--shin-primary-fg);
+  --shin-c-hover: var(--shin-primary-hover);
 }
 
 :where([data-color="secondary"]) {
   --shin-c: var(--shin-secondary);
   --shin-c-fg: var(--shin-secondary-fg);
+  --shin-c-hover: var(--shin-secondary-hover);
   --shin-c-ink: var(--shin-secondary-fg);
 }
 
@@ -541,6 +556,31 @@
     --shin-calendar-cell-size: var(--shin-touch-target);
     --shin-calendar-level-min-width: 20.75rem;
     --shin-calendar-level-cell-height: var(--shin-touch-target);
+  }
+}
+
+/* High contrast preference: strengthen text, borders, and focus ring. */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme="light"] {
+    --shin-fg-muted: oklch(0.32 0.015 260);
+    --shin-fg-subtle: oklch(0.4 0.01 260);
+    --shin-border: oklch(0.75 0.01 260);
+    --shin-border-subtle: oklch(0.82 0.008 260);
+    --shin-border-hover: oklch(0.35 0.01 260);
+    --shin-border-control: oklch(0.45 0.01 260);
+    --shin-ring: oklch(0.45 0.22 260);
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --shin-fg-muted: oklch(0.85 0.01 260);
+    --shin-fg-subtle: oklch(0.78 0.01 260);
+    --shin-border: oklch(0.45 0.012 260);
+    --shin-border-subtle: oklch(0.4 0.01 260);
+    --shin-border-hover: oklch(0.82 0.01 260);
+    --shin-border-control: oklch(0.72 0.01 260);
+    --shin-ring: oklch(0.75 0.2 260);
   }
 }
 

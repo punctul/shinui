@@ -10,7 +10,7 @@ import {
 import { logger } from "../utils/logger";
 import { ejectItems } from "./add";
 
-export interface InitOptions {
+interface InitOptions {
   overwrite?: boolean | undefined;
 }
 

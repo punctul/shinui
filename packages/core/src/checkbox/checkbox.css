@@ -19,7 +19,7 @@
 
   .shin-checkbox-container[data-disabled="true"] .shin-checkbox-label-wrapper {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
   }
 
   .shin-checkbox-control {

@@ -18,7 +18,8 @@ export const doc = {
       component: "ColorPicker",
       name: "value",
       type: "string",
-      description: "Controlled CSS color value (#rrggbb or rgb())",
+      description:
+        "Controlled CSS color value (#rgb/#rgba/#rrggbb/#rrggbbaa or rgb()/rgba()); alpha mode emits canonical #rrggbbaa",
     },
     {
       component: "ColorPicker",
@@ -77,6 +78,29 @@ export const doc = {
       name: "color",
       type: "ShinColorProp",
       description: "Intent color for the selected ring",
+    },
+    {
+      component: "ColorPicker",
+      name: "alpha",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "Opt-in RGBA mode: shows the hex input and alpha slider and normalizes emitted values to lowercase #rrggbbaa",
+    },
+    {
+      component: "ColorPicker",
+      name: "hexInput",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "Shows an editable hex input accepting #rgb/#rgba/#rrggbb/#rrggbbaa (emits #rrggbb unless alpha is also enabled)",
+    },
+    {
+      component: "ColorPicker",
+      name: "alphaLabel / hexLabel",
+      type: "string",
+      defaultValue: "'Alpha' / 'Hex color'",
+      description: "Accessible labels for the alpha slider and hex input",
     },
   ],
 } satisfies DocItem;

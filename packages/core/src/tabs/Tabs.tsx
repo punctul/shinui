@@ -42,20 +42,22 @@ function findFirstTabValue(node: ReactNode): string | undefined {
  * Manages tab selection state, keyboard navigation, and ARIA relationships.
  * Modern Data-Attribute Hybrid architecture with Intent Channel color bridging.
  */
-export function Tabs({
-  className,
-  value: controlledValue,
-  defaultValue,
-  onValueChange,
-  orientation = "horizontal",
-  variant = "soft",
-  density = "default",
-  activationMode = "automatic",
-  color,
-  style,
-  children,
-  ...props
-}: TabsProps) {
+export function Tabs(props: TabsProps) {
+  const isValueControlled = Object.hasOwn(props, "value");
+  const {
+    className,
+    value: controlledValue,
+    defaultValue,
+    onValueChange,
+    orientation = "horizontal",
+    variant = "soft",
+    density = "default",
+    activationMode = "automatic",
+    color,
+    style,
+    children,
+    ...restProps
+  } = props;
   const initialValue = useMemo(
     () => defaultValue ?? findFirstTabValue(children),
     [defaultValue, children],
@@ -64,6 +66,7 @@ export function Tabs({
     value: controlledValue,
     defaultValue: initialValue,
     onChange: onValueChange,
+    isControlled: isValueControlled,
   });
 
   // Skip tab-panel entrance animation on initial SSR mount; animate only after a switch.
@@ -112,7 +115,7 @@ export function Tabs({
         data-variant={variant}
         data-density={density}
         {...colorProps}
-        {...props}
+        {...restProps}
       >
         {children}
       </div>

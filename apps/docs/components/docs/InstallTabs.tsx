@@ -8,7 +8,7 @@ import { useLocalStorage } from "@punctul/primitives/sensors";
 import { useState } from "react";
 import { SegmentedControl, stringOptions } from "./SegmentedControl";
 
-export interface InstallTabsProps {
+interface InstallTabsProps {
   cliEject: string;
   npmImport: string;
 }

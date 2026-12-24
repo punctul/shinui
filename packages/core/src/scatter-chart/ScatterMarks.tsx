@@ -10,7 +10,7 @@ interface ScatterMarkPoint {
   color?: ShinColorProp | undefined;
 }
 
-export interface ScatterMarksProps {
+interface ScatterMarksProps {
   points: readonly ScatterMarkPoint[];
   projected: readonly { px: number; py: number }[];
   radii: readonly number[];

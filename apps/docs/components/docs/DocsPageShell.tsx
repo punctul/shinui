@@ -3,7 +3,7 @@ import { MobileTableOfContents } from "./MobileTableOfContents";
 import { TableOfContents } from "./TableOfContents";
 import type { TocItem } from "./toc-types";
 
-export interface DocsPageShellProps {
+interface DocsPageShellProps {
   toc: readonly TocItem[];
   children: ReactNode;
 }

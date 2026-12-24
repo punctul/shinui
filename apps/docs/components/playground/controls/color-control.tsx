@@ -22,7 +22,7 @@ const COLOR_SWATCHES: Record<string, string> = {
   danger: "var(--shin-danger)",
 };
 
-export interface ColorControlProps {
+interface ColorControlProps {
   options?: readonly string[] | string[] | undefined;
   value: string;
   onChange: (value: string) => void;

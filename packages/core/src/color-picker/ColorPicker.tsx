@@ -1,49 +1,23 @@
 "use client";
 
 import { useControllableState } from "@punctul/primitives/state";
+import { KEYS } from "@punctul/shared/constants";
+import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
-import { type ChangeEvent, type CSSProperties, useId } from "react";
+import { type ChangeEvent, type CSSProperties, type KeyboardEvent, useId, useState } from "react";
+import { Input } from "../input/Input";
+import { Slider } from "../slider/Slider";
+import { colorsEqual, formatHex, parseColor, toNativeHex } from "./color";
 import type { ColorPickerProps } from "./types";
 
 /**
- * Normalizes the formats the native color input can display. Alpha and other
- * CSS color spaces stay in the chip only; the input falls back to black.
- */
-function toHexColor(value: string | undefined): string | undefined {
-  if (!value) return undefined;
-  const color = value.trim();
-
-  const long = color.match(/^#([0-9a-f]{6})$/i);
-  if (long?.[1]) return `#${long[1]}`.toLowerCase();
-
-  const short = color.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i);
-  if (short?.[1] && short[2] && short[3]) {
-    return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase();
-  }
-
-  const rgb = color.match(/^rgb\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*\)$/i);
-  if (!rgb?.[1] || !rgb[2] || !rgb[3]) return undefined;
-
-  const hex = (channel: string) => Math.min(255, Number(channel)).toString(16).padStart(2, "0");
-  return `#${hex(rgb[1])}${hex(rgb[2])}${hex(rgb[3])}`;
-}
-
-/**
- * Canonicalizes the formats the native picker understands (#fff, #ffffff,
- * rgb()); other formats (case-sensitive `var()` names, named colors) compare
- * by trimmed string.
- */
-function normalizeColor(value: string): string {
-  return toHexColor(value) ?? value.trim();
-}
-
-/**
  * ShinUI ColorPicker.
- * Native radio swatches plus an optional `<input type="color">` custom well.
+ * Native radio swatches plus an optional `<input type="color">` custom well
+ * and opt-in hex/alpha editors.
  *
- * shortcut: no `required`/alpha UI — a hidden input cannot enforce native
- * constraint validation and the native color input has no alpha channel.
+ * shortcut: no `required` — a hidden input cannot enforce native constraint
+ * validation; validate through a Form schema when needed.
  */
 export function ColorPicker(props: ColorPickerProps) {
   const isValueControlled = Object.hasOwn(props, "value");
@@ -59,6 +33,10 @@ export function ColorPicker(props: ColorPickerProps) {
     name,
     density = "default",
     color,
+    alpha = false,
+    hexInput = false,
+    alphaLabel = "Alpha",
+    hexLabel = "Hex color",
     className,
     style,
     ...rest
@@ -76,14 +54,56 @@ export function ColorPicker(props: ColorPickerProps) {
   const generatedName = useId();
   const groupName = name || `shin-color-picker-${generatedName}`;
   const colorProps = getColorProps(color, style);
-  const customHex = toHexColor(value) ?? "#000000";
-  const normalizedValue = value === undefined ? undefined : normalizeColor(value);
-  const matchesValue = (swatchValue: string) =>
-    normalizedValue !== undefined && normalizeColor(swatchValue) === normalizedValue;
+  const alphaEnabled = alpha;
+  const showHex = hexInput || alphaEnabled;
+  const parsedValue = parseColor(value);
+  const matchesValue = (swatchValue: string) => {
+    if (value === undefined) return false;
+    const swatchColor = parseColor(swatchValue);
+    if (parsedValue && swatchColor) return colorsEqual(parsedValue, swatchColor);
+    if (!parsedValue && !swatchColor) return value.trim() === swatchValue.trim();
+    return false;
+  };
   const isPreset = swatches.some((swatch) => matchesValue(swatch.value));
+  const customHex =
+    parsedValue && (alphaEnabled || parsedValue.a === 255) ? toNativeHex(parsedValue) : "#000000";
+  const canonicalValue =
+    value === undefined ? "" : parsedValue ? formatHex(parsedValue, alphaEnabled) : value;
+  const [hexDraft, setHexDraft] = useState<string | null>(null);
+  const hexValue = hexDraft ?? canonicalValue;
+
+  const commitHex = (raw: string) => {
+    const parsed = parseColor(raw);
+    if (!parsed) {
+      setHexDraft(null);
+      return;
+    }
+    setHexDraft(null);
+    setValue(formatHex(parsed, alphaEnabled));
+  };
+
+  const baseColor = parsedValue ?? { r: 0, g: 0, b: 0, a: 255 };
 
   const handleCustomChange = (event: ChangeEvent<HTMLInputElement>) => {
-    setValue(event.currentTarget.value);
+    const parsed = parseColor(event.currentTarget.value);
+    if (!parsed) {
+      setValue(event.currentTarget.value);
+      return;
+    }
+    if (alphaEnabled) {
+      setValue(formatHex({ ...parsed, a: parsedValue?.a ?? 255 }, true));
+    } else {
+      setValue(formatHex(parsed, false));
+    }
+  };
+
+  const handleHexKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === KEYS.Enter) {
+      event.preventDefault();
+      commitHex(event.currentTarget.value);
+    } else if (event.key === KEYS.Escape) {
+      setHexDraft(null);
+    }
   };
 
   return (
@@ -97,27 +117,32 @@ export function ColorPicker(props: ColorPickerProps) {
       {label && <legend className="shin-color-picker-label">{label}</legend>}
 
       <div className="shin-color-picker-swatches">
-        {swatches.map((swatch) => (
-          <label
-            key={swatch.value}
-            title={swatch.label}
-            className="shin-color-picker-swatch"
-            data-disabled={disabled ? "true" : undefined}
-            style={{ "--shin-color-picker-swatch": swatch.value } as CSSProperties}
-          >
-            <input
-              type="radio"
-              className="shin-color-picker-input"
-              name={groupName}
-              value={swatch.value}
-              checked={matchesValue(swatch.value)}
-              disabled={disabled}
-              aria-label={swatch.label}
-              onChange={() => setValue(swatch.value)}
-            />
-            <span className="shin-color-picker-chip" aria-hidden="true" />
-          </label>
-        ))}
+        {swatches.map((swatch) => {
+          const parsedSwatch = parseColor(swatch.value);
+          const swatchValue =
+            alphaEnabled && parsedSwatch ? formatHex(parsedSwatch, true) : swatch.value;
+          return (
+            <label
+              key={swatch.value}
+              title={swatch.label}
+              className="shin-color-picker-swatch"
+              data-disabled={disabled ? "true" : undefined}
+              style={{ "--shin-color-picker-swatch": swatch.value } as CSSProperties}
+            >
+              <input
+                type="radio"
+                className="shin-color-picker-input"
+                name={groupName}
+                value={swatchValue}
+                checked={matchesValue(swatch.value)}
+                disabled={disabled}
+                aria-label={swatch.label}
+                onChange={() => setValue(swatchValue)}
+              />
+              <span className="shin-color-picker-chip" aria-hidden="true" />
+            </label>
+          );
+        })}
 
         {allowCustom && (
           <label
@@ -139,6 +164,43 @@ export function ColorPicker(props: ColorPickerProps) {
           </label>
         )}
       </div>
+
+      {showHex && (
+        <div className="shin-color-picker-editor">
+          <Input
+            className="shin-color-picker-hex"
+            label={hexLabel}
+            density={density}
+            value={hexValue}
+            placeholder={alphaEnabled ? "#rrggbbaa" : "#rrggbb"}
+            disabled={disabled}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => setHexDraft(event.currentTarget.value)}
+            onBlur={(event) => {
+              if (hexDraft !== null) commitHex(event.currentTarget.value);
+            }}
+            onKeyDown={handleHexKeyDown}
+          />
+          {alphaEnabled && (
+            <Slider
+              className="shin-color-picker-alpha"
+              label={alphaLabel}
+              density={density}
+              min={0}
+              max={255}
+              step={1}
+              value={baseColor.a}
+              disabled={disabled}
+              showValue
+              formatValue={(next) => `${Math.round((next / 255) * 100)}%`}
+              onValueChange={(next) => {
+                setValue(formatHex({ ...baseColor, a: clamp(Math.round(next), 0, 255) }, true));
+              }}
+            />
+          )}
+        </div>
+      )}
 
       {name && !isPreset && (
         <input type="hidden" name={name} value={value ?? ""} disabled={disabled} />

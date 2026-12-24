@@ -85,7 +85,7 @@
   }
 
   .shin-virtual-list-item[data-disabled="true"] {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -95,7 +95,7 @@
   }
 
   .shin-virtual-list-item-slot-right {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--shin-fg-muted);
   }
 
@@ -110,7 +110,7 @@
   }
 
   .shin-virtual-list[data-orientation="horizontal"] .shin-virtual-list-item-slot-right {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .shin-virtual-list[data-orientation="horizontal"] .shin-virtual-list-item[data-separator="true"] {

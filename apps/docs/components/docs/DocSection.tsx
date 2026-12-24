@@ -2,7 +2,7 @@ import { Heading, Text } from "@punctul/core/typography";
 import { cn } from "@punctul/shared/style";
 import type { ReactNode } from "react";
 
-export interface DocSectionProps {
+interface DocSectionProps {
   id: string;
   title: string;
   description?: ReactNode;

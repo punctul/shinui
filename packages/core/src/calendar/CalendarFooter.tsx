@@ -1,7 +1,7 @@
 import type { ShinDensity } from "@punctul/tokens";
 import { Button } from "../button";
 
-export interface CalendarFooterProps {
+interface CalendarFooterProps {
   density: ShinDensity;
   showTodayButton: boolean;
   todayLabel: string;

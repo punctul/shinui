@@ -33,7 +33,7 @@
   }
 
   .shin-otp-input-boxes[data-disabled="true"] {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
   }
 

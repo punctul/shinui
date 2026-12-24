@@ -21,6 +21,44 @@
     border-radius: var(--shin-radius-sm);
   }
 
+  .shin-toggle-group-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--shin-z-base);
+    pointer-events: none;
+    opacity: 0;
+    border-radius: var(--shin-radius-sm);
+    background-color: var(--shin-primary);
+    /* motion-contract-allow: single absolutely-positioned indicator overlay */
+    transition:
+      transform var(--shin-duration-normal) var(--shin-ease-spring),
+      width var(--shin-duration-normal) var(--shin-ease-spring),
+      height var(--shin-duration-normal) var(--shin-ease-spring),
+      opacity var(--shin-transition-fast);
+  }
+
+  .shin-toggle-group[data-color] {
+    --shin-toggle-group-color: var(--shin-c);
+  }
+
+  .shin-toggle-group[data-color] .shin-toggle-group-indicator {
+    background-color: var(--shin-toggle-group-color, var(--shin-primary));
+  }
+
+  /* The measured overlay paints the active fill; hide the static button fill
+     once ready (SSR/pre-measure keeps the original solid button). */
+  .shin-toggle-group[data-indicator="sliding"][data-indicator-ready="true"]
+    .shin-button[aria-pressed="true"],
+  .shin-toggle-group[data-indicator="sliding"][data-indicator-ready="true"]
+    .shin-button[data-color][aria-pressed="true"],
+  .shin-toggle-group[data-indicator="sliding"][data-indicator-ready="true"]
+    .shin-button[aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]),
+  .shin-toggle-group[data-indicator="sliding"][data-indicator-ready="true"]
+    .shin-button[data-color][aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: transparent;
+  }
+
   .shin-toggle-group .shin-button[aria-pressed="false"] {
     color: var(--shin-fg-muted);
   }
@@ -52,6 +90,12 @@
     .shin-toggle-group[data-variant="soft"]
       .shin-button[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--shin-surface);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-toggle-group-indicator {
+      transition: none;
     }
   }
 }

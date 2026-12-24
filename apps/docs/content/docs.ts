@@ -24,11 +24,13 @@ export function getAllHooks(): DocItemView[] {
 }
 
 export function getComponentDoc(slug: string): DocItemView | undefined {
+  if (!Object.hasOwn(COMPONENTS_DOCS, slug)) return undefined;
   const doc = COMPONENTS_DOCS[slug as keyof typeof COMPONENTS_DOCS];
-  return doc === undefined ? undefined : toView(doc, COMPONENT_ENTRY_BY_SLUG.get(doc.slug));
+  return toView(doc, COMPONENT_ENTRY_BY_SLUG.get(doc.slug));
 }
 
 export function getHookDoc(slug: string): DocItemView | undefined {
+  if (!Object.hasOwn(HOOKS_DOCS, slug)) return undefined;
   const doc = HOOKS_DOCS[slug as keyof typeof HOOKS_DOCS];
-  return doc === undefined ? undefined : toView(doc, HOOK_ENTRY_BY_SLUG.get(doc.slug));
+  return toView(doc, HOOK_ENTRY_BY_SLUG.get(doc.slug));
 }

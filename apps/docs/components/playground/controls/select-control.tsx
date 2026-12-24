@@ -2,7 +2,7 @@
 
 import { NativeSelect } from "@punctul/core/select/native";
 
-export interface SelectControlProps {
+interface SelectControlProps {
   options: readonly string[] | string[];
   value: string;
   onChange: (value: string) => void;

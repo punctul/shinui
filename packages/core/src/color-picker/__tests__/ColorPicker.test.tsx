@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { ColorPicker } from "../index";
@@ -124,5 +124,121 @@ describe("<ColorPicker /> Component", () => {
   it("omits the custom well unless allowCustom is set", () => {
     render(<ColorPicker label="Stroke" swatches={swatches} />);
     expect(screen.queryByLabelText("Custom color")).toBeNull();
+    expect(screen.queryByLabelText("Hex color")).toBeNull();
+    expect(screen.queryByLabelText("Alpha")).toBeNull();
+  });
+
+  it("round-trips 8-digit alpha, edits with the slider, and preserves alpha on native picks", () => {
+    const onValueChange = mock();
+    render(
+      <ColorPicker
+        label="Fill"
+        defaultValue="#11223380"
+        alpha
+        allowCustom
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const hex = screen.getByLabelText("Hex color") as HTMLInputElement;
+    const alpha = screen.getByLabelText("Alpha") as HTMLInputElement;
+    expect(hex.value).toBe("#11223380");
+    expect(alpha.value).toBe("128");
+    expect(alpha.getAttribute("aria-valuetext")).toBe("50%");
+
+    fireEvent.change(alpha, { target: { value: "255" } });
+    expect(onValueChange).toHaveBeenLastCalledWith("#112233ff");
+    expect(hex.value).toBe("#112233ff");
+
+    const native = screen.getByLabelText("Custom color") as HTMLInputElement;
+    expect(native.value).toBe("#112233");
+    fireEvent.change(native, { target: { value: "#4f8ae8" } });
+    expect(onValueChange).toHaveBeenLastCalledWith("#4f8ae8ff");
+  });
+
+  it("commits hex input on blur/Enter, accepts #rgb, and reverts invalid/Escape", () => {
+    const onValueChange = mock();
+    render(
+      <ColorPicker label="Fill" defaultValue="#11223380" alpha onValueChange={onValueChange} />,
+    );
+
+    const hex = screen.getByLabelText("Hex color") as HTMLInputElement;
+    fireEvent.change(hex, { target: { value: "#abc" } });
+    fireEvent.blur(hex);
+    expect(onValueChange).toHaveBeenLastCalledWith("#aabbccff");
+    expect(hex.value).toBe("#aabbccff");
+
+    fireEvent.change(hex, { target: { value: "bogus" } });
+    fireEvent.blur(hex);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(hex.value).toBe("#aabbccff");
+
+    fireEvent.change(hex, { target: { value: "#12345678" } });
+    fireEvent.keyDown(hex, { key: "Enter" });
+    expect(onValueChange).toHaveBeenLastCalledWith("#12345678");
+
+    fireEvent.change(hex, { target: { value: "#ffffff" } });
+    fireEvent.keyDown(hex, { key: "Escape" });
+    expect(hex.value).toBe("#12345678");
+  });
+
+  it("supports hex input without alpha and normalizes swatches in alpha mode", () => {
+    const onValueChange = mock();
+    const { rerender } = render(
+      <ColorPicker
+        label="Stroke"
+        defaultValue="#11223380"
+        hexInput
+        onValueChange={onValueChange}
+      />,
+    );
+    const hex = screen.getByLabelText("Hex color") as HTMLInputElement;
+    expect(hex.value).toBe("#112233");
+    expect(screen.queryByLabelText("Alpha")).toBeNull();
+
+    fireEvent.change(hex, { target: { value: "#abc" } });
+    fireEvent.blur(hex);
+    expect(onValueChange).toHaveBeenLastCalledWith("#aabbcc");
+
+    rerender(
+      <ColorPicker
+        label="Stroke"
+        defaultValue="#141414"
+        alpha
+        swatches={swatches}
+        onValueChange={onValueChange}
+      />,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "White" }));
+    expect(onValueChange).toHaveBeenLastCalledWith("#f5f5f5ff");
+  });
+
+  it("submits normalized #rrggbbaa in FormData for preset swatches in alpha mode", () => {
+    const { container } = render(
+      <form>
+        <ColorPicker name="fill" label="Fill" alpha swatches={swatches} />
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "White" }));
+    const formData = new FormData(container.querySelector("form")!);
+    expect(formData.get("fill")).toBe("#f5f5f5ff");
+  });
+
+  it("does not emit onValueChange on read-only hex input focus/blur", () => {
+    const onValueChange = mock();
+    const { rerender } = render(
+      <ColorPicker label="Fill" defaultValue="#F5F5F5" hexInput onValueChange={onValueChange} />,
+    );
+    const hex = screen.getByLabelText("Hex color") as HTMLInputElement;
+    fireEvent.focus(hex);
+    fireEvent.blur(hex);
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    rerender(
+      <ColorPicker label="Fill" defaultValue="#11223380" hexInput onValueChange={onValueChange} />,
+    );
+    fireEvent.focus(hex);
+    fireEvent.blur(hex);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

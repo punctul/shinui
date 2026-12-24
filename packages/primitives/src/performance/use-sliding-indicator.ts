@@ -54,9 +54,9 @@ function defaultBox(targetBox: DOMRect, container: HTMLElement): SlidingIndicato
 /**
  * Positions a single absolutely-positioned indicator over the active item of a
  * container (sliding tabs pill, segmented radio control). Measures on mount,
- * on container resize, on window resize, and whenever `updateKey` changes;
- * the first placement is applied without a transition so it does not animate
- * in from the top-left corner.
+ * on container and active-target resize, on window resize, and whenever
+ * `updateKey` changes; the first placement is applied without a transition so
+ * it does not animate in from the top-left corner.
  */
 export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement>(
   options: UseSlidingIndicatorOptions<TContainer>,
@@ -78,15 +78,14 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
   const measure = useCallback(() => {
     const container = containerRef.current;
     const indicator = indicatorRef.current;
-    if (!container || !indicator) return;
-
     const { enabled = true, resolveTarget, getIndicatorBox } = optionsRef.current;
     if (!enabled) {
-      indicator.style.opacity = "0";
-      container.removeAttribute("data-indicator-ready");
+      container?.removeAttribute("data-indicator-ready");
+      if (indicator) indicator.style.opacity = "0";
       placedRef.current = false;
       return;
     }
+    if (!container || !indicator) return;
 
     const target = resolveTarget(container);
     if (!target) {
@@ -127,6 +126,7 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
 
   useIsomorphicLayoutEffect(() => {
     measure();
+    if (!enabled) return;
     window.addEventListener("resize", measure);
 
     const container = containerRef.current;
@@ -136,6 +136,10 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
         measure();
       });
       observer.observe(container);
+      // Also watch the active target so a label/content resize that does not
+      // change the container box still repositions the indicator.
+      const target = optionsRef.current.resolveTarget(container);
+      if (target) observer.observe(target);
     }
 
     return () => {

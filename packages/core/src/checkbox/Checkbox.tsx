@@ -3,7 +3,7 @@
 import { describedBy, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { CheckboxProps } from "./types";
 
 /**
@@ -39,12 +39,24 @@ export function Checkbox({
   const isInvalid = Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
 
   const innerRef = useRef<HTMLInputElement | null>(null);
+  const [indeterminateState, setIndeterminateState] = useState({
+    prop: indeterminate,
+    cleared: false,
+  });
+  // A new prop value re-arms indeterminate; a user toggle clears only uncontrolled local state.
+  if (indeterminateState.prop !== indeterminate) {
+    setIndeterminateState({ prop: indeterminate, cleared: false });
+  }
+  const isControlled = checked !== undefined;
+  const isIndeterminate = isControlled
+    ? indeterminate
+    : indeterminateState.prop && !indeterminateState.cleared;
 
   useEffect(() => {
     if (innerRef.current) {
-      innerRef.current.indeterminate = indeterminate;
+      innerRef.current.indeterminate = isIndeterminate;
     }
-  }, [indeterminate]);
+  }, [isIndeterminate]);
 
   const colorProps = getColorProps(color, style);
 
@@ -65,11 +77,19 @@ export function Checkbox({
             checked={checked}
             defaultChecked={defaultChecked}
             disabled={disabled}
-            aria-checked={indeterminate ? "mixed" : checked}
+            aria-checked={isIndeterminate ? "mixed" : checked}
             aria-describedby={describedBy(ariaDescribedBy, descId, errorId)}
             aria-invalid={isInvalid ? "true" : undefined}
             className="shin-checkbox-input"
             onChange={(e) => {
+              if (isControlled) {
+                if (isIndeterminate && innerRef.current) {
+                  innerRef.current.indeterminate = true;
+                }
+              } else if (isIndeterminate) {
+                setIndeterminateState((prev) => ({ ...prev, cleared: true }));
+                if (innerRef.current) innerRef.current.indeterminate = false;
+              }
               onChange?.(e);
               onCheckedChange?.(e.target.checked);
             }}

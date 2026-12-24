@@ -7,7 +7,7 @@ import {
 import { Nav, NavLink } from "@punctul/core/nav";
 import type { TocItem } from "./toc-types";
 
-export interface MobileTableOfContentsProps {
+interface MobileTableOfContentsProps {
   items: readonly TocItem[];
 }
 

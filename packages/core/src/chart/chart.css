@@ -29,7 +29,7 @@
     text-align: center;
     background-color: var(--shin-surface-secondary);
     border: 1px dashed var(--shin-border);
-    border-radius: var(--shin-radius-md, 0.5rem);
+    border-radius: var(--shin-radius-md);
   }
 
   .shin-chart-state[data-state="loading"] {
@@ -141,9 +141,14 @@
     transition: transform var(--shin-duration-fast) var(--shin-ease-spring-bounce);
   }
 
-  .shin-chart-dot[data-hovered="true"],
-  .shin-chart-dot:hover {
+  .shin-chart-dot[data-hovered="true"] {
     transform: scale(1.6);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-chart-dot:hover {
+      transform: scale(1.6);
+    }
   }
 
   /* Series toggle fade: hidden series stay mounted so the fade can play */
@@ -347,7 +352,7 @@
     font-weight: var(--shin-weight-semibold);
     font-variant-numeric: tabular-nums;
     color: var(--shin-fg);
-    margin-left: var(--shin-space-2xs);
+    margin-inline-start: var(--shin-space-2xs);
   }
 
   /* Reference / threshold lines */

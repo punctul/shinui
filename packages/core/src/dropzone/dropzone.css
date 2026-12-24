@@ -11,7 +11,7 @@
     min-height: var(--shin-dropzone-min-height);
     padding: var(--shin-space-xl);
     border: 2px dashed var(--shin-border);
-    border-radius: var(--shin-radius-lg, 0.75rem);
+    border-radius: var(--shin-radius-lg);
     background-color: var(--shin-surface);
     color: var(--shin-fg);
     cursor: pointer;
@@ -39,7 +39,8 @@
 
   .shin-dropzone:focus-visible {
     border-color: var(--shin-primary);
-    box-shadow: var(--shin-ring-shadow);
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
   }
 
   .shin-dropzone[data-state="active"]:not([data-reject="true"]) {
@@ -100,7 +101,7 @@
 
   .shin-dropzone[data-disabled="true"],
   .shin-dropzone:disabled {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
     pointer-events: none;
   }

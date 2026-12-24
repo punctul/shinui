@@ -13,24 +13,26 @@ import type { RadioGroupItemProps, RadioGroupProps } from "./types";
  * Groups native radio options with controlled/uncontrolled state synchronization.
  * Modern Data-Attribute Hybrid architecture with Intent Channel color bridging.
  */
-export function RadioGroup({
-  className,
-  value: controlledValue,
-  defaultValue,
-  onValueChange,
-  name: providedName,
-  disabled = false,
-  required,
-  density = "default",
-  orientation,
-  variant = "default",
-  color,
-  style,
-  children,
-  ref: forwardedRef,
-  "aria-invalid": ariaInvalid,
-  ...props
-}: RadioGroupProps) {
+export function RadioGroup(props: RadioGroupProps) {
+  const isValueControlled = Object.hasOwn(props, "value");
+  const {
+    className,
+    value: controlledValue,
+    defaultValue,
+    onValueChange,
+    name: providedName,
+    disabled = false,
+    required,
+    density = "default",
+    orientation,
+    variant = "default",
+    color,
+    style,
+    children,
+    ref: forwardedRef,
+    "aria-invalid": ariaInvalid,
+    ...restProps
+  } = props;
   const generatedName = useId();
   const groupName = providedName || `shin-radio-group-${generatedName}`;
   const resolvedOrientation = orientation ?? (variant !== "default" ? "horizontal" : "vertical");
@@ -40,6 +42,7 @@ export function RadioGroup({
     value: controlledValue,
     defaultValue,
     onChange: onValueChange,
+    isControlled: isValueControlled,
   });
 
   // Mirrors the Tabs soft indicator: measure the active option and move one
@@ -83,7 +86,7 @@ export function RadioGroup({
         data-disabled={disabled ? "true" : undefined}
         data-invalid={isInvalid ? "true" : undefined}
         {...colorProps}
-        {...props}
+        {...restProps}
       >
         {variant === "soft" && (
           <span ref={indicatorRef} className="shin-radio-indicator" aria-hidden="true" />

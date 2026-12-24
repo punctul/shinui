@@ -4,12 +4,12 @@ import { RadioGroup, RadioGroupItem } from "@punctul/core/radio-group";
 import { cn } from "@punctul/shared/style";
 import type { ReactNode } from "react";
 
-export interface SegmentedControlOption {
+interface SegmentedControlOption {
   value: string;
   label: ReactNode;
 }
 
-export interface SegmentedControlProps {
+interface SegmentedControlProps {
   options: readonly SegmentedControlOption[];
   value: string;
   onChange: (value: string) => void;

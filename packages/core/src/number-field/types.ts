@@ -15,6 +15,10 @@ export interface NumberFieldProps
   clampOnBlur?: boolean | undefined;
   incrementLabel?: string | undefined;
   decrementLabel?: string | undefined;
+  /** Multi-select mixed state: shows a placeholder and never emits on focus/blur alone. */
+  mixed?: boolean | undefined;
+  /** Placeholder and screen-reader value text for the mixed state (default: "Mixed"). */
+  mixedLabel?: string | undefined;
   label?: ReactNode;
   error?: ReactNode;
   helperText?: ReactNode;

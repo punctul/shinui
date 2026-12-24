@@ -6,7 +6,7 @@ import { useScrollSpy } from "@punctul/primitives/sensors";
 import { usePathname } from "next/navigation";
 import type { TocItem } from "./toc-types";
 
-export interface TableOfContentsProps {
+interface TableOfContentsProps {
   items: readonly TocItem[];
 }
 

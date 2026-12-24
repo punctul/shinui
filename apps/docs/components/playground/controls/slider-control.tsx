@@ -2,7 +2,7 @@
 
 import { Slider } from "@punctul/core/slider";
 
-export interface SliderControlProps {
+interface SliderControlProps {
   value: number;
   min?: number | undefined;
   max?: number | undefined;

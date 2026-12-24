@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getPagerNeighbors, type PagerEntry } from "@/content/nav-index";
 import { Eyebrow } from "./Eyebrow";
 
-export interface DocPagerProps {
+interface DocPagerProps {
   items: readonly PagerEntry[];
   currentHref: string;
   ariaLabel?: string | undefined;

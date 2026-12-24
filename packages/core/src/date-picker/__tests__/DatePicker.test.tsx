@@ -233,4 +233,28 @@ describe("DatePicker controlled clearing", () => {
     const hidden = container.querySelector<HTMLInputElement>('input[type="hidden"][name="start"]');
     expect(hidden?.disabled).toBe(true);
   });
+
+  it("does not leak mode, formatDate, formatRange, or closeOnSelect onto the root DOM element", () => {
+    const { container, rerender } = render(
+      <DatePicker
+        aria-label="Single"
+        formatDate={(date) => date.toISOString()}
+        closeOnSelect={false}
+      />,
+    );
+    const root = container.querySelector(".shin-date-picker");
+    expect(root?.hasAttribute("mode")).toBe(false);
+    expect(root?.hasAttribute("formatDate")).toBe(false);
+    expect(root?.hasAttribute("formatdate")).toBe(false);
+    expect(root?.hasAttribute("closeOnSelect")).toBe(false);
+    expect(root?.hasAttribute("closeonselect")).toBe(false);
+
+    rerender(
+      <RangeDatePicker mode="range" aria-label="Range" formatRange={() => "Custom range"} />,
+    );
+    const rangeRoot = container.querySelector(".shin-date-picker");
+    expect(rangeRoot?.hasAttribute("mode")).toBe(false);
+    expect(rangeRoot?.hasAttribute("formatRange")).toBe(false);
+    expect(rangeRoot?.hasAttribute("formatrange")).toBe(false);
+  });
 });

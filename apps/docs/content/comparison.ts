@@ -60,7 +60,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   },
 ];
 
-export interface FitCard {
+interface FitCard {
   title: string;
   body: string;
   tone: "positive" | "negative";

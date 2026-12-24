@@ -62,6 +62,6 @@
   .shin-textarea-count {
     color: var(--shin-fg-subtle);
     font-variant-numeric: tabular-nums;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }

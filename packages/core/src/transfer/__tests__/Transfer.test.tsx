@@ -40,6 +40,13 @@ function ControlledTransfer({
 }
 
 describe("Transfer (Client Dual-Panel Primitive)", () => {
+  it("localizes empty-state copy", () => {
+    render(<Transfer data={[]} emptyLeftLabel="Không có mục" emptyRightLabel="Chưa chọn mục" />);
+
+    expect(screen.getByText("Không có mục")).toBeDefined();
+    expect(screen.getByText("Chưa chọn mục")).toBeDefined();
+  });
+
   it("splits items by value, renders counts, and disables empty actions", () => {
     const { container } = render(
       <Transfer data={DATA} defaultValue={["c"]} ariaLabel="Permissions" />,

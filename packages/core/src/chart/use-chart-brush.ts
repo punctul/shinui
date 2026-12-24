@@ -218,17 +218,21 @@ export function useChartBrush({
 
     if (isArrow || isEdge) {
       event.preventDefault();
-      const base = cursorRef.current ?? 0;
+      const current = cursorRef.current;
       const next = isEdge
         ? event.key === KEYS.Home
           ? 0
           : count - 1
-        : clamp(base + (isNext ? 1 : -1), 0, count - 1);
+        : current === null
+          ? isNext
+            ? 0
+            : count - 1
+          : clamp(current + (isNext ? 1 : -1), 0, count - 1);
       cursorRef.current = next;
       setCursor(next);
 
       if (event.shiftKey) {
-        const anchor = anchorRef.current ?? base;
+        const anchor = anchorRef.current ?? current ?? next;
         anchorRef.current = anchor;
         setRect(rectBetween(anchor, next));
       } else {

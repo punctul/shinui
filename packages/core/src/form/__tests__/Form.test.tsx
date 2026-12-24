@@ -132,7 +132,7 @@ describe("ShinUI Form Component Suite", () => {
     expect(customInput.getAttribute("id")).toBeDefined();
   });
 
-  test("prevents native navigation and invokes onSubmit on a valid client submit", () => {
+  test("prevents native navigation and invokes onSubmit on a valid client submit", async () => {
     const onSubmit = mock();
     render(
       <Form onSubmit={onSubmit}>
@@ -152,7 +152,9 @@ describe("ShinUI Form Component Suite", () => {
       bubbles: true,
       cancelable: true,
     });
-    fireEvent(form, submitEvent);
+    await act(async () => {
+      fireEvent(form, submitEvent);
+    });
 
     // The default is prevented synchronously so the browser never navigates.
     expect(submitEvent.defaultPrevented).toBe(true);

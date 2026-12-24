@@ -1,3 +1,4 @@
+export { prefersReducedMotion } from "./prefers-reduced-motion";
 export { type AnimatedListEntry, useAnimatedList } from "./use-animated-list";
 export {
   type UseAnimatedNumberOptions,

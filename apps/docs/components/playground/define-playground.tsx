@@ -78,7 +78,7 @@ function buildSchema<T extends object>(
  * read by `scripts/build-content-registry.ts` to cross-validate every control
  * against the documented prop types/defaults — drift fails the build.
  */
-export type PlaygroundComponent = ComponentType & {
+type PlaygroundComponent = ComponentType & {
   controls?: Readonly<Record<string, ControlDefinition>>;
 };
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ChartPlaceholder } from "./ChartPlaceholder";
 
-export interface RenderChartStateOptions {
+interface RenderChartStateOptions {
   /** Show the loading placeholder. */
   loading?: boolean | undefined;
   /** Render the error placeholder when not nullish. */

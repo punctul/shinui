@@ -1,8 +1,8 @@
 # ShinUI Documentation
 
 > **Type:** Index · **Status:** Active
-> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-11
-> **Applies to:** v0.1.x
+> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-24
+> **Applies to:** v0.3.x
 > **Canonical for:** documentation navigation, document lifecycle, and writing conventions
 > **Related:** [Architecture](./architecture.md) · [Roadmap](./roadmap.md) · [Review Gates](./review-gates.md)
 
@@ -17,7 +17,8 @@ benchmarks live in the docs app under [`apps/docs`](../apps/docs).
 | Document | Type | Status | Canonical for | Last reviewed |
 | :--- | :--- | :--- | :--- | :--- |
 | [Architecture](./architecture.md) | Architecture | Active | System design, package boundaries, RSC policy, platform strategy | 2026-10-21 |
-| [Roadmap](./roadmap.md) | Plan | Active | Delivery status, current priorities, candidate next work | 2026-10-21 |
+| [Roadmap](./roadmap.md) | Plan | Active | Delivery status, current priorities, candidate next work | 2026-12-24 |
+| [Expansion Plan](./expansion-plan.md) | Plan | Draft | Component expansion backlog, trend evaluation, and post-v0.3 strategic direction | 2026-12-24 |
 | [Agent Rules Index](./agent-rules.md) | Guide | Active | Navigation to `AGENTS.md` and `.agents/rules/*` | 2026-10-31 |
 | [Agent Skill](./agent-skill.md) | Guide | Active | Consumer Agent Skill source, generation, distribution, and deferred agent tooling | 2026-12-11 |
 | [Review Gates](./review-gates.md) | Guide | Active | Human review checklist, gate commands, merge criteria | 2026-10-31 |

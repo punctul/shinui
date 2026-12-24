@@ -197,7 +197,7 @@
   }
 
   .shin-tabs-trigger:disabled {
-    opacity: 0.4;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
   }
 

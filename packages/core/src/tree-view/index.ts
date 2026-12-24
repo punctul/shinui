@@ -5,7 +5,10 @@ export {
 } from "./TreeView";
 export type {
   FlatTreeNode,
+  TreeDragHandleProps,
+  TreeDropPosition,
   TreeItemContext,
+  TreeMoveEvent,
   TreeNode,
   TreeSelectionMode,
   TreeToggleIconContext,

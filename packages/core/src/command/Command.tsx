@@ -2,6 +2,7 @@
 
 import { getRovingKeyMove, useHotkey } from "@punctul/primitives/a11y";
 import { usePresence } from "@punctul/primitives/motion";
+import { useDebounce, useMergedRefs, useVirtualList } from "@punctul/primitives/performance";
 import { useControllableState, useItemCollection } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
 import { getNodeText, mergeRefs } from "@punctul/shared/dom";
@@ -20,6 +21,8 @@ import { Modal, ModalContent } from "../modal";
 import { MenuSeparatorBase } from "../utils/menu-core";
 import { CommandContext, CommandDialogContext, useCommandContext } from "./CommandContext";
 import type {
+  CommandDataItem,
+  CommandDataRow,
   CommandDialogProps,
   CommandEmptyProps,
   CommandGroupProps,
@@ -37,6 +40,7 @@ interface ItemRegistration {
   keywords?: string[] | undefined;
   disabled?: boolean | undefined;
   onSelect?: (() => void) | undefined;
+  data?: CommandDataItem | undefined;
 }
 
 /**
@@ -63,14 +67,20 @@ export function Command(props: CommandProps) {
     filter = defaultFilter,
     value: controlledValue,
     onValueChange,
+    items: itemsProp,
+    shouldFilter,
+    loading: loadingProp = false,
+    loadingLabel,
+    onSearch,
+    searchDebounce = 150,
     className,
     children,
     ...restProps
   } = props;
   const [query, setQuery] = useState("");
   const {
-    items,
-    orderedIds: orderedItemIds,
+    items: collectionItems,
+    orderedIds: collectionOrderedIds,
     registerItem: registerCollectionItem,
   } = useItemCollection<ItemRegistration>();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -105,16 +115,93 @@ export function Command(props: CommandProps) {
     [registerCollectionItem],
   );
 
+  const hasSearch = onSearch !== undefined;
+  const hasDataMode = itemsProp !== undefined || hasSearch;
+  const safeSearchDebounce = Number.isFinite(searchDebounce) ? Math.max(0, searchDebounce) : 150;
+  const debouncedQuery = useDebounce(query, safeSearchDebounce);
+  const [asyncItems, setAsyncItems] = useState<readonly CommandDataItem[]>([]);
+  const [settledQuery, setSettledQuery] = useState<string | null>(null);
+  const [keyboardNavVersion, setKeyboardNavVersion] = useState(0);
+  const requestSeqRef = useRef(0);
+  const onSearchRef = useRef(onSearch);
+  onSearchRef.current = onSearch;
+
+  useEffect(() => {
+    if (!hasSearch) {
+      setSettledQuery(null);
+      return;
+    }
+    const search = onSearchRef.current;
+    if (!search) return;
+    const seq = ++requestSeqRef.current;
+    let cancelled = false;
+    const commit = (next: readonly CommandDataItem[]) => {
+      if (cancelled || seq !== requestSeqRef.current) return;
+      setAsyncItems(next);
+      setSettledQuery(debouncedQuery);
+      activeIndexRef.current = 0;
+      setActiveIndex(0);
+    };
+    const fail = () => {
+      if (cancelled || seq !== requestSeqRef.current) return;
+      setSettledQuery(debouncedQuery);
+    };
+    let result: readonly CommandDataItem[] | Promise<readonly CommandDataItem[]>;
+    try {
+      result = search(debouncedQuery);
+    } catch {
+      fail();
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (result && typeof (result as PromiseLike<readonly CommandDataItem[]>).then === "function") {
+      Promise.resolve(result).then(commit, fail);
+    } else {
+      commit(result as readonly CommandDataItem[]);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery, hasSearch]);
+
+  const sourceItems = hasSearch ? asyncItems : itemsProp;
+  const dataMode = useMemo(() => {
+    if (!hasDataMode) return null;
+    const map = new Map<string, ItemRegistration>();
+    const order: string[] = [];
+    for (const item of sourceItems ?? []) {
+      const internalId = `shin-command-item-${baseId}-${encodeURIComponent(item.id)}`;
+      if (map.has(internalId)) continue;
+      map.set(internalId, {
+        id: internalId,
+        text: item.value,
+        keywords: item.keywords,
+        disabled: item.disabled,
+        onSelect: item.onSelect,
+        data: item,
+      });
+      order.push(internalId);
+    }
+    return { map, order };
+  }, [hasDataMode, sourceItems, baseId]);
+
+  const items = dataMode ? dataMode.map : collectionItems;
+  const orderedItemIds = dataMode ? dataMode.order : collectionOrderedIds;
+  const effectiveShouldFilter = shouldFilter ?? !hasSearch;
+
   // Compute visible items based on current search query
   const filteredItemIds = useMemo(() => {
     const visible = new Set<string>();
-    for (const [id, item] of items.entries()) {
-      if (filter(item.text, query, item.keywords)) {
+    for (const id of orderedItemIds) {
+      const item = items.get(id);
+      if (!item) continue;
+      if ((dataMode && !effectiveShouldFilter) || filter(item.text, query, item.keywords)) {
         visible.add(id);
       }
     }
     return visible;
-  }, [items, query, filter]);
+  }, [orderedItemIds, items, filter, query, dataMode, effectiveShouldFilter]);
 
   // Order of currently visible, non-disabled items
   const activeCandidateIds = useMemo(() => {
@@ -133,13 +220,33 @@ export function Command(props: CommandProps) {
     return map;
   }, [activeCandidateIds]);
 
-  // Keep the active option scrolled into view during keyboard navigation.
-  useEffect(() => {
-    const activeId = activeCandidateIds[activeIndex];
-    if (!activeId) return;
-    const el = document.getElementById(activeId);
-    el?.scrollIntoView?.({ block: "nearest" });
-  }, [activeIndex, activeCandidateIds]);
+  const dataRows = useMemo<readonly CommandDataRow[] | null>(() => {
+    if (!dataMode) return null;
+    const rows: CommandDataRow[] = [];
+    let lastGroup: string | undefined;
+    for (const internalId of dataMode.order) {
+      if (!filteredItemIds.has(internalId)) continue;
+      const item = dataMode.map.get(internalId)?.data;
+      if (!item) continue;
+      if (item.group !== undefined && item.group !== lastGroup) {
+        rows.push({
+          kind: "group",
+          key: `group:${item.group}:${rows.length}`,
+          heading: item.group,
+        });
+      }
+      lastGroup = item.group;
+      rows.push({
+        kind: "item",
+        key: internalId,
+        itemId: internalId,
+        item,
+      });
+    }
+    return rows;
+  }, [dataMode, filteredItemIds]);
+
+  const loading = loadingProp || (hasSearch && settledQuery !== query);
 
   // Reset active index when the search query changes.
   const lastQueryRef = useRef(query);
@@ -201,6 +308,7 @@ export function Command(props: CommandProps) {
               : count - 1;
         activeIndexRef.current = next;
         setActiveIndex(next);
+        setKeyboardNavVersion((version) => version + 1);
         return;
       }
 
@@ -225,6 +333,7 @@ export function Command(props: CommandProps) {
       setQuery,
       activeIndex,
       setActiveIndex,
+      keyboardNavVersion,
       density,
       registerItem,
       filteredItemIds,
@@ -235,10 +344,14 @@ export function Command(props: CommandProps) {
       inputRef,
       listId,
       lastPointerRef,
+      dataRows,
+      loading,
+      loadingLabel,
     }),
     [
       query,
       activeIndex,
+      keyboardNavVersion,
       density,
       registerItem,
       filteredItemIds,
@@ -247,6 +360,9 @@ export function Command(props: CommandProps) {
       selectedValue,
       selectItem,
       listId,
+      dataRows,
+      loading,
+      loadingLabel,
     ],
   );
 
@@ -275,6 +391,7 @@ export function CommandDialog({
   onOpenChange,
   hotkey = "mod+k",
   closeOnSelect = true,
+  onExitComplete,
   children,
   className,
   ...props
@@ -284,7 +401,9 @@ export function CommandDialog({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
-  const { present, ref: dialogPresenceRef } = usePresence<HTMLDialogElement>(open);
+  const { present, ref: dialogPresenceRef } = usePresence<HTMLDialogElement>(open, {
+    onExitComplete,
+  });
   // Fresh session key on every open keeps <Command> mounted while exiting
   // (via usePresence) while synchronously clearing prior search state on reopen.
   const [sessionState, setSessionState] = useState({ prevOpen: open, session: 0 });
@@ -344,6 +463,7 @@ export function CommandInput({
   placeholder = "Type a command or search...",
   onValueChange,
   autoFocus,
+  clearLabel = "Clear search query",
   ...props
 }: CommandInputProps) {
   const { query, setQuery, inputRef, listId, orderedItemIds, activeIndex } = useCommandContext();
@@ -393,7 +513,7 @@ export function CommandInput({
         <button
           type="button"
           className="shin-command-clear-button shin-touch-target"
-          aria-label="Clear search query"
+          aria-label={clearLabel}
           onClick={() => {
             setQuery("");
             onValueChange?.("");
@@ -420,22 +540,197 @@ export function CommandInput({
   );
 }
 
+function CommandDataItemRow({
+  row,
+  activeId,
+  renderItem,
+}: {
+  row: CommandDataRow;
+  activeId: string | undefined;
+  renderItem: CommandListProps["renderItem"];
+}) {
+  const { orderedIndexMap, selectedValue, lastPointerRef, setActiveIndex, selectItem } =
+    useCommandContext();
+  const item = row.item;
+  const itemId = row.itemId;
+  if (!item || !itemId) return null;
+
+  const disabled = Boolean(item.disabled);
+  const currentIndex = orderedIndexMap.get(itemId) ?? -1;
+  const isActive = activeId === itemId;
+  const isSelected = selectedValue !== undefined && selectedValue === item.value;
+  const content = renderItem ? (
+    renderItem(item, { active: isActive, selected: isSelected })
+  ) : (
+    <>
+      <span>{item.label ?? item.value}</span>
+      {item.shortcut !== undefined && <CommandShortcut>{item.shortcut}</CommandShortcut>}
+    </>
+  );
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Keyboard selection is handled centrally in Command root
+    // biome-ignore lint/a11y/useFocusableInteractive: Managed virtual focus via aria-activedescendant on input
+    <div
+      id={itemId}
+      role="option"
+      aria-selected={isSelected}
+      aria-disabled={disabled}
+      data-active={isActive ? "true" : undefined}
+      data-selected={isSelected ? "true" : undefined}
+      data-disabled={disabled ? "true" : undefined}
+      className="shin-command-item shin-option-item"
+      onClick={() => {
+        if (!disabled) selectItem(itemId);
+      }}
+      onPointerMove={(event) => {
+        if (disabled || currentIndex === -1) return;
+        const prev = lastPointerRef?.current;
+        if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
+        if (lastPointerRef) {
+          lastPointerRef.current = { x: event.clientX, y: event.clientY };
+        }
+        setActiveIndex(currentIndex);
+      }}
+    >
+      {content}
+    </div>
+  );
+}
+
 /**
  * ShinUI CommandList.
- * Scrollable container for command items and groups.
+ * Scrollable container for command items and groups. Data-driven results from
+ * `Command.items` / `onSearch` render here and can be virtualized.
  */
-export function CommandList({ className, children, ...props }: CommandListProps) {
-  const { listId } = useCommandContext();
+export function CommandList({
+  className,
+  children,
+  virtualized = false,
+  itemHeight,
+  renderItem,
+  ref: forwardedRef,
+  ...props
+}: CommandListProps) {
+  const {
+    listId,
+    dataRows,
+    loading,
+    loadingLabel,
+    orderedItemIds,
+    activeIndex,
+    keyboardNavVersion,
+  } = useCommandContext();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs<HTMLDivElement>(forwardedRef, containerRef);
+  const safeItemHeight =
+    itemHeight !== undefined && Number.isFinite(itemHeight) && itemHeight > 0 ? itemHeight : 36;
+  const isVirtual = virtualized && dataRows !== null;
+  const { virtualItems, totalSize, scrollToIndex } = useVirtualList({
+    itemCount: isVirtual && dataRows ? dataRows.length : 0,
+    itemHeight: safeItemHeight,
+    containerRef,
+    overscan: 4,
+    resetKey: dataRows,
+  });
+
+  const activeId = orderedItemIds[activeIndex];
+  const rowIndexByItemId = useMemo(() => {
+    const map = new Map<string, number>();
+    if (dataRows) {
+      dataRows.forEach((row, index) => {
+        if (row.kind === "item" && row.itemId) map.set(row.itemId, index);
+      });
+    }
+    return map;
+  }, [dataRows]);
+  const activeRowIndex = activeId ? (rowIndexByItemId.get(activeId) ?? -1) : -1;
+  const lastScrolledNavVersionRef = useRef(0);
+
+  // Keep the active option scrolled into view during keyboard navigation only.
+  useEffect(() => {
+    if (keyboardNavVersion === lastScrolledNavVersionRef.current || !activeId) return;
+    lastScrolledNavVersionRef.current = keyboardNavVersion;
+    if (isVirtual && activeRowIndex >= 0) {
+      scrollToIndex(activeRowIndex, { align: "auto" });
+      return;
+    }
+    const container = containerRef.current;
+    const el = document.getElementById(activeId);
+    if (!container || !el) return;
+    const containerRect = container.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    if (elRect.top < containerRect.top) {
+      container.scrollTop -= containerRect.top - elRect.top;
+    } else if (elRect.bottom > containerRect.bottom) {
+      container.scrollTop += elRect.bottom - containerRect.bottom;
+    }
+  }, [activeId, activeRowIndex, isVirtual, scrollToIndex, keyboardNavVersion]);
+
+  const rowContent = dataRows ? (
+    isVirtual ? (
+      <div className="shin-command-virtual-track" role="presentation" style={{ height: totalSize }}>
+        {virtualItems.map((virtualItem) => {
+          const row = dataRows[virtualItem.index];
+          if (!row) return null;
+          return (
+            <div
+              key={row.key}
+              role="presentation"
+              className="shin-command-virtual-row"
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: virtualItem.size,
+                transform: `translate3d(0, ${virtualItem.start}px, 0)`,
+              }}
+            >
+              {row.kind === "group" ? (
+                <div className="shin-command-group-heading" role="presentation">
+                  {row.heading}
+                </div>
+              ) : (
+                <CommandDataItemRow row={row} activeId={activeId} renderItem={renderItem} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+    ) : (
+      dataRows.map((row) =>
+        row.kind === "group" ? (
+          <div key={row.key} className="shin-command-group-heading" role="presentation">
+            {row.heading}
+          </div>
+        ) : (
+          <CommandDataItemRow key={row.key} row={row} activeId={activeId} renderItem={renderItem} />
+        ),
+      )
+    )
+  ) : (
+    children
+  );
 
   return (
     <div
+      ref={mergedRef}
       id={listId}
       role="listbox"
+      aria-busy={loading ? true : undefined}
+      data-virtualized={isVirtual ? "true" : undefined}
       className={cn("shin-command-list", className)}
       tabIndex={-1}
       {...props}
     >
-      {children}
+      {loading && (
+        <div className="shin-command-loading" role="status" aria-live="polite">
+          {loadingLabel ?? "Loading..."}
+        </div>
+      )}
+      {rowContent}
+      {dataRows ? children : null}
     </div>
   );
 }
@@ -449,9 +744,9 @@ export function CommandEmpty({
   children = "No results found.",
   ...props
 }: CommandEmptyProps) {
-  const { filteredItemIds } = useCommandContext();
+  const { filteredItemIds, loading } = useCommandContext();
 
-  if (filteredItemIds.size > 0) return null;
+  if (loading || filteredItemIds.size > 0) return null;
 
   return (
     <div

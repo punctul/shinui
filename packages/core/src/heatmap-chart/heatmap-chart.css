@@ -21,10 +21,16 @@
     color: var(--shin-c);
   }
 
-  .shin-heatmap-chart-cell[data-focused="true"],
-  .shin-heatmap-chart-cell:hover {
+  .shin-heatmap-chart-cell[data-focused="true"] {
     stroke: var(--shin-ring);
     stroke-width: 1.5px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-heatmap-chart-cell:hover {
+      stroke: var(--shin-ring);
+      stroke-width: 1.5px;
+    }
   }
 
   .shin-heatmap-chart-label {

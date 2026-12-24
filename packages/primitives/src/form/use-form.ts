@@ -1,5 +1,5 @@
 import { type RefObject, type SubmitEvent, useCallback, useRef, useState } from "react";
-import { collectFormErrors } from "./collect-form-errors";
+import { collectFormErrors, getFieldConstraintMessages } from "./collect-form-errors";
 import { getConstraintErrorMessage } from "./constraint-validation";
 import { focusFirstInvalidField } from "./focus-first-invalid";
 import { useFormErrors } from "./form-errors-state";
@@ -214,7 +214,10 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
       // 2. Check HTML5 constraint validation on element
       if (!error && field?.element && "checkValidity" in field.element) {
         if (!field.element.checkValidity()) {
-          error = getConstraintErrorMessage(field.element, messages);
+          error = getConstraintErrorMessage(
+            field.element,
+            getFieldConstraintMessages(field, messages),
+          );
         }
       }
 

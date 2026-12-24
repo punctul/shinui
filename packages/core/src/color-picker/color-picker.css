@@ -25,6 +25,12 @@
     gap: var(--shin-space-xs);
   }
 
+  .shin-color-picker-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-sm);
+  }
+
   .shin-color-picker-swatch {
     position: relative;
     display: inline-flex;
@@ -47,7 +53,7 @@
   }
 
   .shin-color-picker-swatch[data-disabled="true"] {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
   }
 

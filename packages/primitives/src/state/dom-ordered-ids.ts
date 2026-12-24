@@ -6,7 +6,7 @@ function isSameOrder(a: readonly string[], b: readonly string[]): boolean {
   return a.every((entry, index) => entry === b[index]);
 }
 
-export interface DomOrderedIds {
+interface DomOrderedIds {
   order: string[];
   orderRef: { current: string[] };
   nodesRef: { current: Map<string, HTMLElement | null> };

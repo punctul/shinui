@@ -42,4 +42,10 @@ describe("Textarea (RSC Form Input Primitive)", () => {
       "true",
     );
   });
+
+  it("shows the max length instead of a live count when uncontrolled", () => {
+    render(<Textarea defaultValue="Hello" maxLength={100} showCount />);
+    expect(screen.getByText("Max 100 characters")).toBeDefined();
+    expect(screen.queryByText("5 / 100")).toBeNull();
+  });
 });

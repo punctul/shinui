@@ -118,6 +118,7 @@ export const SHIN_Z_INDEX = {
   raised: "var(--shin-z-raised)",
   cell: "var(--shin-z-cell)",
   sticky: "var(--shin-z-sticky)",
+  "sticky-corner": "var(--shin-z-sticky-corner)",
   header: "var(--shin-z-header)",
   overlay: "var(--shin-z-overlay)",
   toast: "var(--shin-z-toast)",
@@ -152,6 +153,15 @@ export const SHIN_DURATIONS = {
   stagger: "40ms",
 } as const;
 export type ShinDuration = keyof typeof SHIN_DURATIONS;
+
+/** Semantic motion shorthands (duration + easing) declared in tokens.css. */
+export const SHIN_MOTIONS = {
+  enter: "var(--shin-motion-enter)",
+  exit: "var(--shin-motion-exit)",
+  hover: "var(--shin-motion-hover)",
+  expand: "var(--shin-motion-expand)",
+} as const;
+export type ShinMotion = keyof typeof SHIN_MOTIONS;
 
 export const SHIN_CHART_COLORS = [
   "var(--shin-chart-1)",

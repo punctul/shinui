@@ -76,6 +76,27 @@ body:has(dialog[open]) {
   }
 }
 
+/* Reduced transparency: swap frosted layers for opaque surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+  .shin-modal::backdrop,
+  .shin-card[data-variant="glass"],
+  .shin-navbar[data-variant="blur"],
+  .shin-navbar[data-variant="transparent"][data-scrolled="true"],
+  .shin-menubar[data-variant="glass"],
+  .shin-chart-tooltip {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .shin-card[data-variant="glass"],
+  .shin-navbar[data-variant="blur"],
+  .shin-navbar[data-variant="transparent"][data-scrolled="true"],
+  .shin-menubar[data-variant="glass"],
+  .shin-chart-tooltip {
+    background-color: var(--shin-surface);
+  }
+}
+
 /* Reduced motion: tokens.css collapses durations/iterations (end events still
    fire for usePresence) and component stylesheets add local overrides; this
    base rule is the final overlay-keyframe kill switch. */
@@ -93,6 +114,7 @@ body:has(dialog[open]) {
   .shin-combobox-content,
   .shin-date-picker-content,
   .shin-toast,
+  .shin-toast-stack,
   .shin-toast-progress {
     animation: none;
     transition: none;

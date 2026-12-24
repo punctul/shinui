@@ -11,7 +11,7 @@ export interface CalendarLevelItem {
   disabled: boolean;
 }
 
-export interface CalendarLevelGridProps {
+interface CalendarLevelGridProps {
   items: readonly CalendarLevelItem[];
   selectedValue: number;
   currentValue: number | undefined;

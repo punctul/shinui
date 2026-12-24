@@ -125,4 +125,84 @@ describe("useSlidingIndicator", () => {
 
     container.remove();
   });
+
+  test("observes both container and active target and disconnects when updateKey changes", () => {
+    const container = document.createElement("div");
+    const indicator = document.createElement("span");
+    const first = document.createElement("button");
+    const second = document.createElement("button");
+    container.append(indicator, first, second);
+    document.body.append(container);
+
+    stubRect(container, { left: 0, top: 0, width: 200, height: 40 });
+    stubRect(first, { left: 0, top: 0, width: 80, height: 40 });
+    stubRect(second, { left: 80, top: 0, width: 120, height: 40 });
+
+    const instances: Array<{
+      observed: Element[];
+      disconnected: boolean;
+      trigger: () => void;
+    }> = [];
+    const OriginalResizeObserver = globalThis.ResizeObserver;
+    class StubResizeObserver {
+      observed: Element[] = [];
+      disconnected = false;
+      callback: ResizeObserverCallback;
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+        instances.push({
+          observed: this.observed,
+          disconnected: false,
+          trigger: () => this.callback([], this as unknown as ResizeObserver),
+        });
+      }
+      observe(target: Element) {
+        this.observed.push(target);
+      }
+      unobserve() {}
+      disconnect() {
+        this.disconnected = true;
+        const entry = instances[instances.length - 1];
+        if (entry) entry.disconnected = true;
+      }
+    }
+    globalThis.ResizeObserver = StubResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      const { rerender } = renderHook(
+        ({ active, enabled }: { active: "first" | "second"; enabled: boolean }) => {
+          const hook = useSlidingIndicator<HTMLDivElement>({
+            enabled,
+            resolveTarget: () => (active === "first" ? first : second),
+            updateKey: active,
+          });
+          hook.containerRef.current = container;
+          hook.indicatorRef.current = indicator;
+          return hook;
+        },
+        { initialProps: { active: "first", enabled: true } },
+      );
+
+      expect(instances.length).toBe(1);
+      expect(instances[0]?.observed).toContain(container);
+      expect(instances[0]?.observed).toContain(first);
+
+      stubRect(first, { left: 0, top: 0, width: 110, height: 40 });
+      instances[0]?.trigger();
+      expect(indicator.style.width).toBe("110px");
+
+      rerender({ active: "second", enabled: true });
+      expect(instances[0]?.disconnected).toBe(true);
+      expect(instances[1]?.observed).toContain(container);
+      expect(instances[1]?.observed).toContain(second);
+
+      rerender({ active: "second", enabled: false });
+      expect(instances[1]?.disconnected).toBe(true);
+      expect(instances.length).toBe(2);
+      expect(container.hasAttribute("data-indicator-ready")).toBe(false);
+    } finally {
+      globalThis.ResizeObserver = OriginalResizeObserver;
+      container.remove();
+    }
+  });
 });

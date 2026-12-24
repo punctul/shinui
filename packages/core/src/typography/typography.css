@@ -389,10 +389,16 @@
     }
   }
 
-  .shin-heading:hover .shin-heading-anchor,
   .shin-heading-anchor:focus-visible {
     opacity: 1;
     color: var(--shin-primary);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-heading:hover .shin-heading-anchor {
+      opacity: 1;
+      color: var(--shin-primary);
+    }
   }
 
   .shin-heading[data-gradient="true"] .shin-heading-anchor {

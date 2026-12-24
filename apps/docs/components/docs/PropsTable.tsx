@@ -3,7 +3,7 @@ import { InlineCode, Text } from "@punctul/core/typography";
 import type { DocPropItem } from "@/content/types";
 import { MutedCell } from "./TableCellText";
 
-export interface PropsTableProps {
+interface PropsTableProps {
   props: DocPropItem[];
   emptyMessage?: string | undefined;
   kind?: "props" | "returns";

@@ -30,6 +30,7 @@ import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
 | value / defaultValue / onValueChange | string \| readonly string[] | — | Controlled and uncontrolled selection |
 | orientation | 'horizontal' \| 'vertical' | 'horizontal' | Layout and arrow-key navigation direction |
 | variant | 'soft' \| 'outline' \| 'ghost' | 'soft' | Track chrome: filled soft surface, single outline border, or borderless ghost track for toolbars |
+| indicator | 'none' \| 'sliding' | 'none' | Opt-in sliding active indicator (single type only; ignored for multiple). Honors reduced motion. |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Three-tier density scale for the group items |
 | color | ShinColorProp | — | Intent Channel color token or custom CSS color for the selected item |
 | disabled | boolean | false | Disables every toggle item in the group |

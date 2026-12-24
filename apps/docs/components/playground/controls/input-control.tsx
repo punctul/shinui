@@ -2,7 +2,7 @@
 
 import { Input } from "@punctul/core/input";
 
-export interface InputControlProps {
+interface InputControlProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string | undefined;

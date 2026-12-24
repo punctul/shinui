@@ -40,7 +40,7 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: var(--shin-duration-fast, 150ms);
+  animation-duration: var(--shin-duration-fast);
 }
 
 ::view-transition-group(.shin-vt-crossfade),

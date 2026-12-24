@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { ChartTooltip } from "../ChartTooltip";
 
 describe("ChartTooltip", () => {
@@ -50,5 +50,54 @@ describe("ChartTooltip", () => {
 
     expect(screen.queryByRole("tooltip")).toBeNull();
     expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  test("projects with the fallback math, clamps x, and flips below near the top edge", async () => {
+    const originalRect = HTMLElement.prototype.getBoundingClientRect;
+    const makeRect = (width: number, height: number): DOMRect =>
+      ({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        width,
+        height,
+        right: width,
+        bottom: height,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      if (this.classList.contains("stage")) return makeRect(400, 200);
+      if (this.classList.contains("shin-chart-tooltip")) return makeRect(100, 40);
+      if (this.tagName.toLowerCase() === "svg") return makeRect(400, 200);
+      return originalRect.call(this);
+    };
+
+    try {
+      const { container } = render(
+        <div className="stage">
+          <svg viewBox="0 0 200 100" />
+          <ChartTooltip
+            data={{ x: 10, y: 4, title: "Edge", items: [{ label: "Value", value: 1 }] }}
+          />
+        </div>,
+      );
+      const svg = container.querySelector("svg") as SVGSVGElement;
+      // Force the no-CTM fallback branch even if the test DOM implements it.
+      Object.defineProperty(svg, "getScreenCTM", { value: undefined, configurable: true });
+
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+
+      const tooltip = screen.getByRole("tooltip");
+      // viewBox 200×100 scaled into a 400×200 stage: x=10 → 20, clamped to 58;
+      // y=4 → 8, flipped below the point to 8 + 12 + 40 = 60.
+      expect(tooltip.style.getPropertyValue("--shin-tooltip-x")).toBe("58px");
+      expect(tooltip.style.getPropertyValue("--shin-tooltip-y")).toBe("60px");
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = originalRect;
+    }
   });
 });

@@ -5,7 +5,7 @@ import { toFiniteNumber } from "../chart/chart-utils";
 import type { ChartDataPoint, ChartSeries } from "../chart/types";
 import { DEFAULT_SERIES_COLORS } from "../chart/types";
 
-export interface BarMarksProps {
+interface BarMarksProps {
   hasSeries: boolean;
   activeSeries: readonly ChartSeries[];
   normalized: readonly ChartDataPoint[];

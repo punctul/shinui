@@ -3,7 +3,8 @@ import { Heading, Text } from "@punctul/core/typography";
 import { cn } from "@punctul/shared/style";
 import type { ReactNode } from "react";
 import { DocBreadcrumb } from "./DocBreadcrumb";
-export interface OverviewPageProps {
+
+interface OverviewPageProps {
   /** Small label shown above the title. Omit for the marketing hero. */
   eyebrow?: string | undefined;
   title: ReactNode;

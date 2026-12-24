@@ -58,7 +58,7 @@ export function getPresetIconName(name: string): string {
   return ICON_IMPORT_NAMES[name] ?? "";
 }
 
-export interface PropControlRowProps {
+interface PropControlRowProps {
   name: string;
   config: PropControlConfig;
   children: ReactNode;

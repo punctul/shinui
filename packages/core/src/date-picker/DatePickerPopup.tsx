@@ -19,7 +19,7 @@ import type { TriggerRender } from "../utils/render";
 import { renderTrigger } from "../utils/renderTrigger";
 import type { DatePickerTriggerRenderProps } from "./types";
 
-export interface DatePickerPopupOptions {
+interface DatePickerPopupOptions {
   open?: boolean | undefined;
   isControlled?: boolean | undefined;
   defaultOpen?: boolean | undefined;
@@ -93,7 +93,7 @@ export function useDatePickerPopup({
   };
 }
 
-export interface DatePickerTriggerProps {
+interface DatePickerTriggerProps {
   render?: TriggerRender<DatePickerTriggerRenderProps> | undefined;
   variant: ShinFieldVariant;
   isDisabled: boolean;
@@ -116,7 +116,7 @@ export interface DatePickerTriggerProps {
  * Internal date picker trigger — default `<button>` or the consumer-provided
  * `render` element/function.
  */
-export function DatePickerTrigger({
+function DatePickerTrigger({
   render,
   variant,
   isDisabled,
@@ -220,7 +220,7 @@ export function DatePickerTriggerContent({
  * Shared clear-selection button rendered as a sibling of the trigger button so
  * interactive controls are never nested.
  */
-export function DatePickerClearButton({ label, onClear }: { label: string; onClear: () => void }) {
+function DatePickerClearButton({ label, onClear }: { label: string; onClear: () => void }) {
   return (
     <button
       type="button"
@@ -246,8 +246,7 @@ export function DatePickerClearButton({ label, onClear }: { label: string; onCle
   );
 }
 
-export interface DatePickerFieldShellProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "onToggle"> {
+interface DatePickerFieldShellProps extends Omit<HTMLAttributes<HTMLDivElement>, "onToggle"> {
   density: string;
   variant?: ShinFieldVariant | undefined;
   wrapperClassName?: string | undefined;

@@ -136,8 +136,8 @@ describe("SplitPanes (Two-Pane Resizable Split)", () => {
     expect(handle.getAttribute("aria-valuenow")).toBe("320");
   });
 
-  it("supports a controlled size and resizing the second pane", () => {
-    const { rerender } = render(
+  it("resizes the second pane with reverse arrow direction", () => {
+    render(
       <SplitPanes
         defaultSize={200}
         resizePane="second"
@@ -153,8 +153,10 @@ describe("SplitPanes (Two-Pane Resizable Split)", () => {
     // For the second pane, ArrowLeft grows it.
     fireEvent.keyDown(handle, { key: "ArrowLeft" });
     expect(handle.getAttribute("aria-valuenow")).toBe("216");
+  });
 
-    rerender(
+  it("supports a controlled size", () => {
+    const { rerender } = render(
       <SplitPanes
         size={260}
         resizePane="second"
@@ -163,7 +165,25 @@ describe("SplitPanes (Two-Pane Resizable Split)", () => {
         second={<div>second</div>}
       />,
     );
-    expect(handle.getAttribute("aria-valuenow")).toBe("260");
+    expect(screen.getByRole("separator", { name: "Resize" }).getAttribute("aria-valuenow")).toBe(
+      "260",
+    );
+
+    rerender(
+      <SplitPanes
+        size={300}
+        resizePane="second"
+        handleLabel="Resize"
+        first={<div>first</div>}
+        second={<div>second</div>}
+      />,
+    );
+    const handle = screen.getByRole("separator", { name: "Resize" });
+    expect(handle.getAttribute("aria-valuenow")).toBe("300");
+
+    // Without onSizeChange the parent owns the value; keyboard resize cannot mutate it.
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(handle.getAttribute("aria-valuenow")).toBe("300");
   });
 
   it("ignores non-primary pointer buttons", () => {

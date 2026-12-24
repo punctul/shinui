@@ -152,7 +152,7 @@ describe("chart interactivity", () => {
       fireEvent.keyDown(svg, { key: "Enter" });
     });
 
-    expect(onBrushChange).toHaveBeenCalledWith([1, 2]);
+    expect(onBrushChange).toHaveBeenCalledWith([0, 1]);
 
     await act(async () => {
       fireEvent.keyDown(svg, { key: "Escape" });
@@ -481,6 +481,6 @@ describe("chart interactivity", () => {
       fireEvent.keyDown(svg, { key: "Enter" });
     });
 
-    expect(onBrushChange).toHaveBeenLastCalledWith([1, 2]);
+    expect(onBrushChange).toHaveBeenLastCalledWith([0, 1]);
   });
 });

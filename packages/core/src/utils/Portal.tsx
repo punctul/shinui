@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "./portal-context";
 
-export interface PortalProps {
+interface PortalProps {
   children: ReactNode;
   /** Mount target; overrides the ambient `PortalTargetContext`. Defaults to `document.body`. */
   container?: HTMLElement | null | undefined;

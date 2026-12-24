@@ -36,7 +36,7 @@ While modern component libraries have advanced styling mechanisms, significant g
 
 ShinUI ships semantic tokens directly as OKLCH values — there is no generated primitive palette layer:
 
-- **Theme tokens** (surfaces, elevation, foregrounds, borders, intent pairs, chart/syntax palettes) live in two theme blocks: light on `:root, [data-theme="light"]` and dark on `.dark, [data-theme="dark"]`. Derived theme values (`--shin-primary-hover`, `--shin-ring-shadow`, `--shin-trend-up/down`, etc.) are re-declared in both blocks so nested `[data-theme]` subtrees resolve their own values.
+- **Theme tokens** (surfaces, elevation, foregrounds, borders, intent pairs, chart/syntax palettes) live in two theme blocks: light on `:root, [data-theme="light"]` and dark on `.dark, [data-theme="dark"]`. Derived theme values (`--shin-primary-hover`, `--shin-trend-up/down`, etc.) are re-declared in both blocks so nested `[data-theme]` subtrees resolve their own values.
 - **Static scales** (spacing, containers, typography, radius, z-index, motion) are declared once on `:root` and never reset inside nested theme subtrees.
 - **Domain tokens** add density tiers (`[data-density]`) and Intent Channel helpers (`--shin-c-soft`, `--shin-c-tint`, `--shin-c-outline`, `--shin-c-ink`, …) derived per `[data-color]` scope.
 
@@ -52,7 +52,7 @@ ShinUI components **must only reference** these semantic/domain tokens, never ra
 - `--shin-bg`: Primary background for the entire application viewport.
 - `--shin-surface`: Container background for level-1 cards, panels, and sidebars.
 - `--shin-surface-secondary`: Secondary surface background (tracks, hover fills, secondary panels) declared as OKLCH per theme.
-- `--shin-overlay`: Elevated background dedicated to browser Top Layer elements (`<dialog>`, native Popover, Dropdown).
+- `--shin-overlay`: Translucent elevated surface for glass/highlight panels (for example Card `variant="glass"` and Menubar). Opaque dialogs and anchored floating panels keep `--shin-surface` so text stays solid over page content.
 - Theme blocks are nestable: `[data-theme="light"]` inside a dark subtree restores the light theme and vice versa.
 
 #### B. Intent Roles & Paired Foregrounds
@@ -137,6 +137,10 @@ Semantic tokens may carry pixel-tuned values that intentionally sit off the spac
 
 **Touch target (static, not density-varying):** `--shin-touch-target: 2.75rem` (44px) lives in the static `:root` layout tokens. Under `@media (pointer: coarse)`, controls promote to it: Button, Tabs, Accordion, Menu/Option items, Slider input, Switch hit area, Checkbox/Radio labels, ColorPicker swatches, OTP boxes, and `.shin-control` form surfaces; Calendar cell tokens are overridden to the same 44px target. On fine pointers the density heights apply.
 
+**Disabled state:** components share `--shin-disabled-opacity: 0.5` from the static `:root` tokens instead of repeating raw opacity literals. Disabled controls use reduced opacity plus `cursor: not-allowed`; the opacity is intentionally not density-dependent.
+
+**High contrast / reduced transparency:** under `@media (prefers-contrast: more)` the theme blocks strengthen muted text, borders, control boundaries, and the focus ring. Under `@media (prefers-reduced-transparency: reduce)` frosted glass/blur surfaces (glass cards, blur/scrolled-transparent navbars, glass menubars, chart tooltips) drop `backdrop-filter` and switch to opaque `var(--shin-surface)`, while the modal backdrop drops `backdrop-filter` and keeps its translucent scrim.
+
 ---
 
 ### 3.3. Performance Data UI & Chart Tokens
@@ -185,6 +189,8 @@ Eight categorical OKLCH hues recalibrated to ≥3:1 against light and dark surfa
 **Shorthands & loop control:**
 
 - `--shin-transition-fast`: `--shin-duration-fast` + `--shin-ease-smooth` shorthand.
+- Composite transition tokens: `--shin-transition-normal` (normal + smooth), `--shin-transition-slow` (slow + smooth), `--shin-transition-spatial` (slow + smooth, spatial/large-surface motion). Use them for app-owned overlays so reduced motion collapses the duration automatically.
+- Semantic motion shorthands: `--shin-motion-enter` (normal + spring), `--shin-motion-exit` (fast + out), `--shin-motion-hover` (fast + smooth), `--shin-motion-expand` (normal + smooth). Prefer these for shared overlay/expand/hover transitions so components do not re-pick duration and easing pairs. They resolve through the duration/easing tokens, so reduced motion still collapses them to 1ms.
 - `--shin-animation-iteration`: `infinite`. Infinite loops declare `animation-iteration-count: var(--shin-animation-iteration, infinite)` so reduced motion can cap them at one iteration.
 
 **Reduced motion (three layers):**
@@ -193,9 +199,9 @@ Eight categorical OKLCH hues recalibrated to ≥3:1 against light and dark surfa
 2. Component stylesheets add local `@media (prefers-reduced-motion: reduce)` overrides where a 1ms collapse is not enough (chart entrances, transform feedback, indeterminate progress, Toast countdown bar).
 3. `styles/base.css` keeps an explicit `animation: none; transition: none` kill switch for overlay keyframes as a safety net.
 
-JS motion also honors `useReducedMotion`: `useAnimatedNumber` snaps, `useFlipTransition` no-ops, DataTable sort FLIP skips, and Form scrolling uses `auto`.
+JS motion honors `useReducedMotion` inside React and the pure `prefersReducedMotion()` helper (from `@punctul/primitives/motion`) outside React: `useAnimatedNumber` snaps, `useFlipTransition` no-ops, DataTable sort FLIP skips, Form scrolling uses `auto`, and Toast swipe / Modal drag-close timers complete immediately. For app-owned overlays, `@punctul/core/styles.css` exports the token-driven `.shin-fade-in` and `.shin-rise-in` entrance utilities.
 
-**What we animate:** `transform`, `opacity`, `stroke-dashoffset`, `fill`, `stroke` (short paint), and SVG paint/geometry (`stroke-width`, `r`, `x`, `y`) for short hover/focus feedback. **What we never animate:** `top`, `left`, `background-position`, `filter`; `width`/`height` are avoided except the absolute Tabs/RadioGroup indicator overlay, and `grid-template-rows` expansion (`0fr → 1fr` on one container) is limited to Accordion, DataTable expand, and TreeView. Modal discrete `display`/`overlay` transitions use `allow-discrete`. Enforced by `bun run check:motion` ([scripts/check-motion.ts](../scripts/check-motion.ts)).
+**What we animate:** `transform`, `opacity`, `stroke-dashoffset`, `fill`, `stroke` (short paint), and SVG paint/geometry (`stroke-width`, `r`, `x`, `y`) for short hover/focus feedback. **What we never animate:** `top`, `left`, `background-position`, `filter`; `width`/`height` are avoided except the absolute Tabs/RadioGroup/ToggleGroup indicator overlay, and `grid-template-rows` expansion (`0fr → 1fr` on one container) is limited to Accordion, DataTable expand, and TreeView. Modal discrete `display`/`overlay` transitions use `allow-discrete`. Enforced by `bun run check:motion` ([scripts/check-motion.ts](../scripts/check-motion.ts)).
 
 - `--shin-backdrop-blur`: `blur(12px)` (Frosted glass effect for native dialog backdrops).
 
@@ -254,11 +260,15 @@ The shipped bridge also maps `--color-border-control`, `--color-border-hover`, `
 ShinUI generates auxiliary shades natively without stylesheet bloat:
 ```css
 /* Hover shades mix toward each intent's paired fg token (correct direction in both themes) */
---shin-primary-hover: color-mix(in oklch, var(--shin-primary) 88%, var(--shin-primary-fg));
---shin-primary-subtle: color-mix(in oklch, var(--shin-primary) 12%, transparent);
---shin-ring-shadow: 0 0 0 2px var(--shin-bg), 0 0 0 4px var(--shin-ring);
+/* Hover shades move away from each intent's paired fg token (inverse lightness),
+   so text contrast never drops below the base pair in either theme. */
+--shin-c-soft: color-mix(in oklch, var(--shin-c) 12%, var(--shin-surface));
+--shin-c-hover: color-mix(in oklch, var(--shin-c) 88%, oklch(from var(--shin-c-fg) calc(1 - l) 0 0));
+--shin-c-tint: color-mix(in oklch, var(--shin-c) 12%, transparent);
 ```
 Intent Channel helpers (`--shin-c-soft`, `--shin-c-soft-hover`, `--shin-c-hover`, `--shin-c-outline`, `--shin-c-tint`, `--shin-c-ink`) centralize the standard 12%/22%/88%/30% mixes under `[data-color]`.
+
+**Focus treatment:** keyboard focus uses `outline: 2px solid var(--shin-ring); outline-offset: 2px` (with `outline-color` overridden for invalid controls and intent-colored buttons) instead of a `box-shadow` with a `--shin-bg` gap, so the ring composes correctly on `surface`, `overlay`, cards, and dialogs in both themes. Invalid controls switch the outline to `var(--shin-danger)`; the flush field variant keeps its underline focus treatment.
 
 ### 4.3. Layout Container Widths (`max-w-*`)
 
@@ -327,7 +337,7 @@ inside ShinUI consumer-app shells.
 | | | `--shin-text-9xl` | 3.75rem (60px) |
 | | | `--shin-text-display` | 4rem (64px) |
 
-Line heights: `--shin-leading-none` (1), `tight` (1.1), `snug` (1.25), `compact` (1.3),
+Fonts: `--shin-font-sans` (system UI stack, mapped to Tailwind `--font-sans`) and `--shin-font-mono` (`--font-mono`). Line heights: `--shin-leading-none` (1), `tight` (1.1), `snug` (1.25), `compact` (1.3),
 `normal` (1.4), `relaxed` (1.5), `loose` (1.6), `display` (1.75). Tracking:
 `--shin-tracking-tight` (-0.03em), `snug` (-0.015em), `wide` (0.02em),
 `wider` (0.05em). Weights: `--shin-weight-regular` (400) through

@@ -5,7 +5,9 @@ import { toast, toastStore } from "../toast-store";
 
 describe("Toast & Toaster (Zero-Dependency Micro Toast Primitive)", () => {
   afterEach(() => {
-    toastStore.dismiss();
+    act(() => {
+      toastStore.dismiss();
+    });
   });
   it("renders nothing when no toasts exist", () => {
     toastStore.dismiss();
@@ -737,7 +739,9 @@ describe("Toast & Toaster (Zero-Dependency Micro Toast Primitive)", () => {
         configurable: true,
         get: () => state,
       });
-      document.dispatchEvent(new Event("visibilitychange"));
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
     };
 
     try {
@@ -763,7 +767,9 @@ describe("Toast & Toaster (Zero-Dependency Micro Toast Primitive)", () => {
       });
     } finally {
       Reflect.deleteProperty(document, "visibilityState");
-      document.dispatchEvent(new Event("visibilitychange"));
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
     }
   });
 

@@ -70,6 +70,8 @@ export function NumberField({
   clampOnBlur = true,
   incrementLabel = "Increment",
   decrementLabel = "Decrement",
+  mixed = false,
+  mixedLabel = "Mixed",
   label,
   error,
   helperText,
@@ -90,6 +92,11 @@ export function NumberField({
 
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
+  const [mixedState, setMixedState] = useState({ mixed, edited: false });
+  if (mixed !== mixedState.mixed) {
+    setMixedState({ mixed, edited: false });
+  }
+  const isMixed = mixed && !mixedState.edited;
 
   const formatter = createFormatter(locale, format);
 
@@ -126,7 +133,7 @@ export function NumberField({
   const [prevValue, setPrevValue] = useState(value);
   if (!Object.is(prevValue, value)) {
     setPrevValue(value);
-    if (focused && !Object.is(parseValue(draft), value)) {
+    if (focused && !isMixed && !Object.is(parseValue(draft), value)) {
       setDraft(formatValue(value));
     }
   }
@@ -139,6 +146,7 @@ export function NumberField({
   const safeStep = Number.isFinite(requestedStep) && requestedStep > 0 ? requestedStep : 1;
 
   const stepValue = (direction: 1 | -1) => {
+    if (isMixed) return;
     const stepped = clampToBounds((value ?? 0) + direction * safeStep);
     // Addition exposes binary float noise (0.2 + 0.1 -> 0.30000000000000004)
     // in the unformatted display. Keep 15 significant digits, enough for any
@@ -152,7 +160,7 @@ export function NumberField({
   const atMax = value !== null && max !== undefined && value >= max;
 
   const formattedValue = formatValue(value);
-  const displayValue = focused ? draft : formattedValue;
+  const displayValue = isMixed ? "" : focused ? draft : formattedValue;
 
   const stepperSlot = stepper ? (
     <span className="shin-number-field-stepper">
@@ -161,7 +169,7 @@ export function NumberField({
         tabIndex={-1}
         className="shin-number-field-stepper-button"
         aria-label={incrementLabel}
-        disabled={disabled || atMax}
+        disabled={disabled || isMixed || atMax}
         onClick={() => stepValue(1)}
       >
         <svg
@@ -183,7 +191,7 @@ export function NumberField({
         tabIndex={-1}
         className="shin-number-field-stepper-button"
         aria-label={decrementLabel}
-        disabled={disabled || atMin}
+        disabled={disabled || isMixed || atMin}
         onClick={() => stepValue(-1)}
       >
         <svg
@@ -210,18 +218,35 @@ export function NumberField({
       type="text"
       inputMode="decimal"
       role="spinbutton"
+      placeholder={isMixed ? mixedLabel : props.placeholder}
       value={displayValue}
+      data-mixed={isMixed ? "true" : undefined}
       onChange={(event) => {
         const raw = event.target.value;
+        const wasMixed = isMixed;
         setDraft(raw);
-        setValue(parseValue(raw));
+        if (mixedState.mixed && !mixedState.edited) {
+          setMixedState((prev) => ({ ...prev, edited: true }));
+        }
+        const parsed = parseValue(raw);
+        setValue(parsed);
+        // Exiting mixed with the same underlying value bypasses useControllableState's Object.is guard.
+        if (wasMixed && Object.is(parsed, value)) {
+          onValueChange?.(parsed);
+        }
       }}
       onFocus={(event) => {
-        setDraft(formatValue(value));
+        setDraft(isMixed ? "" : formatValue(value));
         setFocused(true);
         onFocus?.(event);
       }}
       onBlur={(event) => {
+        if (isMixed) {
+          setFocused(false);
+          setDraft("");
+          onBlur?.(event);
+          return;
+        }
         const parsed = parseValue(event.target.value);
         const next = parsed === null ? null : clampOnBlur ? clampToBounds(parsed) : parsed;
         setValue(next);
@@ -231,7 +256,15 @@ export function NumberField({
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || isMixed) return;
+
+        if (event.key === KEYS.Enter) {
+          const parsed = parseValue(event.currentTarget.value);
+          const next = parsed === null ? null : clampOnBlur ? clampToBounds(parsed) : parsed;
+          setValue(next);
+          setDraft(formatValue(next));
+          return;
+        }
 
         if (event.key === KEYS.ArrowUp || event.key === KEYS.ArrowDown) {
           event.preventDefault();
@@ -245,10 +278,10 @@ export function NumberField({
       error={error}
       helperText={helperText}
       rightSlot={stepperSlot}
-      aria-valuenow={value ?? undefined}
+      aria-valuenow={isMixed ? undefined : (value ?? undefined)}
       aria-valuemin={min}
       aria-valuemax={max}
-      aria-valuetext={value === null ? undefined : formattedValue}
+      aria-valuetext={isMixed ? mixedLabel : value === null ? undefined : formattedValue}
     />
   );
 }

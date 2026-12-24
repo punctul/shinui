@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 type ChartLegendPosition = "top" | "right" | "bottom" | "left";
 
-export interface ChartSurfaceProps {
+interface ChartSurfaceProps {
   /** Design width used for the container cap and full-width aspect ratio. */
   width: number;
   /** Stretch to the container width. */

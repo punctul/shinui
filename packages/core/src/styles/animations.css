@@ -18,6 +18,26 @@
     }
   }
 
+  @keyframes shin-rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Shared entrance utilities for app-owned overlays (zero JS, token-driven). */
+  .shin-fade-in {
+    animation: shin-fade-in var(--shin-duration-fast) var(--shin-ease-out) both;
+  }
+
+  .shin-rise-in {
+    animation: shin-rise-in var(--shin-duration-normal) var(--shin-ease-spring) both;
+  }
+
   @keyframes shin-scale-in {
     from {
       opacity: 0;

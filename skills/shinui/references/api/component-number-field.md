@@ -38,6 +38,8 @@ import { NumberField } from "@punctul/core/number-field";
 | clampOnBlur | boolean | true | Clamps the parsed value to min/max when the field loses focus |
 | incrementLabel | string | 'Increment' | Accessible label for the increment button |
 | decrementLabel | string | 'Decrement' | Accessible label for the decrement button |
+| mixed | boolean | false | Multi-select mixed state: shows the mixed label placeholder, disables stepping, and never emits on focus/blur without an edit |
+| mixedLabel | string | 'Mixed' | Placeholder and screen-reader value text while mixed |
 | label | ReactNode | — | Field label rendered above the input |
 | error | ReactNode | — | Invalid state and validation message |
 | helperText | ReactNode | — | Guidance rendered below the input when there is no error |

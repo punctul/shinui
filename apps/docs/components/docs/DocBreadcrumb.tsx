@@ -9,7 +9,7 @@ import {
 import { Home } from "lucide-react";
 import type { ReactNode } from "react";
 
-export interface DocBreadcrumbProps {
+interface DocBreadcrumbProps {
   /** Intermediate section label, e.g. "Components", "Hooks" or "Overview". */
   section: string;
   /** Optional href for the intermediate section landing page. */

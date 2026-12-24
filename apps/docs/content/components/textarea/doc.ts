@@ -34,7 +34,8 @@ export const doc = {
       name: "showCount",
       type: "boolean",
       defaultValue: "false",
-      description: "Displays live character counter (requires maxLength prop)",
+      description:
+        "Displays a live character counter while `value` is controlled (requires maxLength); uncontrolled textareas show the max length",
     },
     {
       component: "Textarea",

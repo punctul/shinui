@@ -14,12 +14,15 @@ export { CommandContext, useCommandContext } from "./CommandContext";
 
 export type {
   CommandContextValue,
+  CommandDataItem,
+  CommandDataRow,
   CommandDensity,
   CommandDialogProps,
   CommandEmptyProps,
   CommandGroupProps,
   CommandInputProps,
   CommandItemProps,
+  CommandItemRenderContext,
   CommandListProps,
   CommandProps,
   CommandSeparatorProps,

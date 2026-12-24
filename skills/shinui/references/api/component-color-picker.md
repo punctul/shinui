@@ -27,7 +27,7 @@ import { ColorPicker } from "@punctul/core/color-picker";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | label | ReactNode | — | Fieldset legend labelling the swatch group |
-| value | string | — | Controlled CSS color value (#rrggbb or rgb()) |
+| value | string | — | Controlled CSS color value (#rgb/#rgba/#rrggbb/#rrggbbaa or rgb()/rgba()); alpha mode emits canonical #rrggbbaa |
 | defaultValue | string | — | Initial color when uncontrolled |
 | onValueChange | (value: string) => void | — | Fires with the next color when a preset or the custom well changes |
 | swatches | readonly ColorSwatch[] | — | Preset options rendered as native radios: { value, label } |
@@ -37,6 +37,9 @@ import { ColorPicker } from "@punctul/core/color-picker";
 | name | string | — | Form field name for the submitted color (hidden input) |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Swatch size scale |
 | color | ShinColorProp | — | Intent color for the selected ring |
+| alpha | boolean | false | Opt-in RGBA mode: shows the hex input and alpha slider and normalizes emitted values to lowercase #rrggbbaa |
+| hexInput | boolean | false | Shows an editable hex input accepting #rgb/#rgba/#rrggbb/#rrggbbaa (emits #rrggbb unless alpha is also enabled) |
+| alphaLabel / hexLabel | string | 'Alpha' / 'Hex color' | Accessible labels for the alpha slider and hex input |
 
 ## Source
 

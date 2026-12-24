@@ -2,7 +2,7 @@ import { ChartGrid } from "./ChartGrid";
 import { type ChartReferenceLine, ChartReferenceLines } from "./ChartReferenceLines";
 import type { ChartGridConfig, ChartPadding } from "./types";
 
-export interface CartesianAxesProps {
+interface CartesianAxesProps {
   width: number;
   height: number;
   pad: Required<ChartPadding>;

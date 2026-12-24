@@ -15,7 +15,7 @@
     width: 100%;
     padding: var(--shin-space-sm) var(--shin-control-padding-x);
     cursor: pointer;
-    text-align: left;
+    text-align: start;
   }
 
   .shin-combobox-trigger-text {
@@ -42,7 +42,7 @@
     padding: var(--shin-space-3xs) var(--shin-space-xs);
     font-size: var(--shin-text-sm);
     font-weight: var(--shin-weight-medium);
-    border-radius: var(--shin-radius-sm, 0.25rem);
+    border-radius: var(--shin-radius-sm);
     background-color: var(--shin-surface-secondary);
     color: var(--shin-fg);
     border: 1px solid var(--shin-border);
@@ -52,7 +52,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--shin-radius-xs, 0.125rem);
+    border-radius: var(--shin-radius-xs);
     color: var(--shin-fg-muted);
     cursor: pointer;
     transition:
@@ -72,7 +72,7 @@
     height: 1rem;
     color: var(--shin-fg-muted);
     flex-shrink: 0;
-    margin-left: var(--shin-control-gap);
+    margin-inline-start: var(--shin-control-gap);
     transition: transform var(--shin-transition-fast);
   }
 

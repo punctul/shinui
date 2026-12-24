@@ -431,7 +431,10 @@ export function DataTable<TData extends Record<string, unknown>>({
                         isSorted={isSorted}
                         sortDirection={sortDirection}
                         sortPriority={sortPriority}
-                        onClick={(e) => handleSortClick(column.id, e.shiftKey)}
+                        onClick={(e) => {
+                          handleSortClick(column.id, e.shiftKey);
+                          if (pageSize && !virtualized) setCurrentPage(1);
+                        }}
                         label={
                           labels?.sortBy?.(
                             typeof column.header === "string" ? column.header : column.id,

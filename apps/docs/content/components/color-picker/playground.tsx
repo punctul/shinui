@@ -19,9 +19,18 @@ interface ColorPickerPlaygroundProps {
   allowCustom: boolean;
   disabled: boolean;
   color: string;
+  alpha: boolean;
+  hexInput: boolean;
 }
 
-function ColorPickerDemo({ density, allowCustom, disabled, color }: ColorPickerPlaygroundProps) {
+function ColorPickerDemo({
+  density,
+  allowCustom,
+  disabled,
+  color,
+  alpha,
+  hexInput,
+}: ColorPickerPlaygroundProps) {
   const [value, setValue] = useState("#4f8ae8");
 
   return (
@@ -34,6 +43,8 @@ function ColorPickerDemo({ density, allowCustom, disabled, color }: ColorPickerP
         allowCustom={allowCustom}
         density={density}
         disabled={disabled}
+        alpha={alpha}
+        hexInput={hexInput}
         color={color === "default" ? undefined : (color as ShinColorProp)}
       />
       <Text variant="caption">
@@ -54,6 +65,14 @@ export const Playground = definePlayground<ColorPickerPlaygroundProps>({
     allowCustom: {
       default: false,
     },
+    alpha: {
+      default: false,
+      description: "Enable RGBA editing (hex8 + alpha slider)",
+    },
+    hexInput: {
+      default: false,
+      description: "Show the hex input without alpha",
+    },
     disabled: {
       default: false,
     },
@@ -72,8 +91,8 @@ export const Playground = definePlayground<ColorPickerPlaygroundProps>({
     { value: "#141414", label: "Graphite" },
     { value: "#4f8ae8", label: "Blue" },
   ]}${values.allowCustom ? "\n  allowCustom" : ""}${
-    values.color !== "default" ? `\n  color="${values.color}"` : ""
-  }
+    values.alpha ? "\n  alpha" : values.hexInput ? "\n  hexInput" : ""
+  }${values.color !== "default" ? `\n  color="${values.color}"` : ""}
   density="${values.density}"${values.disabled ? "\n  disabled" : ""}
 />`,
   render: (values) => <ColorPickerDemo {...values} />,

@@ -46,9 +46,7 @@
   }
 
   .shin-pagination[data-color] .shin-button:not([data-color]):focus-visible {
-    box-shadow:
-      0 0 0 2px var(--shin-bg),
-      0 0 0 4px var(--shin-pagination-ink);
+    outline-color: var(--shin-pagination-ink);
   }
 
   .shin-pagination[data-color] .shin-button[data-variant="solid"]:not([data-color]) {

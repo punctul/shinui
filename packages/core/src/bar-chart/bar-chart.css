@@ -20,9 +20,14 @@
     }
   }
 
-  .shin-bar-chart-bar[data-hovered="true"],
-  .shin-bar-chart-bar:hover {
+  .shin-bar-chart-bar[data-hovered="true"] {
     opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-bar-chart-bar:hover {
+      opacity: 1;
+    }
   }
 
   .shin-bar-chart-cursor {

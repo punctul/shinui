@@ -14,7 +14,7 @@ import { useChartLayout } from "../chart/use-chart-layout";
 import { useSeriesToggle } from "../chart/use-series-toggle";
 import type { LineChartProps } from "./types";
 
-export interface LineChartBaseProps extends LineChartProps {
+interface LineChartBaseProps extends LineChartProps {
   /** Internal render mode shared by LineChart and AreaChart. */
   mode?: "line" | "area" | undefined;
   /** Maximum opacity of the area fill gradient at the top (area mode only). */

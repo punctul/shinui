@@ -10,7 +10,7 @@ interface CandleMarkPoint {
   close: number;
 }
 
-export interface CandleMarksProps {
+interface CandleMarksProps {
   data: readonly CandleMarkPoint[];
   getCenterX: (index: number) => number;
   candleWidth: number;

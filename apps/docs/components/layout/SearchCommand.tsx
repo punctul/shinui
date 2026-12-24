@@ -25,9 +25,15 @@ export interface SearchCommandProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onOpenShortcuts?: (() => void) | undefined;
+  onExitComplete?: (() => void) | undefined;
 }
 
-export function SearchCommand({ open, onOpenChange, onOpenShortcuts }: SearchCommandProps) {
+export function SearchCommand({
+  open,
+  onOpenChange,
+  onOpenShortcuts,
+  onExitComplete,
+}: SearchCommandProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [recent] = useLocalStorage<string[]>(
@@ -60,7 +66,12 @@ export function SearchCommand({ open, onOpenChange, onOpenShortcuts }: SearchCom
   };
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange} hotkey={false}>
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      onExitComplete={onExitComplete}
+      hotkey={false}
+    >
       <CommandInput placeholder="Search components, hooks, or guides..." onValueChange={setQuery} />
       <CommandList>
         <CommandEmpty>

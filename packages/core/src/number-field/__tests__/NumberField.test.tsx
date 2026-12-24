@@ -85,6 +85,77 @@ describe("NumberField", () => {
     expect(onValueChange).toHaveBeenCalledTimes(3);
   });
 
+  it("renders mixed state with placeholder and no value, and ignores focus/blur/step", () => {
+    const onValueChange = mock();
+    render(
+      <NumberField
+        label="X"
+        defaultValue={12}
+        mixed
+        mixedLabel="Hỗn hợp"
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const input = screen.getByRole("spinbutton", { name: "X" }) as HTMLInputElement;
+    expect(input.value).toBe("");
+    expect(input.placeholder).toBe("Hỗn hợp");
+    expect(input.getAttribute("aria-valuenow")).toBeNull();
+    expect(input.getAttribute("aria-valuetext")).toBe("Hỗn hợp");
+    expect(input.getAttribute("data-mixed")).toBe("true");
+    expect((screen.getByRole("button", { name: "Increment" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    expect((screen.getByRole("button", { name: "Decrement" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    fireEvent.blur(input);
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "7" } });
+    expect(onValueChange).toHaveBeenLastCalledWith(7);
+    expect(input.getAttribute("data-mixed")).toBeNull();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.blur(input);
+    expect((input as HTMLInputElement).value).toBe("7");
+  });
+
+  it("resets the mixed placeholder when the mixed prop toggles again", () => {
+    const onValueChange = mock();
+    const { rerender } = render(
+      <NumberField label="Y" mixed value={3} onValueChange={onValueChange} />,
+    );
+    const input = screen.getByRole("spinbutton", { name: "Y" }) as HTMLInputElement;
+    expect(input.placeholder).toBe("Mixed");
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "9" } });
+    expect(onValueChange).toHaveBeenLastCalledWith(9);
+
+    rerender(<NumberField label="Y" mixed={false} value={9} onValueChange={onValueChange} />);
+    expect((screen.getByRole("spinbutton", { name: "Y" }) as HTMLInputElement).value).toBe("9");
+
+    rerender(<NumberField label="Y" mixed value={9} onValueChange={onValueChange} />);
+    const mixedAgain = screen.getByRole("spinbutton", { name: "Y" }) as HTMLInputElement;
+    expect(mixedAgain.value).toBe("");
+    expect(mixedAgain.placeholder).toBe("Mixed");
+  });
+
+  it("emits onValueChange when exiting mixed state with the same underlying value", () => {
+    const onValueChange = mock();
+    render(<NumberField label="X" mixed value={3} onValueChange={onValueChange} />);
+    const input = screen.getByRole("spinbutton", { name: "X" }) as HTMLInputElement;
+
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "3" } });
+    expect(onValueChange).toHaveBeenCalledWith(3);
+  });
+
   it("steps decimal values without binary float noise", () => {
     const onValueChange = mock();
     render(

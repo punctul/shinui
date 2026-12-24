@@ -1,7 +1,7 @@
 "use client";
 
 import { type RovingItemProps, useRovingRegistry } from "@punctul/primitives/a11y";
-import { useMergedRefs } from "@punctul/primitives/performance";
+import { useMergedRefs, useSlidingIndicator } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { composeEventHandlers } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
@@ -58,6 +58,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
     orientation = "horizontal",
     variant = "soft",
     density = "default",
+    indicator = "none",
     color,
     disabled = false,
     className,
@@ -75,12 +76,20 @@ export function ToggleGroup(props: ToggleGroupProps) {
     onChange: onValueChange as ((value: string | readonly string[]) => void) | undefined,
   });
 
-  const mergedGroupRef = useMergedRefs<HTMLDivElement>(forwardedRef);
-
   const values = useMemo(
     () => new Set(type === "multiple" && Array.isArray(rawValue) ? rawValue : [rawValue as string]),
     [rawValue, type],
   );
+
+  const sliding = indicator === "sliding" && type === "single";
+  const { containerRef: indicatorContainerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>(
+    {
+      enabled: sliding,
+      updateKey: `${String(rawValue)}:${orientation}:${variant}:${density}`,
+      resolveTarget: (group) => group.querySelector<HTMLElement>('[aria-pressed="true"]'),
+    },
+  );
+  const mergedGroupRef = useMergedRefs<HTMLDivElement>(forwardedRef, indicatorContainerRef);
 
   const toggle = useCallback(
     (itemValue: string) => {
@@ -130,11 +139,15 @@ export function ToggleGroup(props: ToggleGroupProps) {
         data-orientation={orientation}
         data-variant={variant}
         data-density={density}
+        data-indicator={sliding ? "sliding" : undefined}
         data-disabled={disabled ? "true" : undefined}
         className={cn("shin-toggle-group", className)}
         {...colorProps}
         {...rest}
       >
+        {sliding && (
+          <span ref={indicatorRef} className="shin-toggle-group-indicator" aria-hidden="true" />
+        )}
         {children}
       </div>
     </ToggleGroupContext>

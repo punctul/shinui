@@ -22,4 +22,12 @@ export interface ColorPickerProps
   name?: string | undefined;
   density?: ShinDensity | undefined;
   color?: ShinColorProp | undefined;
+  /** Opt-in RGBA mode: hex input + alpha slider; emits canonical lowercase `#rrggbbaa`. */
+  alpha?: boolean | undefined;
+  /** Show the hex text input without alpha editing; emits canonical lowercase `#rrggbb`. */
+  hexInput?: boolean | undefined;
+  /** Accessible label for the alpha slider (default: "Alpha"). */
+  alphaLabel?: string | undefined;
+  /** Accessible label for the hex text input (default: "Hex color"). */
+  hexLabel?: string | undefined;
 }

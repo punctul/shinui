@@ -1,7 +1,7 @@
 import { GUIDE_NAV } from "@/content/nav";
 import { DocPager } from "./DocPager";
 
-export interface GuidePagerProps {
+interface GuidePagerProps {
   currentHref: string;
 }
 

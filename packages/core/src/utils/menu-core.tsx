@@ -71,7 +71,7 @@ interface MenuCoreValue {
 
 const MenuCoreContext = createContext<MenuCoreValue | null>(null);
 
-export interface MenuCoreProviderProps {
+interface MenuCoreProviderProps {
   closeMenu: () => void;
   roving: RovingRegistry;
   openFocusTargetRef?: RefObject<"first" | "last"> | undefined;
@@ -159,7 +159,7 @@ export function useMenuContentRef<T extends HTMLElement = HTMLDivElement>(
   );
 }
 
-export interface MenuItemBaseProps extends Omit<ComponentProps<"button">, "onSelect"> {
+interface MenuItemBaseProps extends Omit<ComponentProps<"button">, "onSelect"> {
   onSelect?: (() => void) | undefined;
   leftSlot?: ReactNode;
   rightSlot?: ReactNode;

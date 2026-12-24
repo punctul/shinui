@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SHIN_DURATIONS, SHIN_EASINGS } from "../index";
+import { SHIN_DURATIONS, SHIN_EASINGS, SHIN_MOTIONS } from "../index";
 
 describe("@punctul/tokens - Motion Tokens & CSS Sync", () => {
   const cssPath = join(import.meta.dir, "..", "tokens.css");
@@ -24,6 +24,29 @@ describe("@punctul/tokens - Motion Tokens & CSS Sync", () => {
 
   test("CSS defines the loop iteration token used by infinite animations", () => {
     expect(cssContent).toContain("--shin-animation-iteration: infinite;");
+  });
+
+  test("semantic motion shorthands resolve through exported duration/easing tokens", () => {
+    for (const [key, value] of Object.entries(SHIN_MOTIONS)) {
+      const match = new RegExp(`--shin-motion-${key}:\\s*([^;]+);`).exec(cssContent);
+      expect(match?.[1], `--shin-motion-${key} missing in tokens.css`).toContain(
+        "var(--shin-duration-",
+      );
+      expect(match?.[1]).toContain("var(--shin-ease-");
+      expect(value as string).toBe(`var(--shin-motion-${key})`);
+    }
+  });
+
+  test("composite transition tokens compose duration and easing tokens", () => {
+    expect(cssContent).toContain(
+      "--shin-transition-normal: var(--shin-duration-normal) var(--shin-ease-smooth);",
+    );
+    expect(cssContent).toContain(
+      "--shin-transition-slow: var(--shin-duration-slow) var(--shin-ease-smooth);",
+    );
+    expect(cssContent).toContain(
+      "--shin-transition-spatial: var(--shin-duration-slow) var(--shin-ease-smooth);",
+    );
   });
 
   test("reduced-motion override zeroes durations and caps loop iterations", () => {

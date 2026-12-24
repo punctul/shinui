@@ -25,7 +25,7 @@ export interface CatalogGroupData {
   items: readonly CatalogItem[];
 }
 
-export interface FilterableCatalogProps {
+interface FilterableCatalogProps {
   groups: readonly CatalogGroupData[];
   searchPlaceholder: string;
   showBoundaryFilter?: boolean | undefined;

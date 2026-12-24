@@ -34,6 +34,8 @@ export function Transfer({
   ariaLabel = "Transfer",
   moveRightLabel = "Move selected right",
   moveLeftLabel = "Move selected left",
+  emptyLeftLabel = "No items available",
+  emptyRightLabel = "No items selected",
 }: TransferProps) {
   const [value, setValue] = useControllableState<string[]>({
     value: valueProp !== undefined ? [...valueProp] : undefined,
@@ -104,7 +106,7 @@ export function Transfer({
               />
             </li>
           ))}
-          {leftItems.length === 0 && <li className="shin-transfer-empty">No items available</li>}
+          {leftItems.length === 0 && <li className="shin-transfer-empty">{emptyLeftLabel}</li>}
         </ul>
       </div>
 
@@ -150,7 +152,7 @@ export function Transfer({
               />
             </li>
           ))}
-          {rightItems.length === 0 && <li className="shin-transfer-empty">No items selected</li>}
+          {rightItems.length === 0 && <li className="shin-transfer-empty">{emptyRightLabel}</li>}
         </ul>
       </div>
     </fieldset>

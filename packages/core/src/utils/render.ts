@@ -7,7 +7,7 @@ type TriggerRenderFunction<P> = (props: P) => ReactElement;
 export type TriggerRender<P> = ReactElement | TriggerRenderFunction<P>;
 
 /** Only the default trigger and an explicit native `<button>` get the safe `type="button"`. */
-export function keepsInjectedButtonType<P>(render: TriggerRender<P> | undefined): boolean {
+function keepsInjectedButtonType<P>(render: TriggerRender<P> | undefined): boolean {
   return !render || (isValidElement(render) && render.type === "button");
 }
 

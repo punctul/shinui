@@ -35,6 +35,39 @@ export const doc = {
       description: "Callback fired when selected value changes",
     },
     {
+      component: "Command",
+      name: "items",
+      type: "readonly CommandDataItem[]",
+      description:
+        "Data-driven result source { id, value, label?, keywords?, group?, disabled?, shortcut?, onSelect? }; replaces CommandItem children",
+    },
+    {
+      component: "Command",
+      name: "shouldFilter",
+      type: "boolean",
+      description:
+        "Set false to skip client filtering (defaults to true with items and false with onSearch)",
+    },
+    {
+      component: "Command",
+      name: "onSearch",
+      type: "(query: string) => readonly CommandDataItem[] | Promise<readonly CommandDataItem[]>",
+      description: "Async/sync result source called with the debounced query",
+    },
+    {
+      component: "Command",
+      name: "searchDebounce",
+      type: "number",
+      defaultValue: "150",
+      description: "Debounce delay in milliseconds for onSearch",
+    },
+    {
+      component: "Command",
+      name: "loading / loadingLabel",
+      type: "boolean / ReactNode",
+      description: "Loading status flag/label; pending onSearch calls also show loading",
+    },
+    {
       component: "CommandDialog",
       name: "open",
       type: "boolean",
@@ -52,6 +85,12 @@ export const doc = {
       name: "onOpenChange",
       type: "(open: boolean) => void",
       description: "Callback fired when palette opens or closes",
+    },
+    {
+      component: "CommandDialog",
+      name: "onExitComplete",
+      type: "() => void",
+      description: "Callback fired after the closing transition settles and exit state finishes",
     },
     {
       component: "CommandDialog",
@@ -79,6 +118,27 @@ export const doc = {
       name: "onValueChange",
       type: "(search: string) => void",
       description: "Callback fired on search query text change",
+    },
+    {
+      component: "CommandInput",
+      name: "clearLabel",
+      type: "string",
+      defaultValue: "'Clear search query'",
+      description: "Accessible label for the clear-search button",
+    },
+    {
+      component: "CommandList",
+      name: "virtualized / itemHeight",
+      type: "boolean / number",
+      defaultValue: "false / 36",
+      description:
+        "Virtualize data-driven rows with useVirtualList; fixed row height in pixels (requires Command items/onSearch)",
+    },
+    {
+      component: "CommandList",
+      name: "renderItem",
+      type: "(item: CommandDataItem, context: { active, selected }) => ReactNode",
+      description: "Custom content for data-driven item rows",
     },
     {
       component: "CommandGroup",

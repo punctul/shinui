@@ -25,8 +25,8 @@ export default async function ComponentDocPage({ params }: PageProps) {
     <DocSlugPage
       doc={getComponentDoc(slug)}
       kind="component"
-      extra={COMPONENT_EXTRAS[slug]}
-      extraToc={COMPONENT_EXTRA_TOC[slug]}
+      extra={Object.hasOwn(COMPONENT_EXTRAS, slug) ? COMPONENT_EXTRAS[slug] : undefined}
+      extraToc={Object.hasOwn(COMPONENT_EXTRA_TOC, slug) ? COMPONENT_EXTRA_TOC[slug] : undefined}
     />
   );
 }

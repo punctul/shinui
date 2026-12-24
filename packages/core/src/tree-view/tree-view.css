@@ -9,7 +9,7 @@
     padding: var(--shin-space-2xs);
     background-color: var(--shin-surface);
     border: 1px solid var(--shin-border);
-    border-radius: var(--shin-radius-md, 0.5rem);
+    border-radius: var(--shin-radius-md);
     outline: none;
   }
 
@@ -57,7 +57,7 @@
     gap: var(--shin-space-xs);
     min-height: 2rem;
     padding-inline-end: var(--shin-space-sm);
-    border-radius: var(--shin-radius-sm, 0.25rem);
+    border-radius: var(--shin-radius-sm);
     font-size: var(--shin-text-md);
     color: var(--shin-fg);
     cursor: pointer;
@@ -112,8 +112,50 @@
   }
 
   .shin-tree-view-item[data-disabled="true"] {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
+  }
+
+  /* Drag-reorder affordances (opt-in via onMove). */
+  .shin-tree-view[data-tree-dragging="true"] {
+    user-select: none;
+  }
+
+  .shin-tree-view-item[data-dragging="true"] {
+    opacity: var(--shin-disabled-opacity);
+  }
+
+  .shin-tree-view-item[data-drop-position="before"]::after,
+  .shin-tree-view-item[data-drop-position="after"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-primary);
+    pointer-events: none;
+  }
+
+  .shin-tree-view-item[data-drop-position="before"]::after {
+    top: 0;
+  }
+
+  .shin-tree-view-item[data-drop-position="after"]::after {
+    bottom: 0;
+  }
+
+  .shin-tree-view-item[data-drop-position="inside"] {
+    background-color: var(--shin-primary-subtle);
+    box-shadow: inset 0 0 0 2px var(--shin-primary);
+  }
+
+  [data-tree-drag-handle] {
+    touch-action: none;
+    cursor: grab;
+  }
+
+  [data-tree-drag-handle]:active {
+    cursor: grabbing;
   }
 
   /* Opt-in large-tree paint/layout skipping. */
@@ -130,7 +172,7 @@
     height: 1.25rem;
     flex-shrink: 0;
     border: none;
-    border-radius: var(--shin-radius-sm, 0.25rem);
+    border-radius: var(--shin-radius-sm);
     background: transparent;
     color: var(--shin-fg-muted);
     cursor: pointer;
@@ -165,7 +207,7 @@
     transform: rotate(90deg);
   }
 
-  :dir(rtl) .shin-tree-view-toggle-icon[data-expanded="true"]:not([data-rotate="false"]) {
+  [dir="rtl"] .shin-tree-view-toggle-icon[data-expanded="true"]:not([data-rotate="false"]) {
     transform: rotate(-90deg);
   }
 

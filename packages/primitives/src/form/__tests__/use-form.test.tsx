@@ -407,6 +407,25 @@ describe("useForm & Form Primitives", () => {
     form.remove();
   });
 
+  test("uses a field's custom required message for onBlur and revalidation too", async () => {
+    const { result } = renderHook(() => useForm({ mode: "onBlur" }));
+
+    const input = document.createElement("input");
+    input.required = true;
+    input.value = "";
+    act(() => {
+      result.current.register("fullName", { required: "Full name is required" }).ref(input);
+    });
+
+    await act(async () => {
+      result.current
+        .register("fullName", { required: "Full name is required" })
+        .onBlur({} as FocusEvent<HTMLElement>);
+    });
+
+    expect(result.current.errors.fullName).toBe("Full name is required");
+  });
+
   test("reset updates a controlled input", () => {
     function Demo() {
       const [value, setValue] = useState("typed");

@@ -28,7 +28,7 @@
 
   .shin-radio-item[data-disabled="true"] {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
   }
 
   .shin-radio-control {
@@ -245,7 +245,7 @@
   .shin-radio-group:is([data-variant="soft"], [data-variant="outline"])
     .shin-radio-item[data-disabled="true"] {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
   }
 
   .shin-radio-group:is([data-invalid="true"], [aria-invalid="true"]) .shin-radio-circle {

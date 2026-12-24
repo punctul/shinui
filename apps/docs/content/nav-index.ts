@@ -4,7 +4,7 @@ import { COMPONENT_REGISTRY, HOOK_REGISTRY, type RegistryEntry } from "./registr
 const COMPONENT_BY_SLUG = new Map(COMPONENT_REGISTRY.map((entry) => [entry.slug, entry]));
 const HOOK_BY_SLUG = new Map(HOOK_REGISTRY.map((entry) => [entry.slug, entry]));
 
-export interface GroupedRegistryEntries<TGroup> {
+interface GroupedRegistryEntries<TGroup> {
   group: TGroup;
   entries: RegistryEntry[];
 }
@@ -32,7 +32,7 @@ export const HOOK_GROUP_ENTRIES: readonly GroupedRegistryEntries<HookGroup>[] = 
   }),
 );
 
-export interface DocLinkEntry {
+interface DocLinkEntry {
   href: string;
   label: string;
   description: string;

@@ -3,7 +3,7 @@ export interface FaqItem {
   answer: string;
 }
 
-export interface FaqGroup {
+interface FaqGroup {
   id: string;
   title: string;
   items: readonly FaqItem[];

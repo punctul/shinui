@@ -30,6 +30,11 @@ import { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, Comman
 | filter | (text: string, search: string, keywords?: string[]) => boolean | — | Custom scoring filter function for fuzzy item matching |
 | value | string | — | Controlled selected item value |
 | onValueChange | (value: string) => void | — | Callback fired when selected value changes |
+| items | readonly CommandDataItem[] | — | Data-driven result source { id, value, label?, keywords?, group?, disabled?, shortcut?, onSelect? }; replaces CommandItem children |
+| shouldFilter | boolean | — | Set false to skip client filtering (defaults to true with items and false with onSearch) |
+| onSearch | (query: string) => readonly CommandDataItem[] \| Promise<readonly CommandDataItem[]> | — | Async/sync result source called with the debounced query |
+| searchDebounce | number | 150 | Debounce delay in milliseconds for onSearch |
+| loading / loadingLabel | boolean / ReactNode | — | Loading status flag/label; pending onSearch calls also show loading |
 
 ### CommandDialog
 
@@ -38,6 +43,7 @@ import { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, Comman
 | open | boolean | — | Controlled modal dialog open state |
 | defaultOpen | boolean | false | Initial open state |
 | onOpenChange | (open: boolean) => void | — | Callback fired when palette opens or closes |
+| onExitComplete | () => void | — | Callback fired after the closing transition settles and exit state finishes |
 | hotkey | string | 'mod+k' | Global keyboard shortcut triggering palette (e.g. 'mod+k') |
 | closeOnSelect | boolean | true | Automatically dismisses modal after an item is selected |
 
@@ -47,6 +53,14 @@ import { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, Comman
 | :--- | :--- | :--- | :--- |
 | placeholder | string | 'Type a command or search...' | Placeholder text for search input |
 | onValueChange | (search: string) => void | — | Callback fired on search query text change |
+| clearLabel | string | 'Clear search query' | Accessible label for the clear-search button |
+
+### CommandList
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| virtualized / itemHeight | boolean / number | false / 36 | Virtualize data-driven rows with useVirtualList; fixed row height in pixels (requires Command items/onSearch) |
+| renderItem | (item: CommandDataItem, context: { active, selected }) => ReactNode | — | Custom content for data-driven item rows |
 
 ### CommandGroup
 

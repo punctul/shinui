@@ -4,7 +4,7 @@ import { useControllableState } from "@punctul/primitives/state";
 import { type FocusEvent, type PointerEvent, useCallback, useEffect, useRef } from "react";
 import { useDelayedClose } from "./use-delayed-close";
 
-export interface UseHoverSurfaceOptions {
+interface UseHoverSurfaceOptions {
   open?: boolean | undefined;
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;

@@ -30,7 +30,8 @@ import { TreeView, type TreeNode } from "@punctul/core/tree-view";
 | expandedKeys / defaultExpandedKeys / onExpandedChange | Set<string> / Set<string> / (keys: Set<string>) => void | — | Controlled and uncontrolled expansion state |
 | selectedKeys / defaultSelectedKeys / onSelectedChange | Set<string> / Set<string> / (keys: Set<string>) => void | — | Controlled and uncontrolled selection state |
 | selectionMode | "none" \| "single" \| "multiple" | "none" | Selection behaviour for Enter/Space and clicks |
-| renderItem | (node, context) => ReactNode | — | Custom row content with level/expanded/selected context |
+| renderItem | (node, context) => ReactNode | — | Custom row content with level/expanded/selected/hasChildren plus dragging, dropPosition, and dragHandleProps (spread on a handle for touch-safe dragging) |
+| onMove | (event: TreeMoveEvent) => void | — | Opt-in drag-reorder/reparent. Emits { dragIds, targetId, position: 'before' \| 'after' \| 'inside' } without mutating items; Mod+Arrow provides the keyboard equivalent |
 | toggleIcon / renderToggleIcon | ReactNode \| ((context) => ReactNode) | — | Custom toggle icon or render callback for expandable nodes |
 | rotateToggleIcon | boolean | true | Whether the toggle icon rotates 90 degrees when expanded |
 | virtualized / rowHeight / virtualHeight | boolean / number / number \| string | false / 32 / 320 | Fixed-height windowing for very large trees |

@@ -90,6 +90,21 @@ export const doc = {
     },
     {
       component: "NumberField",
+      name: "mixed",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "Multi-select mixed state: shows the mixed label placeholder, disables stepping, and never emits on focus/blur without an edit",
+    },
+    {
+      component: "NumberField",
+      name: "mixedLabel",
+      type: "string",
+      defaultValue: "'Mixed'",
+      description: "Placeholder and screen-reader value text while mixed",
+    },
+    {
+      component: "NumberField",
       name: "label",
       type: "ReactNode",
       description: "Field label rendered above the input",

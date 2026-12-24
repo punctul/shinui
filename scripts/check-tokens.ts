@@ -8,6 +8,7 @@ import {
   SHIN_EASINGS,
   SHIN_FONT_WEIGHTS,
   SHIN_LINE_HEIGHTS,
+  SHIN_MOTIONS,
   SHIN_RADII,
   SHIN_SHADOWS,
   SHIN_SPACES,
@@ -56,6 +57,7 @@ const ALLOWED_DOMAINS = new Set([
   "container",
   "control",
   "danger",
+  "disabled",
   "dropzone",
   "duration",
   "ease",
@@ -65,6 +67,7 @@ const ALLOWED_DOMAINS = new Set([
   "kbd",
   "leading",
   "list",
+  "motion",
   "navbar",
   "overlay",
   "panel",
@@ -135,6 +138,7 @@ assertScale("SHIN_SHADOWS", SHIN_SHADOWS, "shin-shadow");
 assertScale("SHIN_Z_INDEX", SHIN_Z_INDEX, "shin-z");
 assertScale("SHIN_DURATIONS", SHIN_DURATIONS, "shin-duration");
 assertScale("SHIN_EASINGS", SHIN_EASINGS, "shin-ease");
+assertScale("SHIN_MOTIONS", SHIN_MOTIONS, "shin-motion");
 for (const value of Object.values(SHIN_COLOR_TOKENS)) assertVar(value, "SHIN_COLOR_TOKENS");
 for (const color of SHIN_CHART_COLORS) assertVar(color, "SHIN_CHART_COLORS");
 

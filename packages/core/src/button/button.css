@@ -14,7 +14,7 @@
     font-size: var(--shin-control-font-size);
     font-weight: var(--shin-weight-medium);
     line-height: var(--shin-leading-none);
-    border-radius: var(--shin-radius-md, 0.5rem);
+    border-radius: var(--shin-radius-md);
     border: 1px solid transparent;
     cursor: pointer;
     user-select: none;
@@ -31,8 +31,8 @@
   }
 
   .shin-button:focus-visible {
-    outline: none;
-    box-shadow: var(--shin-ring-shadow);
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
   }
 
   .shin-button:active:not(:disabled):not([aria-disabled="true"]) {
@@ -41,7 +41,7 @@
 
   .shin-button:disabled,
   .shin-button[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
     pointer-events: none;
   }
@@ -93,9 +93,7 @@
   }
 
   .shin-button[data-color]:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--shin-bg),
-      0 0 0 4px var(--shin-c-ink);
+    outline-color: var(--shin-c-ink);
   }
 
   /* Solid intent/custom color (variant="solid") */

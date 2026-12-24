@@ -22,7 +22,7 @@
     border-spacing: 0;
     font-size: var(--shin-text-md);
     color: var(--shin-fg);
-    text-align: left;
+    text-align: start;
   }
 
   .shin-table[data-fixed="true"] {
@@ -33,7 +33,7 @@
     padding-top: var(--shin-space-md);
     color: var(--shin-fg-muted);
     font-size: var(--shin-text-base);
-    text-align: left;
+    text-align: start;
   }
 
   /* Virtual scrolling container (containment + stable scrollbar) */
@@ -360,7 +360,7 @@
     width: 1.5rem;
     height: 1.5rem;
     border: none;
-    border-radius: var(--shin-radius-sm, 0.25rem);
+    border-radius: var(--shin-radius-sm);
     background: transparent;
     color: var(--shin-fg-muted);
     cursor: pointer;

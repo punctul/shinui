@@ -38,7 +38,15 @@ export const doc = {
       component: "TreeView",
       name: "renderItem",
       type: "(node, context) => ReactNode",
-      description: "Custom row content with level/expanded/selected context",
+      description:
+        "Custom row content with level/expanded/selected/hasChildren plus dragging, dropPosition, and dragHandleProps (spread on a handle for touch-safe dragging)",
+    },
+    {
+      component: "TreeView",
+      name: "onMove",
+      type: "(event: TreeMoveEvent) => void",
+      description:
+        "Opt-in drag-reorder/reparent. Emits { dragIds, targetId, position: 'before' | 'after' | 'inside' } without mutating items; Mod+Arrow provides the keyboard equivalent",
     },
     {
       component: "TreeView",

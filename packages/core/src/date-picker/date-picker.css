@@ -15,7 +15,7 @@
     width: 100%;
     padding: var(--shin-space-sm) var(--shin-control-padding-x);
     cursor: pointer;
-    text-align: left;
+    text-align: start;
   }
 
   .shin-date-picker-icon {
@@ -50,7 +50,7 @@
     height: 1.125rem;
     padding: 0;
     border: none;
-    border-radius: var(--shin-radius-full, 9999px);
+    border-radius: var(--shin-radius-full);
     background-color: var(--shin-surface-secondary);
     color: var(--shin-fg-muted);
     font-size: var(--shin-text-2xs);
@@ -73,7 +73,7 @@
 
   .shin-date-picker-content {
     box-shadow: var(--shin-shadow-xl);
-    border-radius: var(--shin-radius-lg, 0.75rem);
+    border-radius: var(--shin-radius-lg);
   }
 
   /* Avoid double border/shadow when Calendar sits directly inside DatePickerContent. */

@@ -16,7 +16,7 @@
 
   .shin-switch[data-disabled="true"],
   .shin-switch:has(input:disabled) {
-    opacity: 0.5;
+    opacity: var(--shin-disabled-opacity);
     cursor: not-allowed;
     pointer-events: none;
   }
@@ -37,7 +37,7 @@
     display: inline-flex;
     align-items: center;
     position: relative;
-    border-radius: var(--shin-radius-full, 9999px);
+    border-radius: var(--shin-radius-full);
     background-color: transparent;
     border: 1px solid var(--shin-border-control);
     box-sizing: border-box;
@@ -53,7 +53,7 @@
     --shin-switch-direction: 1;
     width: var(--shin-switch-thumb-size);
     height: var(--shin-switch-thumb-size);
-    border-radius: var(--shin-radius-full, 9999px);
+    border-radius: var(--shin-radius-full);
     background-color: var(--shin-fg-muted);
     box-shadow: var(--shin-shadow-sm);
     transition:
@@ -129,8 +129,8 @@
 
   /* Focus Visible */
   .shin-switch-input:focus-visible + .shin-switch-track {
-    outline: none;
-    box-shadow: var(--shin-ring-shadow);
+    outline: 2px solid var(--shin-ring);
+    outline-offset: 2px;
   }
 
   .shin-switch[data-invalid="true"] .shin-switch-track {
@@ -138,9 +138,7 @@
   }
 
   .shin-switch[data-invalid="true"] .shin-switch-input:focus-visible + .shin-switch-track {
-    box-shadow:
-      0 0 0 2px var(--shin-bg),
-      0 0 0 4px var(--shin-danger);
+    outline-color: var(--shin-danger);
   }
 
   .shin-switch-label {

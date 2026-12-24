@@ -34,6 +34,26 @@ describe("<Calendar /> Component", () => {
     expect(screen.getByText(/June 2025/i)).toBeDefined();
   });
 
+  it("starts on the defaultSelected month when no defaultMonth is given", () => {
+    render(<Calendar defaultSelected={new Date(2025, 0, 15)} />);
+
+    expect(screen.getByText(/January 2025/i)).toBeDefined();
+    expect(screen.getByRole("gridcell", { name: /January 15, 2025/i }).dataset.selected).toBe(
+      "true",
+    );
+  });
+
+  it("starts on the defaultSelected range start month", () => {
+    render(
+      <Calendar
+        mode="range"
+        defaultSelected={{ from: new Date(2024, 8, 10), to: new Date(2024, 8, 20) }}
+      />,
+    );
+
+    expect(screen.getByText(/September 2024/i)).toBeDefined();
+  });
+
   it("supports custom previous and next navigation labels", () => {
     render(
       <Calendar
@@ -450,5 +470,14 @@ describe("Calendar deterministic today", () => {
     const todayCell = container.querySelector('[data-date="2025-5-10"]');
     expect(todayCell?.getAttribute("data-today")).toBe("true");
     expect(container.querySelectorAll('[data-today="true"]').length).toBe(1);
+  });
+
+  it("opens on the current year when controlled selection is empty", () => {
+    const currentYear = String(new Date().getFullYear());
+    const { rerender } = render(<Calendar mode="multiple" selected={[]} />);
+    expect(screen.getByText(new RegExp(currentYear))).toBeDefined();
+
+    rerender(<Calendar mode="range" selected={{ from: undefined, to: undefined }} />);
+    expect(screen.getByText(new RegExp(currentYear))).toBeDefined();
   });
 });
