@@ -1,7 +1,6 @@
 import { Blockquote } from "./Blockquote";
 import { Heading } from "./Heading";
 import { InlineCode } from "./InlineCode";
-import { Prose } from "./Prose";
 import { Text } from "./Text";
 import type { HeadingProps, TextProps } from "./types";
 
@@ -24,5 +23,4 @@ export const Typography = {
   Blockquote,
   Code: InlineCode,
   InlineCode,
-  Prose,
 };

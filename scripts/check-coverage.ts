@@ -1,12 +1,14 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parseCoverageBaseline } from "./lib/coverage-baseline";
 import { collectCoverageTotals } from "./lib/coverage-totals";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
 const BASELINE_FILE = resolve(ROOT_DIR, "scripts/coverage-baseline.json");
 
-// Aggregate thresholds for source files only (dist bundles, test files, and the
-// test bootstrap are excluded). The ratchet baseline lives in
+// Aggregate thresholds for package source files only (apps/docs content, dist
+// bundles, test files, and the test bootstrap are excluded; unrecorded source
+// files count as 0 hits). The ratchet baseline lives in
 // `scripts/coverage-baseline.json` and can only be raised via
 // `bun run ratchet:coverage` — it never lowers automatically.
 const FLOOR = {
@@ -20,18 +22,27 @@ interface CoverageBaseline {
 }
 
 function readBaseline(): CoverageBaseline {
-  try {
-    const parsed = JSON.parse(readFileSync(BASELINE_FILE, "utf-8")) as Partial<CoverageBaseline>;
-    return {
-      lines: Math.max(FLOOR.lines, typeof parsed.lines === "number" ? parsed.lines : FLOOR.lines),
-      functions: Math.max(
-        FLOOR.functions,
-        typeof parsed.functions === "number" ? parsed.functions : FLOOR.functions,
-      ),
-    };
-  } catch {
-    return { ...FLOOR };
+  if (!existsSync(BASELINE_FILE)) {
+    console.error(`\n❌ Missing coverage baseline file: ${BASELINE_FILE}\n`);
+    process.exit(1);
   }
+  let parsed: ReturnType<typeof parseCoverageBaseline>;
+  try {
+    parsed = parseCoverageBaseline(readFileSync(BASELINE_FILE, "utf-8"));
+  } catch (error) {
+    console.error(`\n❌ Invalid coverage baseline in ${BASELINE_FILE}: ${String(error)}\n`);
+    process.exit(1);
+  }
+  if (parsed.lines === undefined || parsed.functions === undefined) {
+    console.error(
+      `\n❌ Invalid coverage baseline in ${BASELINE_FILE}: expected numeric "lines" and "functions".\n`,
+    );
+    process.exit(1);
+  }
+  return {
+    lines: Math.max(FLOOR.lines, parsed.lines),
+    functions: Math.max(FLOOR.functions, parsed.functions),
+  };
 }
 
 const THRESHOLDS = readBaseline();

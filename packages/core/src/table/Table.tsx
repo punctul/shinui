@@ -1,9 +1,10 @@
 import { cn } from "@punctul/shared/style";
 import type { ComponentProps, CSSProperties, RefObject } from "react";
+import { resolveTableAlign, type TableAlign } from "./table-constants";
 import type { TableDensity } from "./table-types";
 
 export interface TableProps extends ComponentProps<"table"> {
-  /** Visual row density scale (default: "default") */
+  /** Visual row density scale (default: "compact") */
   density?: TableDensity | undefined;
   /** Fix header to top on vertical scroll (default: false) */
   stickyHeader?: boolean | undefined;
@@ -25,7 +26,7 @@ export function Table({
   containerRef,
   containerStyle,
   containerProps,
-  density = "default",
+  density = "compact",
   stickyHeader = false,
   fixed = false,
   children,
@@ -78,23 +79,36 @@ export function TableRow({ className, selected = false, ...props }: TableRowProp
   );
 }
 
-export interface TableHeadProps extends ComponentProps<"th"> {
+export interface TableHeadProps extends Omit<ComponentProps<"th">, "align"> {
   /** Sticky position pinning */
   sticky?: "start" | "end" | undefined;
+  /** Logical text alignment (mirrors in RTL); left/right are legacy aliases */
+  align?: TableAlign | "left" | "right" | undefined;
+  /** Use tabular figures for numeric columns */
+  numeric?: boolean | undefined;
 }
 
-export function TableHead({ className, sticky, scope = "col", ...props }: TableHeadProps) {
+export function TableHead({
+  className,
+  sticky,
+  align,
+  numeric = false,
+  scope = "col",
+  ...props
+}: TableHeadProps) {
   return (
     <th
       scope={scope}
       className={cn("shin-table-head", className)}
       data-sticky={sticky}
+      data-align={resolveTableAlign(align)}
+      data-numeric={numeric ? "true" : undefined}
       {...props}
     />
   );
 }
 
-export interface TableCellProps extends ComponentProps<"td"> {
+export interface TableCellProps extends Omit<ComponentProps<"td">, "align"> {
   /** Sticky position pinning */
   sticky?: "start" | "end" | undefined;
   /**
@@ -102,16 +116,29 @@ export interface TableCellProps extends ComponentProps<"td"> {
    * "subtle" for timestamps/metadata. Defaults to "default".
    */
   tone?: TableCellTone | undefined;
+  /** Logical text alignment (mirrors in RTL); left/right are legacy aliases */
+  align?: TableAlign | "left" | "right" | undefined;
+  /** Use tabular figures for numeric columns */
+  numeric?: boolean | undefined;
 }
 
 export type TableCellTone = "default" | "muted" | "subtle";
 
-export function TableCell({ className, sticky, tone = "default", ...props }: TableCellProps) {
+export function TableCell({
+  className,
+  sticky,
+  tone = "default",
+  align,
+  numeric = false,
+  ...props
+}: TableCellProps) {
   return (
     <td
       className={cn("shin-table-cell", className)}
       data-sticky={sticky}
       data-tone={tone}
+      data-align={resolveTableAlign(align)}
+      data-numeric={numeric ? "true" : undefined}
       {...props}
     />
   );

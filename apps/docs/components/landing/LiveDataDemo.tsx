@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@punctul/core/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@punctul/core/tabs";
 import { Text } from "@punctul/core/typography";
 import { VirtualList, VirtualListItem } from "@punctul/core/virtual-list";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { BarChart3, ListOrdered, Zap } from "lucide-react";
 import { useState } from "react";
 
@@ -36,21 +37,16 @@ export function LiveDataDemo() {
   return (
     <Card className="overflow-hidden">
       <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-sm">
-          <div className="flex flex-wrap items-center gap-xs">
-            <Badge variant="soft" density="compact" leftSlot={<Zap size={12} />}>
-              Client island
-            </Badge>
-            <Badge variant="outline" density="compact">
-              100,000 rows
-            </Badge>
-            <Badge variant="outline" density="compact">
-              SVG chart
-            </Badge>
-          </div>
-          <Text as="span" variant="caption">
-            This data preview is a client island
-          </Text>
+        <div className="flex flex-wrap items-center gap-xs">
+          <Badge variant="soft" density="compact" leftSlot={<Zap size={ICONS.xs} />}>
+            Client island
+          </Badge>
+          <Badge variant="outline" density="compact">
+            100,000 rows
+          </Badge>
+          <Badge variant="outline" density="compact">
+            SVG chart
+          </Badge>
         </div>
         <CardTitle>Feel the data UI in the browser</CardTitle>
       </CardHeader>
@@ -58,12 +54,12 @@ export function LiveDataDemo() {
         <Tabs defaultValue="virtual-list" variant="line" density="compact">
           <TabsList>
             <TabsTrigger value="virtual-list">
-              <ListOrdered size={14} aria-hidden="true" />
+              <ListOrdered size={ICONS.sm} aria-hidden="true" />
               <span>VirtualList</span>
             </TabsTrigger>
             <TabsTrigger value="chart">
-              <BarChart3 size={14} aria-hidden="true" />
-              <span>LineChart</span>
+              <BarChart3 size={ICONS.sm} aria-hidden="true" />
+              <span>Charts</span>
             </TabsTrigger>
           </TabsList>
 

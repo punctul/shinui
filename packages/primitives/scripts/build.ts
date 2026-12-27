@@ -1,13 +1,7 @@
 import { resolve } from "node:path";
-import {
-  buildSubpathPackage,
-  reexecWithoutSideEffectsIfNeeded,
-} from "../../../scripts/lib/build-package";
+import { buildSubpathPackage } from "../../../scripts/lib/build-package";
 
 const PKG_DIR = resolve(import.meta.dirname, "..");
-if (reexecWithoutSideEffectsIfNeeded(PKG_DIR, resolve(import.meta.dirname, "build.ts"))) {
-  process.exit(0);
-}
 const external = [
   "react",
   "react-dom",
@@ -22,5 +16,9 @@ const external = [
   "@punctul/shared/date",
 ];
 
-const count = await buildSubpathPackage({ pkgDir: PKG_DIR, external });
+const count = await buildSubpathPackage({
+  pkgDir: PKG_DIR,
+  external,
+  prependUseClient: true,
+});
 console.log(`✅ Built @punctul/primitives ESM & CJS (${count} entrypoints) successfully!`);

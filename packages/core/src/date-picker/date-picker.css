@@ -8,6 +8,17 @@
     font-family: inherit;
   }
 
+  .shin-date-picker-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+  }
+
+  .shin-date-picker-field[data-invalid="true"] > .shin-field-label {
+    color: var(--shin-danger-text);
+  }
+
   .shin-date-picker-trigger {
     display: flex;
     align-items: center;
@@ -71,8 +82,86 @@
     }
   }
 
+  /* Editable typed-date control: same surface skin and density as the trigger. */
+  .shin-date-picker-input-control {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-control-gap);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--shin-space-sm) var(--shin-control-padding-x);
+    cursor: text;
+  }
+
+  .shin-date-picker-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--shin-fg);
+    font-family: inherit;
+    font-size: var(--shin-control-font-size);
+  }
+
+  .shin-date-picker-input::placeholder {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-date-picker-input:disabled {
+    cursor: not-allowed;
+  }
+
+  .shin-date-picker-calendar-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--shin-radius-sm);
+    background-color: transparent;
+    color: var(--shin-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  .shin-date-picker-calendar-toggle .shin-date-picker-icon {
+    color: inherit;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-date-picker-calendar-toggle:hover:not(:disabled) {
+      background-color: var(--shin-surface-secondary);
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-date-picker-calendar-toggle:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
+  }
+
+  .shin-date-picker-calendar-toggle:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Clear sits inline inside the editable control instead of overlaying it. */
+  .shin-date-picker-input-control .shin-date-picker-clear {
+    position: static;
+    inset-inline-end: auto;
+    top: auto;
+    transform: none;
+    flex-shrink: 0;
+  }
+
   .shin-date-picker-content {
-    box-shadow: var(--shin-shadow-xl);
+    box-shadow: var(--shin-elevation-3);
     border-radius: var(--shin-radius-lg);
   }
 
@@ -83,15 +172,31 @@
   }
 
   /* Densities via data-density */
-  .shin-date-picker[data-density="compact"] .shin-date-picker-trigger {
+  .shin-date-picker[data-density="compact"] .shin-date-picker-trigger,
+  [data-density="compact"] .shin-date-picker:not([data-density]) .shin-date-picker-trigger {
     min-height: var(--shin-control-height);
     padding: var(--shin-space-2xs) var(--shin-control-padding-x);
     font-size: var(--shin-control-font-size);
   }
 
-  .shin-date-picker[data-density="ultra"] .shin-date-picker-trigger {
+  .shin-date-picker[data-density="ultra"] .shin-date-picker-trigger,
+  [data-density="ultra"] .shin-date-picker:not([data-density]) .shin-date-picker-trigger {
     min-height: var(--shin-control-height);
     padding: var(--shin-space-3xs) var(--shin-control-padding-x);
+    font-size: var(--shin-control-font-size);
+  }
+
+  .shin-date-picker[data-density="compact"] .shin-date-picker-input-control,
+  [data-density="compact"] .shin-date-picker:not([data-density]) .shin-date-picker-input-control {
+    min-height: var(--shin-control-height);
+    padding-block: var(--shin-space-2xs);
+    font-size: var(--shin-control-font-size);
+  }
+
+  .shin-date-picker[data-density="ultra"] .shin-date-picker-input-control,
+  [data-density="ultra"] .shin-date-picker:not([data-density]) .shin-date-picker-input-control {
+    min-height: var(--shin-control-height);
+    padding-block: var(--shin-space-3xs);
     font-size: var(--shin-control-font-size);
   }
 }

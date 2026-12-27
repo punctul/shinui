@@ -4,7 +4,7 @@ export const doc = {
   slug: "calendar",
   title: "Calendar",
   description:
-    "Ultra-lightweight, zero-dependency calendar engine with Gregorian, solar and Temporal-backed calendar systems, single/multiple/range selection, and modern month/year navigation.",
+    "Calendar engine with Gregorian, solar, and Temporal-backed calendar systems, single/multiple/range selection, and month/year navigation.",
   rsc: false,
   npmImport: 'import { Calendar } from "@punctul/core/calendar";',
   props: [

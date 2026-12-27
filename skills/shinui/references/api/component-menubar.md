@@ -27,6 +27,7 @@ import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } fro
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | variant | 'surface' \| 'outline' \| 'ghost' \| 'glass' | 'surface' | Bar surface treatment; ghost removes outer padding and chrome for embedding in a toolbar |
+| density | "compact" \| "default" \| "ultra" | — | Density scope for the bar and its portaled menus |
 
 ### MenubarMenu
 
@@ -45,7 +46,11 @@ import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } fro
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| onSelect / disabled / leftSlot / rightSlot | () => void / boolean / ReactNode / ReactNode | — | Menu entry with slot layout and close-on-select |
+| onSelect / disabled | () => void / boolean | — | Menu entry with slot layout and close-on-select |
+| startSlot | ReactNode | — | Logical inline-start slot; preferred over the deprecated `leftSlot` alias |
+| endSlot | ReactNode | — | Logical inline-end slot; preferred over the deprecated `rightSlot` alias |
+| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
+| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
 | closeOnSelect | boolean | true | Close the menu after selection (set false to keep it open) |
 
 ### MenubarLabel

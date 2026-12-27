@@ -21,6 +21,12 @@
     padding: 0;
   }
 
+  .shin-pagination-item {
+    min-width: var(--shin-control-height);
+    padding-inline: var(--shin-space-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
   .shin-pagination-ellipsis {
     display: inline-flex;
     align-items: center;

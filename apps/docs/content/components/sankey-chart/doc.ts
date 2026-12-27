@@ -1,3 +1,4 @@
+import { formatValueProp } from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
@@ -12,7 +13,8 @@ export const doc = {
       component: "SankeyChart",
       name: "nodes",
       type: "readonly SankeyChartNode[]",
-      description: "Flow nodes with unique `id`, optional `label`, and optional per-node `color`",
+      description:
+        "Flow nodes with unique `id`, optional `label`, per-node `color`, and optional `pattern` (1-4) hatch overlay on the node bar",
     },
     {
       component: "SankeyChart",
@@ -55,12 +57,10 @@ export const doc = {
       type: "ShinColorProp",
       description: "Fallback node/link color; per-node `color` wins, otherwise the series palette",
     },
-    {
-      component: "SankeyChart",
-      name: "formatValue",
-      type: "(value: number) => string",
-      description: "Locale-independent value formatter (default: en-US grouping)",
-    },
+    formatValueProp("SankeyChart", {
+      description:
+        "Formats numeric flow and node values in titles and the accessible data table (default: String(value))",
+    }),
     {
       component: "SankeyChart",
       name: "showLabels",

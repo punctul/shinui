@@ -44,10 +44,11 @@ export function OverviewPage({
   const centered = align === "center";
 
   return (
-    <article id="overview" aria-labelledby="overview-title" className={className}>
+    <article aria-labelledby="overview-title" className={className}>
       <header
+        id="overview"
         className={cn(
-          "mb-2xl space-y-sm",
+          "scroll-mt-20 mb-2xl space-y-sm",
           centered ? "items-center text-center" : "items-start",
           headerClassName,
         )}

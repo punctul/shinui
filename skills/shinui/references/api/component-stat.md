@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/stat)
 
-Performance Data UI KPI metric card featuring tabular numeric values, trend indicators (up/down/neutral), and optional sparkline chart integration.
+KPI metric card with tabular numeric values, trend indicators (up/down/neutral), and optional sparkline integration.
 
 ## Installation
 
@@ -27,7 +27,7 @@ import { Stat } from "@punctul/core/stat";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Card padding and typography density scale |
-| color | ShinColorProp | — | Semantic intent token (primary, accent, success, etc.) or custom CSS color for card theme (0 KB inline styles for tokens) |
+| color | ShinColorProp | — | Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the card theme. |
 
 ### StatLabel
 
@@ -51,6 +51,8 @@ import { Stat } from "@punctul/core/stat";
 | value * | string \| number | — | Percentage or delta change amount (e.g. '+14.2%') |
 | color | ShinColorProp | — | Semantic intent token or custom CSS color override for trend pill indicator |
 | animate | boolean | false | Play opt-in slide-in update feedback when the trend value changes |
+| icon | ReactNode | — | Replaces the default up/down arrow icon entirely |
+| trendLabel | string | — | Overrides the screen-reader direction label (e.g. 'Increased', 'Decreased') |
 
 ### StatHelpText
 

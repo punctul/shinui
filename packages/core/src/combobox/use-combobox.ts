@@ -102,6 +102,7 @@ export interface UseComboboxReturn {
     itemDisabled?: boolean,
     node?: HTMLElement | null,
   ) => () => void;
+  registerNode: (val: string, node: HTMLElement | null) => void;
   getItemLabel: (val: string) => string;
   comboboxId: string;
   listId: string;
@@ -144,7 +145,12 @@ export function useCombobox({
 
   const [query, setQuery] = useState("");
   const collection = useItemCollection<RegisteredItem>();
-  const { items, orderedIds: orderedValues, registerItem: registerCollectionItem } = collection;
+  const {
+    items,
+    orderedIds: orderedValues,
+    registerItem: registerCollectionItem,
+    registerNode,
+  } = collection;
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   activeIndexRef.current = activeIndex;
@@ -154,6 +160,9 @@ export function useCombobox({
   // Labels survive item unmount so a closed trigger can still render the
   // selected label instead of its raw value.
   const labelsRef = useRef<Map<string, string>>(new Map());
+  // Latest value for unmount cleanups so they read the current selection.
+  const valueRef = useRef(value);
+  valueRef.current = value;
   // Latest getOptionLabel without rebuilding getItemLabel on every render.
   const getOptionLabelRef = useRef(getOptionLabel);
   getOptionLabelRef.current = getOptionLabel;
@@ -165,7 +174,19 @@ export function useCombobox({
   const registerItem = useCallback(
     (val: string, label: string, itemDisabled?: boolean, node?: HTMLElement | null) => {
       labelsRef.current.set(val, label);
-      return registerCollectionItem(val, { value: val, label, disabled: itemDisabled }, node);
+      const unregister = registerCollectionItem(
+        val,
+        { value: val, label, disabled: itemDisabled },
+        node,
+      );
+      return () => {
+        unregister();
+        const current = valueRef.current;
+        const isSelected = Array.isArray(current) ? current.includes(val) : current === val;
+        if (!isSelected && labelsRef.current.get(val) === label) {
+          labelsRef.current.delete(val);
+        }
+      };
     },
     [registerCollectionItem],
   );
@@ -206,14 +227,19 @@ export function useCombobox({
     setValue(multiple ? [] : undefined);
   }, [multiple, setValue]);
 
+  const selectedSet = useMemo(
+    () => (multiple && Array.isArray(value) ? new Set(value) : null),
+    [multiple, value],
+  );
+
   const isSelected = useCallback(
     (val: string): boolean => {
-      if (multiple) {
-        return Array.isArray(value) && value.includes(val);
+      if (selectedSet) {
+        return selectedSet.has(val);
       }
       return value === val;
     },
-    [multiple, value],
+    [selectedSet, value],
   );
 
   const filteredValues = useMemo(() => {
@@ -262,7 +288,11 @@ export function useCombobox({
 
   // Keep the active option on a selectable item as the option set changes.
   useEffect(() => {
-    if (enabledIndices.length === 0) return;
+    if (enabledIndices.length === 0) {
+      activeIndexRef.current = -1;
+      setActiveIndex(-1);
+      return;
+    }
     if (enabledIndices.includes(activeIndexRef.current)) return;
     const next = enabledIndices[0]!;
     activeIndexRef.current = next;
@@ -271,6 +301,7 @@ export function useCombobox({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       const positions = enabledIndices;
       if (positions.length === 0) return;
 
@@ -282,6 +313,18 @@ export function useCombobox({
       const isTextInput =
         target != null && (target.tagName === "INPUT" || target.tagName === "TEXTAREA");
       if (move && isTextInput && (move.type === "home" || move.type === "end")) {
+        return;
+      }
+
+      if (e.key === KEYS.PageDown || e.key === KEYS.PageUp) {
+        e.preventDefault();
+        const currentPosition = positions.indexOf(activeIndexRef.current);
+        const step = e.key === KEYS.PageDown ? 10 : -10;
+        const base = currentPosition === -1 ? 0 : currentPosition;
+        const nextPosition = Math.max(0, Math.min(positions.length - 1, base + step));
+        const next = positions[nextPosition]!;
+        activeIndexRef.current = next;
+        setActiveIndex(next);
         return;
       }
 
@@ -305,10 +348,10 @@ export function useCombobox({
         return;
       }
 
-      if (e.key === KEYS.Enter) {
+      if (e.key === KEYS.Enter || (!isTextInput && e.key === KEYS.Space)) {
         e.preventDefault();
         const currentVal = filteredValues[activeIndexRef.current];
-        if (currentVal && !items.get(currentVal)?.disabled) {
+        if (currentVal !== undefined && !items.get(currentVal)?.disabled) {
           toggleValue(currentVal);
         }
       }
@@ -317,7 +360,7 @@ export function useCombobox({
   );
 
   const activeOptionId =
-    open && filteredValues[activeIndex] !== undefined
+    open && activeIndex >= 0 && filteredValues[activeIndex] !== undefined
       ? `${listId}-option-${activeIndex}`
       : undefined;
 
@@ -364,6 +407,7 @@ export function useCombobox({
       filteredValues,
       filteredIndexMap,
       registerItem,
+      registerNode,
       getItemLabel,
       comboboxId,
       listId,
@@ -389,6 +433,7 @@ export function useCombobox({
       filteredValues,
       filteredIndexMap,
       registerItem,
+      registerNode,
       getItemLabel,
       comboboxId,
       multiple,

@@ -6,8 +6,8 @@ import { List, ListItem } from "@punctul/core/list";
 import { Stat } from "@punctul/core/stat";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@punctul/core/table";
 import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, CheckCircle2, Clock3, Compass, FlaskConical } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { GuidePager } from "@/components/docs/GuidePager";
@@ -15,13 +15,15 @@ import { OverviewPage } from "@/components/docs/OverviewPage";
 import { MutedCell, StrongCell } from "@/components/docs/TableCellText";
 import type { TocItem } from "@/components/docs/toc-types";
 import { SITE_STATS } from "@/content/site-stats";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 import { SHINUI_VERSION } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Roadmap — ShinUI",
   description:
     "ShinUI release status, shipped milestones, current priorities, and candidate next work. Items are candidates, not commitments.",
-};
+  path: "/docs/roadmap",
+});
 
 const ROADMAP_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -145,7 +147,7 @@ export default function RoadmapPage() {
             <Card density="compact">
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <FlaskConical size={16} aria-hidden="true" className="text-primary" />
+                  <FlaskConical size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Stabilize v0.1.x</CardTitle>
                 </div>
               </CardHeader>
@@ -158,7 +160,7 @@ export default function RoadmapPage() {
             <Card density="compact">
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <CheckCircle2 size={16} aria-hidden="true" className="text-success" />
+                  <CheckCircle2 size={ICONS.md} aria-hidden="true" className="text-success" />
                   <CardTitle>Keep docs in sync</CardTitle>
                 </div>
               </CardHeader>
@@ -172,7 +174,7 @@ export default function RoadmapPage() {
             <Card density="compact">
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Clock3 size={16} aria-hidden="true" className="text-accent" />
+                  <Clock3 size={ICONS.md} aria-hidden="true" className="text-accent" />
                   <CardTitle>Protect the budget</CardTitle>
                 </div>
               </CardHeader>
@@ -206,10 +208,10 @@ export default function RoadmapPage() {
             <ListItem>Write ADRs for decisions that are expensive to reverse.</ListItem>
           </List>
           <div className="mt-lg flex flex-wrap gap-sm">
-            <Button href="/docs/faq" variant="outline" rightSlot={<ArrowRight size={14} />}>
+            <Button href="/docs/faq" variant="outline" rightSlot={<ArrowRight size={ICONS.sm} />}>
               Read the FAQ
             </Button>
-            <Button href="/docs/comparison" variant="ghost" leftSlot={<Compass size={14} />}>
+            <Button href="/docs/comparison" variant="ghost" leftSlot={<Compass size={ICONS.sm} />}>
               Compare the tradeoffs
             </Button>
           </div>

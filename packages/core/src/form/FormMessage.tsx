@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@punctul/shared/style";
+import { useEffect } from "react";
 import { useFormFieldContext } from "./FormContext";
 import type { FormMessageProps } from "./types";
 
@@ -15,11 +16,19 @@ export function FormMessage({
   id: providedId,
   ...props
 }: FormMessageProps) {
-  const { errorId, error: contextError } = useFormFieldContext();
+  const { errorId, error: contextError, setErrorId } = useFormFieldContext();
   const id = providedId || errorId;
   const activeError = errorProp || contextError;
+  const hasContent = Boolean(activeError || children);
 
-  if (!activeError && !children) {
+  // Register the rendered message id so the control's error ARIA attributes stay wired.
+  useEffect(() => {
+    if (!hasContent) return undefined;
+    setErrorId(providedId);
+    return () => setErrorId(undefined);
+  }, [hasContent, providedId, setErrorId]);
+
+  if (!hasContent) {
     return null;
   }
 

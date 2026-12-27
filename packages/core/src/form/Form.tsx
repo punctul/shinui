@@ -24,6 +24,8 @@ import {
 import { FormContext, type FormContextValue, resolveFormControlElement } from "./FormContext";
 import type { FormProps } from "./types";
 
+const PROGRAMMATIC_RESET = Symbol.for("shinui.form.programmaticReset");
+
 function normalizeServerErrors(
   serverErrors: Record<string, string | string[]> | undefined,
 ): Record<string, string> {
@@ -49,13 +51,15 @@ function normalizeServerErrors(
  */
 export function Form({
   className,
-  density = "default",
+  density,
   form: formInstance,
   schema,
   serverErrors,
   messages,
   onSubmit,
+  onReset,
   scrollOnError = true,
+  noValidate,
   action,
   children,
   id: providedId,
@@ -65,6 +69,7 @@ export function Form({
   const generatedId = useId();
   const formId = providedId || `shin-form-${generatedId}`;
   const internalRef = useRef<HTMLFormElement | null>(null);
+  const resettingRef = useRef(false);
   const reducedMotion = useReducedMotion();
   const [isPendingAction, setIsPendingAction] = useState(false);
   const isSubmittingRef = useRef(false);
@@ -139,7 +144,8 @@ export function Form({
       // A function `action` is a React 19 Action and must run, so only a
       // non-empty string action is treated as a native navigation target.
       const hasNativeAction = Boolean(nativeAction && nativeAction.length > 0);
-      if (schema || onSubmit || actionFn || !hasNativeAction || formInstance) {
+      const prevented = Boolean(schema || onSubmit || actionFn || !hasNativeAction || formInstance);
+      if (prevented) {
         event.preventDefault();
       }
 
@@ -220,6 +226,8 @@ export function Form({
           } finally {
             setIsPendingAction(false);
           }
+        } else if (hasNativeAction && formEl && prevented) {
+          formEl.submit();
         }
       } finally {
         isSubmittingRef.current = false;
@@ -268,8 +276,31 @@ export function Form({
         id={formId}
         action={nativeAction}
         onSubmit={handleSubmit}
+        onReset={(event) => {
+          if (resettingRef.current) return;
+          errorStore.replaceLocal({});
+          const isProgrammatic = Boolean(
+            (
+              event.currentTarget as HTMLFormElement & {
+                [PROGRAMMATIC_RESET]?: boolean;
+              }
+            )[PROGRAMMATIC_RESET],
+          );
+          if (formInstance && !isProgrammatic) {
+            // Let `useForm.reset()` perform the native reset so defaultValues
+            // are applied after it and the reset event cannot recurse forever.
+            event.preventDefault();
+            resettingRef.current = true;
+            try {
+              formInstance.reset();
+            } finally {
+              resettingRef.current = false;
+            }
+          }
+          onReset?.(event);
+        }}
         onInvalidCapture={handleInvalidCapture}
-        noValidate={false}
+        noValidate={noValidate ?? Boolean(schema || formInstance)}
         className={cn("shin-form", className)}
         data-density={density}
         {...props}

@@ -19,7 +19,7 @@
     border-radius: var(--shin-radius-sm);
     border: 1px solid var(--shin-border);
     border-bottom: 2px solid var(--shin-kbd-edge);
-    box-shadow: var(--shin-shadow-xs);
+    box-shadow: var(--shin-elevation-1);
     user-select: none;
     white-space: nowrap;
     vertical-align: baseline;

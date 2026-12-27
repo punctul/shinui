@@ -3,10 +3,12 @@
 import { Card } from "@punctul/core/card";
 import { CodeBlock } from "@punctul/core/codeblock";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@punctul/core/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
 import { Text } from "@punctul/core/typography";
 import { useLocalStorage } from "@punctul/primitives/sensors";
 import { useState } from "react";
-import { SegmentedControl, stringOptions } from "./SegmentedControl";
+
+const PACKAGE_MANAGERS = ["bun", "pnpm", "npm"] as const;
 
 interface InstallTabsProps {
   cliEject: string;
@@ -44,7 +46,7 @@ export function InstallTabs({ cliEject, npmImport }: InstallTabsProps) {
     "bun",
     PKG_MANAGER_STORAGE_OPTIONS,
   );
-  const [mode, setMode] = useState<InstallMode>("eject");
+  const [mode, setMode] = useState<InstallMode>("subpath");
 
   // Format CLI command based on package manager
   const getCliCommand = (pm: PackageManager, rawCli: string) => {
@@ -73,38 +75,37 @@ export function InstallTabs({ cliEject, npmImport }: InstallTabsProps) {
     <Card className="mt-lg">
       <Tabs value={mode} onValueChange={(val) => setMode(val as InstallMode)} density="compact">
         <div className="flex flex-wrap items-center justify-between gap-sm px-lg py-sm">
-          {/* Left: Mode Selection (Eject vs Subpath) */}
+          {/* Left: Mode Selection (Import vs Eject) */}
           <TabsList>
-            <TabsTrigger value="eject">⚡ CLI Eject (Recommended)</TabsTrigger>
-            <TabsTrigger value="subpath">📦 Subpath NPM</TabsTrigger>
+            <TabsTrigger value="subpath">Import package</TabsTrigger>
+            <TabsTrigger value="eject">Eject source</TabsTrigger>
           </TabsList>
 
           {/* Right: Package Manager Switcher (bun / pnpm / npm) */}
-          <SegmentedControl
-            options={stringOptions(["bun", "pnpm", "npm"])}
+          <ToggleGroup
+            type="single"
+            variant="soft"
+            indicator="sliding"
+            density="compact"
             value={pkgManager}
-            onChange={(value) => setPkgManager(value as PackageManager)}
-            ariaLabel="Package manager"
+            onValueChange={(next) => {
+              if (next) setPkgManager(next as PackageManager);
+            }}
+            aria-label="Package manager"
             className="lowercase"
-          />
+          >
+            {PACKAGE_MANAGERS.map((pm) => (
+              <ToggleGroupItem key={pm} value={pm}>
+                {pm}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
 
         <div className="p-lg pt-sm">
-          <TabsContent value="eject">
-            <Text variant="muted" className="mt-md mb-xs">
-              Direct source code ejection into your project (Zero dependencies, fully customizable):
-            </Text>
-            <CodeBlock
-              code={getCliCommand(pkgManager, cliEject)}
-              language="bash"
-              filename={`${pkgManager} terminal`}
-              variant="terminal"
-            />
-          </TabsContent>
-
           <TabsContent value="subpath">
             <Text variant="muted" className="mt-md mb-xs">
-              1. Install package via your package manager:
+              1. Add the package with your package manager:
             </Text>
             <CodeBlock
               code={getSubpathInstallCommand(pkgManager)}
@@ -113,13 +114,20 @@ export function InstallTabs({ cliEject, npmImport }: InstallTabsProps) {
               variant="terminal"
             />
             <Text variant="muted" className="mt-md mb-xs">
-              2. Import and use in your TypeScript code:
+              2. Import from the package subpath:
+            </Text>
+            <CodeBlock code={npmImport} language="tsx" filename="component.tsx" variant="file" />
+          </TabsContent>
+
+          <TabsContent value="eject">
+            <Text variant="muted" className="mt-md mb-xs">
+              Copies the source into your project so you can edit it directly.
             </Text>
             <CodeBlock
-              code={npmImport}
-              language="tsx"
-              filename="TypeScript Import"
-              variant="file"
+              code={getCliCommand(pkgManager, cliEject)}
+              language="bash"
+              filename={`${pkgManager} terminal`}
+              variant="terminal"
             />
           </TabsContent>
         </div>

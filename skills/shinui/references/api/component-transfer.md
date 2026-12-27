@@ -33,11 +33,16 @@ import { Transfer } from "@punctul/core/transfer";
 | titles | readonly [ReactNode, ReactNode] | ['Available', 'Selected'] | Panel headings for the left and right lists |
 | disabled | boolean | false | Disables every checkbox and move action |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
+| renderItem | (item: TransferItem, state: { checked: boolean; side: 'available' \| 'selected'; disabled: boolean; density: ShinDensity; onCheckedChange: (checked: boolean) => void }) => ReactNode | — | Replaces the default Checkbox row per item; state.onCheckedChange preserves move state |
+| titleAs | 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' | 'h3' | Heading element used for the two panel titles |
 | ariaLabel | string | 'Transfer' | Accessible name for the root group |
 | moveRightLabel | string | 'Move selected right' | Accessible label for the move-right button |
 | moveLeftLabel | string | 'Move selected left' | Accessible label for the move-left button |
 | emptyLeftLabel | string | 'No items available' | Empty-state text shown when the source panel has no items |
 | emptyRightLabel | string | 'No items selected' | Empty-state text shown when the selected panel has no items |
+| name | string | — | Form field name emitted as hidden array inputs for selected values |
+| searchable | boolean | false | Show filter inputs above both panels to narrow visible items |
+| searchPlaceholder | string | 'Filter items...' | Placeholder text for the per-panel search inputs when searchable is enabled |
 
 ## Source
 

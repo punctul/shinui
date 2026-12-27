@@ -3,37 +3,22 @@
 import { useReducedMotion } from "@punctul/primitives/sensors";
 import { cn } from "@punctul/shared/style";
 import { SHIN_TABLE_ROW_HEIGHTS } from "@punctul/tokens";
-import {
-  type CSSProperties,
-  Fragment,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Skeleton } from "../skeleton";
 import { DataTableColumnToggle } from "./DataTableColumnToggle";
-import { DataTablePagination } from "./DataTablePagination";
-import { DataTableResizeHandle } from "./DataTableResizeHandle";
+import { DataTableHeader } from "./DataTableHeader";
+import {
+  DataTablePagination,
+  isPositivePageSize,
+  normalizePageSizeOptions,
+} from "./DataTablePagination";
 import { DataTableRow } from "./DataTableRow";
-import { DataTableSortTrigger } from "./DataTableSortTrigger";
 import { DataTableToolbar } from "./DataTableToolbar";
 import type { DataTableProps } from "./data-table-types";
 import { getStickyColumnOffsets } from "./sticky-offsets";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "./Table";
-import { DEFAULT_COLUMN_WIDTH } from "./table-constants";
-import type { HeaderContext } from "./table-types";
+import { Table, TableBody, TableCaption, TableCell, TableRow } from "./Table";
 import { useDataTable } from "./use-data-table";
+import { useRowExpandClose } from "./use-row-expand-close";
 import { useSortAnnouncement } from "./use-sort-announcement";
 import { useSortFlip } from "./use-sort-flip";
 import { VirtualizedTableBody } from "./VirtualizedTableBody";
@@ -45,7 +30,7 @@ export function DataTable<TData extends Record<string, unknown>>({
   data,
   columns,
   columnsKey,
-  density = "default",
+  density = "compact",
   stickyHeader = false,
   enableSorting = true,
   enableFiltering = false,
@@ -56,6 +41,9 @@ export function DataTable<TData extends Record<string, unknown>>({
   onSelectionChange,
   getRowId,
   pageSize,
+  defaultPageSize,
+  pageSizeOptions,
+  onPageSizeChange,
   sortDescriptors: controlledSortDescriptors,
   defaultSortDescriptors,
   onSortChange,
@@ -92,6 +80,25 @@ export function DataTable<TData extends Record<string, unknown>>({
 }: DataTableProps<TData>) {
   const reducedMotion = useReducedMotion();
 
+  const normalizedPageSizeOptions = useMemo(
+    () => normalizePageSizeOptions(pageSizeOptions),
+    [pageSizeOptions],
+  );
+  const [uncontrolledPageSize, setUncontrolledPageSize] = useState(() => {
+    if (isPositivePageSize(defaultPageSize)) return defaultPageSize;
+    return normalizedPageSizeOptions[0] ?? 25;
+  });
+  const paginationEnabled =
+    !virtualized &&
+    (isPositivePageSize(pageSize) ||
+      isPositivePageSize(defaultPageSize) ||
+      normalizedPageSizeOptions.length > 0);
+  const effectivePageSize = paginationEnabled
+    ? isPositivePageSize(pageSize)
+      ? pageSize
+      : uncontrolledPageSize
+    : undefined;
+
   // 1. Headless table logic engine
   const {
     rows: paginatedData,
@@ -125,7 +132,7 @@ export function DataTable<TData extends Record<string, unknown>>({
     defaultSelectedKeys,
     onSelectionChange,
     getRowId,
-    pageSize,
+    pageSize: effectivePageSize,
     sortDescriptors: controlledSortDescriptors,
     defaultSortDescriptors,
     onSortChange,
@@ -148,9 +155,18 @@ export function DataTable<TData extends Record<string, unknown>>({
     getRowCanExpand,
   });
 
+  const hasExpander = Boolean(renderExpandedRow) && !virtualized;
+  const hasStickyStartColumn = visibleColumns.some((column) => column.sticky === "start");
+  const expanderStickyOffset = hasExpander && hasStickyStartColumn ? 0 : undefined;
+  const expanderWidth = hasExpander ? 36 : 0;
+  const selectionStickyOffset =
+    selectionMode !== "none" && hasStickyStartColumn ? expanderWidth : undefined;
+  const selectionWidth = selectionMode !== "none" ? 44 : 0;
+  const initialStartOffset = hasStickyStartColumn ? expanderWidth + selectionWidth : 0;
+
   const stickyOffsets = useMemo(
-    () => getStickyColumnOffsets(visibleColumns, columnWidths),
-    [visibleColumns, columnWidths],
+    () => getStickyColumnOffsets(visibleColumns, columnWidths, initialStartOffset),
+    [visibleColumns, columnWidths, initialStartOffset],
   );
   // Auto table layout can widen a column past its declared width, which makes
   // the next frozen column start too early. Fixed layout honors the widths that
@@ -169,44 +185,12 @@ export function DataTable<TData extends Record<string, unknown>>({
     labels,
   });
 
-  // Row expansion is unavailable in virtualized mode (windowed rows have no stable detail slot).
-  const hasExpander = Boolean(renderExpandedRow) && !virtualized;
-
   // Detail rows stay mounted one exit window after collapse (grid-rows exit).
-  const [closingRowIds, setClosingRowIds] = useState<ReadonlySet<string | number>>(new Set());
-  const expandCloseTimersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
-  const scheduleExpandClose = useCallback((rowId: string | number) => {
-    setClosingRowIds((prev) => new Set(prev).add(rowId));
-    const timer = setTimeout(() => {
-      expandCloseTimersRef.current.delete(timer);
-      setClosingRowIds((prev) => {
-        if (!prev.has(rowId)) return prev;
-        const next = new Set(prev);
-        next.delete(rowId);
-        return next;
-      });
-    }, EXPAND_CLOSE_WINDOW_MS);
-    expandCloseTimersRef.current.add(timer);
-  }, []);
-
-  const handleToggleExpand = useCallback(
-    (rowId: string | number) => {
-      if (isExpanded(rowId)) {
-        scheduleExpandClose(rowId);
-      }
-      toggleRowExpanded(rowId);
-    },
-    [isExpanded, scheduleExpandClose, toggleRowExpanded],
+  const { closingRowIds, handleToggleExpand } = useRowExpandClose(
+    isExpanded,
+    toggleRowExpanded,
+    EXPAND_CLOSE_WINDOW_MS,
   );
-  useEffect(() => {
-    const timers = expandCloseTimersRef.current;
-    return () => {
-      timers.forEach((timer) => {
-        clearTimeout(timer);
-      });
-      timers.clear();
-    };
-  }, []);
 
   const tableWrapperRef = useSortFlip({
     animateSort,
@@ -225,7 +209,7 @@ export function DataTable<TData extends Record<string, unknown>>({
         "[ShinUI] renderExpandedRow is not supported with virtualized DataTable; row expansion is disabled.",
       );
     }
-    if (!virtualized && !pageSize && sortedData.length > 1000) {
+    if (!virtualized && !effectivePageSize && sortedData.length > 1000) {
       console.warn(
         `[ShinUI] DataTable received ${sortedData.length} rows without \`virtualized\` or \`pageSize\`; consider enabling virtualization for large datasets.`,
       );
@@ -245,13 +229,20 @@ export function DataTable<TData extends Record<string, unknown>>({
   }, [
     virtualized,
     renderExpandedRow,
-    pageSize,
+    effectivePageSize,
     sortedData.length,
     getRowId,
     data,
     selectionMode,
     animateSort,
   ]);
+
+  const handlePageSizeChange = (nextPageSize: number) => {
+    if (!isPositivePageSize(nextPageSize)) return;
+    onPageSizeChange?.(nextPageSize);
+    if (!isPositivePageSize(pageSize)) setUncontrolledPageSize(nextPageSize);
+    setCurrentPage(1);
+  };
 
   const columnSpan =
     visibleColumns.length + (selectionMode !== "none" ? 1 : 0) + (hasExpander ? 1 : 0);
@@ -261,25 +252,39 @@ export function DataTable<TData extends Record<string, unknown>>({
   // announced position of every row below it.
   const { rowAriaIndex, detailRowCount } = useMemo(() => {
     const byId = new Map<string | number, { row: number; detail?: number }>();
-    if (!hasExpander) {
+    if (!hasExpander || (expandedKeys.size === 0 && closingRowIds.size === 0)) {
       return { rowAriaIndex: byId, detailRowCount: 0 };
     }
 
+    const pageStart = rowIndexBase;
+    const pageEnd = virtualized ? 0 : rowIndexBase + paginatedData.length;
     let cursor = 2; // Row 1 is the header row.
     let details = 0;
     for (const [index, row] of sortedData.entries()) {
       const id = extractRowId(row, index);
-      byId.set(id, { row: cursor });
+      const isRowExpanded = isExpanded(id) || closingRowIds.has(id);
+      const shouldRecord = !virtualized && index >= pageStart && index < pageEnd;
+      if (shouldRecord && (details > 0 || isRowExpanded)) {
+        byId.set(id, isRowExpanded ? { row: cursor, detail: cursor + 1 } : { row: cursor });
+      }
       cursor += 1;
-      if (isExpanded(id) || closingRowIds.has(id)) {
-        const entry = byId.get(id);
-        if (entry) entry.detail = cursor;
+      if (isRowExpanded) {
         cursor += 1;
         details += 1;
       }
     }
     return { rowAriaIndex: byId, detailRowCount: details };
-  }, [closingRowIds, extractRowId, hasExpander, isExpanded, sortedData]);
+  }, [
+    closingRowIds,
+    expandedKeys.size,
+    extractRowId,
+    hasExpander,
+    isExpanded,
+    paginatedData.length,
+    rowIndexBase,
+    sortedData,
+    virtualized,
+  ]);
 
   return (
     <div
@@ -288,7 +293,7 @@ export function DataTable<TData extends Record<string, unknown>>({
       data-resizing={resizingColumnId ? "true" : undefined}
     >
       <div role="status" aria-live="polite" aria-atomic="true" className="shin-sr-text">
-        {sortAnnouncement}
+        {loading ? (labels?.loading ?? "Loading data...") : sortAnnouncement}
       </div>
       {(enableFiltering || enableColumnVisibility || toolbarActions !== undefined) && (
         <DataTableToolbar
@@ -332,9 +337,11 @@ export function DataTable<TData extends Record<string, unknown>>({
         density={density}
         aria-rowcount={sortedData.length + 1 + detailRowCount}
         aria-colcount={columnSpan}
+        aria-busy={loading || undefined}
         stickyHeader={stickyHeader || virtualized}
         fixed={enableColumnResizing || virtualized || hasStickyColumns}
         data-animate-sort={animateSort && !virtualized ? "true" : undefined}
+        data-loading={loading && sortedData.length > 0 ? "true" : undefined}
         containerClassName={virtualized ? "shin-table-virtual-container" : undefined}
         containerStyle={virtualized ? { maxHeight: virtualHeight, overflowY: "auto" } : undefined}
         containerRef={virtualized ? virtualContainerRef : undefined}
@@ -349,136 +356,34 @@ export function DataTable<TData extends Record<string, unknown>>({
         }
       >
         {caption ? <TableCaption>{caption}</TableCaption> : null}
-        <TableHeader>
-          <TableRow>
-            {hasExpander && (
-              <TableHead
-                className="shin-table-expander-cell"
-                aria-label={labels?.rowDetails ?? "Row details"}
-              />
-            )}
-
-            {/* Selection Checkbox Header */}
-            {selectionMode === "multiple" && (
-              <TableHead className="shin-table-selection-cell">
-                <input
-                  type="checkbox"
-                  checked={isAllSelected}
-                  ref={(el) => {
-                    if (el) el.indeterminate = isSomeSelected;
-                  }}
-                  onChange={handleSelectAll}
-                  aria-label={
-                    pageSize
-                      ? (labels?.selectAllOnPage ?? "Select all rows on this page")
-                      : (labels?.selectAll ?? "Select all rows")
-                  }
-                />
-              </TableHead>
-            )}
-            {selectionMode === "single" && <TableHead className="shin-table-selection-cell" />}
-
-            {/* Column Headers */}
-            {visibleColumns.map((column) => {
-              const sortDescriptor = sortDescriptors.find((s) => s.columnId === column.id);
-              const isSorted = Boolean(sortDescriptor);
-              const sortDirection = sortDescriptor?.direction ?? null;
-              const sortPriority =
-                isSorted && sortDescriptors.length > 1
-                  ? sortDescriptors.findIndex((s) => s.columnId === column.id) + 1
-                  : 0;
-              const isSortable =
-                enableSorting &&
-                (column.enableSorting ?? Boolean(column.accessorKey || column.accessorFn));
-              const currentWidth =
-                columnWidths.get(column.id) ?? column.width ?? DEFAULT_COLUMN_WIDTH;
-
-              const headerContext: HeaderContext<TData> = {
-                column,
-                isSorted,
-                sortDirection,
-              };
-
-              const headerContent =
-                typeof column.header === "function" ? column.header(headerContext) : column.header;
-
-              const offset = stickyOffsets.get(column.id);
-              const style: CSSProperties = {
-                width:
-                  column.width !== undefined ||
-                  columnWidths.has(column.id) ||
-                  column.sticky !== undefined
-                    ? `${currentWidth}px`
-                    : undefined,
-                textAlign: column.align ?? "left",
-              };
-              if (offset?.start !== undefined) style.insetInlineStart = `${offset.start}px`;
-              if (offset?.end !== undefined) style.insetInlineEnd = `${offset.end}px`;
-
-              return (
-                <TableHead
-                  key={column.id}
-                  sticky={column.sticky}
-                  style={style}
-                  aria-sort={
-                    isSorted ? (sortDirection === "asc" ? "ascending" : "descending") : undefined
-                  }
-                >
-                  <div className="shin-table-head-content" data-align={column.align ?? "left"}>
-                    {isSortable ? (
-                      <DataTableSortTrigger
-                        headerContent={headerContent}
-                        isSorted={isSorted}
-                        sortDirection={sortDirection}
-                        sortPriority={sortPriority}
-                        onClick={(e) => {
-                          handleSortClick(column.id, e.shiftKey);
-                          if (pageSize && !virtualized) setCurrentPage(1);
-                        }}
-                        label={
-                          labels?.sortBy?.(
-                            typeof column.header === "string" ? column.header : column.id,
-                          ) ??
-                          (typeof column.header === "string"
-                            ? `Sort by ${column.header}`
-                            : `Sort by column ${column.id}`)
-                        }
-                      />
-                    ) : (
-                      <span>{headerContent}</span>
-                    )}
-                  </div>
-
-                  {/* Resizing Handle */}
-                  {enableColumnResizing && (column.enableResizing ?? true) && (
-                    <DataTableResizeHandle
-                      label={
-                        labels?.resizeColumn?.(
-                          typeof column.header === "string" ? column.header : column.id,
-                        ) ??
-                        `Resize column ${
-                          typeof column.header === "string" ? column.header : column.id
-                        }`
-                      }
-                      width={currentWidth}
-                      minWidth={column.minWidth ?? 60}
-                      maxWidth={column.maxWidth ?? 800}
-                      active={resizingColumnId === column.id}
-                      onPointerDown={(e) => handleResizePointerDown(e, column.id, currentWidth)}
-                      onPointerMove={handleResizePointerMove}
-                      onPointerUp={handleResizePointerUp}
-                      onPointerCancel={handleResizePointerCancel}
-                      onKeyDown={(e) => handleResizeKeyDown(e, column.id, currentWidth)}
-                      onDoubleClick={(e) =>
-                        handleResizeDoubleClick(column.id, e.currentTarget.closest("th"))
-                      }
-                    />
-                  )}
-                </TableHead>
-              );
-            })}
-          </TableRow>
-        </TableHeader>
+        <DataTableHeader
+          visibleColumns={visibleColumns}
+          hasExpander={hasExpander}
+          selectionMode={selectionMode}
+          expanderStickyOffset={expanderStickyOffset}
+          selectionStickyOffset={selectionStickyOffset}
+          sortedCount={sortedData.length}
+          isAllSelected={isAllSelected}
+          isSomeSelected={isSomeSelected}
+          onSelectAll={handleSelectAll}
+          pageSize={effectivePageSize}
+          virtualized={virtualized}
+          enableSorting={enableSorting}
+          sortDescriptors={sortDescriptors}
+          onSortClick={handleSortClick}
+          onResetPage={() => setCurrentPage(1)}
+          columnWidths={columnWidths}
+          stickyOffsets={stickyOffsets}
+          enableColumnResizing={enableColumnResizing}
+          resizingColumnId={resizingColumnId}
+          onResizePointerDown={handleResizePointerDown}
+          onResizePointerMove={handleResizePointerMove}
+          onResizePointerUp={handleResizePointerUp}
+          onResizePointerCancel={handleResizePointerCancel}
+          onResizeKeyDown={handleResizeKeyDown}
+          onResizeDoubleClick={handleResizeDoubleClick}
+          labels={labels}
+        />
 
         <TableBody>
           {sortedData.length === 0 ? (
@@ -522,6 +427,7 @@ export function DataTable<TData extends Record<string, unknown>>({
               virtualContainerRef={virtualContainerRef}
               labels={labels}
               stickyOffsets={stickyOffsets}
+              selectionStickyOffset={selectionStickyOffset}
             />
           ) : (
             /* Standard / Paginated Rows */
@@ -553,6 +459,8 @@ export function DataTable<TData extends Record<string, unknown>>({
                     onToggleExpand={handleToggleExpand}
                     labels={labels}
                     stickyOffsets={stickyOffsets}
+                    expanderStickyOffset={expanderStickyOffset}
+                    selectionStickyOffset={selectionStickyOffset}
                   />
 
                   {(expanded || closingExpand) && renderExpandedRow && (
@@ -584,19 +492,23 @@ export function DataTable<TData extends Record<string, unknown>>({
       </Table>
 
       {/* Pagination Controls */}
-      {pageSize && !virtualized && totalPages > 1 && (
-        <DataTablePagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          density={density}
-          labels={labels}
-          pageStatus={
-            labels?.pageStatus?.(currentPage, totalPages, sortedData.length) ??
-            `Page ${currentPage} of ${totalPages} (${sortedData.length} results)`
-          }
-          setCurrentPage={setCurrentPage}
-        />
-      )}
+      {effectivePageSize !== undefined &&
+        (totalPages > 1 || normalizedPageSizeOptions.length > 0) && (
+          <DataTablePagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            pageSize={effectivePageSize}
+            pageSizeOptions={normalizedPageSizeOptions}
+            density={density}
+            labels={labels}
+            pageStatus={
+              labels?.pageStatus?.(currentPage, totalPages, sortedData.length) ??
+              `Page ${currentPage} of ${totalPages} (${sortedData.length} results)`
+            }
+            setCurrentPage={setCurrentPage}
+            onPageSizeChange={handlePageSizeChange}
+          />
+        )}
     </div>
   );
 }

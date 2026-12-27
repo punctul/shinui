@@ -21,7 +21,7 @@ export const doc = {
       type: "ShinColorProp",
       defaultValue: "'primary'",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color for active page button (0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the active page button.",
     },
     {
       component: "PaginationItem",
@@ -45,6 +45,19 @@ export const doc = {
     },
     {
       component: "PaginationPrev",
+      name: "isActive",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Highlights the previous control with active state styling",
+    },
+    {
+      component: "PaginationPrev",
+      name: "color",
+      type: "ShinColorProp",
+      description: "Optional custom color override for the previous control",
+    },
+    {
+      component: "PaginationPrev",
       name: "href",
       type: "string",
       description: "Link to the previous page with an arrow icon",
@@ -62,6 +75,19 @@ export const doc = {
       type: "string",
       defaultValue: "'Previous page'",
       description: "Accessible name for the previous-page control",
+    },
+    {
+      component: "PaginationNext",
+      name: "isActive",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Highlights the next control with active state styling",
+    },
+    {
+      component: "PaginationNext",
+      name: "color",
+      type: "ShinColorProp",
+      description: "Optional custom color override for the next control",
     },
     {
       component: "PaginationNext",
@@ -103,5 +129,8 @@ export const doc = {
       description:
         "Low-level list (Content, also Pagination.Content) and nav (Root, also Pagination.Root) primitives behind <Pagination>",
     },
+  ],
+  notes: [
+    "Pagination.Prev and Pagination.Next accept children to replace the default arrow icon + label (pass a custom icon or text); label and ariaLabel still supply accessible names and defaults.",
   ],
 } satisfies DocItem;

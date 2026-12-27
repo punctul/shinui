@@ -3,9 +3,10 @@
 import { Button } from "@punctul/core/button";
 import { Kbd } from "@punctul/core/kbd";
 import { useHotkey } from "@punctul/primitives/a11y";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Search } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // The command palette (and the component registry it renders) is deferred until
 // the user actually opens search. `ssr: false` keeps it out of the initial
@@ -30,6 +31,15 @@ export function SearchLauncher() {
   const [shortcutsLoaded, setShortcutsLoaded] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [shortcutsAfterPalette, setShortcutsAfterPalette] = useState(false);
+  const [isApplePlatform, setIsApplePlatform] = useState(false);
+
+  useEffect(() => {
+    const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+    const platform = nav.userAgentData?.platform || nav.platform || "";
+    setIsApplePlatform(/mac|iphone|ipad/i.test(platform));
+  }, []);
+
+  const shortcutLabel = isApplePlatform ? "⌘K" : "Ctrl K";
 
   const openPalette = () => {
     setShortcutsAfterPalette(false);
@@ -63,7 +73,7 @@ export function SearchLauncher() {
       if (shortcutsOpen) return;
       if (open) {
         setOpen(false);
-      } else {
+      } else if (!hasOpenDialog()) {
         openPalette();
       }
     },
@@ -94,17 +104,17 @@ export function SearchLauncher() {
         type="button"
         variant="soft"
         onClick={openPalette}
-        aria-label="Search docs... Ctrl/⌘ K"
+        aria-label={`Search docs... ${shortcutLabel}`}
         aria-haspopup="dialog"
         density="compact"
-        leftSlot={<Search size={14} />}
+        leftSlot={<Search size={ICONS.sm} />}
         rightSlot={
-          <Kbd aria-hidden="true" className="inline-flex md:hidden lg:inline-flex">
-            Ctrl/⌘ K
+          <Kbd aria-hidden="true" className="hidden lg:inline-flex">
+            {shortcutLabel}
           </Kbd>
         }
       >
-        <span className="inline md:hidden lg:inline">Search docs...</span>
+        <span className="hidden sm:inline md:hidden lg:inline">Search docs...</span>
       </Button>
 
       {loaded && (

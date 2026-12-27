@@ -1,17 +1,25 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "scatter-chart",
   title: "Scatter & Bubble Chart",
   description:
-    "High-performance 2D and 3D bubble chart in pure SVG with variable point radiuses, grid lines, and interactive coordinate tooltips.",
+    "SVG bubble chart with variable point radius, grid lines, and interactive coordinate tooltips.",
   rsc: false,
   npmImport: 'import { ScatterChart } from "@punctul/core/scatter-chart";',
   props: [
     fullWidthProp("ScatterChart"),
     ...chartStateProps("ScatterChart"),
     accessibleDataProp("ScatterChart"),
+    showDataTableProp("ScatterChart"),
     animateProp("ScatterChart"),
     {
       component: "ScatterChart",
@@ -25,7 +33,22 @@ export const doc = {
       component: "ScatterChart",
       name: "series",
       type: "readonly ScatterSeries[]",
-      description: "Series definitions: { key, label, color? }; points opt in via `series: key`",
+      description:
+        "Series definitions: { key, label, color?, shape?: 'circle' | 'square' | 'diamond', pattern?: 1 | 2 | 3 | 4 }; points opt in via `series: key`",
+    },
+    {
+      component: "ScatterChart",
+      name: "shape",
+      type: "'circle' | 'square' | 'diamond'",
+      defaultValue: "'circle'",
+      description: "Default marker shape for points without a series shape",
+    },
+    {
+      component: "ScatterChart",
+      name: "pattern",
+      type: "1 | 2 | 3 | 4",
+      description:
+        "Default CVD hatch overlay for points without a series pattern; series patterns appear on the legend swatches",
     },
     {
       component: "ScatterChart",
@@ -89,6 +112,10 @@ export const doc = {
       type: "(value, index) => string | number",
       description: "Format numeric tick labels on each axis",
     },
+    formatValueProp("ScatterChart", {
+      description:
+        "Formats numeric X, Y, and bubble-size values in tooltips, the bubble-size legend, and the accessible data table (default: String(value)); axis ticks use formatTickX/formatTickY",
+    }),
     {
       component: "ScatterChart",
       name: "xLabel / yLabel",

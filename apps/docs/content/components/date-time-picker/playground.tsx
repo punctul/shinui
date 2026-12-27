@@ -18,6 +18,9 @@ interface DateTimePickerPlaygroundProps {
   dateBounds: "none" | "past30" | "next30";
   closeOnSelect: boolean;
   disabled: boolean;
+  label: string;
+  description: string;
+  hasError: boolean;
 }
 
 const DEFAULT_TIMES = {
@@ -91,6 +94,18 @@ export const Playground = definePlayground<DateTimePickerPlaygroundProps>({
     disabled: {
       default: false,
     },
+    label: {
+      default: "",
+      description: "Visible field label rendered above the trigger",
+    },
+    description: {
+      default: "Choose the date and time.",
+      description: "Helper text shown below the trigger when there is no error",
+    },
+    hasError: {
+      default: false,
+      description: "Show an error message and invalid styling",
+    },
   },
   snippet: (values) => `<DateTimePicker
   density="${values.density}"
@@ -106,8 +121,7 @@ export const Playground = definePlayground<DateTimePickerPlaygroundProps>({
       ? ""
       : `\n  defaultTime={{ hours: ${DEFAULT_TIMES[values.defaultTime].hours}, minutes: ${DEFAULT_TIMES[values.defaultTime].minutes} }}`
   }
-  closeOnSelect={${values.closeOnSelect}}${values.dateBounds === "past30" ? "\n  minDate={thirtyDaysAgo}" : ""}${values.dateBounds === "next30" ? "\n  maxDate={thirtyDaysFromNow}" : ""}${values.disabled ? "\n  disabled" : ""}
-  aria-label="Event date and time"
+  closeOnSelect={${values.closeOnSelect}}${values.label ? `\n  label="${values.label}"` : ""}${values.description ? `\n  description="${values.description}"` : ""}${values.hasError ? '\n  error="Please choose a date and time."' : ""}${values.dateBounds === "past30" ? "\n  minDate={thirtyDaysAgo}" : ""}${values.dateBounds === "next30" ? "\n  maxDate={thirtyDaysFromNow}" : ""}${values.disabled ? "\n  disabled" : ""}${values.label ? "" : '\n  aria-label="Event date and time"'}
 />`,
   render: (values) => {
     const now = Date.now();
@@ -133,7 +147,10 @@ export const Playground = definePlayground<DateTimePickerPlaygroundProps>({
         closeOnSelect={values.closeOnSelect}
         disabled={values.disabled}
         {...bounds}
-        aria-label="Event date and time"
+        label={values.label || undefined}
+        description={values.description || undefined}
+        error={values.hasError ? "Please choose a date and time." : undefined}
+        aria-label={values.label ? undefined : "Event date and time"}
       />
     );
   },

@@ -5,8 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useAnimatedList } from "@punctul/primitives/motion";
 import { useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface DemoItem {
   id: string;
@@ -49,7 +51,7 @@ function AnimatedListDemo({ initialCount }: UseAnimatedListPlaygroundProps) {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Live Notification Queue</span>
+        <Eyebrow>Live Notification Queue</Eyebrow>
         <div className="flex items-center gap-xs">
           <Badge variant="solid">Active: {items.length}</Badge>
           <Badge variant="outline">DOM Nodes: {entries.length}</Badge>
@@ -105,10 +107,10 @@ function AnimatedListDemo({ initialCount }: UseAnimatedListPlaygroundProps) {
         )}
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Removed items stay rendered with <InlineCode>open: false</InlineCode> until their CSS exit
         transition finishes, then unmount cleanly.
-      </div>
+      </DemoCaption>
     </>
   );
 }

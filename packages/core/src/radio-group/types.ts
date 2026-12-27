@@ -17,6 +17,12 @@ export interface RadioGroupProps extends Omit<ComponentProps<"div">, "onChange">
   /** Visual presentation. "soft" adds a sliding indicator; "outline" uses a boxed active fill. */
   variant?: RadioGroupVariant;
   color?: ShinColorProp | undefined;
+  /** Group label rendered above the radios and wired via `aria-labelledby`. */
+  label?: ReactNode;
+  /** Canonical helper text shown below the group when there is no error. */
+  description?: ReactNode;
+  /** Validation message; sets invalid styling and `aria-invalid` on the group. */
+  error?: ReactNode;
   children?: ReactNode;
 }
 

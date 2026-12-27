@@ -29,11 +29,13 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .shin-stat[data-density="compact"] .shin-stat-value {
+  .shin-stat[data-density="compact"] .shin-stat-value,
+  [data-density="compact"] .shin-stat:not([data-density]) .shin-stat-value {
     font-size: var(--shin-text-4xl);
   }
 
-  .shin-stat[data-density="ultra"] .shin-stat-value {
+  .shin-stat[data-density="ultra"] .shin-stat-value,
+  [data-density="ultra"] .shin-stat:not([data-density]) .shin-stat-value {
     font-size: var(--shin-text-3xl);
   }
 

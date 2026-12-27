@@ -2,6 +2,20 @@ import { describe, expect, it } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Avatar, AvatarGroup } from "../Avatar";
 
+// happy-dom reports freshly created <img> elements as complete with zero
+// natural size; real browsers report complete=false until load settles.
+const withLoadingImage = (run: () => void) => {
+  const proto = Object.getPrototypeOf(document.createElement("img"));
+  const completeDesc = Object.getOwnPropertyDescriptor(proto, "complete");
+  Object.defineProperty(proto, "complete", { configurable: true, get: () => false });
+  try {
+    run();
+  } finally {
+    if (completeDesc) Object.defineProperty(proto, "complete", completeDesc);
+    else delete proto.complete;
+  }
+};
+
 describe("Avatar & AvatarGroup (User Presentation Primitives)", () => {
   it("renders initials fallback when src is missing", () => {
     render(<Avatar fallback="SN" data-testid="avatar-fallback" />);
@@ -9,10 +23,12 @@ describe("Avatar & AvatarGroup (User Presentation Primitives)", () => {
   });
 
   it("renders img element when src is provided", () => {
-    render(<Avatar src="/test-user.png" alt="Test User" />);
-    const img = screen.getByAltText("Test User") as HTMLImageElement;
-    expect(img).toBeDefined();
-    expect(img.src).toContain("/test-user.png");
+    withLoadingImage(() => {
+      render(<Avatar src="/test-user.png" alt="Test User" />);
+      const img = screen.getByAltText("Test User") as HTMLImageElement;
+      expect(img).toBeDefined();
+      expect(img.src).toContain("/test-user.png");
+    });
   });
 
   it("renders status indicator dot", () => {
@@ -59,13 +75,15 @@ describe("Avatar & AvatarGroup (User Presentation Primitives)", () => {
 
 describe("Avatar image failure", () => {
   it("reveals the fallback to assistive technology when the image fails", () => {
-    const { container } = render(<Avatar src="/broken.png" alt="Broken user" fallback="BU" />);
-    const img = screen.getByAltText("Broken user");
+    withLoadingImage(() => {
+      const { container } = render(<Avatar src="/broken.png" alt="Broken user" fallback="BU" />);
+      const img = screen.getByAltText("Broken user");
 
-    fireEvent.error(img);
+      fireEvent.error(img);
 
-    const fallback = container.querySelector(".shin-avatar-fallback");
-    expect(fallback?.getAttribute("aria-hidden")).toBeNull();
-    expect(screen.getByText("BU")).toBeDefined();
+      const fallback = container.querySelector(".shin-avatar-fallback");
+      expect(fallback?.getAttribute("aria-hidden")).toBeNull();
+      expect(screen.getByText("BU")).toBeDefined();
+    });
   });
 });

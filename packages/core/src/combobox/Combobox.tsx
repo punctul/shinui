@@ -1,33 +1,30 @@
 "use client";
 
-import { useFloatingOverlay } from "@punctul/primitives/overlay";
+import { useFormReset } from "@punctul/primitives/form";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { KEYS } from "@punctul/shared/constants";
-import { describedBy, getNodeText, mergeRefs } from "@punctul/shared/dom";
+import { describedBy, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import {
-  createContext,
   type KeyboardEvent,
   type MouseEvent,
-  use,
   useCallback,
   useEffect,
-  useId,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { FieldError, FieldHelper, useField } from "../utils/field";
+import { ChevronDownIcon, CloseIcon } from "../utils/icons";
 import { MenuSeparatorBase } from "../utils/menu-core";
-import { Portal } from "../utils/Portal";
+import { OptionGroup, OptionLabel } from "../utils/OptionGroup";
 import { renderHasOwnChildren } from "../utils/render";
 import { renderTrigger } from "../utils/renderTrigger";
 import { ComboboxContext, useComboboxContext } from "./ComboboxContext";
 import type {
-  ComboboxContentProps,
   ComboboxEmptyProps,
   ComboboxGroupProps,
   ComboboxInputProps,
-  ComboboxItemProps,
   ComboboxLabelProps,
   ComboboxListProps,
   ComboboxProps,
@@ -36,13 +33,6 @@ import type {
   ComboboxTriggerRenderProps,
 } from "./types";
 import { defaultComboboxFilter, useCombobox } from "./use-combobox";
-
-interface ComboboxGroupContextValue {
-  labelId: string;
-  setHasLabel: (value: boolean) => void;
-}
-
-const ComboboxGroupLabelContext = createContext<ComboboxGroupContextValue | null>(null);
 
 /**
  * ShinUI Combobox Root.
@@ -59,10 +49,19 @@ export function Combobox(props: ComboboxProps) {
     open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
-    density = "default",
+    density,
     variant = "default",
     disabled = false,
     required,
+    label,
+    description,
+    error,
+    helperText,
+    clearable = false,
+    clearLabel = "Clear selection",
+    loading = false,
+    loadingContent = "Loading…",
+    errorContent,
     id: triggerId,
     "aria-invalid": ariaInvalid,
     "aria-describedby": ariaDescribedBy,
@@ -78,7 +77,6 @@ export function Combobox(props: ComboboxProps) {
     className,
     children,
   } = props;
-  const isInvalid = ariaInvalid === true || ariaInvalid === "true";
 
   const combobox = useCombobox({
     value: controlledValue,
@@ -96,6 +94,35 @@ export function Combobox(props: ComboboxProps) {
     isOpenControlled,
   });
 
+  const effectiveHelper = description ?? helperText;
+  const { errorId, helperId, isInvalid, getDescribedBy } = useField({
+    id: combobox.comboboxId,
+    prefix: "combobox",
+    error,
+    helperText: effectiveHelper,
+    ariaInvalid,
+    ariaDescribedBy,
+  });
+  const labelId = label ? `${combobox.comboboxId}-label` : undefined;
+  const hasMultipleSelection =
+    multiple && Array.isArray(combobox.selection.value) && combobox.selection.value.length > 0;
+  const hintId = hasMultipleSelection ? `${combobox.comboboxId}-hint` : undefined;
+  const resolvedAriaDescribedBy = getDescribedBy(hintId);
+  const resolvedAriaLabelledBy = describedBy(ariaLabelledBy, labelId);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  useFormReset(
+    rootRef,
+    () => {
+      if (isValueControlled) return;
+      combobox.selection.setValue(
+        defaultValue !== undefined ? defaultValue : multiple ? [] : undefined,
+      );
+      combobox.input.setQuery("");
+    },
+    !isValueControlled,
+  );
+
   // A mounted ComboboxInput owns `role="combobox"` (it hosts the virtual focus),
   // so the trigger must drop that role to avoid two comboboxes in the a11y tree.
   const [hasInput, setHasInput] = useState(false);
@@ -103,7 +130,9 @@ export function Combobox(props: ComboboxProps) {
   const contextValue = useMemo(
     () => ({
       value: combobox.selection.value,
+      isSelected: combobox.selection.isSelected,
       toggleValue: combobox.selection.toggleValue,
+      clearValue: combobox.selection.clearValue,
       open: combobox.popup.open,
       setOpen: combobox.popup.setOpen,
       multiple: combobox.multiple,
@@ -115,10 +144,15 @@ export function Combobox(props: ComboboxProps) {
       triggerId,
       required,
       isInvalid,
-      ariaDescribedBy,
-      ariaLabelledBy,
+      ariaDescribedBy: resolvedAriaDescribedBy,
+      ariaLabelledBy: resolvedAriaLabelledBy,
       ariaRequired,
       ariaErrormessage,
+      clearable,
+      clearLabel,
+      loading,
+      loadingContent,
+      errorContent,
       triggerRef: combobox.popup.triggerRef,
       contentRef: combobox.popup.contentRef,
       comboboxId: combobox.comboboxId,
@@ -128,6 +162,7 @@ export function Combobox(props: ComboboxProps) {
       activeIndex: combobox.navigation.activeIndex,
       setActiveIndex: combobox.navigation.setActiveIndex,
       registerItem: combobox.registerItem,
+      registerNode: combobox.registerNode,
       filteredValues: combobox.filteredValues,
       filteredIndexMap: combobox.filteredIndexMap,
       handleKeyDown: combobox.navigation.handleKeyDown,
@@ -143,48 +178,84 @@ export function Combobox(props: ComboboxProps) {
       triggerId,
       required,
       isInvalid,
-      ariaDescribedBy,
-      ariaLabelledBy,
+      resolvedAriaDescribedBy,
+      resolvedAriaLabelledBy,
       ariaRequired,
       ariaErrormessage,
+      clearable,
+      clearLabel,
+      loading,
+      loadingContent,
+      errorContent,
       placement,
       strategy,
       hasInput,
     ],
   );
 
-  return (
-    <ComboboxContext value={contextValue}>
-      <div
-        className={cn("shin-combobox", className)}
-        data-density={density}
-        id={combobox.comboboxId}
-      >
-        {children}
-        {name ? (
-          multiple ? (
-            (Array.isArray(combobox.selection.value) ? combobox.selection.value : []).map(
-              (entry) => (
-                <input
-                  key={entry}
-                  type="hidden"
-                  name={name}
-                  value={entry}
-                  data-shin-value-type="array"
-                  disabled={disabled || undefined}
-                />
-              ),
-            )
-          ) : (
+  const hasField = Boolean(label || error || effectiveHelper);
+  const root = (
+    <div
+      ref={rootRef}
+      className={cn("shin-combobox", className)}
+      data-density={density}
+      data-invalid={isInvalid ? "true" : undefined}
+      id={combobox.comboboxId}
+    >
+      {children}
+      {hintId && (
+        <span id={hintId} className="shin-sr-text">
+          Press Backspace or Delete to remove the last selected value.
+        </span>
+      )}
+      {name ? (
+        multiple ? (
+          (Array.isArray(combobox.selection.value) ? combobox.selection.value : []).map((entry) => (
             <input
+              key={entry}
               type="hidden"
               name={name}
-              value={typeof combobox.selection.value === "string" ? combobox.selection.value : ""}
+              value={entry}
+              data-shin-value-type="array"
               disabled={disabled || undefined}
             />
-          )
-        ) : null}
-      </div>
+          ))
+        ) : (
+          <input
+            type="hidden"
+            name={name}
+            value={typeof combobox.selection.value === "string" ? combobox.selection.value : ""}
+            disabled={disabled || undefined}
+          />
+        )
+      ) : null}
+    </div>
+  );
+
+  return (
+    <ComboboxContext value={contextValue}>
+      {hasField ? (
+        <div className="shin-combobox-field" data-invalid={isInvalid ? "true" : undefined}>
+          {label && (
+            <span id={labelId} className="shin-field-label">
+              {label}
+              {required && (
+                <span className="shin-field-required" aria-hidden="true">
+                  *
+                </span>
+              )}
+            </span>
+          )}
+          {root}
+          {error ? (
+            <FieldError id={errorId}>{error}</FieldError>
+          ) : effectiveHelper ? (
+            <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
+          ) : null}
+        </div>
+      ) : (
+        root
+      )}
     </ComboboxContext>
   );
 }
@@ -210,6 +281,7 @@ export function ComboboxTrigger({
     disabled,
     value,
     toggleValue,
+    clearValue,
     multiple,
     triggerRef,
     triggerId,
@@ -219,6 +291,9 @@ export function ComboboxTrigger({
     ariaLabelledBy,
     ariaRequired,
     ariaErrormessage,
+    clearable,
+    clearLabel = "Clear selection",
+    loading,
     listId,
     density,
     variant,
@@ -236,7 +311,7 @@ export function ComboboxTrigger({
     props["aria-required"] ?? ariaRequired ?? (required ? "true" : undefined);
   const resolvedErrormessage = props["aria-errormessage"] ?? ariaErrormessage;
   const activeOptionId =
-    open && filteredValues[activeIndex] !== undefined
+    open && activeIndex >= 0 && filteredValues[activeIndex] !== undefined
       ? `${listId}-option-${activeIndex}`
       : undefined;
 
@@ -256,27 +331,14 @@ export function ComboboxTrigger({
                 // nested inside the trigger <button>. Keyboard users remove the
                 // last tag with Backspace/Delete and any tag from the listbox.
                 <span
-                  className="shin-combobox-tag-remove"
+                  className="shin-combobox-tag-remove shin-touch-target"
                   aria-hidden="true"
                   onClick={(e) => {
                     e.stopPropagation();
                     toggleValue(val);
                   }}
                 >
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </svg>
+                  <CloseIcon width={12} height={12} strokeWidth={2.5} />
                 </span>
               )}
             </span>
@@ -296,18 +358,7 @@ export function ComboboxTrigger({
   const content = (
     <>
       <span className="shin-combobox-trigger-text">{children ?? autoDisplay}</span>
-      <svg
-        className="shin-combobox-arrow"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m6 9 6 6 6-6" />
-      </svg>
+      <ChevronDownIcon className="shin-combobox-arrow" />
     </>
   );
   const triggerContent = !hasExplicitChildren && renderHasOwnChildren(render) ? undefined : content;
@@ -335,14 +386,15 @@ export function ComboboxTrigger({
     role: hasInput ? undefined : "combobox",
     "aria-haspopup": "listbox",
     "aria-expanded": open,
-    "aria-controls": listId,
+    "aria-controls": open ? listId : undefined,
     "aria-activedescendant": hasInput ? undefined : activeOptionId,
     "aria-invalid": triggerInvalid ? "true" : props["aria-invalid"],
     "aria-describedby": mergedDescribedBy,
-    "aria-labelledby": props["aria-labelledby"] ?? ariaLabelledBy,
+    "aria-labelledby": describedBy(props["aria-labelledby"], ariaLabelledBy),
     "aria-required": resolvedAriaRequired,
     "aria-errormessage": resolvedErrormessage,
     "aria-keyshortcuts": multiple ? "Backspace Delete" : undefined,
+    "aria-busy": loading ? "true" : undefined,
     disabled: isDisabled || undefined,
     "data-state": open ? "open" : "closed",
     "data-density": density,
@@ -372,6 +424,15 @@ export function ComboboxTrigger({
         } else {
           handleKeyDown(event);
         }
+      } else if (
+        open &&
+        !hasInput &&
+        (event.key === KEYS.Home ||
+          event.key === KEYS.End ||
+          event.key === KEYS.PageUp ||
+          event.key === KEYS.PageDown)
+      ) {
+        handleKeyDown(event);
       }
       onKeyDown?.(event);
     },
@@ -379,73 +440,32 @@ export function ComboboxTrigger({
     children: triggerContent,
   };
 
-  return renderTrigger(render, triggerProps, triggerContent, "button", {
+  const trigger = renderTrigger(render, triggerProps, triggerContent, "button", {
     className: "shin-combobox-trigger shin-control",
   });
-}
 
-/**
- * ShinUI ComboboxContent.
- * Anchored floating popover panel with automatic screen collision handling and light dismiss.
- */
-export function ComboboxContent({
-  className,
-  ref: forwardedRef,
-  children,
-  ...props
-}: ComboboxContentProps) {
-  const { open, setOpen, triggerRef, contentRef, placement, strategy, handleKeyDown, density } =
-    useComboboxContext();
+  if (!clearable) return trigger;
 
-  const { present, surfaceRef, state } = useFloatingOverlay<HTMLDivElement>({
-    open,
-    onOpenChange: setOpen,
-    referenceRef: triggerRef,
-    contentRef,
-    ignoreRefs: [triggerRef],
-    restoreFocusOnEscape: triggerRef,
-    focusOut: true,
-    placement,
-    strategy,
-    offset: 6,
-    onPosition: ({ x, y, reference, content }) => {
-      const referenceWidth =
-        reference instanceof HTMLElement
-          ? reference.offsetWidth
-          : reference.getBoundingClientRect().width;
-      Object.assign(content.style, {
-        left: `${Math.round(x)}px`,
-        top: `${Math.round(y)}px`,
-        position: strategy,
-        minWidth: `${referenceWidth}px`,
-      });
-    },
-  });
-  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
-
-  if (!present) return null;
-
+  const hasValue = multiple ? Array.isArray(value) && value.length > 0 : Boolean(value);
+  const showClear = !isDisabled && hasValue;
   return (
-    <Portal>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: content wrapper handles keyboard events */}
-      <div
-        ref={mergedSurfaceRef}
-        role="presentation"
-        data-density={density}
-        data-state={state}
-        inert={!open || undefined}
-        className={cn(
-          "shin-combobox-content",
-          "shin-floating-panel",
-          "shin-floating-surface",
-          className,
-        )}
-        onKeyDown={handleKeyDown}
-        {...props}
-      >
-        {children}
-      </div>
-    </Portal>
+    <div className="shin-combobox-control" data-has-clear={showClear ? "true" : undefined}>
+      {trigger}
+      {showClear && (
+        <button
+          type="button"
+          className="shin-combobox-clear shin-touch-target"
+          aria-label={clearLabel}
+          title={clearLabel}
+          onClick={() => {
+            clearValue();
+            triggerRef.current?.focus();
+          }}
+        >
+          <CloseIcon width={10} height={10} strokeWidth={2.5} />
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -460,6 +480,11 @@ export function ComboboxInput({
   onKeyDown,
   disabled: inputDisabled,
   ref: forwardedRef,
+  "aria-invalid": ownAriaInvalid,
+  "aria-describedby": ownAriaDescribedBy,
+  "aria-labelledby": ownAriaLabelledBy,
+  "aria-required": ownAriaRequired,
+  "aria-errormessage": ownAriaErrormessage,
   ...props
 }: ComboboxInputProps) {
   const {
@@ -467,6 +492,8 @@ export function ComboboxInput({
     setQuery,
     listId,
     open,
+    setOpen,
+    triggerRef,
     filteredValues,
     activeIndex,
     setHasInput,
@@ -475,7 +502,18 @@ export function ComboboxInput({
     value,
     toggleValue,
     ariaLabelledBy,
+    ariaDescribedBy,
+    ariaRequired,
+    ariaErrormessage,
+    isInvalid,
+    loading,
+    required,
   } = useComboboxContext();
+  const resolvedInvalid = ownAriaInvalid ?? (isInvalid ? "true" : undefined);
+  const mergedDescribedBy = describedBy(ownAriaDescribedBy, ariaDescribedBy);
+  const mergedLabelledBy = describedBy(ownAriaLabelledBy, ariaLabelledBy);
+  const resolvedAriaRequired = ownAriaRequired ?? ariaRequired ?? (required ? "true" : undefined);
+  const resolvedErrormessage = ownAriaErrormessage ?? ariaErrormessage;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMemo(() => mergeRefs(inputRef, forwardedRef), [forwardedRef]);
 
@@ -489,13 +527,14 @@ export function ComboboxInput({
   // the portalled surface still sits in normal flow at the end of <body>, so a
   // plain `autoFocus` makes the browser jump to the bottom of the page.
   useEffect(() => {
+    if (!open) return;
     inputRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [open]);
 
   // Virtual focus: the input keeps DOM focus and announces the active option
   // through aria-activedescendant.
   const activeOptionId =
-    open && filteredValues[activeIndex] !== undefined
+    open && activeIndex >= 0 && filteredValues[activeIndex] !== undefined
       ? `${listId}-option-${activeIndex}`
       : undefined;
 
@@ -525,10 +564,15 @@ export function ComboboxInput({
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
-        aria-labelledby={ariaLabelledBy}
+        aria-labelledby={mergedLabelledBy}
+        aria-invalid={resolvedInvalid}
+        aria-describedby={mergedDescribedBy}
+        aria-required={resolvedAriaRequired}
+        aria-errormessage={resolvedErrormessage}
         aria-autocomplete="list"
         aria-activedescendant={activeOptionId}
         aria-keyshortcuts={multiple ? "Backspace Delete" : undefined}
+        aria-busy={loading ? "true" : undefined}
         className={cn("shin-combobox-input", className)}
         placeholder={placeholder}
         disabled={disabled || inputDisabled}
@@ -540,6 +584,12 @@ export function ComboboxInput({
         }}
         onKeyDown={(e) => {
           onKeyDown?.(e);
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+          if (!e.defaultPrevented && e.key === KEYS.Tab) {
+            triggerRef.current?.focus();
+            setOpen(false);
+            return;
+          }
           if (
             !e.defaultPrevented &&
             multiple &&
@@ -564,7 +614,37 @@ export function ComboboxInput({
  * Scrollable list container for combobox options.
  */
 export function ComboboxList({ className, children, ...props }: ComboboxListProps) {
-  const { listId, multiple } = useComboboxContext();
+  const {
+    listId,
+    multiple,
+    loading,
+    loadingContent = "Loading…",
+    errorContent,
+  } = useComboboxContext();
+  const hasError = !loading && errorContent != null;
+  const showState = Boolean(loading || hasError);
+
+  if (showState) {
+    return (
+      <div
+        id={listId}
+        aria-busy={loading ? "true" : undefined}
+        className={cn("shin-combobox-list", className)}
+        tabIndex={-1}
+        {...props}
+      >
+        {loading ? (
+          <div className="shin-combobox-state" role="status" aria-live="polite" aria-busy="true">
+            {loadingContent}
+          </div>
+        ) : (
+          <div className="shin-combobox-state" role="alert">
+            {errorContent}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -585,45 +665,14 @@ export function ComboboxList({ className, children, ...props }: ComboboxListProp
  * Groups related options with an optional visible label. Groups whose items are
  * all filtered out collapse via CSS so they cannot leave empty headings.
  */
-export function ComboboxGroup({ className, children, ...props }: ComboboxGroupProps) {
-  const labelId = useId();
-  const [hasLabel, setHasLabel] = useState(false);
-  const setHasLabelStable = useCallback((value: boolean) => setHasLabel(value), []);
-  const contextValue = useMemo(
-    () => ({ labelId, setHasLabel: setHasLabelStable }),
-    [labelId, setHasLabelStable],
-  );
-
-  return (
-    <ComboboxGroupLabelContext value={contextValue}>
-      {/* biome-ignore lint/a11y/useSemanticElements: ARIA role="group" is standard inside a custom listbox popup */}
-      <div
-        role="group"
-        aria-labelledby={hasLabel ? labelId : undefined}
-        className={cn("shin-combobox-group", className)}
-        {...props}
-      >
-        {children}
-      </div>
-    </ComboboxGroupLabelContext>
-  );
+export function ComboboxGroup({ className, ...props }: ComboboxGroupProps) {
+  return <OptionGroup groupClassName="shin-combobox-group" className={className} {...props} />;
 }
 
 /** Caption for a ComboboxGroup; registers its presence for a valid IDREF. */
-export function ComboboxLabel({ className, children, ...props }: ComboboxLabelProps) {
-  const group = use(ComboboxGroupLabelContext);
-  const setHasLabel = group?.setHasLabel;
-
-  useEffect(() => {
-    if (!setHasLabel) return;
-    setHasLabel(true);
-    return () => setHasLabel(false);
-  }, [setHasLabel]);
-
+export function ComboboxLabel({ className, ...props }: ComboboxLabelProps) {
   return (
-    <div id={group?.labelId} className={cn("shin-combobox-group-label", className)} {...props}>
-      {children}
-    </div>
+    <OptionLabel labelClassName="shin-combobox-group-label" className={className} {...props} />
   );
 }
 
@@ -648,100 +697,6 @@ export function ComboboxEmpty({
   return (
     <div className={cn("shin-combobox-empty", className)} role="presentation" {...props}>
       {children}
-    </div>
-  );
-}
-
-/**
- * ShinUI ComboboxItem.
- * Option inside ComboboxList.
- */
-export function ComboboxItem({
-  value: itemValue,
-  label,
-  disabled = false,
-  className,
-  children,
-  onClick,
-  ref: forwardedRef,
-  ...props
-}: ComboboxItemProps) {
-  const {
-    value,
-    toggleValue,
-    multiple,
-    registerItem,
-    filteredIndexMap,
-    activeIndex,
-    setActiveIndex,
-    listId,
-    disabled: groupDisabled,
-  } = useComboboxContext();
-  const itemDisabled = groupDisabled || disabled;
-
-  // Explicit `label` wins; JSX/number children resolve via text extraction; an
-  // icon-only item (no text) falls back to the raw value so filtering works.
-  const itemText = label ?? (getNodeText(children) || itemValue);
-  const nodeRef = useRef<HTMLDivElement | null>(null);
-  const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(forwardedRef, nodeRef), [forwardedRef]);
-
-  const currentIndex = filteredIndexMap.get(itemValue);
-
-  // Register once per item identity. Visibility is derived in render; adding
-  // it to the deps re-registered every filtered item on each keystroke and
-  // rebuilt the collection Map.
-  useEffect(() => {
-    return registerItem(itemValue, itemText, itemDisabled, nodeRef.current);
-  }, [registerItem, itemValue, itemText, itemDisabled]);
-
-  if (currentIndex === undefined) return null;
-
-  const isActive = currentIndex === activeIndex;
-
-  const isSelected = multiple
-    ? Array.isArray(value) && value.includes(itemValue)
-    : value === itemValue;
-
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Keyboard selection handled at container
-    // biome-ignore lint/a11y/useFocusableInteractive: Virtual focus handled by aria-activedescendant
-    <div
-      {...props}
-      ref={mergedRef}
-      role="option"
-      id={`${listId}-option-${currentIndex}`}
-      aria-selected={isSelected}
-      aria-disabled={itemDisabled || undefined}
-      data-active={isActive ? "true" : undefined}
-      className={cn("shin-combobox-item", "shin-option-item", className)}
-      onClick={(e) => {
-        if (itemDisabled) return;
-        toggleValue(itemValue);
-        onClick?.(e);
-      }}
-      onPointerEnter={(event) => {
-        // Touch taps should select, not silently move the keyboard cursor.
-        if (event.pointerType !== "mouse") return;
-        if (!itemDisabled && currentIndex !== -1) {
-          setActiveIndex(currentIndex);
-        }
-      }}
-    >
-      <span className="shin-combobox-item-text">{children ?? itemText}</span>
-      {isSelected && (
-        <svg
-          className="shin-combobox-check-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      )}
     </div>
   );
 }

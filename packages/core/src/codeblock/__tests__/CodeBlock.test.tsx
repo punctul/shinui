@@ -32,6 +32,13 @@ function handleClick() {
     expect(lines[4]).toContain("shin-token-literal");
   });
 
+  it("renders CodeBlock with compact density by default", () => {
+    const { container } = render(<CodeBlock code="const answer = 42;" />);
+    expect(container.querySelector(".shin-codeblock")?.getAttribute("data-density")).toBe(
+      "compact",
+    );
+  });
+
   it("renders CodeBlock with filename header and highlighted lines", () => {
     const code = "const a = 1;\nconst b = 2;\nconst c = 3;";
 
@@ -130,5 +137,28 @@ function handleClick() {
     expect(lines[1]).toContain('<span class="shin-token-number">0x1f</span>');
     expect(lines[2]).toContain("__TOK_0__");
     expect(lines[2]).toContain('<span class="shin-token-number">42</span>');
+  });
+
+  it("keeps multi-line template literals highlighted as strings", () => {
+    const lines = highlightCode("const s = `line1\n// not a comment\nline2`;");
+
+    expect(lines[0]).toContain('<span class="shin-token-keyword">const</span>');
+    expect(lines[0]).toContain('<span class="shin-token-string">`line1</span>');
+    expect(lines[1]).toBe('<span class="shin-token-string">// not a comment</span>');
+    expect(lines[2]).toContain('<span class="shin-token-string">line2`</span>');
+    expect(lines.join("")).not.toContain("shin-token-comment");
+  });
+
+  it("highlights multiline block comments and stays fast on unclosed block comments", () => {
+    const multiline = highlightCode("/* line one\nconst x = 1;\nend */ const y = 2;");
+    expect(multiline[0]).toBe('<span class="shin-token-comment">/* line one</span>');
+    expect(multiline[1]).toBe('<span class="shin-token-comment">const x = 1;</span>');
+    expect(multiline[2]).toContain('<span class="shin-token-comment">end */</span>');
+    expect(multiline[2]).toContain('<span class="shin-token-keyword">const</span>');
+
+    const start = performance.now();
+    const evil = highlightCode("/* ".repeat(10_000));
+    expect(evil[0]).toContain("shin-token-comment");
+    expect(performance.now() - start).toBeLessThan(100);
   });
 });

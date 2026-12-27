@@ -5,8 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useAnimatedNumber } from "@punctul/primitives/motion";
 import { useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseAnimatedNumberPlaygroundProps {
   initialTarget: number;
@@ -23,7 +25,7 @@ function AnimatedNumberDemo({ initialTarget, durationMs }: UseAnimatedNumberPlay
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Animated Numeric Value</span>
+        <Eyebrow>Animated Numeric Value</Eyebrow>
         <div className="text-shin-9xl font-black font-mono tracking-shin-tight text-primary select-none">
           {rounded.toLocaleString()}
         </div>
@@ -57,16 +59,16 @@ function AnimatedNumberDemo({ initialTarget, durationMs }: UseAnimatedNumberPlay
 
       <div className="flex items-center gap-sm text-shin-sm">
         <Badge variant={isSettled ? "soft" : "solid"} color={isSettled ? "primary" : "accent"}>
-          {isSettled ? "✓ Settled" : "⚡ Tweening..."}
+          {isSettled ? "Settled" : "Tweening..."}
         </Badge>
         <Badge variant="outline">Target: {target.toLocaleString()}</Badge>
         <Badge variant="outline">Duration: {durationMs}ms</Badge>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Interpolates smoothly with an ease-out tween on RAF and respects{" "}
         <InlineCode>prefers-reduced-motion</InlineCode>.
-      </div>
+      </DemoCaption>
     </>
   );
 }

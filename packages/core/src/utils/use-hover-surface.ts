@@ -94,7 +94,9 @@ export function useHoverSurface({
   const openFromPointer = useCallback(() => {
     cancelClose();
     clearOpenTimer();
-    openedByRef.current = "pointer";
+    if (!(keepOpenWhileFocused && openedByRef.current === "focus" && focusIsInside())) {
+      openedByRef.current = "pointer";
+    }
     if (delayDuration <= 0 || shouldSkipDelay?.()) {
       setOpen(true);
       return;
@@ -103,7 +105,15 @@ export function useHoverSurface({
       openTimerRef.current = null;
       setOpen(true);
     }, delayDuration);
-  }, [cancelClose, clearOpenTimer, delayDuration, shouldSkipDelay, setOpen]);
+  }, [
+    cancelClose,
+    clearOpenTimer,
+    delayDuration,
+    focusIsInside,
+    keepOpenWhileFocused,
+    shouldSkipDelay,
+    setOpen,
+  ]);
 
   const openFromFocus = useCallback(() => {
     cancelClose();
@@ -120,10 +130,13 @@ export function useHoverSurface({
       }
       if (fromBlur) {
         openedByRef.current = null;
+        cancelClose();
+        setOpen(false);
+        return;
       }
       scheduleClose();
     },
-    [clearOpenTimer, focusIsInside, keepOpenWhileFocused, scheduleClose],
+    [cancelClose, clearOpenTimer, focusIsInside, keepOpenWhileFocused, scheduleClose, setOpen],
   );
 
   const getTriggerHandlers = useCallback(
@@ -135,6 +148,16 @@ export function useHoverSurface({
           requestAnimationFrame(() => {
             pointerDownRef.current = false;
           });
+        } else if (event.pointerType === "touch") {
+          // Toggle hover surfaces on touch tap for non-link triggers so mobile
+          // users (especially iOS Safari where button taps do not focus) can
+          // still inspect tooltips and hover cards.
+          const isLink = event.currentTarget.tagName === "A";
+          if (!isLink) {
+            cancelClose();
+            clearOpenTimer();
+            setOpen((prev) => !prev);
+          }
         }
       },
       onPointerEnter: (event: PointerEvent<T>) => {
@@ -174,11 +197,13 @@ export function useHoverSurface({
     }),
     [
       cancelClose,
+      clearOpenTimer,
       closeSurface,
       enterRequiresMouse,
       keepOpenWhileFocused,
       openFromFocus,
       openFromPointer,
+      setOpen,
     ],
   );
 

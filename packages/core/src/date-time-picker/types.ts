@@ -10,6 +10,12 @@ export interface DateTimePickerProps
   extends Omit<ComponentProps<"div">, "onSelect" | "defaultValue"> {
   /** Accessible name for the default trigger (required when no visible label is present). */
   "aria-label"?: string | undefined;
+  /** Visible field label rendered above the trigger. */
+  label?: ReactNode | undefined;
+  /** Canonical helper text shown below the trigger when there is no error. */
+  description?: ReactNode | undefined;
+  /** Validation error shown below the trigger; takes precedence over description. */
+  error?: ReactNode | undefined;
   value?: Date | undefined;
   defaultValue?: Date | undefined;
   onValueChange?: ((date: Date | undefined) => void) | undefined;

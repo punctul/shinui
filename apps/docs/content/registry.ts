@@ -14,14 +14,15 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "accordion",
     title: "Accordion",
     description:
-      "Pure HTML5 <details name='...'> accordion with CSS Grid 0fr -> 1fr smooth height animation and 0 KB JavaScript client footprint.",
+      "Native HTML5 <details name='...'> accordion with CSS Grid height animation and no client JavaScript.",
     cliEject: "npx shinui add accordion",
     rsc: true,
   },
   {
     slug: "alert",
     title: "Alert",
-    description: "Accessible callout notification banner with intent variants and icon alignment.",
+    description:
+      "Accessible callout banner with intent variants, title, description, and optional icon slots.",
     cliEject: "npx shinui add alert",
     rsc: true,
   },
@@ -37,7 +38,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "area-chart",
     title: "Area Chart",
     description:
-      "Hardware-accelerated SVG area chart featuring Fritsch-Carlson monotone cubic splines, gradient opacity fills, LTTB downsampling, and interactive crosshair tooltips.",
+      "SVG area chart with monotone cubic splines, gradient opacity fills, LTTB downsampling, and interactive crosshair tooltips.",
     cliEject: "npx shinui add area-chart",
     rsc: false,
   },
@@ -60,7 +61,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "bar-chart",
     title: "Bar Chart",
     description:
-      "High-performance pure SVG bar chart supporting rounded corners, vertical layout, automatic scale calculation, category axis labels, and responsive hover tooltips.",
+      "SVG bar chart with rounded bars, vertical or horizontal layout, automatic scale calculation, and hover tooltips.",
     cliEject: "npx shinui add bar-chart",
     rsc: false,
   },
@@ -68,7 +69,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "box-plot-chart",
     title: "Box Plot Chart",
     description:
-      "Zero-bundle React Server Component (0 KB JS) computing Tukey five-number summaries with whiskers and outlier circles for distribution comparison.",
+      "RSC-safe box plot computing Tukey five-number summaries with whiskers and outlier circles.",
     cliEject: "npx shinui add box-plot-chart",
     rsc: true,
   },
@@ -84,7 +85,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "button",
     title: "Button",
     description:
-      "Server-First button component rendering native <button> or <a> tag, with zero client JS overhead and optional interactive client ripple wrapper.",
+      "Server-safe button rendering a native <button> or <a>, with an optional ButtonInteractive client entry for ripple and pending states.",
     cliEject: "npx shinui add button",
     rsc: true,
   },
@@ -92,7 +93,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "calendar",
     title: "Calendar",
     description:
-      "Ultra-lightweight, zero-dependency calendar engine with Gregorian, solar and Temporal-backed calendar systems, single/multiple/range selection, and modern month/year navigation.",
+      "Calendar engine with Gregorian, solar, and Temporal-backed calendar systems, single/multiple/range selection, and month/year navigation.",
     cliEject: "npx shinui add calendar",
     rsc: false,
   },
@@ -108,7 +109,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "card",
     title: "Card",
     description:
-      "Pure Server Component surface container with image media, header actions, aligned footer actions, multiple visual variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.",
+      "Surface container with image media, header and footer action slots, variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.",
     cliEject: "npx shinui add card",
     rsc: true,
   },
@@ -118,7 +119,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     description:
       "The shared SVG chart engine behind every ShinUI chart: scale and layout computation, grid and axis primitives, legends, reference lines, tooltips, hover interaction and brush zoom. Compose bespoke charts without any third-party dependency.",
     cliEject: "npx shinui add chart",
-    rsc: false,
+    rsc: true,
   },
   {
     slug: "checkbox",
@@ -132,7 +133,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "codeblock",
     title: "CodeBlock",
     description:
-      "Ultra-lightweight syntax-highlighted code block powered by an internal micro-lexer (< 1.2 KB) and CSS Counters, with terminal dots and one-click copy.",
+      "Syntax-highlighted code block with an internal micro-lexer, line numbers, terminal dots, and a copy action.",
     cliEject: "npx shinui add codeblock",
     rsc: true,
   },
@@ -140,7 +141,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "color-picker",
     title: "ColorPicker",
     description:
-      "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. It has no required/error/helper props — validate colors through a Form schema when needed.",
+      "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. Supports `description` and `error` props wired to the fieldset; it has no required prop — validate colors through a Form schema when needed.",
     cliEject: "npx shinui add color-picker",
     rsc: false,
   },
@@ -148,7 +149,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "combobox",
     title: "Combobox",
     description:
-      "Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+      "Searchable single- and multi-select combobox with grouped options, anchored collision detection, and keyboard navigation. Supports built-in label, description, error, clearable, and async loading/error states.",
     cliEject: "npx shinui add combobox",
     rsc: false,
   },
@@ -156,7 +157,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "command",
     title: "Command (Cmd+K)",
     description:
-      "High-speed spotlight command palette with instant fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization. Search text is indexed recursively from element props.children, so children rendered purely internally by custom components (text not exposed via props) cannot be matched — provide `value` and/or `keywords` on such items.",
+      "Spotlight command palette with fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization. Search text is indexed recursively from element props.children, so children rendered purely internally by custom components (text not exposed via props) cannot be matched — provide `value` and/or `keywords` on such items.",
     cliEject: "npx shinui add command",
     rsc: false,
   },
@@ -172,7 +173,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "data-table",
     title: "Data Table",
     description:
-      "High-performance data table featuring multi-column sorting, debounced search filtering, drag column resizing, built-in column visibility, and opt-in row virtualization.",
+      "Data table with multi-column sorting, debounced filtering, column resizing and visibility controls, and optional row virtualization.",
     cliEject: "npx shinui add table",
     rsc: false,
   },
@@ -180,7 +181,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "date-picker",
     title: "DatePicker",
     description:
-      "Anchored popover date picker with formatted input display, clear button, and single/range date selection. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+      "Anchored popover date picker with formatted input display, clear button, single/range date selection, and built-in label, description, and error field props.",
     cliEject: "npx shinui add date-picker",
     rsc: false,
   },
@@ -188,7 +189,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "date-time-picker",
     title: "DateTimePicker",
     description:
-      "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+      "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. Supports built-in label, description, and error field props.",
     cliEject: "npx shinui add date-time-picker",
     rsc: false,
   },
@@ -196,7 +197,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "description-list",
     title: "DescriptionList",
     description:
-      "Semantic key/value metadata list backed by native <dl>/<dt>/<dd> markup, with horizontal or stacked rows, density scales, and optional dividers. Pure React Server Component.",
+      "Semantic key/value metadata list backed by native <dl>/<dt>/<dd> markup, with horizontal or stacked rows, density scales, and optional dividers.",
     cliEject: "npx shinui add description-list",
     rsc: true,
   },
@@ -204,7 +205,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "donut-chart",
     title: "Donut & Ring Chart",
     description:
-      "Zero-bundle React Server Component (0 KB JS) rendering single metric progress rings or multi-segment category distributions with hardware-accelerated CSS transitions.",
+      "RSC-safe donut chart for single-value progress rings or multi-segment category distributions.",
     cliEject: "npx shinui add donut-chart",
     rsc: true,
   },
@@ -228,7 +229,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "empty-state",
     title: "EmptyState",
     description:
-      "Clean, professional zero-state placeholder for empty lists, search queries, and zero-record data tables.",
+      "Empty-state placeholder for empty lists, search queries, and zero-record data tables.",
     cliEject: "npx shinui add empty-state",
     rsc: true,
   },
@@ -236,15 +237,15 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "form",
     title: "Form & Validation",
     description:
-      "Web Platform-First, progressively enhanced compound form suite with HTML5 balloon suppression, Standard Schema (Zod/Valibot) validation, and React 19 Server Actions integration.",
+      "Progressive form suite with HTML5 constraint validation, Standard Schema (Zod/Valibot) support, and React 19 Server Action integration.",
     cliEject: "npx shinui add form",
-    rsc: true,
+    rsc: false,
   },
   {
     slug: "funnel-chart",
     title: "Funnel Chart",
     description:
-      "Zero-bundle React Server Component (0 KB JS) generating smooth trapezoidal conversion stages with automated drop-off and retention percentage badges.",
+      "RSC-safe funnel chart with trapezoidal stages and automatic drop-off and retention labels.",
     cliEject: "npx shinui add funnel-chart",
     rsc: true,
   },
@@ -252,7 +253,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "gauge-chart",
     title: "Gauge Chart",
     description:
-      "Zero-bundle React Server Component (0 KB JS) rendering radial dials with configurable sweep angles (180°–300°) and color-coded threshold zones.",
+      "RSC-safe radial gauge chart with configurable sweep angles (180°–300°) and threshold zones.",
     cliEject: "npx shinui add gauge-chart",
     rsc: true,
   },
@@ -260,7 +261,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "heatmap-chart",
     title: "Heatmap Chart",
     description:
-      "Zero-bundle React Server Component (0 KB JS) rendering 2D activity density grids with discrete color scales and a gradient legend. Use `HeatmapChartInteractive` from `@punctul/core/heatmap-chart/interactive` for hover/tap tooltips.",
+      "RSC-safe 2D activity heatmap with discrete color scales and a gradient legend. Use `HeatmapChartInteractive` from `@punctul/core/heatmap-chart/interactive` for hover/tap tooltips.",
     cliEject: "npx shinui add heatmap-chart",
     rsc: true,
   },
@@ -284,7 +285,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "input",
     title: "Input",
     description:
-      "Native text input with constraint validation, a top label, helper text, and start/end adornment icons.",
+      "Native text input with constraint validation, a top label, helper text, and start/end adornment icons, with an optional InputInteractive client entry for clear and password reveal.",
     cliEject: "npx shinui add input",
     rsc: true,
   },
@@ -299,7 +300,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "line-chart",
     title: "Line Chart",
     description:
-      "High-performance SVG line chart featuring Fritsch-Carlson monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.",
+      "SVG line chart with monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.",
     cliEject: "npx shinui add line-chart",
     rsc: false,
   },
@@ -387,15 +388,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "radar-chart",
     title: "Radar Chart",
     description:
-      "Zero-bundle React Server Component (0 KB JS) rendering spider/web diagrams with concentric polygon levels, radial spokes, and multi-series capabilities.",
+      "RSC-safe radar chart with concentric polygon levels, radial spokes, and multi-series data.",
     cliEject: "npx shinui add radar-chart",
     rsc: true,
   },
   {
     slug: "radial-bar-chart",
     title: "Radial Bar Chart",
-    description:
-      "Zero-bundle React Server Component (0 KB JS) rendering concentric circular progress arcs inspired by Apple Health Activity rings with smooth CSS transitions.",
+    description: "RSC-safe concentric circular progress arcs with CSS transitions.",
     cliEject: "npx shinui add radial-bar-chart",
     rsc: true,
   },
@@ -403,7 +403,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "radio-group",
     title: "RadioGroup",
     description:
-      "A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant) and composes with FormField + FormLabel via aria-labelledby.",
+      "A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant). Built-in `label`, `description`, and `error` props wire `aria-labelledby`, `aria-describedby`, and `aria-invalid` on the radiogroup.",
     cliEject: "npx shinui add radio-group",
     rsc: false,
   },
@@ -427,7 +427,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "scatter-chart",
     title: "Scatter & Bubble Chart",
     description:
-      "High-performance 2D and 3D bubble chart in pure SVG with variable point radiuses, grid lines, and interactive coordinate tooltips.",
+      "SVG bubble chart with variable point radius, grid lines, and interactive coordinate tooltips.",
     cliEject: "npx shinui add scatter-chart",
     rsc: false,
   },
@@ -435,7 +435,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "scroll-area",
     title: "ScrollArea",
     description:
-      "Zero-JS scrollable viewport with token-themed native scrollbars, contained overscroll, a stable gutter and keyboard access (WCAG 2.1.1).",
+      "Scrollable viewport with token-themed native scrollbars, contained overscroll, a stable gutter, keyboard access (WCAG 2.1.1), scroll-driven edge shadows on vertical axes, and scroll-driven inline edge fades for horizontal and two-axis overflow.",
     cliEject: "npx shinui add scroll-area",
     rsc: true,
   },
@@ -451,7 +451,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "select",
     title: "Select & NativeSelect",
     description:
-      "Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option. The custom Select trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+      "Accessible floating select powered by @floating-ui/dom with roving keyboard focus; NativeSelect provides a native HTML <select> option. Both support built-in label, description, error, and async/empty states.",
     cliEject: "npx shinui add select",
     rsc: true,
   },
@@ -475,15 +475,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "slider",
     title: "Slider",
     description:
-      "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling. Invalid state follows aria-invalid; compose FormField + FormMessage for description/error text.",
+      "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling. Built-in `description` and `error` props wire `aria-describedby`, `aria-invalid`, and `role='alert'` errors.",
     cliEject: "npx shinui add slider",
     rsc: false,
   },
   {
     slug: "sparkline",
     title: "Sparkline",
-    description:
-      "Ultra-compact React Server Component for inline metric trends, KPI cards, and data table cells with zero JavaScript runtime.",
+    description: "RSC-safe sparkline for inline metric trends, KPI cards, and data table cells.",
     cliEject: "npx shinui add sparkline",
     rsc: true,
   },
@@ -491,7 +490,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "stat",
     title: "Stat & Metric",
     description:
-      "Performance Data UI KPI metric card featuring tabular numeric values, trend indicators (up/down/neutral), and optional sparkline chart integration.",
+      "KPI metric card with tabular numeric values, trend indicators (up/down/neutral), and optional sparkline integration.",
     cliEject: "npx shinui add stat",
     rsc: true,
   },
@@ -507,7 +506,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "steps",
     title: "Steps",
     description:
-      "Ordered walkthrough list with CSS-counter markers, progress and outcome states (upcoming, current, loading, complete, success, warning, error), and a connecting rail. Pure Server Component — zero client JavaScript.",
+      "Ordered walkthrough list with CSS-counter markers, progress and outcome states (upcoming, current, loading, complete, success, warning, error), and a connecting rail.",
     cliEject: "npx shinui add steps",
     rsc: true,
   },
@@ -515,7 +514,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "switch",
     title: "Switch",
     description:
-      "Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions. The native input carries name/required and FormField aria wiring; compose FormField + FormMessage for description/error text.",
+      "Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions. The native input carries name/required, and built-in `description`/`error` props wire `aria-describedby`/`aria-invalid` with `role='alert'` errors.",
     cliEject: "npx shinui add switch",
     rsc: false,
   },
@@ -531,16 +530,8 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "textarea",
     title: "Textarea",
     description:
-      "Multi-line text input with constraint validation and zero-JS auto-resize via CSS field-sizing.",
+      "Multi-line text input with constraint validation and CSS field-sizing auto-resize.",
     cliEject: "npx shinui add textarea",
-    rsc: true,
-  },
-  {
-    slug: "time-picker",
-    title: "TimePicker",
-    description:
-      "Native time input with tokenized styling, density scales, label and validation slots, and step-based seconds support.",
-    cliEject: "npx shinui add time-picker",
     rsc: true,
   },
   {
@@ -555,7 +546,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "toast",
     title: "Toast & Toaster",
     description:
-      "Zero-dependency imperative notification toaster powered by React 19 useSyncExternalStore, with promise tracking, rich colors, an auto-dismiss countdown, and action buttons. Mount one <Toaster /> per page — extra instances stay inert so a toast is never painted twice.",
+      "Imperative notification toaster built on useSyncExternalStore, with promise tracking, color variants, auto-dismiss countdowns, and action buttons. Mount one <Toaster /> per page; extra instances stay inert.",
     cliEject: "npx shinui add toast",
     rsc: false,
   },
@@ -571,7 +562,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "tooltip",
     title: "Tooltip",
     description:
-      "Lightweight floating tooltip with smart screen-collision detection, configurable delay, and ARIA tooltip role.",
+      "Floating tooltip with screen-collision detection, configurable delay, and the ARIA tooltip role.",
     cliEject: "npx shinui add tooltip",
     rsc: false,
   },
@@ -584,14 +575,6 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     rsc: false,
   },
   {
-    slug: "tree-select",
-    title: "TreeSelect",
-    description:
-      "Hierarchical option picker that flattens a tree into a native single-select with indented labels. Native limitation: no search, multi-select, collapsible branches, or cascading disabled state.",
-    cliEject: "npx shinui add tree-select",
-    rsc: true,
-  },
-  {
     slug: "tree-view",
     title: "TreeView",
     description:
@@ -602,8 +585,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
   {
     slug: "treemap-chart",
     title: "Treemap Chart",
-    description:
-      "Zero-bundle React Server Component (0 KB JS) calculating squarified 2D rectangular partitions for hierarchical asset and storage visualization.",
+    description: "RSC-safe treemap with squarified rectangular partitions for hierarchical data.",
     cliEject: "npx shinui add treemap-chart",
     rsc: true,
   },
@@ -611,7 +593,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "typography",
     title: "Typography",
     description:
-      "Zero-bundle React Server Component typography suite supporting native CSS text-wrap: balance, fluid scales, line-clamping, and rich prose containers.",
+      "RSC-safe typography suite with CSS text-wrap: balance, fluid scales, and line clamping.",
     cliEject: "npx shinui add typography",
     rsc: true,
   },
@@ -627,7 +609,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "virtual-list",
     title: "VirtualList & InfiniteList",
     description:
-      "High-performance list virtualization maintaining 60/120 FPS over 100,000+ items with GPU transform, dynamic height auto-measurement, and token-driven row chrome through VirtualListItem. The VirtualListHandle ref exposes scrollToIndex, getScrollOffset, getTotalSize, getViewportSize, getRenderedCount, and getContainer.",
+      "Virtualized list for 100,000+ items with GPU transforms, dynamic height measurement, and token-driven rows through VirtualListItem. The VirtualListHandle ref exposes scrollToIndex, getScrollOffset, getTotalSize, getViewportSize, getRenderedCount, and getContainer.",
     cliEject: "npx shinui add virtual-list",
     rsc: false,
   },
@@ -643,7 +625,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "waterfall-chart",
     title: "Waterfall Chart",
     description:
-      "Zero-bundle React Server Component (0 KB JS) that accumulates signed deltas into floating bars with connectors, showing how each step moves a running total.",
+      "RSC-safe waterfall chart that accumulates signed deltas into floating bars with connectors showing how each step moves a running total.",
     cliEject: "npx shinui add waterfall-chart",
     rsc: true,
   },
@@ -747,6 +729,14 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     rsc: false,
   },
   {
+    slug: "use-form-reset",
+    title: "useFormReset",
+    description:
+      "Subscribes to the native reset event on the nearest enclosing <form> so uncontrolled custom controls restore their default state when a user resets the form.",
+    cliEject: "npx shinui add use-form-reset",
+    rsc: false,
+  },
+  {
     slug: "use-hotkey",
     title: "useHotkey",
     description:
@@ -766,7 +756,7 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     slug: "use-intersection-observer",
     title: "useIntersectionObserver",
     description:
-      "Native IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading with 0 KB bloatware.",
+      "IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading.",
     cliEject: "npx shinui add use-intersection-observer",
     rsc: false,
   },
@@ -790,7 +780,7 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     slug: "use-local-storage",
     title: "useLocalStorage",
     description:
-      "Type-safe reactive localStorage hook with Zero Hydration Mismatch guarantee and automatic cross-tab synchronization.",
+      "Type-safe reactive localStorage hook with SSR-safe hydration and automatic cross-tab synchronization.",
     cliEject: "npx shinui add use-local-storage",
     rsc: false,
   },
@@ -798,7 +788,7 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     slug: "use-measure",
     title: "useMeasure",
     description:
-      "Element size measurement hook powered by ResizeObserver with SSR safety; position is refreshed on resize, not scroll.",
+      "ResizeObserver element measurement hook with SSR safety; position is refreshed on resize, not scroll.",
     cliEject: "npx shinui add use-measure",
     rsc: false,
   },
@@ -806,7 +796,7 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     slug: "use-media-query",
     title: "useMediaQuery",
     description:
-      "SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia with zero hydration lag.",
+      "SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia.",
     cliEject: "npx shinui add use-media-query",
     rsc: false,
   },
@@ -891,11 +881,27 @@ export const HOOK_REGISTRY: RegistryEntry[] = [
     rsc: false,
   },
   {
+    slug: "use-selection",
+    title: "useSelection",
+    description:
+      "Unified single/multi selection state with select-all, range selection, and controlled/uncontrolled support for tables, lists, and trees.",
+    cliEject: "npx shinui add use-selection",
+    rsc: false,
+  },
+  {
     slug: "use-sliding-indicator",
     title: "useSlidingIndicator",
     description:
       "Positions one absolutely-positioned indicator over the active item of a container (sliding tabs pill, segmented radio control). Measures on mount, container resize, window resize, and when updateKey changes.",
     cliEject: "npx shinui add use-sliding-indicator",
+    rsc: false,
+  },
+  {
+    slug: "use-stick-to-bottom",
+    title: "useStickToBottom",
+    description:
+      "Pins a scroll container to the bottom as content is appended, until the user scrolls up. Exposes `isAtBottom` and `scrollToBottom()` for streaming logs and conversations.",
+    cliEject: "npx shinui add use-stick-to-bottom",
     rsc: false,
   },
   {

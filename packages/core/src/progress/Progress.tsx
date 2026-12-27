@@ -16,7 +16,7 @@ export function Progress({
   indeterminate = false,
   variant,
   color,
-  density = "default",
+  density,
   showValue = false,
   formatValue,
   label,

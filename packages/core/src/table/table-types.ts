@@ -56,7 +56,9 @@ export interface ColumnDef<TData> {
   /** Maximum width during resize (default: 800) */
   maxWidth?: number;
   /** Content alignment */
-  align?: "left" | "center" | "right";
+  align?: "start" | "center" | "end" | "left" | "right";
+  /** Use tabular figures for numeric columns (also apply an end alignment). */
+  numeric?: boolean;
   /**
    * Freeze column to start or end of table. Sticky columns switch the table to
    * fixed layout; widths come from controlled widths, `width`, or the shared

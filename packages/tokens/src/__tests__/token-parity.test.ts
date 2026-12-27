@@ -60,6 +60,10 @@ describe("@punctul/tokens - Token Parity & CSS Sync", () => {
     expect(darkBlock).toContain("--shin-trend-up:");
     expect(darkBlock).toContain("--shin-trend-down:");
     expect(darkBlock).toContain("--shin-border-control:");
+    expect(darkBlock).toContain("--shin-focus-color:");
+    const lightBlock =
+      cssContent.match(/:root,\s*\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(lightBlock).toContain("--shin-focus-color:");
   });
 
   test("all three density blocks declare the same token set", () => {
@@ -100,10 +104,11 @@ describe("@punctul/tokens - Token Parity & CSS Sync", () => {
       "--color-trend-up: var(--shin-trend-up);",
       "--color-trend-down: var(--shin-trend-down);",
       "--font-mono: var(--shin-font-mono);",
-      "--blur-backdrop: var(--shin-backdrop-blur);",
+      "--blur-backdrop: var(--shin-backdrop-blur-radius);",
     ]) {
       expect(tailwindContent).toContain(mapping);
     }
+    expect(cssContent).toContain("--shin-backdrop-blur-radius:");
   });
 
   test("container tokens are defined and mapped to Tailwind --container-*", () => {

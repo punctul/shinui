@@ -1,4 +1,5 @@
 import { getConstraintErrorMessage } from "./constraint-validation";
+import { readFormValues } from "./read-form-values";
 import { validateWithSchema } from "./standard-schema";
 import type { ConstraintValidationMessages, RegisterOptions, SchemaOrValidator } from "./types";
 
@@ -43,6 +44,55 @@ export interface CollectConstraintErrorsOptions {
 }
 
 /**
+ * Validates a single registered field using its custom `validate` callback and
+ * native HTML5 constraint validation. Shared by `useForm.validateField` and
+ * `collectConstraintErrors` so both paths apply identical rules.
+ */
+export function validateFieldConstraints(
+  field: ValidatableField | undefined,
+  messages?: ConstraintValidationMessages,
+  form?: HTMLFormElement | null | undefined,
+  formValues?: Record<string, unknown>,
+): string | undefined {
+  const el = field?.element;
+  if (!field || !el) return undefined;
+  if (
+    (el as { disabled?: boolean }).disabled ||
+    (typeof el.matches === "function" && el.matches(":disabled"))
+  ) {
+    return undefined;
+  }
+
+  if (field.options?.validate) {
+    const targetForm = form ?? el.form ?? null;
+    let val: unknown;
+    if (formValues) {
+      val = Object.hasOwn(formValues, field.name) ? formValues[field.name] : "";
+    } else if (targetForm) {
+      const read = readFormValues(targetForm, [field]);
+      val = Object.hasOwn(read, field.name) ? read[field.name] : "";
+    } else if (el.tagName === "SELECT" && (el as HTMLSelectElement).multiple) {
+      val = Array.from((el as HTMLSelectElement).selectedOptions).map((option) => option.value);
+    } else if ("type" in el && el.type === "checkbox") {
+      val = (el as HTMLInputElement).checked;
+    } else if ("type" in el && el.type === "radio") {
+      val = (el as HTMLInputElement).checked ? el.value : "";
+    } else {
+      val = el.value;
+    }
+    const res = field.options.validate(val);
+    if (typeof res === "string" && res) return res;
+    if (res === false) return "Invalid value";
+  }
+
+  if ("checkValidity" in el && !el.checkValidity()) {
+    return getConstraintErrorMessage(el, getFieldConstraintMessages(field, messages));
+  }
+
+  return undefined;
+}
+
+/**
  * Synchronous constraint-validation pass (per-field custom validators + HTML5
  * constraint validation + whole-form fallback). Shared by `collectFormErrors`
  * and callers that must stay synchronous when no async schema is involved.
@@ -53,28 +103,15 @@ export function collectConstraintErrors({
   messages,
 }: CollectConstraintErrorsOptions): CollectFormErrorsResult {
   const errors: Record<string, string> = {};
+  const fieldList = Array.isArray(fields) ? fields : Array.from(fields);
+  const needsFormValues =
+    Boolean(form) && fieldList.some((field) => Boolean(field.element && field.options?.validate));
+  const formValues = needsFormValues && form ? readFormValues(form, fieldList) : undefined;
 
-  for (const field of fields) {
-    const el = field.element;
-    if (!el) continue;
-
-    if (field.options?.validate && !Object.hasOwn(errors, field.name)) {
-      const val =
-        "type" in el && el.type === "checkbox" ? (el as HTMLInputElement).checked : el.value;
-      const res = field.options.validate(val);
-      if (typeof res === "string" && res) {
-        errors[field.name] = res;
-      } else if (res === false) {
-        errors[field.name] = "Invalid value";
-      }
-    }
-
-    if (!Object.hasOwn(errors, field.name) && "checkValidity" in el && !el.checkValidity()) {
-      errors[field.name] = getConstraintErrorMessage(
-        el,
-        getFieldConstraintMessages(field, messages),
-      );
-    }
+  for (const field of fieldList) {
+    if (!field.element || Object.hasOwn(errors, field.name)) continue;
+    const error = validateFieldConstraints(field, messages, form, formValues);
+    if (error) errors[field.name] = error;
   }
 
   if (form) {
@@ -111,9 +148,15 @@ export async function collectFormErrors<TValues extends Record<string, unknown>>
 
   // 1. Standard Schema / custom validator
   if (schema) {
-    const schemaResult = await validateWithSchema(schema, values);
-    if (!schemaResult.isValid) {
-      Object.assign(errors, schemaResult.errors);
+    try {
+      const schemaResult = await validateWithSchema(schema, values);
+      if (!schemaResult.isValid) {
+        Object.assign(errors, schemaResult.errors);
+      }
+    } catch (err) {
+      // A throwing validator/schema is a validation failure, not a rejected
+      // submit: surface it through the normal invalid path.
+      errors._form = err instanceof Error ? err.message : "Validation failed";
     }
   }
 

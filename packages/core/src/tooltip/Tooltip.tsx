@@ -4,10 +4,11 @@ import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { useCallback, useId, useMemo, useRef } from "react";
+import { type CSSProperties, useCallback, useEffect, useId, useMemo, useRef } from "react";
 import { Portal } from "../utils/Portal";
 import { renderTrigger } from "../utils/renderTrigger";
 import { useHoverSurface } from "../utils/use-hover-surface";
+import { useInheritedDensity } from "../utils/use-inherited-density";
 import { TooltipContext, useTooltipContext } from "./TooltipContext";
 import type {
   TooltipContentProps,
@@ -21,6 +22,7 @@ const CLOSE_DELAY = 100;
 /** Shared warmup window (ms) where sibling tooltips skip their open delay. */
 const WARMUP_WINDOW_MS = 300;
 let lastTooltipCloseAt = 0;
+let closeActiveTooltip: { close: () => void } | null = null;
 
 /**
  * ShinUI Tooltip Root.
@@ -47,6 +49,8 @@ export function Tooltip({
     lastTooltipCloseAt = Date.now();
   }, []);
 
+  const forceCloseRef = useRef<{ close: () => void }>({ close: () => {} });
+
   const {
     open,
     setOpen,
@@ -59,13 +63,45 @@ export function Tooltip({
   } = useHoverSurface({
     open: controlledOpen,
     defaultOpen,
-    onOpenChange,
+    onOpenChange: (next) => {
+      if (next) {
+        if (closeActiveTooltip && closeActiveTooltip !== forceCloseRef.current) {
+          closeActiveTooltip.close();
+        }
+        closeActiveTooltip = forceCloseRef.current;
+      } else if (closeActiveTooltip === forceCloseRef.current) {
+        closeActiveTooltip = null;
+      }
+      onOpenChange?.(next);
+    },
     delayDuration,
     closeDelay: CLOSE_DELAY,
+    keepOpenWhileFocused: true,
     enterRequiresMouse: true,
     shouldSkipDelay,
-    onClose: handleClose,
+    onClose: () => {
+      if (closeActiveTooltip === forceCloseRef.current) {
+        closeActiveTooltip = null;
+      }
+      handleClose();
+    },
   });
+  forceCloseRef.current.close = () => setOpen(false);
+
+  useEffect(() => {
+    const handle = forceCloseRef.current;
+    if (open) {
+      if (closeActiveTooltip && closeActiveTooltip !== handle) {
+        closeActiveTooltip.close();
+      }
+      closeActiveTooltip = handle;
+    }
+    return () => {
+      if (closeActiveTooltip === handle) {
+        closeActiveTooltip = null;
+      }
+    };
+  }, [open]);
 
   const contextValue = useMemo(
     () => ({
@@ -167,6 +203,8 @@ export function TooltipContent({
   children,
   onPointerEnter,
   onPointerLeave,
+  onFocus,
+  onBlur,
   ...props
 }: TooltipContentProps) {
   const {
@@ -200,12 +238,15 @@ export function TooltipContent({
     arrowRef: showArrow ? arrowRef : undefined,
   });
   const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
+  const resolvedDensity = useInheritedDensity(undefined, triggerRef, open);
 
   if (!present) return null;
 
   const handlers = getContentHandlers<HTMLDivElement>({
     onPointerEnter,
     onPointerLeave,
+    onFocus,
+    onBlur,
   });
 
   return (
@@ -215,9 +256,16 @@ export function TooltipContent({
         id={tooltipId}
         role="tooltip"
         className={cn("shin-tooltip-content", "shin-floating-surface", className)}
+        data-density={resolvedDensity}
         data-state={state}
         inert={!open || undefined}
-        style={{ position: strategy, ...style }}
+        style={
+          {
+            position: strategy,
+            "--shin-side-offset": `${sideOffset}px`,
+            ...style,
+          } as CSSProperties
+        }
         {...props}
         {...handlers}
       >

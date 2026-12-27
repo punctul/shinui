@@ -29,8 +29,10 @@ function isMacPlatform(): boolean {
 }
 
 function parseCombo(combo: string): ParsedCombo {
-  const parts = combo
-    .toLowerCase()
+  const lowered = combo.toLowerCase().trim();
+  const isTrailingPlus = lowered === "+" || lowered.endsWith("++");
+  const normalizedCombo = isTrailingPlus ? lowered.slice(0, -1) : lowered;
+  const parts = normalizedCombo
     .split("+")
     .map((p) => p.trim())
     .filter(Boolean);
@@ -40,7 +42,7 @@ function parseCombo(combo: string): ParsedCombo {
   let shift = false;
   let alt = false;
   let meta = false;
-  let key = "";
+  let key = isTrailingPlus ? "+" : "";
 
   for (const part of parts) {
     if (part === "ctrl" || part === "control") {
@@ -57,8 +59,8 @@ function parseCombo(combo: string): ParsedCombo {
       } else {
         ctrl = true;
       }
-    } else {
-      key = part;
+    } else if (!isTrailingPlus) {
+      key = part === "plus" ? "+" : part;
     }
   }
 
@@ -76,7 +78,42 @@ function isInputFocused(target: EventTarget | null): boolean {
   );
 }
 
+/** Physical-layout codes for keys whose `event.key` changes with modifiers. */
+const KEY_CODE_BY_KEY: Readonly<Record<string, string>> = {
+  "0": "digit0",
+  "1": "digit1",
+  "2": "digit2",
+  "3": "digit3",
+  "4": "digit4",
+  "5": "digit5",
+  "6": "digit6",
+  "7": "digit7",
+  "8": "digit8",
+  "9": "digit9",
+  "-": "minus",
+  "=": "equal",
+  "[": "bracketleft",
+  "]": "bracketright",
+  "\\": "backslash",
+  ";": "semicolon",
+  "'": "quote",
+  ",": "comma",
+  ".": "period",
+  "/": "slash",
+  "`": "backquote",
+  " ": "space",
+};
+
+function matchesKeyCode(event: KeyboardEvent, comboKey: string): boolean {
+  const code = event.code?.toLowerCase();
+  if (!code) return false;
+  if (code === `key${comboKey}`) return true;
+  if (KEY_CODE_BY_KEY[comboKey] === code) return true;
+  return /^[0-9]$/.test(comboKey) && code === `numpad${comboKey}`;
+}
+
 function matchesCombo(event: KeyboardEvent, combo: ParsedCombo): boolean {
+  if (typeof event.key !== "string") return false;
   const eventKey = event.key.toLowerCase();
   const comboKey = combo.key.toLowerCase();
 
@@ -84,13 +121,26 @@ function matchesCombo(event: KeyboardEvent, combo: ParsedCombo): boolean {
   const normalizedKey =
     comboKey === "esc" ? KEYS.Escape.toLowerCase() : comboKey === "space" ? KEYS.Space : comboKey;
 
-  const keyMatch = eventKey === normalizedKey || event.code.toLowerCase() === `key${comboKey}`;
+  // Only fall back to physical `event.code` when a modifier alters `event.key`
+  // (e.g. Option+K on macOS). Shift only alters non-letter keys (digits,
+  // punctuation); letters keep the produced `event.key` so non-QWERTY layouts
+  // (AZERTY/Dvorak/Colemak) do not match the wrong shortcut.
+  const isLetter = /^[a-z]$/.test(comboKey);
+  const keyMatch =
+    eventKey === normalizedKey ||
+    ((event.altKey || (event.shiftKey && !isLetter)) && matchesKeyCode(event, comboKey));
 
   if (!keyMatch) return false;
   if (combo.ctrl !== event.ctrlKey) return false;
-  if (combo.shift !== event.shiftKey) return false;
   if (combo.alt !== event.altKey) return false;
   if (combo.meta !== event.metaKey) return false;
+  // On ISO/non-US layouts, punctuation and digits can require Shift to produce
+  // the character (e.g. Shift+7 for "/" on German, Shift+"=" for "+" on US).
+  // When the combo does not ask for Shift and `event.key` is the exact
+  // non-letter character, accept the extra Shift (e.g. `mod++`, `ctrl+/`).
+  const isShiftedNonLetter =
+    !combo.shift && comboKey.length === 1 && !isLetter && eventKey === normalizedKey;
+  if (!isShiftedNonLetter && combo.shift !== event.shiftKey) return false;
 
   return true;
 }
@@ -124,7 +174,8 @@ export function useHotkey(
 
     const handleKeyDown = (event: Event) => {
       const kbEvent = event as KeyboardEvent;
-      if (!enableInInputs && isInputFocused(kbEvent.target)) {
+      const targetNode = kbEvent.composedPath?.()[0] ?? kbEvent.target;
+      if (!enableInInputs && isInputFocused(targetNode)) {
         return;
       }
 

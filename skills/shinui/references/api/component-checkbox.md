@@ -32,7 +32,7 @@ import { Checkbox } from "@punctul/core/checkbox";
 | onCheckedChange | (checked: boolean) => void | — | Callback invoked when state changes |
 | disabled | boolean | false | Disables interaction and dims control |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Box size and padding scale |
-| color | ShinColorProp | 'primary' | Semantic intent token (primary, accent, success, etc.) or custom CSS color for checked/indeterminate state (0 KB inline styles for tokens) |
+| color | ShinColorProp | 'primary' | Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the checked or indeterminate state. |
 | label | ReactNode | — | Accessible text label for the checkbox |
 | description | ReactNode | — | Sub-label guidance information |
 | error | ReactNode | — | Invalid validation state or error message |

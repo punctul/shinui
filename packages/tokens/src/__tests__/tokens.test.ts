@@ -33,6 +33,15 @@ describe("@punctul/tokens - resolveColor & token mapping", () => {
 
   test("resolves extended semantic, derived, syntax, and trend tokens", () => {
     expect(resolveColor("warning-text")).toBe("var(--shin-warning-text)");
+    expect(resolveColor("info")).toBe("var(--shin-info)");
+    expect(resolveColor("info-fg")).toBe("var(--shin-info-fg)");
+    expect(resolveColor("danger-text")).toBe("var(--shin-danger-text)");
+    expect(resolveColor("success-text")).toBe("var(--shin-success-text)");
+    expect(resolveColor("inverse-surface")).toBe("var(--shin-inverse-surface)");
+    expect(resolveColor("selection-bg")).toBe("var(--shin-selection-bg)");
+    expect(resolveColor("primary-active")).toBe("var(--shin-primary-active)");
+    expect(resolveColor("surface-hover")).toBe("var(--shin-surface-hover)");
+    expect(resolveColor("chart-seq-1")).toBe("var(--shin-chart-seq-1)");
     expect(resolveColor("border-hover")).toBe("var(--shin-border-hover)");
     expect(resolveColor("border-control")).toBe("var(--shin-border-control)");
     expect(resolveColor("kbd-edge")).toBe("var(--shin-kbd-edge)");
@@ -56,5 +65,11 @@ describe("@punctul/tokens - resolveColor & token mapping", () => {
     expect(resolveColor(undefined, "primary")).toBe("var(--shin-primary)");
     expect(resolveColor(undefined, "var(--shin-accent)")).toBe("var(--shin-accent)");
     expect(resolveColor(undefined, "#000")).toBe("#000");
+  });
+
+  test("treats an empty color string as missing and uses the fallback", () => {
+    expect(resolveColor("")).toBeUndefined();
+    expect(resolveColor("", "primary")).toBe("var(--shin-primary)");
+    expect(resolveColor("", "#000")).toBe("#000");
   });
 });

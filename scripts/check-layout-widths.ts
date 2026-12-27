@@ -17,7 +17,7 @@ import { walkFiles } from "./lib/files";
  * The allowed set is derived from `--container-*` in packages/tokens/src/tailwind.css.
  */
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dirname, "..");
 const TAILWIND_CSS = resolve(ROOT, "packages/tokens/src/tailwind.css");
 const PACKAGES_DIR = resolve(ROOT, "packages");
 const DOCS_APP_DIR = resolve(ROOT, "apps/docs");

@@ -1,10 +1,20 @@
 // Self-package specifier: keeps this server bundle free of the client island
 // (the build marks it external and the consumer resolves the client boundary).
 import { CopyButton } from "@punctul/core/codeblock/copy";
+import { getNodeText } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import type { Ref } from "react";
 import { highlightCode } from "./micro-highlighter";
 import type { CodeBlockProps } from "./types";
+
+function decodeBasicHtmlEntities(text: string): string {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
 
 /**
  * ShinUI CodeBlock (Server Component - 0 KB JS core).
@@ -16,11 +26,11 @@ export function CodeBlock({
   language = "tsx",
   filename,
   variant = "file",
-  density = "default",
+  density = "compact",
   showLineNumbers = false,
   highlightLines = [],
   copyable = true,
-  html,
+  trustedHtml: highlightedHtml,
   copyText: copyTextProp,
   maxHeight,
   className,
@@ -28,12 +38,15 @@ export function CodeBlock({
   ref,
   ...props
 }: CodeBlockProps & { ref?: Ref<HTMLDivElement> }) {
-  // Extract raw text for copying. `html`-only blocks have no `code`, so derive
-  // copy text by stripping the generated markup.
-  const rawCode = code ?? (typeof children === "string" ? children : "") ?? "";
-  const copyText = rawCode || copyTextProp || (html ? html.replace(/<[^>]*>/g, "") : "");
+  // Extract raw text for copying. Explicit `copyText` always wins; for
+  // `trustedHtml`-only blocks strip markup and decode basic HTML entities.
+  const rawCode = code ?? (typeof children === "string" ? children : getNodeText(children));
+  const copyText =
+    copyTextProp ??
+    (rawCode ||
+      (highlightedHtml ? decodeBasicHtmlEntities(highlightedHtml.replace(/<[^>]*>/g, "")) : ""));
 
-  const lines = html ? null : highlightCode(rawCode);
+  const lines = highlightedHtml ? null : highlightCode(rawCode);
 
   return (
     <div
@@ -79,9 +92,12 @@ export function CodeBlock({
         )}
 
         <code>
-          {html ? (
-            /* biome-ignore lint/security/noDangerouslySetInnerHtml: micro-highlighter generated safe HTML tokens */
-            <span className="shin-codeblock-raw-html" dangerouslySetInnerHTML={{ __html: html }} />
+          {highlightedHtml ? (
+            <span
+              className="shin-codeblock-raw-html"
+              /* biome-ignore lint/security/noDangerouslySetInnerHtml: trustedHtml prop is an explicit trusted boundary */
+              dangerouslySetInnerHTML={{ __html: highlightedHtml }}
+            />
           ) : (
             lines?.map((lineHtml, index) => {
               const lineNum = index + 1;

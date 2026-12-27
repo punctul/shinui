@@ -31,7 +31,7 @@ import { Avatar, AvatarGroup } from "@punctul/core/avatar";
 | fallback | ReactNode | — | Fallback text or initials displayed when image fails to load |
 | size | 'sm' \| 'md' \| 'lg' \| 'xl' | 'md' | Diameter dimension scale |
 | status | 'online' \| 'offline' \| 'busy' \| 'away' | — | Optional colored presence indicator dot |
-| color | ShinColorProp | — | Semantic intent token (primary, accent, success, etc.) or custom CSS color for initials fallback background tint and text (0 KB inline styles for tokens) |
+| color | ShinColorProp | — | Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the initials fallback background. |
 
 ### AvatarGroup
 

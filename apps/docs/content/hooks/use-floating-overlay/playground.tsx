@@ -5,8 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useRef, useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 type DemoPlacement = "bottom" | "top" | "right" | "bottom-end";
 
@@ -46,7 +48,7 @@ function FloatingOverlayDemo({
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Anchored Overlay (Dismiss + Presence)</span>
+        <Eyebrow>Anchored Overlay (Dismiss + Presence)</Eyebrow>
         <div className="flex items-center gap-xs">
           <Badge variant={state === "open" ? "solid" : "soft"}>data-state: {state}</Badge>
           <Badge variant="outline">present: {String(present)}</Badge>
@@ -79,11 +81,11 @@ function FloatingOverlayDemo({
         )}
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useFloatingOverlay</InlineCode> collapses light dismiss,{" "}
         <InlineCode>@floating-ui/dom</InlineCode> positioning and exit presence into one hook.
         Escape returns focus to the anchor.
-      </div>
+      </DemoCaption>
     </>
   );
 }

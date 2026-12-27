@@ -35,7 +35,7 @@ import { useCalendarView } from "./use-calendar-view";
 export function Calendar(props: AnyCalendarProps) {
   const mode = props.mode ?? "single";
   const {
-    density = "default",
+    density,
     locale = "default",
     firstDayOfWeek,
     calendar,
@@ -120,7 +120,7 @@ export function Calendar(props: AnyCalendarProps) {
     calendarSystem,
     today,
     selectedControlled: Object.hasOwn(props, "selected"),
-    monthControlled: Object.hasOwn(props, "month"),
+    monthControlled: props.month !== undefined,
     minDate,
     maxDate,
     disabled: userDisabled,
@@ -290,6 +290,44 @@ export function Calendar(props: AnyCalendarProps) {
 
   const todayDisabled = today ? isDayDisabled(today) : false;
 
+  const currentRangeStart = (() => {
+    if (captionLayout === "level" && view === "year") {
+      return calendarSystem.toDate({ year: yearPageStart, month: 1, day: 1 });
+    }
+    if (captionLayout === "level" && view === "month") {
+      return calendarSystem.toDate({ year: visibleDate.year, month: 1, day: 1 });
+    }
+    return calendarSystem.toDate({ year: visibleDate.year, month: visibleDate.month, day: 1 });
+  })();
+
+  const currentRangeEnd = (() => {
+    if (captionLayout === "level" && view === "year") {
+      const endYear = yearPageStart + CALENDAR_YEARS_PER_PAGE - 1;
+      const endMonth = calendarSystem.getMonthsInYear(endYear);
+      return calendarSystem.toDate({
+        year: endYear,
+        month: endMonth,
+        day: calendarSystem.getDaysInMonth(endYear, endMonth),
+      });
+    }
+    if (captionLayout === "level" && view === "month") {
+      const endMonth = calendarSystem.getMonthsInYear(visibleDate.year);
+      return calendarSystem.toDate({
+        year: visibleDate.year,
+        month: endMonth,
+        day: calendarSystem.getDaysInMonth(visibleDate.year, endMonth),
+      });
+    }
+    return calendarSystem.toDate({
+      year: visibleDate.year,
+      month: visibleDate.month,
+      day: calendarSystem.getDaysInMonth(visibleDate.year, visibleDate.month),
+    });
+  })();
+
+  const previousDisabled = minDate ? !isDateBefore(minDate, currentRangeStart) : false;
+  const nextDisabled = maxDate ? !isDateAfter(maxDate, currentRangeEnd) : false;
+
   const handleToday = () => {
     const target = today ?? new Date();
     if (isDayDisabled(target)) return;
@@ -364,6 +402,8 @@ export function Calendar(props: AnyCalendarProps) {
         yearLabel={yearLabel}
         previousLabel={previousLabel}
         nextLabel={nextLabel}
+        previousDisabled={previousDisabled}
+        nextDisabled={nextDisabled}
         onStep={step}
         onSelectMonth={selectMonth}
         onSelectYear={selectYear}
@@ -372,6 +412,7 @@ export function Calendar(props: AnyCalendarProps) {
 
       {captionLayout === "level" && view === "month" ? (
         <CalendarLevelGrid
+          key="month"
           items={monthOptions}
           selectedValue={visibleDate.month}
           currentValue={todayParts?.year === visibleDate.year ? todayParts.month : undefined}
@@ -387,6 +428,7 @@ export function Calendar(props: AnyCalendarProps) {
         />
       ) : captionLayout === "level" && view === "year" ? (
         <CalendarLevelGrid
+          key="year"
           items={yearPageOptions}
           selectedValue={visibleDate.year}
           currentValue={todayParts?.year}

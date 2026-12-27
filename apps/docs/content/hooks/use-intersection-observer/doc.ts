@@ -4,7 +4,7 @@ export const doc = {
   slug: "use-intersection-observer",
   title: "useIntersectionObserver",
   description:
-    "Native IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading with 0 KB bloatware.",
+    "IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading.",
   rsc: false,
   npmImport: 'import { useIntersectionObserver } from "@punctul/primitives/performance";',
   returnType: "[(node: E | null) => void, IntersectionObserverEntry | null]",

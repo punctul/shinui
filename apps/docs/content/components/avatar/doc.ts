@@ -44,7 +44,7 @@ export const doc = {
       name: "color",
       type: "ShinColorProp",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color for initials fallback background tint and text (0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the initials fallback background.",
     },
     {
       component: "AvatarGroup",

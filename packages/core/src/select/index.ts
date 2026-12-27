@@ -1,14 +1,14 @@
 export {
   Select,
-  SelectContent,
   SelectGroup,
-  SelectItem,
   SelectLabel,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "./Select";
+export { SelectContent } from "./SelectContent";
 export { SelectContext, useSelectContext } from "./SelectContext";
+export { SelectItem } from "./SelectItem";
 export type {
   SelectContentProps,
   SelectDensity,

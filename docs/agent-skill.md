@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-11
-> **Applies to:** v0.1.x
+> **Applies to:** v0.3.x
 > **Canonical for:** consumer-facing Agent Skill source, generation, distribution, and deferred agent tooling
 > **Related:** [Architecture](./architecture.md) · [Roadmap](./roadmap.md) · [Review Gates](./review-gates.md) · [Content catalog](../apps/docs/content/README.md)
 
@@ -108,7 +108,7 @@ The public discovery surfaces are:
 
 - `/llms.txt` on the docs app, including the skill install command;
 - `/md/components/<slug>` and `/md/hooks/<slug>` for agents that fetch Markdown;
-- the “AI agents” section on the CLI & Distribution docs page.
+- the “AI agents” section on the CLI & distribution docs page.
 
 ## 5. Updating the skill
 
@@ -140,8 +140,9 @@ A repeatable five-prompt evaluation in a fresh consumer app:
 4. add a 24-hour line chart;
 5. build a searchable framework picker.
 
-Status: manual checks only. Next step: record expected imports/components and run the suite before
-publishing a skill update.
+Status: implemented as `bun run check:skill:eval` (`scripts/check-skill-eval.ts`), which resolves
+each prompt's expected components to their generated skill references and validates the expected
+`@punctul/core/*` package exports. It runs as part of `check:docs`.
 
 ### 6.2 Well-known skill discovery
 

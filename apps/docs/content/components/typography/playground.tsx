@@ -93,10 +93,10 @@ export const Playground = definePlayground<TypographyPlaygroundProps>({
   ${values.content}
 </Heading>
 <Text variant="${values.textVariant}"${sizeAttr}${toneAttr}${weightAttr}>
-  Zero bloatware architecture with 100% native Web APIs.
+  Built on native Web APIs with no styling runtime.
 </Text>
 <Blockquote author="ShinUI Architecture Lead">
-  Server-first design with 0 KB client JavaScript overhead.
+  Server-first typography with no client JavaScript.
 </Blockquote>`;
   },
   render: (values) => (
@@ -116,7 +116,7 @@ export const Playground = definePlayground<TypographyPlaygroundProps>({
         tone={values.textTone === "inherit" ? undefined : values.textTone}
         weight={values.textWeight === "inherit" ? undefined : values.textWeight}
       >
-        Zero bloatware architecture featuring inline code like{" "}
+        Built on native Web APIs with no styling runtime, inline code like{" "}
         <InlineCode
           color={values.color === "default" ? undefined : (values.color as ShinColorProp)}
         >
@@ -125,8 +125,7 @@ export const Playground = definePlayground<TypographyPlaygroundProps>({
         and balanced line wrapping.
       </Text>
       <Blockquote author="ShinUI Architecture Lead">
-        Server-first architecture with 0 KB client JavaScript overhead, harnessing the full
-        potential of the modern web platform.
+        Server-first typography with no client JavaScript, using native CSS for layout and spacing.
       </Blockquote>
     </div>
   ),

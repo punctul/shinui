@@ -70,13 +70,11 @@ export type ComponentSlug =
   | "switch"
   | "tabs"
   | "textarea"
-  | "time-picker"
   | "timeline"
   | "toast"
   | "toggle-group"
   | "tooltip"
   | "transfer"
-  | "tree-select"
   | "tree-view"
   | "treemap-chart"
   | "typography"
@@ -98,6 +96,7 @@ export type HookSlug =
   | "use-floating"
   | "use-floating-overlay"
   | "use-form"
+  | "use-form-reset"
   | "use-hotkey"
   | "use-hover"
   | "use-intersection-observer"
@@ -116,7 +115,9 @@ export type HookSlug =
   | "use-roving-registry"
   | "use-scroll"
   | "use-scroll-spy"
+  | "use-selection"
   | "use-sliding-indicator"
+  | "use-stick-to-bottom"
   | "use-toggle"
   | "use-virtual-list";
 
@@ -186,13 +187,11 @@ import { doc as stepsDoc } from "./components/steps/doc";
 import { doc as switchDoc } from "./components/switch/doc";
 import { doc as tabsDoc } from "./components/tabs/doc";
 import { doc as textareaDoc } from "./components/textarea/doc";
-import { doc as timePickerDoc } from "./components/time-picker/doc";
 import { doc as timelineDoc } from "./components/timeline/doc";
 import { doc as toastDoc } from "./components/toast/doc";
 import { doc as toggleGroupDoc } from "./components/toggle-group/doc";
 import { doc as tooltipDoc } from "./components/tooltip/doc";
 import { doc as transferDoc } from "./components/transfer/doc";
-import { doc as treeSelectDoc } from "./components/tree-select/doc";
 import { doc as treeViewDoc } from "./components/tree-view/doc";
 import { doc as treemapChartDoc } from "./components/treemap-chart/doc";
 import { doc as typographyDoc } from "./components/typography/doc";
@@ -212,6 +211,7 @@ import { doc as useFlipTransitionDoc } from "./hooks/use-flip-transition/doc";
 import { doc as useFloatingDoc } from "./hooks/use-floating/doc";
 import { doc as useFloatingOverlayDoc } from "./hooks/use-floating-overlay/doc";
 import { doc as useFormDoc } from "./hooks/use-form/doc";
+import { doc as useFormResetDoc } from "./hooks/use-form-reset/doc";
 import { doc as useHotkeyDoc } from "./hooks/use-hotkey/doc";
 import { doc as useHoverDoc } from "./hooks/use-hover/doc";
 import { doc as useIntersectionObserverDoc } from "./hooks/use-intersection-observer/doc";
@@ -230,7 +230,9 @@ import { doc as useRovingFocusDoc } from "./hooks/use-roving-focus/doc";
 import { doc as useRovingRegistryDoc } from "./hooks/use-roving-registry/doc";
 import { doc as useScrollDoc } from "./hooks/use-scroll/doc";
 import { doc as useScrollSpyDoc } from "./hooks/use-scroll-spy/doc";
+import { doc as useSelectionDoc } from "./hooks/use-selection/doc";
 import { doc as useSlidingIndicatorDoc } from "./hooks/use-sliding-indicator/doc";
+import { doc as useStickToBottomDoc } from "./hooks/use-stick-to-bottom/doc";
 import { doc as useToggleDoc } from "./hooks/use-toggle/doc";
 import { doc as useVirtualListDoc } from "./hooks/use-virtual-list/doc";
 
@@ -301,13 +303,11 @@ export const COMPONENTS_DOCS: Record<ComponentSlug, DocItem> = {
   switch: switchDoc,
   tabs: tabsDoc,
   textarea: textareaDoc,
-  "time-picker": timePickerDoc,
   timeline: timelineDoc,
   toast: toastDoc,
   "toggle-group": toggleGroupDoc,
   tooltip: tooltipDoc,
   transfer: transferDoc,
-  "tree-select": treeSelectDoc,
   "tree-view": treeViewDoc,
   "treemap-chart": treemapChartDoc,
   typography: typographyDoc,
@@ -330,6 +330,7 @@ export const HOOKS_DOCS: Record<HookSlug, DocItem> = {
   "use-floating": useFloatingDoc,
   "use-floating-overlay": useFloatingOverlayDoc,
   "use-form": useFormDoc,
+  "use-form-reset": useFormResetDoc,
   "use-hotkey": useHotkeyDoc,
   "use-hover": useHoverDoc,
   "use-intersection-observer": useIntersectionObserverDoc,
@@ -348,7 +349,9 @@ export const HOOKS_DOCS: Record<HookSlug, DocItem> = {
   "use-roving-registry": useRovingRegistryDoc,
   "use-scroll": useScrollDoc,
   "use-scroll-spy": useScrollSpyDoc,
+  "use-selection": useSelectionDoc,
   "use-sliding-indicator": useSlidingIndicatorDoc,
+  "use-stick-to-bottom": useStickToBottomDoc,
   "use-toggle": useToggleDoc,
   "use-virtual-list": useVirtualListDoc,
 };

@@ -1,16 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { waitForHydration } from "./helpers";
 
 test.describe("virtualization performance", () => {
   test("virtual list keeps a bounded DOM while scrolling 1,000 rows", async ({ page }) => {
     await page.goto("/docs/components/virtual-list");
-    // Let hydration settle: the playground remounts during the client boundary
-    // handoff and the SSR node is not the one the virtualizer ultimately owns.
-    await page.waitForTimeout(500);
+    await waitForHydration(page);
 
     const list = page.locator(".shin-virtual-list").first();
     await expect(list).toBeVisible();
     await list.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
+    await expect.poll(async () => list.locator(".shin-virtual-item").count()).toBeGreaterThan(0);
 
     const initialCount = await list.locator(".shin-virtual-item").count();
     expect(initialCount).toBeGreaterThan(0);
@@ -28,13 +27,13 @@ test.describe("virtualization performance", () => {
 
   test("infinite list loads more records on scroll", async ({ page }) => {
     await page.goto("/docs/components/virtual-list");
+    await waitForHydration(page);
 
     const label = page.getByText(/InfiniteList — \d+ \/ 120 loaded/);
     await expect(label).toContainText("30 / 120");
 
     const infinite = page.locator(".shin-virtual-list").nth(1);
     await expect(infinite).toBeVisible();
-    await page.waitForTimeout(300);
     await infinite.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
@@ -44,6 +43,7 @@ test.describe("virtualization performance", () => {
 
   test("virtual table keeps a bounded row count with 120 rows", async ({ page }) => {
     await page.goto("/docs/components/data-table");
+    await waitForHydration(page);
 
     const container = page.locator(".shin-table-virtual-container");
     await expect(container).toBeVisible();

@@ -4,7 +4,7 @@ export const doc = {
   slug: "command",
   title: "Command (Cmd+K)",
   description:
-    "High-speed spotlight command palette with instant fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization. Search text is indexed recursively from element props.children, so children rendered purely internally by custom components (text not exposed via props) cannot be matched — provide `value` and/or `keywords` on such items.",
+    "Spotlight command palette with fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization. Search text is indexed recursively from element props.children, so children rendered purely internally by custom components (text not exposed via props) cannot be matched — provide `value` and/or `keywords` on such items.",
   rsc: false,
   npmImport:
     'import { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut } from "@punctul/core/command";',
@@ -13,7 +13,7 @@ export const doc = {
       component: "Command",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
-      defaultValue: "'default'",
+      defaultValue: "'compact'",
       description: "List density scale",
     },
     {

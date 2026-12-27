@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/combobox)
 
-Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).
+Searchable single- and multi-select combobox with grouped options, anchored collision detection, and keyboard navigation. Supports built-in label, description, error, clearable, and async loading/error states.
 
 ## Installation
 
@@ -29,14 +29,23 @@ import { Combobox, ComboboxTrigger, ComboboxInput, ComboboxContent, ComboboxList
 | value | string \| string[] | — | Controlled selected value or array of values |
 | defaultValue | string \| string[] | — | Initial uncontrolled selected value |
 | onValueChange | (value: string \| string[] \| undefined) => void | — | Callback fired when selection changes |
-| multiple | boolean | false | Enables multi-selection tag mode |
+| multiple | boolean | false | Enables multi-selection tag mode; when tags exist, a visually hidden hint describes the Backspace/Delete removal shortcut via aria-describedby |
 | open | boolean | — | Controlled dropdown open state |
 | defaultOpen | boolean | false | Initial open state |
 | onOpenChange | (open: boolean) => void | — | Callback fired on dropdown toggle |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
 | variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger surface |
 | disabled | boolean | false | Disables combobox trigger and input |
-| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl |
+| required | boolean | false | Forwards aria-required to the trigger/input and shows a required indicator on the label |
+| label | ReactNode | — | Visible field label rendered above the trigger and wired via aria-labelledby to the trigger and search input |
+| description | ReactNode | — | Canonical helper text shown below the trigger when there is no error |
+| error | ReactNode | — | Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid |
+| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
+| clearable | boolean | false | Shows an accessible clear button next to the trigger when a selection exists |
+| clearLabel | string | 'Clear selection' | Accessible label for the clear button |
+| loading | boolean | false | Replaces option list contents with a loading status row (role='status') and marks the trigger, input, and content aria-busy |
+| loadingContent | ReactNode | 'Loading…' | Content rendered in the loading state |
+| errorContent | ReactNode | — | Content rendered in the list as an error status (role='alert') instead of options when not loading |
 | name | string | — | Form field name; renders hidden input(s) so single or multiple selections participate in FormData |
 | placement | Placement | 'bottom-start' | Floating placement alignment |
 | strategy | 'absolute' \| 'fixed' | 'absolute' | CSS positioning strategy |

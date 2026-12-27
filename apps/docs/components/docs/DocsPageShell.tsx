@@ -19,7 +19,7 @@ export function DocsPageShell({ toc, children }: DocsPageShellProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 min-w-0 py-2xl px-xl md:px-3xl max-w-content mx-auto"
+        className="shin-docs-measure-root flex-1 min-w-0 py-2xl px-xl md:px-3xl max-w-content mx-auto"
       >
         <MobileTableOfContents items={toc} />
         {children}

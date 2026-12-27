@@ -40,7 +40,10 @@ export function DocSection({
           {title}
         </Heading>
         {description && (
-          <Text variant="muted" className={cn("mt-2xs", centered && "mx-auto max-w-lead")}>
+          <Text
+            variant="muted"
+            className={cn("mt-2xs", centered ? "mx-auto max-w-lead" : "shin-docs-measure")}
+          >
             {description}
           </Text>
         )}

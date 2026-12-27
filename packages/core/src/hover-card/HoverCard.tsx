@@ -9,6 +9,7 @@ import { type CSSProperties, useCallback, useId, useMemo, useRef } from "react";
 import { Portal } from "../utils/Portal";
 import { renderTrigger } from "../utils/renderTrigger";
 import { useHoverSurface } from "../utils/use-hover-surface";
+import { useInheritedDensity } from "../utils/use-inherited-density";
 import { HoverCardContext, useHoverCardContext } from "./HoverCardContext";
 import type { HoverCardContentProps, HoverCardProps, HoverCardTriggerProps } from "./types";
 
@@ -186,6 +187,7 @@ export function HoverCardContent({
     arrowRef: showArrow ? arrowRef : undefined,
   });
   const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
+  const resolvedDensity = useInheritedDensity(undefined, triggerRef, open);
 
   if (!present) return null;
 
@@ -208,6 +210,7 @@ export function HoverCardContent({
           "shin-floating-surface",
           className,
         )}
+        data-density={resolvedDensity}
         data-state={state}
         inert={!open || undefined}
         style={

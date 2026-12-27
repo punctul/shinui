@@ -1,4 +1,5 @@
 import type { Placement } from "@floating-ui/dom";
+import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { TriggerRender } from "../utils/render";
 
@@ -7,6 +8,8 @@ export interface DropdownMenuProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   placement?: Placement;
+  /** Density scope for the portaled menu items. */
+  density?: ShinDensity | undefined;
   children: ReactNode;
 }
 
@@ -32,7 +35,13 @@ export interface DropdownMenuContentProps extends ComponentProps<"div"> {
 export interface DropdownMenuItemProps extends ComponentProps<"button"> {
   onSelect?: () => void;
   disabled?: boolean;
+  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  startSlot?: ReactNode;
+  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  endSlot?: ReactNode;
+  /** @deprecated Use `startSlot` instead. */
   leftSlot?: ReactNode;
+  /** @deprecated Use `endSlot` instead. */
   rightSlot?: ReactNode;
   /** Keep the menu open after selection (default: true closes it). */
   closeOnSelect?: boolean;

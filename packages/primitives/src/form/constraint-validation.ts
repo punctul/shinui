@@ -21,6 +21,7 @@ export function getConstraintErrorMessage(
   customMessages?: ConstraintValidationMessages,
 ): string {
   const validity = element.validity;
+  if (validity.valid) return "";
   const messages = { ...DEFAULT_CONSTRAINT_MESSAGES, ...customMessages };
 
   if (validity.customError && element.validationMessage) {

@@ -18,7 +18,7 @@ export function FormSubmit({
   children,
   loadingIndicator,
   variant = "solid",
-  density = "default",
+  density,
   onClick,
   ...props
 }: FormSubmitProps) {

@@ -4,7 +4,7 @@ export const doc = {
   slug: "steps",
   title: "Steps",
   description:
-    "Ordered walkthrough list with CSS-counter markers, progress and outcome states (upcoming, current, loading, complete, success, warning, error), and a connecting rail. Pure Server Component — zero client JavaScript.",
+    "Ordered walkthrough list with CSS-counter markers, progress and outcome states (upcoming, current, loading, complete, success, warning, error), and a connecting rail.",
   rsc: true,
   npmImport: 'import { Steps, Step } from "@punctul/core/steps";',
   props: [
@@ -44,6 +44,13 @@ export const doc = {
       defaultValue: "false",
       description:
         'Marks the step as in-progress with a marker spinner, data-state="loading", data-loading="true", and aria-busy="true". Overrides the visual state while true without discarding it (keeps aria-current="step" when paired with state="current").',
+    },
+    {
+      component: "Step",
+      name: "marker",
+      type: "ReactNode",
+      description:
+        "Replaces the default state glyph inside the decorative marker; state still drives data-state, rail styling, and screen-reader text",
     },
     {
       component: "Step",

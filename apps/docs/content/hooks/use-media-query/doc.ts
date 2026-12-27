@@ -4,7 +4,7 @@ export const doc = {
   slug: "use-media-query",
   title: "useMediaQuery",
   description:
-    "SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia with zero hydration lag.",
+    "SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia.",
   rsc: false,
   npmImport: 'import { useMediaQuery } from "@punctul/primitives/sensors";',
   returnType: "boolean",

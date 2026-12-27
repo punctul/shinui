@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/date-time-picker)
 
-Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).
+Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. Supports built-in label, description, and error field props.
 
 ## Installation
 
@@ -30,6 +30,9 @@ import { DateTimePicker } from "@punctul/core/date-time-picker";
 | value | Date \| undefined | — | Controlled selected local date and time |
 | defaultValue | Date \| undefined | — | Initial uncontrolled selected local date and time |
 | onValueChange | (date: Date \| undefined) => void | — | Callback fired when the selected date or time changes |
+| label | ReactNode | — | Visible field label rendered above the trigger and wired via aria-labelledby; shows a required indicator when required |
+| description | ReactNode | — | Canonical helper text shown below the trigger when there is no error |
+| error | ReactNode | — | Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid |
 | placeholder | string | 'Select date and time...' | Trigger placeholder text |
 | formatDateTime | (date: Date, locale?: string, calendar?: string) => string | — | Custom trigger formatting function |
 | minDate | Date | — | Earliest selectable date and time. The time portion constrains the boundary day. |

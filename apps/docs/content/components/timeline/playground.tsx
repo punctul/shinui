@@ -2,6 +2,7 @@
 
 import { Timeline, TimelineItem } from "@punctul/core/timeline";
 import { Heading, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { AlertTriangle, Check, Circle, Clock, Info, X } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -12,6 +13,7 @@ interface TimelinePlaygroundProps {
   status: TimelineStatus;
   showTime: boolean;
   showIcon: boolean;
+  customHeader: boolean;
 }
 
 const STATUS_ICON = {
@@ -28,7 +30,7 @@ export const Playground = definePlayground<TimelinePlaygroundProps>({
   controls: {
     density: {
       options: ["compact", "default", "ultra"],
-      default: "default",
+      default: "compact",
     },
     status: {
       options: ["default", "success", "warning", "danger", "info", "pending"],
@@ -44,12 +46,22 @@ export const Playground = definePlayground<TimelinePlaygroundProps>({
       default: true,
       description: "Replace default dots with status icons",
     },
+    customHeader: {
+      demo: true,
+      default: false,
+      description: "Replace the first item's title/time header through headerSlot",
+    },
   },
   snippet: (values) => {
     const time = values.showTime ? ' time="09:24"' : "";
     const icon = values.showIcon ? "\n  icon={<Check size={14} />}" : "";
+    const firstHeader = values.customHeader
+      ? `\n  headerSlot={\n    <div className="shin-timeline-header">\n      <span className="shin-timeline-title">Payment captured</span>${
+          values.showTime ? '\n      <span className="shin-timeline-time">09:24</span>' : ""
+        }\n    </div>\n  }`
+      : `${time} title="Payment captured"`;
     return `<Timeline density="${values.density}">
-  <TimelineItem title="Payment captured"${time} status="${values.status}"${icon}>
+  <TimelineItem${firstHeader} status="${values.status}"${icon}>
     Payment confirmed and the receipt was emailed.
   </TimelineItem>
   <TimelineItem title="Packing started" time="10:02" status="info">
@@ -77,10 +89,18 @@ export const Playground = definePlayground<TimelinePlaygroundProps>({
 
         <Timeline density={values.density}>
           <TimelineItem
-            title="Payment captured"
-            time={time}
+            {...(values.customHeader
+              ? {
+                  headerSlot: (
+                    <div className="shin-timeline-header">
+                      <span className="shin-timeline-title">Payment captured</span>
+                      {time !== undefined && <span className="shin-timeline-time">{time}</span>}
+                    </div>
+                  ),
+                }
+              : { title: "Payment captured", time })}
             status={values.status}
-            icon={values.showIcon ? <StatusIcon size={14} /> : undefined}
+            icon={values.showIcon ? <StatusIcon size={ICONS.sm} /> : undefined}
           >
             Payment confirmed and the receipt was emailed.
           </TimelineItem>
@@ -88,7 +108,7 @@ export const Playground = definePlayground<TimelinePlaygroundProps>({
             title="Packing started"
             time={values.showTime ? "10:02" : undefined}
             status="info"
-            icon={values.showIcon ? <Info size={14} /> : undefined}
+            icon={values.showIcon ? <Info size={ICONS.sm} /> : undefined}
           >
             The warehouse team is preparing the shipment.
           </TimelineItem>
@@ -96,7 +116,7 @@ export const Playground = definePlayground<TimelinePlaygroundProps>({
             title="Awaiting courier"
             time={values.showTime ? "12:10" : undefined}
             status="pending"
-            icon={values.showIcon ? <Clock size={14} /> : undefined}
+            icon={values.showIcon ? <Clock size={ICONS.sm} /> : undefined}
           >
             A pickup window will be assigned automatically.
           </TimelineItem>

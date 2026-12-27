@@ -9,6 +9,7 @@ import { chartCommonControls } from "../../common-controls";
 interface DonutChartPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   mode: "multi" | "single";
   color: string;
@@ -20,6 +21,7 @@ interface DonutChartPlaygroundProps {
   legendPosition: "top" | "bottom" | "left" | "right";
   legendIndicator: "dot" | "line" | "rect";
   size: number;
+  valueFormat: "number" | "currency";
 }
 
 const budgetSegments = [
@@ -38,6 +40,10 @@ export const Playground = definePlayground<DonutChartPlaygroundProps>({
   component: "DonutChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     mode: {
       options: ["multi", "single"],
       default: "multi",
@@ -96,32 +102,42 @@ export const Playground = definePlayground<DonutChartPlaygroundProps>({
       default: 180,
       description: "Diameter of the donut circle in px",
     },
+    valueFormat: {
+      options: ["number", "currency"],
+      default: "number",
+      description: "Value formatter used by the accessible data table",
+    },
   },
   snippet: (values) =>
     values.mode === "multi"
       ? `<DonutChart${values.fullWidth ? "\n  fullWidth" : ""}
   segments={budgetSegments}
   size={${values.size}}
-  strokeWidth={${values.strokeWidth}}${values.showCenter ? "\n  centerContent={<span>Total Budget</span>}" : ""}${legendSnippet(values)}
+  strokeWidth={${values.strokeWidth}}${values.showCenter ? "\n  centerContent={<span>Total Budget</span>}" : ""}${legendSnippet(values)}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "currency" ? '\n  formatValue={(value) => "$" + value + "k"}' : ""}
 />`
       : `<DonutChart${values.fullWidth ? "\n  fullWidth" : ""}
   value={${values.singleValue}}
   total={${values.total}}
   size={${values.size}}
   strokeWidth={${values.strokeWidth}}
-  color="${values.color}"${values.showCenter ? `\n  centerContent={<span>${values.singleValue}%</span>}` : ""}${legendSnippet(values)}
+  color="${values.color}"${values.showCenter ? `\n  centerContent={<span>${values.singleValue}%</span>}` : ""}${legendSnippet(values)}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "currency" ? '\n  formatValue={(value) => "$" + value + "k"}' : ""}
 />`,
   render: (values) => (
     <>
       {values.mode === "multi" ? (
         <DonutChart
           fullWidth={values.fullWidth}
+          accessibleData={values.accessibleData}
+          showDataTable={values.showDataTable}
           segments={budgetSegments}
           size={values.size}
           strokeWidth={values.strokeWidth}
           showLegend={values.showLegend}
           legendPosition={values.legendPosition}
           legendIndicator={values.legendIndicator}
+          formatValue={
+            values.valueFormat === "currency" ? (value: number) => `$${value}k` : undefined
+          }
           centerContent={
             values.showCenter ? (
               <div className="text-center">
@@ -137,6 +153,7 @@ export const Playground = definePlayground<DonutChartPlaygroundProps>({
         <DonutChart
           fullWidth={values.fullWidth}
           accessibleData={values.accessibleData}
+          showDataTable={values.showDataTable}
           animate={values.animate}
           value={values.singleValue}
           total={values.total}
@@ -146,6 +163,9 @@ export const Playground = definePlayground<DonutChartPlaygroundProps>({
           showLegend={values.showLegend}
           legendPosition={values.legendPosition}
           legendIndicator={values.legendIndicator}
+          formatValue={
+            values.valueFormat === "currency" ? (value: number) => `$${value}k` : undefined
+          }
           centerContent={
             values.showCenter ? (
               <div className="text-center">

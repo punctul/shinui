@@ -53,6 +53,20 @@ export const doc = {
     densityProp({ component: "Transfer" }),
     {
       component: "Transfer",
+      name: "renderItem",
+      type: "(item: TransferItem, state: { checked: boolean; side: 'available' | 'selected'; disabled: boolean; density: ShinDensity; onCheckedChange: (checked: boolean) => void }) => ReactNode",
+      description:
+        "Replaces the default Checkbox row per item; state.onCheckedChange preserves move state",
+    },
+    {
+      component: "Transfer",
+      name: "titleAs",
+      type: "'h2' | 'h3' | 'h4' | 'h5' | 'h6'",
+      defaultValue: "'h3'",
+      description: "Heading element used for the two panel titles",
+    },
+    {
+      component: "Transfer",
       name: "ariaLabel",
       type: "string",
       defaultValue: "'Transfer'",
@@ -85,6 +99,26 @@ export const doc = {
       type: "string",
       defaultValue: "'No items selected'",
       description: "Empty-state text shown when the selected panel has no items",
+    },
+    {
+      component: "Transfer",
+      name: "name",
+      type: "string",
+      description: "Form field name emitted as hidden array inputs for selected values",
+    },
+    {
+      component: "Transfer",
+      name: "searchable",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Show filter inputs above both panels to narrow visible items",
+    },
+    {
+      component: "Transfer",
+      name: "searchPlaceholder",
+      type: "string",
+      defaultValue: "'Filter items...'",
+      description: "Placeholder text for the per-panel search inputs when searchable is enabled",
     },
   ],
 } satisfies DocItem;

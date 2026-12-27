@@ -9,26 +9,32 @@ import { chartCommonControls } from "../../common-controls";
 interface FunnelChartPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   color: string;
   gap: number;
   showPercentages: boolean;
   width: number;
   height: number;
+  valueFormat: "number" | "currency";
 }
 
 const funnelStages = [
-  { label: "Website Visitors", value: 24500, color: "chart-1" },
-  { label: "Sign-Up Initiated", value: 11200, color: "chart-2" },
-  { label: "Account Created", value: 6800, color: "chart-3" },
-  { label: "Activated Trial", value: 3400, color: "chart-4" },
-  { label: "Converted to Pro", value: 1250, color: "chart-5" },
+  { label: "Website Visitors", value: 24500, color: "chart-1", pattern: 1 as const },
+  { label: "Sign-Up Initiated", value: 11200, color: "chart-2", pattern: 2 as const },
+  { label: "Account Created", value: 6800, color: "chart-3", pattern: 3 as const },
+  { label: "Activated Trial", value: 3400, color: "chart-4", pattern: 4 as const },
+  { label: "Converted to Pro", value: 1250, color: "chart-5", pattern: 1 as const },
 ];
 
 export const Playground = definePlayground<FunnelChartPlaygroundProps>({
   component: "FunnelChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     color: {
       kind: "color",
       default: "default",
@@ -60,6 +66,11 @@ export const Playground = definePlayground<FunnelChartPlaygroundProps>({
       default: 260,
       description: "SVG viewport height in pixels",
     },
+    valueFormat: {
+      options: ["number", "currency"],
+      default: "number",
+      description: "Value formatter used by badges, titles, and the data table",
+    },
   },
   snippet: (values) => {
     const colorAttr =
@@ -68,7 +79,7 @@ export const Playground = definePlayground<FunnelChartPlaygroundProps>({
   data={funnelStages}
   width={${values.width}}
   height={${values.height}}${colorAttr}
-  gap={${values.gap}}${values.showPercentages ? "\n  showPercentages" : ""}
+  gap={${values.gap}}${values.showPercentages ? "\n  showPercentages" : ""}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "currency" ? '\n  formatValue={(value) => "$" + value}' : ""}
 />`;
   },
   render: (values) => (
@@ -85,6 +96,7 @@ export const Playground = definePlayground<FunnelChartPlaygroundProps>({
       <FunnelChart
         fullWidth={values.fullWidth}
         accessibleData={values.accessibleData}
+        showDataTable={values.showDataTable}
         animate={values.animate}
         data={funnelStages}
         color={values.color === "default" ? undefined : (values.color as ShinColorProp)}
@@ -92,6 +104,7 @@ export const Playground = definePlayground<FunnelChartPlaygroundProps>({
         height={values.height}
         gap={values.gap}
         showPercentages={values.showPercentages}
+        formatValue={values.valueFormat === "currency" ? (value: number) => `$${value}` : undefined}
       />
     </>
   ),

@@ -1,13 +1,24 @@
 "use client";
 
+import { useFormReset } from "@punctul/primitives/form";
+import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
+import { describedBy } from "@punctul/shared/dom";
 import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
-import { type ChangeEvent, type CSSProperties, type KeyboardEvent, useId, useState } from "react";
+import {
+  type ChangeEvent,
+  type CSSProperties,
+  type KeyboardEvent,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Input } from "../input/Input";
 import { Slider } from "../slider/Slider";
+import { FieldError, FieldHelper } from "../utils/field";
 import { colorsEqual, formatHex, parseColor, toNativeHex } from "./color";
 import type { ColorPickerProps } from "./types";
 
@@ -17,12 +28,15 @@ import type { ColorPickerProps } from "./types";
  * and opt-in hex/alpha editors.
  *
  * shortcut: no `required` — a hidden input cannot enforce native constraint
- * validation; validate through a Form schema when needed.
+ * validation; validate through a Form schema when needed. Use `description`
+ * and `error` for inline guidance and validation messaging.
  */
 export function ColorPicker(props: ColorPickerProps) {
   const isValueControlled = Object.hasOwn(props, "value");
   const {
     label,
+    description,
+    error,
     value: controlledValue,
     defaultValue,
     onValueChange,
@@ -31,7 +45,7 @@ export function ColorPicker(props: ColorPickerProps) {
     customLabel = "Custom color",
     disabled = false,
     name,
-    density = "default",
+    density,
     color,
     alpha = false,
     hexInput = false,
@@ -39,6 +53,9 @@ export function ColorPicker(props: ColorPickerProps) {
     hexLabel = "Hex color",
     className,
     style,
+    ref,
+    "aria-invalid": ariaInvalid,
+    "aria-describedby": ariaDescribedBy,
     ...rest
   } = props;
 
@@ -51,8 +68,15 @@ export function ColorPicker(props: ColorPickerProps) {
     isControlled: isValueControlled,
   });
 
+  const fieldsetRef = useRef<HTMLFieldSetElement | null>(null);
+  const mergedFieldsetRef = useMergedRefs(fieldsetRef, ref);
+
   const generatedName = useId();
   const groupName = name || `shin-color-picker-${generatedName}`;
+  const fieldId = `shin-color-picker-${generatedName}`;
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const helperId = description && !error ? `${fieldId}-helper` : undefined;
+  const isInvalid = Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
   const colorProps = getColorProps(color, style);
   const alphaEnabled = alpha;
   const showHex = hexInput || alphaEnabled;
@@ -71,6 +95,15 @@ export function ColorPicker(props: ColorPickerProps) {
     value === undefined ? "" : parsedValue ? formatHex(parsedValue, alphaEnabled) : value;
   const [hexDraft, setHexDraft] = useState<string | null>(null);
   const hexValue = hexDraft ?? canonicalValue;
+
+  useFormReset(
+    fieldsetRef,
+    () => {
+      setHexDraft(null);
+      if (!isValueControlled) setValue(defaultValue);
+    },
+    true,
+  );
 
   const commitHex = (raw: string) => {
     const parsed = parseColor(raw);
@@ -108,13 +141,19 @@ export function ColorPicker(props: ColorPickerProps) {
 
   return (
     <fieldset
+      ref={mergedFieldsetRef}
       className={cn("shin-color-picker", className)}
       data-density={density}
       data-disabled={disabled ? "true" : undefined}
+      data-invalid={isInvalid ? "true" : undefined}
+      aria-invalid={isInvalid ? "true" : undefined}
+      aria-describedby={describedBy(ariaDescribedBy, errorId, helperId)}
       {...colorProps}
       {...rest}
     >
       {label && <legend className="shin-color-picker-label">{label}</legend>}
+
+      {!error && description && <FieldHelper id={helperId}>{description}</FieldHelper>}
 
       <div className="shin-color-picker-swatches">
         {swatches.map((swatch) => {
@@ -201,6 +240,8 @@ export function ColorPicker(props: ColorPickerProps) {
           )}
         </div>
       )}
+
+      {error && <FieldError id={errorId}>{error}</FieldError>}
 
       {name && !isPreset && (
         <input type="hidden" name={name} value={value ?? ""} disabled={disabled} />

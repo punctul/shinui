@@ -15,7 +15,7 @@ describe("Alert (RSC Callout Primitive)", () => {
     expect(alert.getAttribute("role")).toBeNull();
     expect(alert.className).toContain("shin-alert");
     expect(alert.getAttribute("data-variant")).toBe("soft");
-    expect(alert.getAttribute("data-color")).toBe("accent");
+    expect(alert.getAttribute("data-color")).toBe("info");
     expect(screen.getByText("Notice")).toBeDefined();
     expect(screen.getByText("Your account was updated.")).toBeDefined();
   });
@@ -51,6 +51,38 @@ describe("Alert (RSC Callout Primitive)", () => {
     expect(screen.getByTestId("dismiss-btn")).toBeDefined();
     expect(container.querySelector(".shin-alert-slot-left")).not.toBeNull();
     expect(container.querySelector(".shin-alert-slot-right")).not.toBeNull();
+  });
+
+  it("supports startSlot/endSlot aliases with precedence over leftSlot/rightSlot", () => {
+    const { container, rerender } = render(
+      <Alert
+        startSlot={<span data-testid="alert-start">S</span>}
+        endSlot={<span data-testid="alert-end">E</span>}
+      >
+        <AlertTitle>Logical Slots</AlertTitle>
+      </Alert>,
+    );
+
+    expect(screen.getByTestId("alert-start")).toBeDefined();
+    expect(screen.getByTestId("alert-end")).toBeDefined();
+    expect(container.querySelector(".shin-alert-slot-left")).not.toBeNull();
+    expect(container.querySelector(".shin-alert-slot-right")).not.toBeNull();
+
+    rerender(
+      <Alert
+        startSlot={<span data-testid="alert-start">S</span>}
+        endSlot={<span data-testid="alert-end">E</span>}
+        leftSlot={<span data-testid="alert-legacy-left">L</span>}
+        rightSlot={<span data-testid="alert-legacy-right">R</span>}
+      >
+        <AlertTitle>Logical Slots</AlertTitle>
+      </Alert>,
+    );
+
+    expect(screen.getByTestId("alert-start")).toBeDefined();
+    expect(screen.getByTestId("alert-end")).toBeDefined();
+    expect(screen.queryByTestId("alert-legacy-left")).toBeNull();
+    expect(screen.queryByTestId("alert-legacy-right")).toBeNull();
   });
 
   it("supports token and custom color via Intent Channel color prop", () => {

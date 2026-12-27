@@ -2,6 +2,7 @@ import { Badge } from "@punctul/core/badge";
 import { Button } from "@punctul/core/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@punctul/core/card";
 import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight } from "lucide-react";
 import { COMPARISON_ROWS, FIT_CARDS } from "@/content/comparison";
 import { ComparisonTable } from "../docs/ComparisonTable";
@@ -21,7 +22,7 @@ export function LandingComparison() {
               >
                 {card.title}
               </Badge>
-              <CardTitle>A deliberate fit, not a universal default</CardTitle>
+              <CardTitle>{card.heading}</CardTitle>
             </CardHeader>
             <CardContent>
               <Text variant="muted">{card.body}</Text>
@@ -34,7 +35,7 @@ export function LandingComparison() {
           href="/docs/comparison"
           variant="ghost"
           density="compact"
-          rightSlot={<ArrowRight size={14} />}
+          rightSlot={<ArrowRight size={ICONS.sm} />}
         >
           Read the full comparison
         </Button>

@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/textarea)
 
-Multi-line text input with constraint validation and zero-JS auto-resize via CSS field-sizing.
+Multi-line text input with constraint validation and CSS field-sizing auto-resize.
 
 ## Installation
 
@@ -32,7 +32,8 @@ import { Textarea } from "@punctul/core/textarea";
 | showCount | boolean | false | Displays a live character counter while `value` is controlled (requires maxLength); uncontrolled textareas show the max length |
 | label | ReactNode | — | Textarea title label |
 | error | ReactNode | — | Error flag or message string |
-| helperText | ReactNode | — | Explanatory guidance text below textarea |
+| description | ReactNode | — | Canonical guidance text below the textarea when there is no error |
+| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
 
 ## Source
 

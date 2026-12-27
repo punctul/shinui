@@ -1,7 +1,7 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Button } from "../../button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../Select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "..";
 
 describe("Custom Floating Select Primitive", () => {
   it("renders trigger and placeholder, then opens dropdown on click", async () => {
@@ -51,6 +51,26 @@ describe("Custom Floating Select Primitive", () => {
     );
 
     expect(screen.getByRole("combobox").getAttribute("data-variant")).toBe("filled");
+  });
+
+  it("omits data-density by default and emits it when passed explicitly", () => {
+    const { rerender } = render(
+      <Select>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+      </Select>,
+    );
+    expect(screen.getByRole("combobox").getAttribute("data-density")).toBeNull();
+
+    rerender(
+      <Select density="compact">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+      </Select>,
+    );
+    expect(screen.getByRole("combobox").getAttribute("data-density")).toBe("compact");
   });
 
   it("focuses the first option without scrolling the page on open", () => {
@@ -153,6 +173,35 @@ describe("Custom Floating Select Primitive", () => {
 
     expect(screen.getByTestId("avatar-icon")).toBeDefined();
     expect(screen.getByTestId("status-dot")).toBeDefined();
+    const option = screen.getByRole("option");
+    expect(option.querySelector(".shin-select-item-slot-left")).not.toBeNull();
+    expect(option.querySelector(".shin-select-item-slot-right")).not.toBeNull();
+  });
+
+  it("supports startSlot/endSlot on SelectItem with precedence over leftSlot/rightSlot", () => {
+    render(
+      <Select defaultOpen>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem
+            value="profile"
+            startSlot={<span data-testid="item-start">S</span>}
+            endSlot={<span data-testid="item-end">E</span>}
+            leftSlot={<span data-testid="item-legacy-left">L</span>}
+            rightSlot={<span data-testid="item-legacy-right">R</span>}
+          >
+            Profile
+          </SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    expect(screen.getByTestId("item-start")).toBeDefined();
+    expect(screen.getByTestId("item-end")).toBeDefined();
+    expect(screen.queryByTestId("item-legacy-left")).toBeNull();
+    expect(screen.queryByTestId("item-legacy-right")).toBeNull();
     const option = screen.getByRole("option");
     expect(option.querySelector(".shin-select-item-slot-left")).not.toBeNull();
     expect(option.querySelector(".shin-select-item-slot-right")).not.toBeNull();
@@ -407,5 +456,441 @@ describe("Select pre-selected label resolution", () => {
     const trigger = screen.getByRole("combobox");
     expect(trigger.textContent).toContain("Tokyo (ap-northeast-1)");
     expect(trigger.textContent).not.toContain("tok");
+  });
+
+  it("drops the runtime label of an unmounted, unselected item", () => {
+    function Options({ show }: { show: boolean }) {
+      return show ? <SelectItem value="tok">Tokyo (ap-northeast-1)</SelectItem> : null;
+    }
+
+    const { rerender } = render(
+      <Select value={undefined}>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose region..." />
+        </SelectTrigger>
+        <SelectContent>
+          <Options show />
+        </SelectContent>
+      </Select>,
+    );
+
+    fireEvent.click(screen.getByRole("combobox"));
+    expect(screen.getByRole("option", { name: "Tokyo (ap-northeast-1)" })).toBeDefined();
+
+    const treeWithOptions = (show: boolean, value?: string) => (
+      <Select value={value}>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose region..." />
+        </SelectTrigger>
+        <SelectContent>
+          <Options show={show} />
+        </SelectContent>
+      </Select>
+    );
+
+    rerender(treeWithOptions(false, undefined));
+    expect(screen.queryByRole("option", { name: "Tokyo (ap-northeast-1)" })).toBeNull();
+
+    // The value was never selected; after its item unmounts its stale runtime
+    // label must not resolve.
+    rerender(treeWithOptions(false, "tok"));
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.textContent).toContain("tok");
+    expect(trigger.textContent).not.toContain("Tokyo");
+  });
+
+  it("resets uncontrolled value on native form reset even without a name", () => {
+    render(
+      <form data-testid="fruit-form">
+        <Select defaultValue="apple">
+          <SelectTrigger>
+            <SelectValue placeholder="Choose a fruit..." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="apple">Apple</SelectItem>
+            <SelectItem value="banana">Banana</SelectItem>
+          </SelectContent>
+        </Select>
+      </form>,
+    );
+
+    const trigger = screen.getByRole("combobox");
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("option", { name: "Banana" }));
+    expect(trigger.textContent).toContain("Banana");
+
+    fireEvent.reset(screen.getByTestId("fruit-form"));
+    expect(trigger.textContent).toContain("Apple");
+  });
+
+  it("restores the placeholder on native form reset when no defaultValue is set", () => {
+    render(
+      <form data-testid="placeholder-form">
+        <Select>
+          <SelectTrigger>
+            <SelectValue placeholder="Choose a fruit..." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="apple">Apple</SelectItem>
+            <SelectItem value="banana">Banana</SelectItem>
+          </SelectContent>
+        </Select>
+      </form>,
+    );
+
+    const trigger = screen.getByRole("combobox");
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("option", { name: "Banana" }));
+    expect(trigger.textContent).toContain("Banana");
+
+    fireEvent.reset(screen.getByTestId("placeholder-form"));
+    expect(trigger.textContent).toContain("Choose a fruit...");
+  });
+});
+
+describe("Select field contract", () => {
+  it("renders label, description, and required wiring on the trigger", () => {
+    const { container } = render(
+      <Select label="Fruit" description="Pick your favourite." required>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose..." />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
+    const label = screen.getByText("Fruit");
+    const description = screen.getByText("Pick your favourite.");
+    expect(label.tagName).toBe("LABEL");
+    expect(label.getAttribute("for")).toBe(trigger.id);
+    expect(trigger.getAttribute("aria-labelledby")).toContain(label.id);
+    expect(trigger.getAttribute("aria-describedby")).toContain(description.id);
+    expect(trigger.getAttribute("aria-required")).toBe("true");
+    expect(trigger.getAttribute("aria-invalid")).toBeNull();
+    expect(container.querySelector(".shin-select-field")).not.toBeNull();
+  });
+
+  it("renders error with precedence over description and marks the trigger invalid", () => {
+    const { container } = render(
+      <Select label="Fruit" description="Pick one." error="Selection required">
+        <SelectTrigger>
+          <SelectValue placeholder="Choose..." />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const trigger = screen.getByRole("combobox");
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Selection required");
+    expect(screen.queryByText("Pick one.")).toBeNull();
+    expect(trigger.getAttribute("aria-describedby")).toBe(error.id);
+    expect(trigger.getAttribute("aria-invalid")).toBe("true");
+    expect(trigger.getAttribute("data-invalid")).toBe("true");
+    expect(container.querySelector(".shin-select-field")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+  });
+
+  it("prefers description over the deprecated helperText alias", () => {
+    const { rerender } = render(
+      <Select description="Canonical hint" helperText="Legacy hint">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    const trigger = screen.getByRole("combobox");
+    expect(screen.getByText("Canonical hint")).toBeDefined();
+    expect(screen.queryByText("Legacy hint")).toBeNull();
+    expect(trigger.getAttribute("aria-describedby")).toContain(
+      screen.getByText("Canonical hint").id,
+    );
+
+    rerender(
+      <Select helperText="Legacy hint">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(trigger.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
+  });
+
+  it("keeps the DOM unchanged when no field props are passed", () => {
+    const { container } = render(
+      <Select>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(container.querySelector(".shin-select-field")).toBeNull();
+    expect(container.querySelector(".shin-select-control")).toBeNull();
+  });
+});
+
+describe("Select clearable", () => {
+  it("does not render a clear button by default", () => {
+    render(
+      <Select defaultValue="apple">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+  });
+
+  it("clears an uncontrolled selection and returns focus to the trigger", () => {
+    const onValueChange = mock(() => {});
+    render(
+      <Select defaultValue="apple" clearable onValueChange={onValueChange}>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose..." />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.textContent).toContain("Apple");
+    const clear = screen.getByRole("button", { name: "Clear selection" });
+    expect(clear.tagName).toBe("BUTTON");
+    expect(clear.getAttribute("type")).toBe("button");
+    expect(trigger.contains(clear)).toBe(false);
+
+    clear.focus();
+    fireEvent.click(clear);
+    expect(onValueChange).toHaveBeenCalledWith("");
+    expect(trigger.textContent).toContain("Choose...");
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("calls onValueChange with an empty string for controlled selections", () => {
+    const onValueChange = mock(() => {});
+    render(
+      <Select value="apple" clearable clearLabel="Remove fruit" onValueChange={onValueChange}>
+        <SelectTrigger>
+          <SelectValue placeholder="Choose..." />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove fruit" }));
+    expect(onValueChange).toHaveBeenCalledWith("");
+    expect(screen.getByRole("combobox").textContent).toContain("Apple");
+  });
+
+  it("hides the clear button when disabled or empty", () => {
+    const { unmount } = render(
+      <Select defaultValue="apple" clearable disabled>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+
+    unmount();
+    render(
+      <Select clearable>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+  });
+});
+
+describe("Select async and empty states", () => {
+  it("renders a loading status, marks the trigger busy, and hides options", () => {
+    render(
+      <Select defaultOpen loading loadingContent="Loading regions...">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="sin">Singapore</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("Loading regions...");
+    expect(status.getAttribute("aria-live")).toBe("polite");
+    expect(status.getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(screen.getByRole("combobox").getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("renders errorContent with role=alert instead of options", () => {
+    render(
+      <Select defaultOpen errorContent="Failed to load regions">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="sin">Singapore</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    expect(screen.getByRole("alert").textContent).toBe("Failed to load regions");
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(screen.getByRole("combobox").getAttribute("aria-busy")).toBeNull();
+  });
+
+  it("renders emptyContent when there are no items", () => {
+    const { rerender } = render(
+      <Select defaultOpen emptyContent="No regions available">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>{null}</SelectContent>
+      </Select>,
+    );
+
+    expect(screen.getByRole("status").textContent).toBe("No regions available");
+    expect(screen.queryByRole("option")).toBeNull();
+
+    rerender(
+      <Select defaultOpen emptyContent="No regions available">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="sin">Singapore</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(screen.queryByText("No regions available")).toBeNull();
+    expect(screen.getByRole("option", { name: "Singapore" })).toBeDefined();
+  });
+
+  it("inherits wrapper density for portaled content when omitted and lets explicit density win", () => {
+    const { unmount } = render(
+      <div data-density="compact">
+        <Select defaultOpen>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="sg">Singapore</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>,
+    );
+    const content = document.querySelector(".shin-select-content");
+    expect(content?.getAttribute("data-density")).toBe("compact");
+    expect(screen.getByRole("option", { name: "Singapore" }).closest("[data-density]")).toBe(
+      content,
+    );
+    // Trigger keeps only explicit density; wrapper tokens style it via CSS.
+    expect(screen.getByRole("combobox").getAttribute("data-density")).toBeNull();
+    unmount();
+
+    const outside = render(
+      <Select defaultOpen>
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="sg">Singapore</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(document.querySelector(".shin-select-content")?.getAttribute("data-density")).toBeNull();
+    outside.unmount();
+
+    render(
+      <div data-density="compact">
+        <Select density="ultra" defaultOpen>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="sg">Singapore</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>,
+    );
+    expect(document.querySelector(".shin-select-content")?.getAttribute("data-density")).toBe(
+      "ultra",
+    );
+  });
+
+  it("renders emptyContent for conditional/mapped empty children and focuses async loaded options", () => {
+    const items: string[] = [];
+    const showExtra = false;
+    const { rerender } = render(
+      <Select defaultOpen emptyContent="No options">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {items.map((item) => (
+            <SelectItem key={item} value={item}>
+              {item}
+            </SelectItem>
+          ))}
+          {showExtra && <SelectItem value="extra">Extra</SelectItem>}
+        </SelectContent>
+      </Select>,
+    );
+    expect(screen.getByText("No options")).toBeDefined();
+
+    rerender(
+      <Select defaultOpen loading emptyContent="No options">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">Alpha</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    rerender(
+      <Select defaultOpen loading={false} emptyContent="No options">
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">Alpha</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(document.activeElement?.textContent).toBe("Alpha");
   });
 });

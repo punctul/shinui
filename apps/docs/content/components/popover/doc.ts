@@ -42,6 +42,12 @@ export const doc = {
       description: "CSS positioning strategy (@floating-ui/dom)",
     },
     {
+      component: "Popover",
+      name: "density",
+      type: '"compact" | "default" | "ultra"',
+      description: "Density scope applied to portaled popover content and descendants",
+    },
+    {
       component: "PopoverTrigger",
       name: "render",
       type: "ReactElement | (props) => ReactElement",

@@ -27,7 +27,7 @@ the behavior; compose upward only when the need is genuinely broader.
 | Body copy, captions, muted text | `Text` | Use the `variant` that already encodes size/weight. |
 | Inline code | `InlineCode` | Use native `<code>` only when not in prose. |
 | Status pill | `Badge` | Use `color` for intent, `variant` for surface. |
-| Metric or KPI | `Stat` | `Stat.Value`, `Stat.Label`, `Stat.Delta` cover the common anatomy. |
+| Metric or KPI | `Stat` | `Stat.Value`, `Stat.Label`, `Stat.Trend`, `Stat.HelpText` cover the common anatomy. |
 | Callout / banner | `Alert` | `AlertTitle`, `AlertDescription`. Not a toast. |
 | Empty state | `EmptyState` | For zero rows, no search results, and onboarding placeholders. |
 | Loading placeholder | `Skeleton` | Match the final layout; do not use a spinner for content. |
@@ -83,12 +83,11 @@ the behavior; compose upward only when the need is genuinely broader.
 | Simple select | `NativeSelect` (`@punctul/core/select/native`) | Server-safe and native. |
 | Custom select | `Select` | Roving focus, floating panel. |
 | Searchable select | `Combobox` | Single/multi, grouped options, keyboard navigation. |
-| Hierarchical select | `TreeSelect` | Tree data with a selectable trigger; pair with `TreeView` for inline navigation. |
 | Numeric input | `NumberField` | Stepper, constraints, keyboard behavior. |
 | OTP / verification | `OTPInput` | One-time-code autofill and paste handling. |
 | Checkbox / radio / switch | `Checkbox`, `RadioGroup`, `Switch` | Native inputs with ARIA state. |
 | Slider | `Slider` | Range values and keyboard support. |
-| Date / time | `DatePicker`, `RangeDatePicker`, `TimePicker`, `DateTimePicker` | Calendar systems, keyboard grid, popover positioning. |
+| Date / time | `DatePicker`, `RangeDatePicker`, `DateTimePicker` | Time-only fields use `Input type="time"`. Calendar systems, keyboard grid, popover positioning. |
 | File upload | `Dropzone` | Drag/drop, click-to-browse, validation, labels. |
 | Color | `ColorPicker` | Token-aware color selection. |
 
@@ -142,3 +141,10 @@ All charts are SVG/Canvas and theme through `var(--shin-*)`. Do not import a cha
   component may still be reasonable, but do not mix two component systems casually.
 - The task is a one-off static document with no React runtime; plain HTML/CSS is simpler.
 - The user explicitly asks for a different library. Follow the user, but state the trade-off.
+
+## Newer controls
+
+| Need | Component | Notes |
+| :--- | :--- | :--- |
+| Dual-thumb numeric range | `RangeSlider` | From `@punctul/core/slider`; `minGap` enforcement. |
+| View/mode switch | `ToggleGroup` | `type="single"` with `indicator="sliding"`; use `RadioGroup` (`variant="soft"`) for form values. |

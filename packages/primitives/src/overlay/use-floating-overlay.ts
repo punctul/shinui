@@ -20,6 +20,8 @@ export interface UseFloatingOverlayOptions<T extends HTMLElement = HTMLElement> 
   restoreFocusOnEscape?: RefObject<HTMLElement | null> | undefined;
   escapeKey?: boolean | undefined;
   outsidePress?: boolean | undefined;
+  /** Ignore secondary/context-menu pointer presses when checking outside clicks. */
+  ignoreSecondaryPointerDown?: boolean | undefined;
   /** Dismiss when focus leaves the overlay (Tab navigation). Default: false. */
   focusOut?: boolean | undefined;
   placement?: Placement | undefined;
@@ -65,6 +67,7 @@ export function useFloatingOverlay<T extends HTMLElement = HTMLElement>({
   restoreFocusOnEscape,
   escapeKey,
   outsidePress,
+  ignoreSecondaryPointerDown,
   focusOut,
   placement,
   strategy,
@@ -86,6 +89,7 @@ export function useFloatingOverlay<T extends HTMLElement = HTMLElement>({
     ignoreRefs: ignoreRefs ?? [],
     escapeKey: escapeKey ?? true,
     outsidePress: outsidePress ?? true,
+    ignoreSecondaryPointerDown: ignoreSecondaryPointerDown ?? false,
     focusOut: focusOut ?? false,
     restoreFocusOnEscape,
     onDismiss: () => {

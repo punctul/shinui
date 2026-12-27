@@ -3,10 +3,6 @@
    * ShinUI BarChart Styles
    */
 
-  .shin-chart-series[data-color] {
-    color: var(--shin-c);
-  }
-
   .shin-bar-chart-bar {
     fill: currentColor;
     transition: opacity var(--shin-duration-normal) var(--shin-ease-smooth);

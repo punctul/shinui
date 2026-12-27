@@ -39,4 +39,35 @@ describe("Table (RSC Semantic Primitives)", () => {
     expect(cells[1]?.getAttribute("data-tone")).toBe("muted");
     expect(cells[2]?.getAttribute("data-tone")).toBe("subtle");
   });
+
+  test("exposes logical alignment and numeric flags on head and body cells", () => {
+    const { container } = render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead align="end" numeric>
+              Latency
+            </TableHead>
+            <TableHead align="left">Service</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell align="end" numeric>
+              42 ms
+            </TableCell>
+            <TableCell align="right">Gateway</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    );
+    const heads = container.querySelectorAll(".shin-table-head");
+    const cells = container.querySelectorAll(".shin-table-cell");
+    expect(heads[0]?.getAttribute("data-align")).toBe("end");
+    expect(heads[0]?.getAttribute("data-numeric")).toBe("true");
+    expect(heads[1]?.getAttribute("data-align")).toBe("start");
+    expect(cells[0]?.getAttribute("data-align")).toBe("end");
+    expect(cells[0]?.getAttribute("data-numeric")).toBe("true");
+    expect(cells[1]?.getAttribute("data-align")).toBe("end");
+  });
 });

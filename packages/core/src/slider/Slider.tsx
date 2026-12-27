@@ -1,10 +1,14 @@
 "use client";
 
+import { useFormReset } from "@punctul/primitives/form";
+import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
+import { describedBy } from "@punctul/shared/dom";
 import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
-import { type ChangeEvent, type CSSProperties, useId, useState } from "react";
+import { type ChangeEvent, type CSSProperties, type Ref, useId, useRef, useState } from "react";
+import { FieldError, FieldHelper } from "../utils/field";
 import type { SliderProps } from "./types";
 
 /**
@@ -22,11 +26,13 @@ export function Slider(allProps: SliderProps) {
     max = 100,
     step = 1,
     label,
+    description,
+    error,
     showValue = false,
     showValueTooltip = false,
     formatValue,
     color,
-    density = "default",
+    density,
     disabled = false,
     id: providedId,
     style,
@@ -37,6 +43,7 @@ export function Slider(allProps: SliderProps) {
     onBlur,
     onChange,
     "aria-invalid": ariaInvalid,
+    "aria-describedby": ariaDescribedBy,
     ...props
   } = allProps as SliderProps & {
     onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
@@ -49,23 +56,38 @@ export function Slider(allProps: SliderProps) {
       ? clamp(defaultValue, safeMin, safeMax)
       : safeMin;
 
+  const isControlled = controlledValue !== undefined;
   const [val, setVal] = useControllableState({
     value: controlledValue,
     defaultValue: safeDefault,
     onChange: onValueChange,
   });
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedInputRef = useMergedRefs<HTMLInputElement>(
+    (props as { ref?: Ref<HTMLInputElement> }).ref,
+    inputRef,
+  );
+  useFormReset(
+    inputRef,
+    () => {
+      if (!isControlled) setVal(safeDefault);
+    },
+    !isControlled,
+  );
   const [dragging, setDragging] = useState(false);
   const [focused, setFocused] = useState(false);
 
   const generatedId = useId();
   const inputId = providedId || `shin-slider-${generatedId}`;
+  const errorId = error ? `${inputId}-error` : undefined;
+  const helperId = description && !error ? `${inputId}-helper` : undefined;
 
   const rawVal = typeof val === "number" && Number.isFinite(val) ? val : safeDefault;
   const currentVal = clamp(rawVal, safeMin, safeMax);
   const span = safeMax - safeMin;
   const percentage = span > 0 ? clamp(((currentVal - safeMin) / span) * 100, 0, 100) : 0;
   const formattedVal = formatValue ? formatValue(currentVal) : `${currentVal}`;
-  const isInvalid = ariaInvalid === true || ariaInvalid === "true";
+  const isInvalid = Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
 
   const colorProps = getColorProps(color, style);
   const customColorVar = colorProps.style?.["--shin-c" as keyof CSSProperties] as
@@ -118,7 +140,8 @@ export function Slider(allProps: SliderProps) {
           step={step}
           value={currentVal}
           disabled={disabled}
-          aria-invalid={ariaInvalid}
+          aria-invalid={isInvalid ? "true" : undefined}
+          aria-describedby={describedBy(ariaDescribedBy, errorId, helperId)}
           aria-valuetext={formatValue ? formattedVal : undefined}
           data-color={colorProps["data-color"]}
           style={inputStyle}
@@ -149,8 +172,15 @@ export function Slider(allProps: SliderProps) {
             onChange?.(e);
           }}
           {...props}
+          ref={mergedInputRef}
         />
       </div>
+
+      {error ? (
+        <FieldError id={errorId}>{error}</FieldError>
+      ) : description ? (
+        <FieldHelper id={helperId}>{description}</FieldHelper>
+      ) : null}
     </div>
   );
 }

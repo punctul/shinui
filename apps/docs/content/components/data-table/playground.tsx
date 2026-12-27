@@ -17,11 +17,13 @@ type ServiceRow = Record<string, unknown> & {
 
 const serviceColumns: ColumnDef<ServiceRow>[] = [
   { id: "name", header: "Service", accessorKey: "name", enableSorting: true },
-  { id: "cpu", header: "CPU", accessorKey: "cpu", align: "right" },
-  { id: "memory", header: "Memory", accessorKey: "memory", align: "right" },
+  { id: "cpu", header: "CPU", accessorKey: "cpu", align: "end", numeric: true },
+  { id: "memory", header: "Memory", accessorKey: "memory", align: "end", numeric: true },
   { id: "region", header: "Region", accessorKey: "region" },
   { id: "status", header: "Status", accessorKey: "status" },
 ];
+
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 
 const serviceSeed: ServiceRow[] = [
   {
@@ -95,7 +97,7 @@ interface DataTablePlaygroundProps {
   enableColumnResizing: boolean;
   enableColumnVisibility: boolean;
   stickyHeader: boolean;
-  pageSize: "0" | "10" | "25" | "50";
+  pageSize: "0" | "10" | "25" | "50" | "100";
   selectionMode: "none" | "single" | "multiple";
   virtualized: boolean;
   virtualHeight: number;
@@ -109,7 +111,8 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
   controls: {
     density: {
       options: ["default", "compact", "ultra"],
-      default: "default",
+      default: "compact",
+      demo: true,
       description: "Row height and padding scale",
     },
     rowCount: {
@@ -144,9 +147,11 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
       description: "Pin table header during vertical scroll",
     },
     pageSize: {
-      options: ["0", "10", "25", "50"],
-      default: "0",
-      description: "Rows per page (0 disables pagination)",
+      options: ["0", "10", "25", "50", "100"],
+      default: "25",
+      demo: true,
+      description:
+        "Initial rows per page via defaultPageSize with a rows-per-page selector (0 disables pagination; hidden while virtualized)",
     },
     selectionMode: {
       options: ["none", "single", "multiple"],
@@ -156,7 +161,8 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
     virtualized: {
       demo: true,
       default: true,
-      description: "Window rows with DOM recycling for large datasets",
+      description:
+        "Window rows with DOM recycling for large datasets (turn off to preview numbered pagination and the rows-per-page selector)",
     },
     virtualHeight: {
       min: 220,
@@ -182,7 +188,7 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
   snippet: (values) => `<DataTable<ServiceRow>
   data={data}
   columns={columns}
-  density="${values.density}"${values.enableSorting ? "\n  enableSorting" : ""}${values.enableFiltering ? "\n  enableFiltering" : ""}${values.enableColumnResizing ? "\n  enableColumnResizing" : ""}${values.enableColumnVisibility ? "\n  enableColumnVisibility" : ""}${values.stickyHeader ? "\n  stickyHeader" : ""}${values.pageSize !== "0" ? `\n  pageSize={${values.pageSize}}` : ""}${values.selectionMode !== "none" ? `\n  selectionMode="${values.selectionMode}"` : ""}${values.virtualized ? `\n  virtualized\n  virtualHeight={${values.virtualHeight}}` : ""}
+  density="${values.density}"${values.enableSorting ? "\n  enableSorting" : ""}${values.enableFiltering ? "\n  enableFiltering" : ""}${values.enableColumnResizing ? "\n  enableColumnResizing" : ""}${values.enableColumnVisibility ? "\n  enableColumnVisibility" : ""}${values.stickyHeader ? "\n  stickyHeader" : ""}${values.pageSize !== "0" ? `\n  defaultPageSize={${values.pageSize}}\n  pageSizeOptions={[10, 25, 50, 100]}` : ""}${values.selectionMode !== "none" ? `\n  selectionMode="${values.selectionMode}"` : ""}${values.virtualized ? `\n  virtualized\n  virtualHeight={${values.virtualHeight}}` : ""}
   filterPlaceholder="${values.filterPlaceholder}"${values.animateSort ? "\n  animateSort" : ""}${values.loading ? "\n  loading" : ""}
 />`,
   render: (values) => {
@@ -191,6 +197,7 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
     return (
       <>
         <DataTable<ServiceRow>
+          key={values.pageSize}
           data={data}
           loading={values.loading}
           columns={serviceColumns}
@@ -201,7 +208,9 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
           enableColumnVisibility={values.enableColumnVisibility}
           stickyHeader={values.stickyHeader}
           filterPlaceholder={values.filterPlaceholder}
-          {...(values.pageSize !== "0" ? { pageSize: Number(values.pageSize) } : {})}
+          {...(values.pageSize !== "0"
+            ? { defaultPageSize: Number(values.pageSize), pageSizeOptions: PAGE_SIZE_OPTIONS }
+            : {})}
           selectionMode={values.selectionMode}
           {...(values.selectionMode !== "none" ? { defaultSelectedKeys: new Set([1, 2]) } : {})}
           {...(values.virtualized

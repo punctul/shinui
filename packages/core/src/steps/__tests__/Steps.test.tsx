@@ -3,6 +3,20 @@ import { render, screen } from "@testing-library/react";
 import { Step, Steps } from "../Steps";
 
 describe("Steps (CSS-Counter Walkthrough)", () => {
+  it("supports a custom marker while keeping the default state glyph", () => {
+    render(
+      <Steps>
+        <Step title="Custom" marker={<span data-testid="custom-step-marker">◆</span>} />
+        <Step title="Default" state="complete" />
+      </Steps>,
+    );
+
+    expect(screen.getByTestId("custom-step-marker")).toBeDefined();
+    expect(
+      screen.getByText("Default").closest("li")?.querySelector(".shin-step-check"),
+    ).not.toBeNull();
+  });
+
   it("renders an ordered list with numbered markers", () => {
     render(
       <Steps data-testid="steps">

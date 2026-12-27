@@ -1,10 +1,11 @@
 "use client";
 
+import { Card, CardContent } from "@punctul/core/card";
 import { Input } from "@punctul/core/input";
-import { InlineCode } from "@punctul/core/typography";
+import { InlineCode, Text } from "@punctul/core/typography";
 import { useLocalStorage } from "@punctul/primitives/sensors";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_READOUT_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseLocalStoragePlaygroundProps {
   keyName: string;
@@ -23,16 +24,29 @@ function LocalStorageDemo({ keyName, defaultValue }: UseLocalStoragePlaygroundPr
           placeholder="Type to sync with localStorage..."
         />
 
-        <div className={DEMO_READOUT_ROW_CLASS}>
-          <span className="text-foreground-muted font-sans font-medium">Stored Value:</span>
-          <strong className="text-primary truncate">{value || "(empty)"}</strong>
-        </div>
+        <Card density="compact">
+          <CardContent className="flex items-center justify-between gap-sm">
+            <Text as="span" variant="caption" color="muted" weight="medium">
+              Stored Value:
+            </Text>
+            <Text
+              as="span"
+              variant="caption"
+              color="primary"
+              weight="semibold"
+              truncate
+              className="font-mono"
+            >
+              {value || "(empty)"}
+            </Text>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Synchronizes across browser tabs via <InlineCode>useSyncExternalStore</InlineCode> with zero
         SSR hydration mismatch.
-      </div>
+      </DemoCaption>
     </>
   );
 }

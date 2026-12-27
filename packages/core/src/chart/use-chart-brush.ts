@@ -160,8 +160,11 @@ export function useChartBrush({
     }
   };
 
+  const activePointerIdRef = useRef<number | null>(null);
+
   const handlePointerDown = (event: PointerEvent<SVGSVGElement>) => {
     if (!enabled || count < 2 || event.button !== 0) return;
+    activePointerIdRef.current = event.pointerId;
     projectorRef.current = createSVGProjector(event.currentTarget);
     // A pointer drag starts a fresh selection; drop any half-built keyboard
     // selection so a later Enter cannot commit the stale keyboard range.
@@ -172,19 +175,35 @@ export function useChartBrush({
     startRef.current = index;
     endRef.current = index;
     setRect(rectBetween(index, index));
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Capture may be unsupported on synthetic/non-DOM targets.
+    }
   };
 
   const handlePointerMove = (event: PointerEvent<SVGSVGElement>) => {
     if (startRef.current === null || !enabled) return;
+    if (activePointerIdRef.current !== null && event.pointerId !== activePointerIdRef.current) {
+      return;
+    }
     const index = clientToIndex(event.clientX, event.clientY, event.currentTarget);
+    if (index === endRef.current) return;
     endRef.current = index;
     setRect(rectBetween(startRef.current, index));
   };
 
   const handlePointerUp = (event: PointerEvent<SVGSVGElement>) => {
     if (startRef.current === null || !enabled) return;
-    event.currentTarget.releasePointerCapture?.(event.pointerId);
+    if (activePointerIdRef.current !== null && event.pointerId !== activePointerIdRef.current) {
+      return;
+    }
+    activePointerIdRef.current = null;
+    try {
+      event.currentTarget.releasePointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore NotFoundError when capture was already lost.
+    }
 
     const start = startRef.current;
     const end = endRef.current ?? start;
@@ -237,6 +256,7 @@ export function useChartBrush({
         setRect(rectBetween(anchor, next));
       } else {
         anchorRef.current = null;
+        setRect(null);
       }
       return;
     }

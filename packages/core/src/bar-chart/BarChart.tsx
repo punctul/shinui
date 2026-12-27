@@ -1,10 +1,11 @@
 "use client";
 
 import type { ShinColorProp } from "@punctul/tokens";
-import { type ComponentProps, type Ref, useState } from "react";
+import { type ComponentProps, type Ref, useId, useState } from "react";
 import { CartesianAxes } from "../chart/CartesianAxes";
 import { ChartGrid } from "../chart/ChartGrid";
 import type { ChartLegendProps } from "../chart/ChartLegend";
+import { ChartSeriesPatternDefs } from "../chart/ChartPattern";
 import { type ChartReferenceArea, ChartReferenceAreas } from "../chart/ChartReferenceAreas";
 import { type ChartReferenceLine, ChartReferenceLines } from "../chart/ChartReferenceLines";
 import { renderChartState } from "../chart/ChartState";
@@ -18,6 +19,7 @@ import type {
   ChartSeries,
   ChartStateProps,
 } from "../chart/types";
+import { DEFAULT_SERIES_COLORS } from "../chart/types";
 import { useCartesianChrome } from "../chart/use-cartesian-chrome";
 import { useChartInteraction } from "../chart/use-chart-interaction";
 import { useSeriesToggle } from "../chart/use-series-toggle";
@@ -57,8 +59,15 @@ export interface BarChartProps extends ComponentProps<"svg">, ChartFitProps, Cha
   maxPoints?: number | undefined;
   /** Custom formatter for X-axis tick labels */
   formatTickX?: ((val: string | number, index: number) => string | number) | undefined;
-  /** Custom formatter for Y-axis tick labels */
+  /** Custom formatter for Y-axis tick labels (axis only) */
   formatTickY?: ((val: number) => string | number) | undefined;
+  /**
+   * Value formatter for tooltips, reference labels, and the accessible data
+   * table (default: String(value)). Tooltips and reference labels fall back to
+   * `formatTickY` when omitted; axis ticks keep using `formatTickY` and
+   * data-table cells only use `formatValue`.
+   */
+  formatValue?: ((value: number) => string) | undefined;
   /** Show chart legend or detailed legend config (default: false, or auto when series is provided) */
   legend?: boolean | ChartLegendProps | undefined;
   /** Enable hover tracking and tooltip (default: true) */
@@ -105,6 +114,7 @@ export function BarChart({
   maxPoints = 500,
   formatTickX,
   formatTickY,
+  formatValue,
   legend = false,
   interactive = true,
   padding: customPadding,
@@ -130,6 +140,7 @@ export function BarChart({
     data,
     xDomain,
   });
+  const hatchId = useId();
   const [hoveredSeries, setHoveredSeries] = useState<string | null>(null);
 
   const isHorizontal = layout === "horizontal";
@@ -174,6 +185,8 @@ export function BarChart({
     isHorizontal,
   });
 
+  const resolvedFormatValue = formatValue ?? formatTickY;
+
   const interaction = useChartInteraction({
     normalized,
     scaleX,
@@ -182,7 +195,8 @@ export function BarChart({
     interactive,
     series: computedSeries,
     orientation: isHorizontal ? "y" : "x",
-    formatValue: formatTickY,
+    formatValue: resolvedFormatValue,
+    indicator: "rect",
     showTotal: barMode === "stacked",
     getPoint: isHorizontal
       ? (index, value) => [valueScale(value), categoryCenter(index)]
@@ -225,7 +239,49 @@ export function BarChart({
     xDomain,
     onBrushChange,
     sampledSourceIndices: sampled ? sourceIndices : undefined,
+    formatValue,
   });
+
+  const indexAxis = isHorizontal ? "y" : "x";
+  const resolvedReferenceAreas: readonly ChartReferenceArea[] =
+    sampled && referenceAreas.length > 0 && sourceIndices.length > 0
+      ? referenceAreas.flatMap((area) => {
+          if (area.axis !== indexAxis || !Number.isFinite(area.from) || !Number.isFinite(area.to)) {
+            return [area];
+          }
+          const mapSourceToSampled = (sourceIndex: number): number => {
+            const first = sourceIndices[0]!;
+            const lastIdx = sourceIndices.length - 1;
+            const last = sourceIndices[lastIdx]!;
+            if (sourceIndex <= first) return 0;
+            if (sourceIndex >= last) return lastIdx;
+            let lo = 0;
+            let hi = lastIdx;
+            while (lo + 1 < hi) {
+              const mid = (lo + hi) >> 1;
+              if (sourceIndices[mid]! <= sourceIndex) lo = mid;
+              else hi = mid;
+            }
+            const lowVal = sourceIndices[lo]!;
+            const highVal = sourceIndices[hi]!;
+            return highVal === lowVal ? lo : lo + (sourceIndex - lowVal) / (highVal - lowVal);
+          };
+          const relFrom = Math.min(area.from, area.to) - domainStart;
+          const relTo = Math.max(area.from, area.to) - domainStart;
+          const minSource = sourceIndices[0]!;
+          const maxSource = sourceIndices[sourceIndices.length - 1]!;
+          if (relTo < minSource || relFrom > maxSource) return [];
+          return [
+            {
+              ...area,
+              from: mapSourceToSampled(relFrom),
+              to: mapSourceToSampled(relTo),
+              label:
+                area.label ?? `${Math.min(area.from, area.to)}–${Math.max(area.from, area.to)}`,
+            },
+          ];
+        })
+      : referenceAreas;
 
   const stateNode = renderChartState({
     loading,
@@ -264,21 +320,30 @@ export function BarChart({
         {...svgInteractionProps}
       >
         {brushDescription}
+        <defs>
+          <ChartSeriesPatternDefs
+            idPrefix={hatchId}
+            series={activeSeries.map((s, idx) => ({
+              color: s.color ?? DEFAULT_SERIES_COLORS[idx % DEFAULT_SERIES_COLORS.length]!,
+              pattern: s.pattern,
+            }))}
+          />
+        </defs>
         {/* Reference bands (behind the grid and bars) */}
         <ChartReferenceAreas
-          areas={referenceAreas}
+          areas={resolvedReferenceAreas}
           scaleX={scaleX}
           scaleY={scaleY}
           pad={pad}
           width={width}
           height={height}
-          indexAxis={isHorizontal ? "y" : "x"}
-          indexOffset={domainStart}
+          indexAxis={indexAxis}
+          indexOffset={sampled ? 0 : domainStart}
           indexCount={normalized.length}
           indexBandSize={slotSize}
           minValue={minVal}
           maxValue={maxVal}
-          formatValue={formatTickY}
+          formatValue={resolvedFormatValue}
         />
 
         {isHorizontal ? (
@@ -333,7 +398,6 @@ export function BarChart({
               x={pad.left - 8}
               y={categoryCenter(index) + 4}
               textAnchor="end"
-              fontSize={10}
               fill="var(--shin-fg-muted)"
               className="shin-chart-grid-text"
             >
@@ -343,37 +407,24 @@ export function BarChart({
 
         {/* Reference / threshold lines */}
         {isHorizontal ? (
-          <g className="shin-chart-reference-lines">
-            {referenceLines
-              .filter((line) => line.value >= minVal && line.value <= maxVal)
-              .map((line, index) => {
-                const x = valueScale(line.value);
-                const label = line.label ?? String(formatTickY?.(line.value) ?? line.value);
-                return (
-                  <g key={`${line.value}-${index}`} className="shin-chart-reference-line">
-                    <line
-                      x1={x}
-                      x2={x}
-                      y1={pad.top}
-                      y2={height - pad.bottom}
-                      stroke={line.stroke ?? "var(--shin-danger)"}
-                      strokeDasharray={line.strokeDasharray ?? "4 4"}
-                      strokeWidth={1}
-                    />
-                    <text x={x + 4} y={pad.top + 12} className="shin-chart-reference-label">
-                      {label}
-                    </text>
-                  </g>
-                );
-              })}
-          </g>
+          <ChartReferenceLines
+            lines={referenceLines}
+            orientation="vertical"
+            scaleX={valueScale}
+            pad={pad}
+            width={width}
+            height={height}
+            formatValue={resolvedFormatValue}
+            minValue={minVal}
+            maxValue={maxVal}
+          />
         ) : (
           <ChartReferenceLines
             lines={referenceLines}
             scaleY={scaleY}
             pad={pad}
             width={width}
-            formatValue={formatTickY}
+            formatValue={resolvedFormatValue}
             minValue={minVal}
             maxValue={maxVal}
           />
@@ -420,6 +471,7 @@ export function BarChart({
           stackBases={stackBases}
           color={color}
           hoveredSeries={hoveredSeries}
+          patternIdPrefix={hatchId}
         />
 
         {/* Brush selection overlay */}

@@ -1,6 +1,5 @@
-import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { useId } from "react";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
 import type { TextareaProps } from "./types";
 
 /**
@@ -11,9 +10,10 @@ import type { TextareaProps } from "./types";
 export function Textarea({
   className,
   variant = "default",
-  density = "default",
+  density,
   label,
   error,
+  description,
   helperText,
   autoResize = false,
   showCount = false,
@@ -29,12 +29,22 @@ export function Textarea({
   ref,
   ...props
 }: TextareaProps) {
-  const generatedId = useId();
-  const textareaId = providedId || `shin-textarea-${generatedId}`;
-  const errorId = error ? `${textareaId}-error` : undefined;
-  const helperId = helperText && !error ? `${textareaId}-helper` : undefined;
+  const effectiveHelper = description ?? helperText;
+  const {
+    fieldId: textareaId,
+    errorId,
+    helperId,
+    isInvalid,
+    getDescribedBy,
+  } = useField({
+    id: providedId,
+    prefix: "textarea",
+    error,
+    helperText: effectiveHelper,
+    ariaInvalid,
+    ariaDescribedBy,
+  });
   const countId = showCount && maxLength !== undefined ? `${textareaId}-count` : undefined;
-  const isInvalid = !!error || ariaInvalid === true || ariaInvalid === "true";
 
   const currentLength = typeof value === "string" ? value.length : undefined;
 
@@ -44,16 +54,7 @@ export function Textarea({
       data-density={density}
       data-invalid={isInvalid ? "true" : undefined}
     >
-      {label && (
-        <label htmlFor={textareaId} className="shin-field-label">
-          {label}
-          {required && (
-            <span className="shin-field-required" aria-hidden="true">
-              *
-            </span>
-          )}
-        </label>
-      )}
+      <FieldLabel htmlFor={textareaId} label={label} required={required} />
 
       <div
         className="shin-textarea-wrapper shin-control"
@@ -71,32 +72,24 @@ export function Textarea({
           disabled={disabled}
           required={required}
           aria-invalid={isInvalid ? "true" : undefined}
-          aria-describedby={describedBy(ariaDescribedBy, errorId, helperId, countId)}
+          aria-describedby={getDescribedBy(countId)}
           className={cn("shin-textarea", autoResize && "shin-textarea-autoresize")}
           {...props}
         />
       </div>
 
-      {(error || helperText || (showCount && maxLength !== undefined)) && (
+      {(error || effectiveHelper || (showCount && maxLength !== undefined)) && (
         <div className="shin-textarea-bottom-row">
           {error ? (
-            <span id={errorId} className="shin-field-error" role="alert">
-              {error}
-            </span>
-          ) : helperText ? (
-            <span id={helperId} className="shin-field-helper">
-              {helperText}
-            </span>
+            <FieldError id={errorId}>{error}</FieldError>
+          ) : effectiveHelper ? (
+            <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
           ) : (
             <span />
           )}
 
           {showCount && maxLength !== undefined && (
-            <span
-              id={countId}
-              className="shin-textarea-count"
-              aria-live={currentLength !== undefined ? "polite" : undefined}
-            >
+            <span id={countId} className="shin-textarea-count">
               {currentLength !== undefined
                 ? `${currentLength} / ${maxLength}`
                 : `Max ${maxLength} characters`}

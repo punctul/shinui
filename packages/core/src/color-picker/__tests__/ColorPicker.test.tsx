@@ -241,4 +241,51 @@ describe("<ColorPicker /> Component", () => {
     fireEvent.blur(hex);
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  it("resets uncontrolled value and clears hex draft on native form reset", () => {
+    const { container } = render(
+      <form>
+        <ColorPicker label="Stroke" defaultValue="#141414" swatches={swatches} hexInput />
+      </form>,
+    );
+    const hex = screen.getByLabelText("Hex color") as HTMLInputElement;
+    fireEvent.click(screen.getByRole("radio", { name: "White" }));
+    expect(hex.value).toBe("#f5f5f5");
+    fireEvent.change(hex, { target: { value: "#abcdef" } });
+    expect(hex.value).toBe("#abcdef");
+
+    fireEvent.reset(container.querySelector("form")!);
+    expect(hex.value).toBe("#141414");
+  });
+
+  it("wires description and error to the fieldset with role=alert and invalid state", () => {
+    const { container, rerender } = render(
+      <ColorPicker
+        label="Stroke"
+        description="Choose a stroke color."
+        swatches={swatches}
+        aria-describedby="external-hint"
+      />,
+    );
+    const fieldset = container.querySelector("fieldset")!;
+    const description = screen.getByText("Choose a stroke color.");
+    expect(fieldset.getAttribute("aria-describedby")).toBe(`external-hint ${description.id}`);
+    expect(fieldset.getAttribute("aria-invalid")).toBeNull();
+    expect(fieldset.getAttribute("data-invalid")).toBeNull();
+
+    rerender(
+      <ColorPicker
+        label="Stroke"
+        description="Choose a stroke color."
+        error="Color is not allowed"
+        swatches={swatches}
+      />,
+    );
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Color is not allowed");
+    expect(screen.queryByText("Choose a stroke color.")).toBeNull();
+    expect(fieldset.getAttribute("aria-describedby")).toBe(error.id);
+    expect(fieldset.getAttribute("aria-invalid")).toBe("true");
+    expect(fieldset.getAttribute("data-invalid")).toBe("true");
+  });
 });

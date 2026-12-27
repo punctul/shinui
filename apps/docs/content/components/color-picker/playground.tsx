@@ -21,6 +21,8 @@ interface ColorPickerPlaygroundProps {
   color: string;
   alpha: boolean;
   hexInput: boolean;
+  description: string;
+  error: string;
 }
 
 function ColorPickerDemo({
@@ -30,6 +32,8 @@ function ColorPickerDemo({
   color,
   alpha,
   hexInput,
+  description,
+  error,
 }: ColorPickerPlaygroundProps) {
   const [value, setValue] = useState("#4f8ae8");
 
@@ -45,6 +49,8 @@ function ColorPickerDemo({
         disabled={disabled}
         alpha={alpha}
         hexInput={hexInput}
+        description={description || undefined}
+        error={error || undefined}
         color={color === "default" ? undefined : (color as ShinColorProp)}
       />
       <Text variant="caption">
@@ -82,6 +88,13 @@ export const Playground = definePlayground<ColorPickerPlaygroundProps>({
       options: ["default", "primary", "accent", "success", "danger"],
       description: "Intent color for the selected ring",
     },
+    description: {
+      default: "Used for outlines and highlights.",
+    },
+    error: {
+      default: "",
+      description: "Validation message; hides the description and sets aria-invalid",
+    },
   },
   snippet: (values) => `<ColorPicker
   label="Stroke color"
@@ -93,7 +106,7 @@ export const Playground = definePlayground<ColorPickerPlaygroundProps>({
   ]}${values.allowCustom ? "\n  allowCustom" : ""}${
     values.alpha ? "\n  alpha" : values.hexInput ? "\n  hexInput" : ""
   }${values.color !== "default" ? `\n  color="${values.color}"` : ""}
-  density="${values.density}"${values.disabled ? "\n  disabled" : ""}
+  density="${values.density}"${values.disabled ? "\n  disabled" : ""}${values.description ? `\n  description="${values.description}"` : ""}${values.error ? `\n  error="${values.error}"` : ""}
 />`,
   render: (values) => <ColorPickerDemo {...values} />,
 });

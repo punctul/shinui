@@ -2,23 +2,14 @@
 
 import { cn } from "@punctul/shared/style";
 import { Button } from "../button";
-import {
-  Modal,
-  ModalContent,
-  ModalDescription,
-  ModalFooter,
-  ModalHeader,
-  ModalTitle,
-  ModalTrigger,
-} from "../modal/Modal";
+import { Modal, ModalContent, ModalDescription, ModalTitle, ModalTrigger } from "../modal/Modal";
 import { useModalContext } from "../modal/ModalContext";
+import { AlertDialogFooter, AlertDialogHeader } from "./AlertDialogSlots";
 import type {
   AlertDialogActionProps,
   AlertDialogCancelProps,
   AlertDialogContentProps,
   AlertDialogDescriptionProps,
-  AlertDialogFooterProps,
-  AlertDialogHeaderProps,
   AlertDialogProps,
   AlertDialogTitleProps,
   AlertDialogTriggerProps,
@@ -54,9 +45,7 @@ export function AlertDialogContent({ className, children, ...props }: AlertDialo
   );
 }
 
-export function AlertDialogHeader(props: AlertDialogHeaderProps) {
-  return <ModalHeader {...props} />;
-}
+export { AlertDialogFooter, AlertDialogHeader };
 
 export function AlertDialogTitle(props: AlertDialogTitleProps) {
   return <ModalTitle {...props} />;
@@ -64,10 +53,6 @@ export function AlertDialogTitle(props: AlertDialogTitleProps) {
 
 export function AlertDialogDescription(props: AlertDialogDescriptionProps) {
   return <ModalDescription {...props} />;
-}
-
-export function AlertDialogFooter(props: AlertDialogFooterProps) {
-  return <ModalFooter {...props} />;
 }
 
 export function AlertDialogAction({

@@ -67,13 +67,15 @@
     height: 0.75rem;
   }
 
-  /* Status Colors via tokens */
+  /* Status Colors via tokens (color-contract-allow: currentColor paints the
+     status dot/halo, a non-text graphic >=3:1) */
   .shin-status-indicator[data-status="online"] {
     color: var(--shin-success);
   }
   .shin-status-indicator[data-status="offline"] {
     color: var(--shin-fg-muted);
   }
+  /* color-contract-allow: dot/halo graphic */
   .shin-status-indicator[data-status="busy"] {
     color: var(--shin-danger);
   }
@@ -86,6 +88,7 @@
   .shin-status-indicator[data-status="warning"] {
     color: var(--shin-warning-text);
   }
+  /* color-contract-allow: dot/halo graphic */
   .shin-status-indicator[data-status="danger"] {
     color: var(--shin-danger);
   }

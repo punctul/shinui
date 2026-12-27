@@ -27,6 +27,7 @@ import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void | — | Controlled and uncontrolled open state |
+| density | "compact" \| "default" \| "ultra" | — | Density scope for portaled menu items and labels |
 
 ### ContextMenuTrigger
 
@@ -38,13 +39,17 @@ import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } 
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| - | ComponentProps<'div'> | — | Positioned at the pointer (or focused element) with flip/shift collision handling |
+| …native props | ComponentProps<'div'> | — | Positioned at the pointer (or focused element) with flip/shift collision handling |
 
 ### ContextMenuItem
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| onSelect / disabled / leftSlot / rightSlot | () => void / boolean / ReactNode / ReactNode | — | Menu entry with slot layout and close-on-select |
+| onSelect / disabled | () => void / boolean | — | Menu entry with slot layout and close-on-select |
+| startSlot | ReactNode | — | Logical inline-start slot; preferred over the deprecated `leftSlot` alias |
+| endSlot | ReactNode | — | Logical inline-end slot; preferred over the deprecated `rightSlot` alias |
+| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
+| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
 | closeOnSelect | boolean | true | Close the menu after selection (set false to keep it open) |
 
 ### ContextMenuLabel
@@ -52,6 +57,24 @@ import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | children | ReactNode | — | Non-interactive group label exposed with role="presentation" |
+
+### ContextMenuCheckboxItem
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| checked / defaultChecked / onCheckedChange | boolean \| 'indeterminate' / boolean / (checked: boolean) => void | — | Checkable menuitemcheckbox entry with indeterminate support; stays open on select by default |
+
+### ContextMenuRadioGroup
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| value / defaultValue / onValueChange | string / string / (value: string) => void | — | Groups ContextMenuRadioItem entries for mutually exclusive selection |
+
+### ContextMenuRadioItem
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| value * | string | — | Choice value rendered as role=menuitemradio inside ContextMenuRadioGroup |
 
 ## Source
 

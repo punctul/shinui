@@ -28,6 +28,8 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
 
     const desc = screen.getByText("Bright mode");
     expect(desc.className).toContain("shin-field-description");
+    const lightRadio = screen.getByRole("radio", { name: "Light Theme Bright mode" });
+    expect(lightRadio.getAttribute("aria-describedby")).toContain(desc.id);
 
     const radios = screen.getAllByRole("radio") as HTMLInputElement[];
     expect(radios.length).toBe(3);
@@ -153,6 +155,77 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
     expect(item2.style.getPropertyValue("--shin-c")).toBe("#ef4444");
   });
 
+  it("restores the default value on native form reset", () => {
+    render(
+      <form data-testid="radio-form">
+        <RadioGroup defaultValue="opt1" name="choice">
+          <RadioGroupItem value="opt1" label="Option 1" />
+          <RadioGroupItem value="opt2" label="Option 2" />
+        </RadioGroup>
+      </form>,
+    );
+
+    const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+    expect(radios[0]?.checked).toBe(true);
+    fireEvent.click(radios[1]!);
+    expect(radios[1]?.checked).toBe(true);
+
+    fireEvent.reset(screen.getByTestId("radio-form"));
+    expect(radios[0]?.checked).toBe(true);
+    expect(radios[1]?.checked).toBe(false);
+  });
+
+  it("renders group label, description, and error with aria wiring", () => {
+    const { container, rerender } = render(
+      <RadioGroup label="Theme" description="Choose how the interface looks." required>
+        <RadioGroupItem value="light" label="Light" />
+        <RadioGroupItem value="dark" label="Dark" />
+      </RadioGroup>,
+    );
+
+    const radiogroup = screen.getByRole("radiogroup", { name: /Theme/ });
+    const label = screen.getByText("Theme");
+    const description = screen.getByText("Choose how the interface looks.");
+    expect(label.className).toContain("shin-field-label");
+    expect(radiogroup.getAttribute("aria-labelledby")).toBe(label.id);
+    expect(radiogroup.getAttribute("aria-describedby")).toBe(description.id);
+    expect(radiogroup.getAttribute("aria-invalid")).toBeNull();
+    expect(radiogroup.hasAttribute("aria-required")).toBe(false);
+    expect(container.querySelector(".shin-radio-group-field")).not.toBeNull();
+
+    rerender(
+      <RadioGroup
+        label="Theme"
+        description="Choose how the interface looks."
+        error="Pick one"
+        aria-labelledby="external-label"
+        aria-describedby="external-help"
+      >
+        <RadioGroupItem value="light" label="Light" />
+      </RadioGroup>,
+    );
+    const updatedGroup = screen.getByRole("radiogroup");
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Pick one");
+    expect(screen.queryByText("Choose how the interface looks.")).toBeNull();
+    expect(updatedGroup.getAttribute("aria-labelledby")).toBe(`external-label ${label.id}`);
+    expect(updatedGroup.getAttribute("aria-describedby")).toBe(`external-help ${error.id}`);
+    expect(updatedGroup.getAttribute("aria-invalid")).toBe("true");
+    expect(container.querySelector(".shin-radio-group-field")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+  });
+
+  it("keeps the bare radiogroup DOM when group label, description, and error are absent", () => {
+    const { container } = render(
+      <RadioGroup>
+        <RadioGroupItem value="a" label="A" />
+      </RadioGroup>,
+    );
+    expect(container.querySelector(".shin-radio-group-field")).toBeNull();
+    expect(container.querySelector(".shin-radio-group")).not.toBeNull();
+  });
+
   it("stays controlled when initialized with value={undefined}", () => {
     const warnSpy = spyOn(console, "warn").mockImplementation(() => {});
     const onValueChange = mock(() => {});
@@ -178,5 +251,26 @@ describe("RadioGroup (A11y Mutually Exclusive Selection)", () => {
     } finally {
       warnSpy.mockRestore();
     }
+  });
+
+  it("form reset leaves selection undefined when defaultValue is omitted", () => {
+    const onValueChange = mock();
+    const { container } = render(
+      <form>
+        <RadioGroup onValueChange={onValueChange}>
+          <RadioGroupItem value="" label="Empty" />
+          <RadioGroupItem value="a" label="A" />
+        </RadioGroup>
+      </form>,
+    );
+    const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+    fireEvent.click(radios[1]!);
+    expect(radios[1]?.checked).toBe(true);
+    onValueChange.mockClear();
+
+    fireEvent.reset(container.querySelector("form")!);
+    expect(radios[0]?.checked).toBe(false);
+    expect(radios[1]?.checked).toBe(false);
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

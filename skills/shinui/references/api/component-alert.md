@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/alert)
 
-Accessible callout notification banner with intent variants and icon alignment.
+Accessible callout banner with intent variants, title, description, and optional icon slots.
 
 ## Installation
 
@@ -27,19 +27,21 @@ import { Alert, AlertTitle, AlertDescription } from "@punctul/core/alert";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | variant | 'soft' \| 'solid' \| 'outline' | 'soft' | Visual container style (soft tint pastel, solid vibrant, or clean outline) |
-| color | ShinColorProp | 'accent' | Semantic intent token (success, warning, danger, primary, secondary, accent) or custom CSS color (0 KB inline styles for tokens, WCAG AA contrast in dark mode) |
+| color | ShinColorProp | 'info' | Semantic intent token (info, success, warning, danger, primary, secondary, accent) or a custom CSS color. |
 | live | boolean | false | Announce the alert as a live region. Enable for alerts inserted after page load; leave off for static callouts so they do not announce on mount. |
 | animate | boolean | false | Play opt-in slide-in entrance animation (useful for runtime alerts) |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and typography density scale |
-| leftSlot | ReactNode | — | Leading slot rendered before the alert content (used instead of a dedicated icon prop) |
-| rightSlot | ReactNode | — | Trailing slot rendered after the alert content |
+| startSlot | ReactNode | — | Logical inline-start slot rendered before the alert content; preferred over the deprecated `leftSlot` alias (used instead of a dedicated icon prop) |
+| endSlot | ReactNode | — | Logical inline-end slot rendered after the alert content; preferred over the deprecated `rightSlot` alias |
+| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
+| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
 
 ### AlertTitle
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | children | ReactNode | — | Primary alert summary title |
-| as | 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' | 'h5' | Heading level so the title fits the surrounding document outline |
+| as | 'div' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' | 'div' | Element tag for the alert title; defaults to div so callouts do not break document heading order |
 
 ### AlertDescription
 

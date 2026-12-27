@@ -1,7 +1,7 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
 import type { RovingRegistry } from "@punctul/primitives/a11y";
 import type { ShinFieldVariant } from "@punctul/tokens";
-import { createContext, type RefObject, use } from "react";
+import { createContext, type ReactNode, type RefObject, use } from "react";
 import type { SelectDensity } from "./types";
 
 export interface SelectContextValue {
@@ -9,7 +9,7 @@ export interface SelectContextValue {
   setValue: (value: string) => void;
   open: boolean;
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
-  density: SelectDensity;
+  density: SelectDensity | undefined;
   variant: ShinFieldVariant;
   disabled?: boolean;
   triggerId?: string | undefined;
@@ -19,6 +19,12 @@ export interface SelectContextValue {
   ariaLabelledBy?: string | undefined;
   ariaRequired?: boolean | "true" | "false" | undefined;
   ariaErrormessage?: string | undefined;
+  clearable?: boolean | undefined;
+  clearLabel?: string | undefined;
+  loading?: boolean | undefined;
+  loadingContent?: ReactNode;
+  errorContent?: ReactNode;
+  emptyContent?: ReactNode;
   triggerRef: RefObject<HTMLElement | null>;
   contentRef: RefObject<HTMLElement | null>;
   selectId: string;
@@ -30,7 +36,8 @@ export interface SelectContextValue {
   subscribeLabels: (listener: () => void) => () => void;
   /** Monotonic label-registry snapshot. */
   getLabelVersion: () => number;
-  registerItem: (val: string, label: string) => void;
+  /** Register a runtime label; returns an unmount cleanup that prunes it. */
+  registerItem: (val: string, label: string) => () => void;
   /** Id-based roving registry shared with menus (built on useRovingFocus). */
   roving: RovingRegistry;
   /** Pending initial focus when the trigger opens via ArrowDown/ArrowUp. */

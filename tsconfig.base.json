@@ -13,9 +13,18 @@
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
     "declaration": true,
-    "declarationMap": true,
+    "declarationMap": false,
     "isolatedModules": true,
     "composite": true,
-    "types": ["bun", "react", "react-dom"]
+    "types": ["bun", "react", "react-dom"],
+    "paths": {
+      "@punctul/core": ["./packages/core/src/index.ts"],
+      "@punctul/core/*": ["./packages/core/src/*/index.ts"],
+      "@punctul/primitives": ["./packages/primitives/src/index.ts"],
+      "@punctul/primitives/*": ["./packages/primitives/src/*/index.ts"],
+      "@punctul/shared": ["./packages/shared/src/index.ts"],
+      "@punctul/shared/*": ["./packages/shared/src/*/index.ts"],
+      "@punctul/tokens": ["./packages/tokens/src/index.ts"]
+    }
   }
 }

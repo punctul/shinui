@@ -39,10 +39,12 @@ describe("getRovingKeyMove", () => {
     expect(getRovingKeyMove("ArrowUp", options)).toEqual({
       type: "delta",
       delta: -7,
+      gridVertical: true,
     });
     expect(getRovingKeyMove("ArrowDown", options)).toEqual({
       type: "delta",
       delta: 7,
+      gridVertical: true,
     });
     expect(getRovingKeyMove("Home", options)).toEqual({ type: "row-home" });
     expect(getRovingKeyMove("End", options)).toEqual({ type: "row-end" });
@@ -86,6 +88,63 @@ describe("useRovingFocus (grid and virtual modes)", () => {
       result.current.getItemProps(10).onKeyDown(keydown("End"));
     });
     expect(result.current.focusedIndex).toBe(11);
+  });
+
+  test("grid vertical arrows stay in column on a partial last row", () => {
+    const clamped = renderHook(() =>
+      useRovingFocus({
+        itemCount: 12,
+        orientation: "grid",
+        columns: 5,
+        loop: false,
+        defaultFocusedIndex: 7,
+      }),
+    );
+    act(() => {
+      clamped.result.current.getItemProps(7).onKeyDown(keydown("ArrowDown"));
+    });
+    expect(clamped.result.current.focusedIndex).toBe(7);
+
+    const wrapped = renderHook(() =>
+      useRovingFocus({
+        itemCount: 12,
+        orientation: "grid",
+        columns: 5,
+        loop: true,
+        defaultFocusedIndex: 10,
+      }),
+    );
+    act(() => {
+      wrapped.result.current.getItemProps(10).onKeyDown(keydown("ArrowDown"));
+    });
+    expect(wrapped.result.current.focusedIndex).toBe(10);
+
+    const up = renderHook(() =>
+      useRovingFocus({
+        itemCount: 12,
+        orientation: "grid",
+        columns: 5,
+        loop: true,
+        defaultFocusedIndex: 3,
+      }),
+    );
+    act(() => {
+      up.result.current.getItemProps(3).onKeyDown(keydown("ArrowUp"));
+    });
+    expect(up.result.current.focusedIndex).toBe(3);
+
+    const full = renderHook(() =>
+      useRovingFocus({
+        itemCount: 20,
+        orientation: "grid",
+        columns: 5,
+        defaultFocusedIndex: 7,
+      }),
+    );
+    act(() => {
+      full.result.current.getItemProps(7).onKeyDown(keydown("ArrowDown"));
+    });
+    expect(full.result.current.focusedIndex).toBe(12);
   });
 
   test("virtual mode moves the active index without DOM focus", () => {

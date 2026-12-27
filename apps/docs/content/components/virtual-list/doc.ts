@@ -4,7 +4,7 @@ export const doc = {
   slug: "virtual-list",
   title: "VirtualList & InfiniteList",
   description:
-    "High-performance list virtualization maintaining 60/120 FPS over 100,000+ items with GPU transform, dynamic height auto-measurement, and token-driven row chrome through VirtualListItem. The VirtualListHandle ref exposes scrollToIndex, getScrollOffset, getTotalSize, getViewportSize, getRenderedCount, and getContainer.",
+    "Virtualized list for 100,000+ items with GPU transforms, dynamic height measurement, and token-driven rows through VirtualListItem. The VirtualListHandle ref exposes scrollToIndex, getScrollOffset, getTotalSize, getViewportSize, getRenderedCount, and getContainer.",
   rsc: false,
   npmImport:
     'import { InfiniteList, VirtualList, VirtualListItem } from "@punctul/core/virtual-list";',
@@ -42,7 +42,7 @@ export const doc = {
       component: "VirtualList",
       name: "density",
       type: '"compact" | "default" | "ultra"',
-      defaultValue: "default",
+      defaultValue: "compact",
       description: "Density scale inherited by VirtualListItem rows",
     },
     {
@@ -64,7 +64,7 @@ export const doc = {
       name: "resetKey",
       type: "unknown",
       description:
-        "Change to clear cached dynamic item heights after a sort or filter changes which item sits at an index",
+        "Change to clear cached dynamic item heights when the size formula or item-to-row mapping changes (e.g. after a sort/filter or a new itemHeight function)",
     },
     {
       component: "VirtualList",
@@ -130,15 +130,29 @@ export const doc = {
     },
     {
       component: "VirtualListItem",
+      name: "startSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-start content rendered before the main text, such as an icon or row identifier; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "VirtualListItem",
+      name: "endSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-end content rendered after the main text, such as a badge or timestamp; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "VirtualListItem",
       name: "leftSlot",
       type: "ReactNode",
-      description: "Content rendered before the main text, such as an icon or row identifier",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
     },
     {
       component: "VirtualListItem",
       name: "rightSlot",
       type: "ReactNode",
-      description: "Content rendered after the main text, such as a badge or timestamp",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
     {
       component: "InfiniteList",
@@ -206,7 +220,7 @@ export const doc = {
       component: "InfiniteList",
       name: "density",
       type: '"compact" | "default" | "ultra"',
-      defaultValue: "default",
+      defaultValue: "compact",
       description: "Density scale inherited by VirtualListItem rows in both modes",
     },
     {

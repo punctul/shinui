@@ -56,6 +56,10 @@ export interface SankeyLayoutOptions {
 
 const EMPTY_LAYOUT: SankeyLayout = { nodes: [], links: [], layers: 0, hasCycle: false };
 
+function compareIds(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 function ribbonPath(
   x0: number,
   top0: number,
@@ -85,24 +89,43 @@ export function getSankeyLayout(
   bounds: { width: number; height: number },
   options: SankeyLayoutOptions = {},
 ): SankeyLayout {
-  if (nodes.length === 0 || bounds.width <= 0 || bounds.height <= 0) {
+  if (
+    nodes.length === 0 ||
+    !Number.isFinite(bounds.width) ||
+    !Number.isFinite(bounds.height) ||
+    bounds.width <= 0 ||
+    bounds.height <= 0
+  ) {
     return EMPTY_LAYOUT;
   }
 
-  const nodeWidth = Math.max(1, options.nodeWidth ?? 14);
-  const nodePadding = Math.max(0, options.nodePadding ?? 8);
+  const rawNodeWidth = options.nodeWidth;
+  const rawNodePadding = options.nodePadding;
+  const nodeWidth = Math.max(
+    1,
+    rawNodeWidth !== undefined && Number.isFinite(rawNodeWidth) ? rawNodeWidth : 14,
+  );
+  const nodePadding = Math.max(
+    0,
+    rawNodePadding !== undefined && Number.isFinite(rawNodePadding) ? rawNodePadding : 8,
+  );
 
   const nodeById = new Map<string, SankeyNodeInput>();
   for (const node of nodes) {
     if (!nodeById.has(node.id)) nodeById.set(node.id, node);
   }
+  const sortedIds = [...nodeById.keys()].toSorted(compareIds);
 
-  const incoming = new Map<string, SankeyLinkInput[]>();
   const outgoing = new Map<string, SankeyLinkInput[]>();
-  for (const id of nodeById.keys()) {
-    incoming.set(id, []);
-    outgoing.set(id, []);
-  }
+  for (const id of nodeById.keys()) outgoing.set(id, []);
+
+  const hasSelfLoop = links.some(
+    (link) =>
+      link.source === link.target &&
+      nodeById.has(link.source) &&
+      Number.isFinite(link.value) &&
+      link.value > 0,
+  );
 
   const validLinks = links.filter((link) => {
     if (!Number.isFinite(link.value) || link.value <= 0) return false;
@@ -110,29 +133,62 @@ export function getSankeyLayout(
     return nodeById.has(link.source) && nodeById.has(link.target);
   });
 
+  for (const link of validLinks) outgoing.get(link.source)?.push(link);
+  for (const list of outgoing.values()) {
+    list.sort((a, b) => compareIds(a.target, b.target));
+  }
+
+  // Deterministic DFS breaks cycles by dropping back edges, so downstream
+  // nodes still layer after their cyclic parents regardless of input order.
+  const visitState = new Map<string, 0 | 1 | 2>();
+  const backEdges = new Set<SankeyLinkInput>();
+  for (const start of sortedIds) {
+    if ((visitState.get(start) ?? 0) !== 0) continue;
+    visitState.set(start, 1);
+    const stack: { id: string; links: SankeyLinkInput[]; index: number }[] = [
+      { id: start, links: outgoing.get(start) ?? [], index: 0 },
+    ];
+    while (stack.length > 0) {
+      const frame = stack[stack.length - 1]!;
+      if (frame.index >= frame.links.length) {
+        visitState.set(frame.id, 2);
+        stack.pop();
+        continue;
+      }
+      const link = frame.links[frame.index]!;
+      frame.index += 1;
+      const targetState = visitState.get(link.target) ?? 0;
+      if (targetState === 1) {
+        backEdges.add(link);
+      } else if (targetState === 0) {
+        visitState.set(link.target, 1);
+        stack.push({ id: link.target, links: outgoing.get(link.target) ?? [], index: 0 });
+      }
+    }
+  }
+
+  const hasCycle = hasSelfLoop || backEdges.size > 0;
+  const forwardLinks = validLinks.filter((link) => !backEdges.has(link));
+
+  // Longest-path layering via Kahn's algorithm on the acyclic forward links.
   const indegree = new Map<string, number>();
   for (const id of nodeById.keys()) indegree.set(id, 0);
-
-  for (const link of validLinks) {
-    outgoing.get(link.source)?.push(link);
-    incoming.get(link.target)?.push(link);
+  for (const link of forwardLinks) {
     indegree.set(link.target, (indegree.get(link.target) ?? 0) + 1);
   }
 
-  // Longest-path layering via Kahn's algorithm.
   const layer = new Map<string, number>();
   for (const id of nodeById.keys()) layer.set(id, 0);
 
   const queue = [...nodeById.keys()].filter((id) => (indegree.get(id) ?? 0) === 0);
-  const processed = new Set<string>();
   let cursor = 0;
 
   while (cursor < queue.length) {
     const id = queue[cursor]!;
     cursor += 1;
-    processed.add(id);
 
     for (const link of outgoing.get(id) ?? []) {
+      if (backEdges.has(link)) continue;
       const nextLayer = (layer.get(id) ?? 0) + 1;
       if (nextLayer > (layer.get(link.target) ?? 0)) {
         layer.set(link.target, nextLayer);
@@ -143,19 +199,7 @@ export function getSankeyLayout(
     }
   }
 
-  const hasCycle = processed.size < nodeById.size;
-  if (hasCycle) {
-    // Assign cycle nodes after any already-layered parents; remaining backward
-    // links are filtered below instead of producing crossing ribbons.
-    for (const id of nodeById.keys()) {
-      if (processed.has(id)) continue;
-      let next = layer.get(id) ?? 0;
-      for (const link of incoming.get(id) ?? []) {
-        next = Math.max(next, (layer.get(link.source) ?? 0) + 1);
-      }
-      layer.set(id, next);
-    }
-  }
+  const layeredLinks = forwardLinks;
 
   const incomingValues = new Map<string, number>();
   const outgoingValues = new Map<string, number>();
@@ -163,7 +207,7 @@ export function getSankeyLayout(
     incomingValues.set(id, 0);
     outgoingValues.set(id, 0);
   }
-  for (const link of validLinks) {
+  for (const link of layeredLinks) {
     outgoingValues.set(link.source, (outgoingValues.get(link.source) ?? 0) + link.value);
     incomingValues.set(link.target, (incomingValues.get(link.target) ?? 0) + link.value);
   }
@@ -175,21 +219,27 @@ export function getSankeyLayout(
     values.set(id, Math.max(incomingValues.get(id) ?? 0, outgoingValues.get(id) ?? 0));
   }
 
-  const byLayer = new Map<number, SankeyNodeInput[]>();
-  for (const node of nodeById.values()) {
-    if ((values.get(node.id) ?? 0) <= 0) continue;
+  const rawByLayer = new Map<number, SankeyNodeInput[]>();
+  for (const id of sortedIds) {
+    const node = nodeById.get(id);
+    if (!node || (values.get(node.id) ?? 0) <= 0) continue;
     const nodeLayer = layer.get(node.id) ?? 0;
-    const group = byLayer.get(nodeLayer) ?? [];
+    const group = rawByLayer.get(nodeLayer) ?? [];
     group.push(node);
-    byLayer.set(nodeLayer, group);
+    rawByLayer.set(nodeLayer, group);
   }
 
-  if (byLayer.size === 0) return { ...EMPTY_LAYOUT, hasCycle };
+  if (rawByLayer.size === 0) return { ...EMPTY_LAYOUT, hasCycle };
 
-  let maxLayer = 0;
-  for (const nodeLayer of byLayer.keys()) {
-    if (nodeLayer > maxLayer) maxLayer = nodeLayer;
-  }
+  // Compact populated layer indices to 0..k so pure cycles never leave layer 0 empty.
+  const sortedLayerKeys = [...rawByLayer.keys()].toSorted((a, b) => a - b);
+  const byLayer = new Map<number, SankeyNodeInput[]>();
+  sortedLayerKeys.forEach((rawKey, compacted) => {
+    const group = rawByLayer.get(rawKey);
+    if (group) byLayer.set(compacted, group);
+  });
+
+  const maxLayer = byLayer.size - 1;
   const layerGap = maxLayer > 0 ? Math.max(0, bounds.width - nodeWidth) / maxLayer : 0;
   const nodeLayouts: SankeyNodeLayout[] = [];
   const layoutById = new Map<string, SankeyNodeLayout>();
@@ -220,14 +270,6 @@ export function getSankeyLayout(
       y += height + nodePadding;
     }
   }
-
-  const layeredLinks = validLinks.filter((link) => {
-    const sourceNode = layoutById.get(link.source);
-    const targetNode = layoutById.get(link.target);
-    return (
-      sourceNode !== undefined && targetNode !== undefined && sourceNode.layer < targetNode.layer
-    );
-  });
 
   const outgoingLinks = new Map<string, SankeyLinkInput[]>();
   const incomingLinks = new Map<string, SankeyLinkInput[]>();

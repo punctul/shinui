@@ -63,6 +63,32 @@ export function accessibleDataProp(component: string): DocPropItem {
   };
 }
 
+/** Shared chart numeric value formatter prop. */
+export function formatValueProp(
+  component: string,
+  options: { description?: string | undefined } = {},
+): DocPropItem {
+  return {
+    component,
+    name: "formatValue",
+    type: "(value: number) => string",
+    description:
+      options.description ??
+      "Formats numeric values in tooltips, labels, and the accessible data table (default: String(value)); axis ticks use formatTickX/formatTickY",
+  };
+}
+
+/** Shared chart visible data-table prop. */
+export function showDataTableProp(component: string): DocPropItem {
+  return {
+    component,
+    name: "showDataTable",
+    type: "boolean",
+    defaultValue: "false",
+    description: "Renders the semantic data table visibly below the chart",
+  };
+}
+
 /** Shared chart entrance-animation prop. */
 export function animateProp(component: string): DocPropItem {
   return {
@@ -83,7 +109,7 @@ export function colorProp(options: PropPresetOptions): DocPropItem {
     defaultValue: options.defaultValue ?? "'primary'",
     description:
       options.description ??
-      "Semantic intent token (primary, secondary, accent, success, warning, danger, neutral) or a custom CSS color",
+      "Semantic intent token (info, primary, secondary, accent, success, warning, danger, neutral, muted, subtle, chart-1..8) or a custom CSS color",
   };
 }
 

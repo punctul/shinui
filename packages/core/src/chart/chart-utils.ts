@@ -46,6 +46,14 @@ export function clampChartPadding(
 }
 
 /**
+ * Default chart value formatter: plain deterministic string with no locale
+ * grouping, so server and client output match.
+ */
+export function defaultFormatValue(value: number): string {
+  return String(value);
+}
+
+/**
  * Formats axis tick numbers with sensible precision: avoids rounding small
  * fractional domains (e.g. `[0, 1]`) down to repeated zeros while keeping
  * large/integer ticks clean.
@@ -181,6 +189,7 @@ export function buildChartDataTable(
   series: readonly { key: string; label: string }[],
   categoryLabel: string,
   maxRows = 200,
+  formatValue?: ((value: number) => string | number) | undefined,
 ): ChartDataTableModel {
   const columns = [categoryLabel, ...series.map((s) => s.label)];
   const totalRows = normalized.length;
@@ -190,7 +199,13 @@ export function buildChartDataTable(
 
   const rows = indices.map((index) => {
     const point = normalized[index]!;
-    return [point.label ?? index + 1, ...series.map((s) => toFiniteNumber(point[s.key]))];
+    return [
+      point.label ?? index + 1,
+      ...series.map((s) => {
+        const value = toFiniteNumber(point[s.key]);
+        return formatValue ? formatValue(value) : value;
+      }),
+    ];
   });
 
   return { columns, rows, totalRows };

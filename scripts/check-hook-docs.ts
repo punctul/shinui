@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { extractInterfaceMembers, splitDocNames } from "./lib/api-docs";
+import { extractInterfaceMembers, splitDocNames, splitTopLevelParams } from "./lib/api-docs";
 
 /**
  * CI / quality gate: keeps hook reference docs aligned with the public API.
@@ -18,7 +18,7 @@ import { extractInterfaceMembers, splitDocNames } from "./lib/api-docs";
  * Run with `bun run check:hook-docs`.
  */
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dirname, "..");
 const HOOKS_DIR = resolve(ROOT, "apps/docs/content/hooks");
 const PRIMITIVES_DIR = resolve(ROOT, "packages/primitives/src");
 const CLI_REGISTRY = resolve(ROOT, "packages/cli/src/registry/components.json");
@@ -43,6 +43,12 @@ interface ApiSpec {
   options?: string;
   /** Return/Result interface to check against `returns`. */
   returns?: string;
+  /** Check exported function parameter names against `props`. */
+  params?: boolean;
+  /** Expected parameter names for hooks whose signature is not a local function declaration. */
+  paramNames?: readonly string[];
+  /** Expected return labels when the hook has no Return/Result interface. */
+  returnNames?: readonly string[];
 }
 
 /**
@@ -51,6 +57,11 @@ interface ApiSpec {
  * checked strictly.
  */
 const API_SPECS: Record<string, ApiSpec> = {
+  "use-animated-list": {
+    file: "motion/use-animated-list.ts",
+    params: true,
+    returnNames: ["entries"],
+  },
   "use-animated-number": {
     file: "motion/use-animated-number.ts",
     options: "UseAnimatedNumberOptions",
@@ -68,9 +79,26 @@ const API_SPECS: Record<string, ApiSpec> = {
     file: "state/use-controllable-state.ts",
     options: "UseControllableStateProps",
   },
+  "use-debounce": {
+    file: "performance/use-debounce.ts",
+    params: true,
+    returnNames: ["debouncedValue", "debouncedFn"],
+  },
   "use-dismiss": {
     file: "a11y/use-dismiss.ts",
     options: "UseDismissOptions",
+  },
+  "use-flip-transition": {
+    file: "motion/use-flip-transition.ts",
+    returnNames: ["playFlip"],
+  },
+  "use-form-reset": {
+    file: "form/use-form-reset.ts",
+    params: true,
+  },
+  "use-isomorphic-layout-effect": {
+    file: "performance/use-isomorphic-layout-effect.ts",
+    paramNames: ["effect", "deps"],
   },
   "use-floating": {
     file: "overlay/use-floating.ts",
@@ -111,14 +139,55 @@ const API_SPECS: Record<string, ApiSpec> = {
     file: "sensors/use-local-storage.ts",
     options: "UseLocalStorageOptions",
   },
+  "use-measure": {
+    file: "performance/use-measure.ts",
+    returnNames: ["refCallback", "bounds"],
+  },
+  "use-media-query": {
+    file: "sensors/use-media-query.ts",
+    params: true,
+    returnNames: ["matches"],
+  },
+  "use-merged-refs": {
+    file: "performance/use-merged-refs.ts",
+    params: true,
+    returnNames: ["mergeRef"],
+  },
   "use-modal-meta": {
     file: "overlay/use-modal-meta.ts",
     returns: "ModalMeta",
+  },
+  "use-mounted": {
+    file: "sensors/use-mounted.ts",
+    returnNames: ["isMounted"],
+  },
+  "use-native-dialog": {
+    file: "overlay/use-native-dialog.ts",
+    params: true,
+  },
+  "use-selection": {
+    file: "state/use-selection.ts",
+    options: "UseSelectionOptions",
+    returns: "UseSelectionResult",
+  },
+  "use-stick-to-bottom": {
+    file: "performance/use-stick-to-bottom.ts",
+    options: "UseStickToBottomOptions",
+    returns: "UseStickToBottomResult",
+  },
+  "use-toggle": {
+    file: "state/use-toggle.ts",
+    params: true,
+    returnNames: ["value", "toggle", "setValue"],
   },
   "use-presence": {
     file: "motion/use-presence.ts",
     options: "UsePresenceOptions",
     returns: "UsePresenceResult",
+  },
+  "use-reduced-motion": {
+    file: "sensors/use-reduced-motion.ts",
+    returnNames: ["prefersReducedMotion"],
   },
   "use-roving-focus": {
     file: "a11y/use-roving-focus.ts",
@@ -160,9 +229,54 @@ function documentedNames(items: DocProp[] | undefined): Set<string> {
     // Rows grouped under companion exports (e.g. readFormValues) are not
     // members of the hook's own options/return object.
     if (item.component !== undefined && COMPANION_COMPONENTS.has(item.component)) continue;
-    for (const name of splitDocNames(item.name)) names.add(name);
+    for (const rawName of splitDocNames(item.name)) {
+      names.add(rawName);
+      names.add(rawName.replace(/^\.{3}/, ""));
+    }
   }
   return names;
+}
+
+function extractExportedFunctionParams(source: string): string[] {
+  const params: string[] = [];
+  const declarationRe = /\bexport\s+(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/g;
+  for (const match of source.matchAll(declarationRe)) {
+    let index = (match.index ?? 0) + match[0].length;
+    while (index < source.length && source[index] !== "(") {
+      if (source[index] === "<") {
+        let depth = 0;
+        while (index < source.length) {
+          if (source[index] === "<") depth += 1;
+          else if (source[index] === ">") {
+            depth -= 1;
+            if (depth === 0) {
+              index += 1;
+              break;
+            }
+          }
+          index += 1;
+        }
+        continue;
+      }
+      index += 1;
+    }
+    if (source[index] !== "(") continue;
+    const start = index + 1;
+    let depth = 1;
+    index += 1;
+    while (index < source.length && depth > 0) {
+      const char = source[index];
+      if (char === "(") depth += 1;
+      else if (char === ")") depth -= 1;
+      index += 1;
+    }
+    const rawParams = source.slice(start, index - 1);
+    for (const part of splitTopLevelParams(rawParams)) {
+      const name = /^(?:\.\.\.)?([A-Za-z_$][\w$]*)/.exec(part)?.[1];
+      if (name) params.push(name);
+    }
+  }
+  return params;
 }
 
 function readCliHookSlugs(): string[] {
@@ -258,6 +372,35 @@ for (const [slug, spec] of Object.entries(API_SPECS)) {
           `${slug}: return members missing from doc.ts returns -> ${missing.join(", ")} (interface ${spec.returns})`,
         );
       }
+    }
+  }
+
+  if (spec.params) {
+    const params = extractExportedFunctionParams(source);
+    if (params.length === 0) {
+      errors.push(`${slug}: could not find exported function parameters in ${spec.file}`);
+    } else {
+      const documented = documentedNames(doc.props);
+      const missing = params.filter((param) => !documented.has(param));
+      if (missing.length > 0) {
+        errors.push(`${slug}: parameters missing from doc.ts props -> ${missing.join(", ")}`);
+      }
+    }
+  }
+
+  if (spec.paramNames !== undefined) {
+    const documented = documentedNames(doc.props);
+    const missing = spec.paramNames.filter((name) => !documented.has(name));
+    if (missing.length > 0) {
+      errors.push(`${slug}: parameters missing from doc.ts props -> ${missing.join(", ")}`);
+    }
+  }
+
+  if (spec.returnNames !== undefined) {
+    const documented = documentedNames(doc.returns);
+    const missing = spec.returnNames.filter((name) => !documented.has(name));
+    if (missing.length > 0) {
+      errors.push(`${slug}: returns missing from doc.ts returns -> ${missing.join(", ")}`);
     }
   }
 }

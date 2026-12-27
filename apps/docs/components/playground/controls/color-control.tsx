@@ -1,22 +1,15 @@
 "use client";
 
-import { SegmentedControl } from "../../docs/SegmentedControl";
-
-const DEFAULT_PLAYGROUND_COLORS = [
-  "default",
-  "primary",
-  "secondary",
-  "accent",
-  "success",
-  "warning",
-  "danger",
-] as const;
+import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
+import { cn } from "@punctul/shared/style";
+import { DEFAULT_PLAYGROUND_COLORS } from "../../../lib/playground-url";
 
 const COLOR_SWATCHES: Record<string, string> = {
   default: "var(--shin-fg-muted)",
   primary: "var(--shin-primary)",
   secondary: "var(--shin-secondary)",
   accent: "var(--shin-accent)",
+  info: "var(--shin-info)",
   success: "var(--shin-success)",
   warning: "var(--shin-warning)",
   danger: "var(--shin-danger)",
@@ -38,25 +31,28 @@ export function ColorControl({
   ariaLabel,
 }: ColorControlProps) {
   return (
-    <SegmentedControl
-      options={options.map((option) => ({
-        value: option,
-        label: (
-          <>
-            <span
-              aria-hidden="true"
-              className="shin-docs-color-swatch"
-              style={{ backgroundColor: COLOR_SWATCHES[option] }}
-            />
-            {option}
-          </>
-        ),
-      }))}
+    <ToggleGroup
+      type="single"
+      variant="soft"
+      indicator="sliding"
+      density="compact"
       value={value}
-      onChange={onChange}
-      className={className}
-      columns
-      ariaLabel={ariaLabel}
-    />
+      onValueChange={(next) => {
+        if (next) onChange(next);
+      }}
+      {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
+      className={cn("grid grid-cols-3", className)}
+    >
+      {options.map((option) => (
+        <ToggleGroupItem key={option} value={option}>
+          <span
+            aria-hidden="true"
+            className="shin-docs-color-swatch"
+            style={{ backgroundColor: COLOR_SWATCHES[option] }}
+          />
+          {option}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }

@@ -67,6 +67,35 @@ describe("getSankeyLayout", () => {
     expect(layout.hasCycle).toBe(true);
     expect(layout.links).toHaveLength(1);
     expect(layout.links[0]!.source).toBe("a");
+    expect(layout.layers).toBe(2);
+    expect(layout.nodes.find((n) => n.id === "a")?.layer).toBe(0);
+    expect(layout.nodes.find((n) => n.id === "a")?.x).toBe(0);
+    expect(layout.nodes.find((n) => n.id === "a")?.value).toBe(1);
+    expect(getSankeyLayout([{ id: "a" }], [], { width: Number.NaN, height: 200 }).nodes).toEqual(
+      [],
+    );
+  });
+
+  it("marks a positive self-loop on an existing node as a cycle", () => {
+    const selfLoop = getSankeyLayout([{ id: "a" }], [{ source: "a", target: "a", value: 1 }], {
+      width: 300,
+      height: 200,
+    });
+    expect(selfLoop.hasCycle).toBe(true);
+    expect(selfLoop.links).toHaveLength(0);
+
+    const acyclic = getSankeyLayout(
+      [{ id: "a" }, { id: "b" }],
+      [{ source: "a", target: "b", value: 1 }],
+      { width: 300, height: 200 },
+    );
+    expect(acyclic.hasCycle).toBe(false);
+
+    const zeroSelfLoop = getSankeyLayout([{ id: "a" }], [{ source: "a", target: "a", value: 0 }], {
+      width: 300,
+      height: 200,
+    });
+    expect(zeroSelfLoop.hasCycle).toBe(false);
   });
 
   it("drops isolated nodes and links when every value is invalid", () => {
@@ -78,5 +107,57 @@ describe("getSankeyLayout", () => {
 
     expect(layout.nodes).toHaveLength(0);
     expect(layout.links).toHaveLength(0);
+  });
+
+  it("keeps downstream nodes when a cycle is broken regardless of node order", () => {
+    const links = [
+      { source: "B", target: "C", value: 1 },
+      { source: "A", target: "B", value: 1 },
+      { source: "B", target: "A", value: 1 },
+    ];
+    const orders = [
+      ["C", "A", "B"],
+      ["A", "B", "C"],
+      ["B", "C", "A"],
+    ];
+
+    const layouts = orders.map((ids) =>
+      getSankeyLayout(
+        ids.map((id) => ({ id })),
+        links,
+        { width: 300, height: 200 },
+      ),
+    );
+
+    for (const layout of layouts) {
+      expect(layout.hasCycle).toBe(true);
+      expect(layout.layers).toBe(3);
+      expect(layout.nodes.map((node) => node.id)).toEqual(["A", "B", "C"]);
+      expect(layout.nodes.map((node) => node.layer)).toEqual([0, 1, 2]);
+      expect(layout.links.map((link) => `${link.source}->${link.target}`)).toEqual([
+        "B->C",
+        "A->B",
+      ]);
+    }
+    expect(layouts[0]).toEqual(layouts[1]);
+    expect(layouts[0]).toEqual(layouts[2]);
+  });
+
+  it("falls back to defaults for non-finite geometry options", () => {
+    const nodes = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    const links = [
+      { source: "a", target: "b", value: 1 },
+      { source: "a", target: "c", value: 1 },
+    ];
+    const layout = getSankeyLayout(
+      nodes,
+      links,
+      { width: 300, height: 200 },
+      { nodeWidth: Number.NaN, nodePadding: Number.POSITIVE_INFINITY },
+    );
+    const defaults = getSankeyLayout(nodes, links, { width: 300, height: 200 });
+
+    expect(layout).toEqual(defaults);
+    expect(layout.links[0]!.path).not.toContain("NaN");
   });
 });

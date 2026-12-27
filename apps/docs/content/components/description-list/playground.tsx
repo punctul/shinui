@@ -27,7 +27,7 @@ export const Playground = definePlayground<DescriptionListPlaygroundProps>({
     },
     density: {
       options: ["compact", "default", "ultra"],
-      default: "default",
+      default: "compact",
     },
     divided: {
       demo: true,

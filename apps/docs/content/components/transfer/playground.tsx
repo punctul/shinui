@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@punctul/core/button";
 import { Transfer, type TransferItem } from "@punctul/core/transfer";
 import { Heading, Text } from "@punctul/core/typography";
 import { definePlayground } from "@/components/playground/define-playground";
@@ -20,6 +21,8 @@ interface TransferPlaygroundProps {
   rightTitle: string;
   moveRightLabel: string;
   moveLeftLabel: string;
+  customRows: boolean;
+  titleAs: "h3" | "h4" | "h5";
 }
 
 export const Playground = definePlayground<TransferPlaygroundProps>({
@@ -50,12 +53,26 @@ export const Playground = definePlayground<TransferPlaygroundProps>({
       default: "Move selected left",
       description: "Accessible label for the move-left button",
     },
+    customRows: {
+      demo: true,
+      default: false,
+      description: "Replace the default Checkbox rows through renderItem",
+    },
+    titleAs: {
+      options: ["h3", "h4", "h5"],
+      default: "h3",
+      description: "Heading level used for the two panel titles",
+    },
   },
   snippet: (values) => `<Transfer
   data={features}
   defaultValue={["analytics", "audit"]}
   density="${values.density}"
-  titles={["${values.leftTitle}", "${values.rightTitle}"]}${values.disabled ? "\n  disabled" : ""}
+  titles={["${values.leftTitle}", "${values.rightTitle}"]}${values.titleAs !== "h3" ? `\n  titleAs="${values.titleAs}"` : ""}${values.disabled ? "\n  disabled" : ""}${
+    values.customRows
+      ? '\n  renderItem={(item, state) => (\n    <Button\n      type="button"\n      variant={state.checked ? "solid" : "outline"}\n      density={state.density}\n      disabled={state.disabled}\n      aria-pressed={state.checked}\n      onClick={() => state.onCheckedChange(!state.checked)}\n    >\n      {item.label}\n    </Button>\n  )}'
+      : ""
+  }
   ariaLabel="Feature access"
   moveRightLabel="${values.moveRightLabel}"
   moveLeftLabel="${values.moveLeftLabel}"
@@ -77,9 +94,26 @@ export const Playground = definePlayground<TransferPlaygroundProps>({
         density={values.density}
         disabled={values.disabled}
         titles={[values.leftTitle, values.rightTitle]}
+        titleAs={values.titleAs}
         ariaLabel="Feature access"
         moveRightLabel={values.moveRightLabel || undefined}
         moveLeftLabel={values.moveLeftLabel || undefined}
+        {...(values.customRows
+          ? {
+              renderItem: (item, state) => (
+                <Button
+                  type="button"
+                  variant={state.checked ? "solid" : "outline"}
+                  density={state.density}
+                  disabled={state.disabled}
+                  aria-pressed={state.checked}
+                  onClick={() => state.onCheckedChange(!state.checked)}
+                >
+                  {item.label}
+                </Button>
+              ),
+            }
+          : {})}
       />
     </>
   ),

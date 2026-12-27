@@ -1,17 +1,25 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "donut-chart",
   title: "Donut & Ring Chart",
   description:
-    "Zero-bundle React Server Component (0 KB JS) rendering single metric progress rings or multi-segment category distributions with hardware-accelerated CSS transitions.",
+    "RSC-safe donut chart for single-value progress rings or multi-segment category distributions.",
   rsc: true,
   npmImport: 'import { DonutChart } from "@punctul/core/donut-chart";',
   props: [
     fullWidthProp("DonutChart"),
     ...chartStateProps("DonutChart"),
     accessibleDataProp("DonutChart"),
+    showDataTableProp("DonutChart"),
     animateProp("DonutChart"),
     {
       component: "DonutChart",
@@ -30,7 +38,8 @@ export const doc = {
       component: "DonutChart",
       name: "segments",
       type: "DonutSegment[]",
-      description: "Multi-segment slice definitions: { label, value, color }",
+      description:
+        "Multi-segment slice definitions: { label, value, color, pattern? }; pattern (1-4) adds a dashed/dotted ring texture and legend hatch",
     },
     {
       component: "DonutChart",
@@ -80,6 +89,10 @@ export const doc = {
       defaultValue: "'dot'",
       description: "Legend marker shape",
     },
+    formatValueProp("DonutChart", {
+      description:
+        "Formats raw numeric values in the accessible data table (default: String(value)); legend percentages stay derived",
+    }),
     {
       component: "DonutChart",
       name: "ariaLabel",

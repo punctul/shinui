@@ -31,6 +31,7 @@ import { CandlestickChart } from "@punctul/core/candlestick-chart";
 | error | ReactNode | — | Error message; renders the shared chart error placeholder |
 | emptyContent | ReactNode | 'No data available' | Custom message for the empty-data placeholder |
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
 | data * | readonly CandlestickDataPoint[] | — | Financial OHLC data array: { label: string \| number, open, high, low, close } |
 | width | number | 480 | Chart SVG width in pixels |
@@ -38,7 +39,9 @@ import { CandlestickChart } from "@punctul/core/candlestick-chart";
 | bullishColor | ShinColorProp | 'success' | Color for candles where close >= open |
 | bearishColor | ShinColorProp | 'danger' | Color for candles where close < open |
 | showGrid | boolean | true | Renders price level grid guidelines |
+| maxPoints | number | 500 | Maximum candles rendered; larger datasets are evenly sampled before layout |
 | padding | ChartPadding | { top: 20, right: 24, bottom: 32, left: 44 } | Chart boundary padding |
+| formatValue | (value: number) => string | — | Formats numeric OHLC values in tooltips and the accessible data table (default: String(value)); percentage change stays derived |
 | ariaLabel | string | — | Accessible label for the chart SVG |
 | interactive | boolean | true | Enables hover tracking and the value tooltip |
 

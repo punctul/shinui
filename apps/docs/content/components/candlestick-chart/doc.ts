@@ -1,4 +1,11 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
@@ -12,6 +19,7 @@ export const doc = {
     fullWidthProp("CandlestickChart"),
     ...chartStateProps("CandlestickChart"),
     accessibleDataProp("CandlestickChart"),
+    showDataTableProp("CandlestickChart"),
     animateProp("CandlestickChart"),
     {
       component: "CandlestickChart",
@@ -57,11 +65,22 @@ export const doc = {
     },
     {
       component: "CandlestickChart",
+      name: "maxPoints",
+      type: "number",
+      defaultValue: "500",
+      description: "Maximum candles rendered; larger datasets are evenly sampled before layout",
+    },
+    {
+      component: "CandlestickChart",
       name: "padding",
       type: "ChartPadding",
       defaultValue: "{ top: 20, right: 24, bottom: 32, left: 44 }",
       description: "Chart boundary padding",
     },
+    formatValueProp("CandlestickChart", {
+      description:
+        "Formats numeric OHLC values in tooltips and the accessible data table (default: String(value)); percentage change stays derived",
+    }),
     {
       component: "CandlestickChart",
       name: "ariaLabel",

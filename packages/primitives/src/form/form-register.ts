@@ -2,14 +2,15 @@ import { type ChangeEvent, type FocusEvent, type RefObject, useCallback } from "
 import { toFieldId } from "./form-field-id";
 import type { FieldRegisterProps, RegisterOptions, ValidationMode } from "./types";
 
+type FormFieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
 export interface RegisteredField {
   name: string;
-  element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
+  element: FormFieldElement | null;
+  elements?: Set<FormFieldElement> | undefined;
   options?: RegisterOptions | undefined;
   /** Stable ref callback so error-state changes never re-run it (and never re-apply defaults). */
-  ref?:
-    | ((el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null) => void)
-    | undefined;
+  ref?: ((el: FormFieldElement | null) => (() => void) | undefined) | undefined;
 }
 
 interface UseFormRegisterOptions<TValues extends Record<string, unknown>> {
@@ -56,35 +57,61 @@ export function useFormRegister<TValues extends Record<string, unknown>>({
       let refCallback = field.ref;
       if (!refCallback) {
         const target = field;
+        let elements = target.elements;
+        if (!elements) {
+          elements = new Set<FormFieldElement>();
+          target.elements = elements;
+        }
         refCallback = (el) => {
-          target.element = el;
           if (!el) {
-            // Field unmounted: drop it so dynamically-rendered fields cannot
-            // accumulate in the registry for the form's lifetime.
+            // Support direct legacy `ref(null)` calls alongside React 19 cleanup functions.
+            elements.clear();
+            target.element = null;
             if (fieldsRef.current.get(name) === target) {
               fieldsRef.current.delete(name);
             }
-            return;
+            return undefined;
           }
+          // Re-insert on mount (StrictMode double-invoke calls cleanup then re-attaches).
+          fieldsRef.current.set(name, target);
+          elements.add(el);
+          target.element = el;
+
           const def = defaultValuesRef.current[name as keyof TValues];
-          if (def === undefined) return;
-          if (el.tagName === "SELECT") {
-            const select = el as HTMLSelectElement;
-            if (select.multiple && Array.isArray(def)) {
-              const selected = new Set(def.map(String));
-              for (const option of Array.from(select.options)) {
-                option.selected = selected.has(option.value);
+          if (def !== undefined) {
+            if (el.tagName === "SELECT") {
+              const select = el as HTMLSelectElement;
+              if (select.multiple && Array.isArray(def)) {
+                const selected = new Set(def.map(String));
+                for (const option of Array.from(select.options)) {
+                  option.selected = selected.has(option.value);
+                }
+              } else {
+                select.value = String(def);
               }
-            } else {
-              select.value = String(def);
+            } else if ("type" in el && el.type === "checkbox") {
+              (el as HTMLInputElement).checked = Array.isArray(def)
+                ? def.map(String).includes(el.value)
+                : Boolean(def);
+            } else if ("type" in el && el.type === "radio") {
+              (el as HTMLInputElement).checked = el.value === String(def);
+            } else if (!el.value) {
+              el.value = String(def);
             }
-          } else if ("type" in el && el.type === "checkbox") {
-            (el as HTMLInputElement).checked = Boolean(def);
-          } else if ("type" in el && el.type === "radio") {
-            (el as HTMLInputElement).checked = el.value === String(def);
-          } else if (!el.value) {
-            el.value = String(def);
           }
+
+          return () => {
+            elements.delete(el);
+            if (elements.size === 0) {
+              target.element = null;
+              if (fieldsRef.current.get(name) === target) {
+                fieldsRef.current.delete(name);
+              }
+            } else if (target.element === el) {
+              const remaining = elements.values().next().value ?? null;
+              target.element = remaining;
+            }
+          };
         };
         target.ref = refCallback;
       }

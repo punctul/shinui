@@ -12,6 +12,7 @@ import {
   shift,
 } from "@floating-ui/dom";
 import { type RefObject, useEffect, useRef } from "react";
+import { useIsomorphicLayoutEffect } from "../performance/use-isomorphic-layout-effect";
 
 export interface FloatingPosition {
   x: number;
@@ -82,6 +83,18 @@ export function useFloating({
   });
 
   const hasArrow = Boolean(arrowRef);
+  // Remember whether this hook owns the content's inherited dir/data-theme so
+  // they can be refreshed on reopen without stripping them during exit.
+  const inheritedDirRef = useRef(false);
+  const inheritedThemeRef = useRef(false);
+
+  // Clear stale `data-positioned="true"` before paint when re-opening mid-exit
+  // or with `forceMount`, preventing a single-frame flash at old coordinates.
+  useIsomorphicLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!open || !content) return;
+    content.setAttribute("data-positioned", "false");
+  }, [open, updateKey, contentRef]);
 
   useEffect(() => {
     // `updateKey` is an intentional trigger to re-run positioning when the
@@ -92,6 +105,32 @@ export function useFloating({
     if (!open || !reference || !content) return;
 
     let disposed = false;
+    // Inherit direction and local theme from an anchored trigger element so
+    // portalled overlays honor RTL and scoped `[data-theme]` previews (e.g.
+    // Playground LTR/RTL and Dark/Light toggles).
+    if (inheritedDirRef.current) {
+      content.removeAttribute("dir");
+      inheritedDirRef.current = false;
+    }
+    if (inheritedThemeRef.current) {
+      content.removeAttribute("data-theme");
+      inheritedThemeRef.current = false;
+    }
+    if ("nodeType" in reference && reference.nodeType === 1) {
+      const refEl = reference as HTMLElement;
+      const refDir =
+        typeof getComputedStyle === "function" ? getComputedStyle(refEl).direction : "";
+      if (refDir === "rtl" && !content.getAttribute("dir")) {
+        content.setAttribute("dir", "rtl");
+        inheritedDirRef.current = true;
+      }
+      const themeHost = refEl.closest?.("[data-theme]");
+      const refTheme = themeHost?.getAttribute("data-theme");
+      if (refTheme && !content.getAttribute("data-theme")) {
+        content.setAttribute("data-theme", refTheme);
+        inheritedThemeRef.current = true;
+      }
+    }
     const isRtl =
       typeof getComputedStyle === "function" && getComputedStyle(content).direction === "rtl";
     let lastPlacement: string | null = null;

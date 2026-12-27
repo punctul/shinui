@@ -18,7 +18,15 @@ interface ComparisonTableProps {
 export function ComparisonTable({ rows, className, showNote = true }: ComparisonTableProps) {
   return (
     <div className={cn("space-y-sm", className)}>
-      <Table density="compact">
+      <Table
+        density="compact"
+        className="min-w-[36rem]"
+        containerProps={{
+          tabIndex: 0,
+          role: "region",
+          "aria-label": "Capability comparison table",
+        }}
+      >
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Dimension</TableHead>

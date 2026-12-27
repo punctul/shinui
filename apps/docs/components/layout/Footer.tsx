@@ -52,7 +52,7 @@ function FooterColumn({ title, items, external = false }: FooterColumnProps) {
  */
 export function Footer() {
   return (
-    <footer className="mt-3xl">
+    <footer className="mt-auto pt-3xl">
       <Separator />
       <div className="max-w-page mx-auto px-xl py-xl flex flex-col gap-xl md:flex-row md:justify-between">
         <div className="flex flex-col gap-sm">
@@ -63,9 +63,8 @@ export function Footer() {
             </Badge>
           </div>
           <Text variant="muted" className="max-w-copy">
-            Server-first React 19 UI for data-dense applications. RSC-safe components, 100k-row
-            virtualization, zero-dependency charts, and headless hooks — with package subpaths or
-            source ejection.
+            RSC-safe React 19 components, virtualized data UI, SVG/Canvas charts, and headless hooks
+            — via package subpaths or ejected source.
           </Text>
         </div>
 

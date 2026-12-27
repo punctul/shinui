@@ -40,10 +40,12 @@ export interface ToastItem extends ToastOptions {
   id: string;
   title: ReactNode;
   createdAt: number;
+  /** Monotonic counter bumped on every `update` so same-ms updates still re-announce and reset timers. */
+  revision: number;
 }
 
 /** Patch accepted by `toast.update(id, patch)`. */
-export type ToastUpdate = Partial<Omit<ToastItem, "id" | "createdAt">>;
+export type ToastUpdate = Partial<Omit<ToastItem, "id" | "createdAt" | "revision">>;
 
 export interface ToastMessages<T> {
   loading: ReactNode;

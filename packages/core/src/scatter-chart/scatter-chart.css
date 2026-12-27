@@ -3,7 +3,6 @@
    * ShinUI ScatterChart Styles
    */
 
-  .shin-chart-series[data-color],
   .shin-scatter-chart-dot[data-color] {
     color: var(--shin-c);
   }

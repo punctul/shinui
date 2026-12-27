@@ -35,8 +35,8 @@
   }
 
   .shin-breadcrumb-link:focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
     border-radius: var(--shin-radius-xs);
   }
 

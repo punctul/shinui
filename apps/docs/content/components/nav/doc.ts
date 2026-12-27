@@ -85,6 +85,13 @@ export const doc = {
       description: "Fully custom route matcher; overrides exact/prefix matching",
     },
     {
+      component: "NavLinkActive",
+      name: "render",
+      type: "ReactElement | (props) => ReactElement",
+      description:
+        "Replaces the default <a> — same render escape hatch and merged props as NavLink, with active state supplied by the router pathname",
+    },
+    {
       component: "NavSkipLink",
       name: "href",
       type: "string",

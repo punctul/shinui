@@ -3,6 +3,7 @@
 import { useMeasure, useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
+import { isRtlElement } from "@punctul/shared/dom";
 import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import {
@@ -54,6 +55,7 @@ export function SplitPanes({
   const [measureRef, bounds] = useMeasure<HTMLDivElement>();
   const mergedContainerRef = useMergedRefs(containerRef, measureRef);
   const dragRef = useRef<{
+    pointerId: number;
     startPointer: number;
     startSize: number;
     direction: 1 | -1;
@@ -78,12 +80,7 @@ export function SplitPanes({
     };
   }, []);
 
-  const isRtlHorizontal = () => {
-    if (!isHorizontal) return false;
-    const container = containerRef.current;
-    if (!container || typeof window === "undefined") return false;
-    return window.getComputedStyle(container).direction === "rtl";
-  };
+  const isRtlHorizontal = () => (isHorizontal ? isRtlElement(containerRef.current) : false);
 
   const containerSize = isHorizontal ? bounds.width : bounds.height;
 
@@ -91,23 +88,30 @@ export function SplitPanes({
     (next: number) => {
       const crossSize = containerSize;
       // Before the container has real layout (SSR, tests), only `maxSize`
-      // bounds the pane; the container-derived cap kicks in once measurable.
-      const containerCap =
-        crossSize > 0
-          ? Math.max(minSize, crossSize - HANDLE_THICKNESS - minSize)
-          : Number.MAX_SAFE_INTEGER;
-      const upper = Math.max(minSize, maxSize ?? containerCap);
+      // bounds the pane; once measurable (> 0), clamp strictly to the container.
+      const hasMeasuredWidth = crossSize > 0;
+      const containerCap = hasMeasuredWidth
+        ? Math.max(minSize, crossSize - HANDLE_THICKNESS - minSize)
+        : Number.MAX_SAFE_INTEGER;
+      const upper = Math.max(
+        minSize,
+        maxSize !== undefined ? Math.min(maxSize, containerCap) : containerCap,
+      );
       return clamp(next, minSize, upper);
     },
     [containerSize, maxSize, minSize],
   );
 
+  const hasMeasuredContainer = containerSize > 0;
   const resolvedMax = Math.max(
     minSize,
-    maxSize ??
-      (containerSize > 0
+    maxSize !== undefined
+      ? hasMeasuredContainer
+        ? Math.min(maxSize, containerSize - HANDLE_THICKNESS - minSize)
+        : maxSize
+      : hasMeasuredContainer
         ? containerSize - HANDLE_THICKNESS - minSize
-        : Math.max(defaultSize, size)),
+        : Math.max(defaultSize, size),
   );
 
   // Keep the resized pane inside the available space when the container
@@ -143,6 +147,8 @@ export function SplitPanes({
   // environments omit them; in real browsers the guard is a no-op that keeps
   // drag behavior identical. Mirrors `use-data-table.ts`.
   const releaseDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (drag && event.pointerId !== drag.pointerId) return;
     if (frameRef.current !== null) {
       cancelAnimationFrame(frameRef.current);
       frameRef.current = null;
@@ -158,7 +164,7 @@ export function SplitPanes({
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || dragRef.current !== null) return;
     event.preventDefault();
     const pointerId = event.pointerId;
     if (pointerId !== undefined) {
@@ -166,6 +172,7 @@ export function SplitPanes({
     }
     const direction = ((resizeFirst ? 1 : -1) * (isRtlHorizontal() ? -1 : 1)) as 1 | -1;
     dragRef.current = {
+      pointerId,
       startPointer: isHorizontal ? event.clientX : event.clientY,
       startSize: size,
       direction,
@@ -187,13 +194,14 @@ export function SplitPanes({
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
-    if (!drag) return;
+    if (!drag || event.pointerId !== drag.pointerId) return;
     const delta = (isHorizontal ? event.clientX : event.clientY) - drag.startPointer;
     scheduleSize(clampSize(drag.startSize + delta * drag.direction));
   };
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
+    if (drag && event.pointerId !== drag.pointerId) return;
     if (drag) {
       // Cancel a pending frame so the committed size cannot be overwritten by
       // the last pointermove after release.
@@ -280,6 +288,7 @@ export function SplitPanes({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={releaseDrag}
+        onLostPointerCapture={releaseDrag}
         onKeyDown={handleKeyDown}
         onDoubleClick={() => commit(defaultSize)}
         className="shin-split-handle"

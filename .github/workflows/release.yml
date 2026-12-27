@@ -17,7 +17,7 @@ permissions:
 jobs:
   verify:
     name: Verify release
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -89,7 +89,9 @@ jobs:
     needs: verify
     if: |
       !cancelled() && (
-        (github.event_name == 'workflow_dispatch' && needs.verify.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' &&
+         github.ref == 'refs/heads/main' &&
+         needs.verify.result == 'success') ||
         (github.event_name == 'workflow_run' &&
          github.event.workflow_run.event == 'push' &&
          github.event.workflow_run.head_branch == 'main' &&

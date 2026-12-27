@@ -4,7 +4,7 @@
 
 > Headless utility hook · [Live documentation](/docs/hooks/use-intersection-observer)
 
-Native IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading with 0 KB bloatware.
+IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading.
 
 ## Installation
 

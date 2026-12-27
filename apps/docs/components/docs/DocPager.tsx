@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@punctul/core/card";
 import { Separator } from "@punctul/core/separator";
 import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getPagerNeighbors, type PagerEntry } from "@/content/nav-index";
@@ -30,15 +31,11 @@ export function DocPager({
       <Separator />
       <div className="grid grid-cols-1 gap-md pt-xl sm:grid-cols-2">
         {previous ? (
-          <Link
-            href={previous.href}
-            transitionTypes={["nav-back"]}
-            className="group shin-docs-card-link"
-          >
+          <Link href={previous.href} transitionTypes={["nav-back"]} className="shin-docs-card-link">
             <Card density="compact" className="h-full" interactive>
               <CardContent className="flex items-center gap-md">
                 <Text as="span" color="muted" className="inline-flex shrink-0">
-                  <ArrowLeft size={16} aria-hidden="true" />
+                  <ArrowLeft size={ICONS.md} aria-hidden="true" />
                 </Text>
                 <div className="min-w-0">
                   <Eyebrow>{previous.group ? `Previous · ${previous.group}` : "Previous"}</Eyebrow>
@@ -54,11 +51,7 @@ export function DocPager({
         )}
 
         {next ? (
-          <Link
-            href={next.href}
-            transitionTypes={["nav-forward"]}
-            className="group shin-docs-card-link"
-          >
+          <Link href={next.href} transitionTypes={["nav-forward"]} className="shin-docs-card-link">
             <Card density="compact" className="h-full" interactive>
               <CardContent className="flex items-center justify-end gap-md text-right">
                 <div className="min-w-0">
@@ -68,7 +61,7 @@ export function DocPager({
                   </Text>
                 </div>
                 <Text as="span" color="muted" className="inline-flex shrink-0">
-                  <ArrowRight size={16} aria-hidden="true" />
+                  <ArrowRight size={ICONS.md} aria-hidden="true" />
                 </Text>
               </CardContent>
             </Card>

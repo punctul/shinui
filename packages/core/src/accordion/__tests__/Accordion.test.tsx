@@ -50,4 +50,24 @@ describe("Accordion (Server Component & Web Platform Native)", () => {
     const details = document.querySelector("details");
     expect(details?.getAttribute("name")).toBeNull();
   });
+
+  test("renders value as data-value on <details> and omits it when absent", () => {
+    render(
+      <Accordion>
+        <AccordionItem value="item-1">
+          <AccordionTrigger>With value</AccordionTrigger>
+          <AccordionContent>Content 1</AccordionContent>
+        </AccordionItem>
+        <AccordionItem>
+          <AccordionTrigger>Without value</AccordionTrigger>
+          <AccordionContent>Content 2</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+
+    const details = document.querySelectorAll("details");
+    expect(details.length).toBe(2);
+    expect(document.querySelector('details[data-value="item-1"]')).not.toBeNull();
+    expect(details[1]?.hasAttribute("data-value")).toBe(false);
+  });
 });

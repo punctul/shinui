@@ -9,6 +9,7 @@ import { chartCommonControls } from "../../common-controls";
 interface GaugeChartPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   value: number;
   min: number;
@@ -19,6 +20,7 @@ interface GaugeChartPlaygroundProps {
   sweepAngle: "180" | "240" | "280";
   strokeWidth: number;
   size: number;
+  valueFormat: "number" | "percent";
 }
 
 const thresholds = [
@@ -31,6 +33,10 @@ export const Playground = definePlayground<GaugeChartPlaygroundProps>({
   component: "GaugeChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     value: {
       min: 0,
       max: 100,
@@ -85,6 +91,11 @@ export const Playground = definePlayground<GaugeChartPlaygroundProps>({
       default: 190,
       description: "Dimension width/height of the gauge",
     },
+    valueFormat: {
+      options: ["number", "percent"],
+      default: "number",
+      description: "Value formatter used by the aria label, caption, and accessible data table",
+    },
   },
   snippet: (values) => {
     const colorAttr = values.color !== "default" ? `\n  color="${values.color}"` : "";
@@ -98,7 +109,7 @@ export const Playground = definePlayground<GaugeChartPlaygroundProps>({
   size={${values.size}}
   strokeWidth={${values.strokeWidth}}
   sweepAngle={${values.sweepAngle}}${colorAttr}${thresholdAttr}${values.showThresholdTicks ? "" : "\n  showThresholdTicks={false}"}
-  centerContent={<span>${values.value}%</span>}
+  centerContent={<span>${values.value}%</span>}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "percent" ? '\n  formatValue={(value) => value + "%"}' : ""}
 />`;
   },
   render: (values) => (
@@ -115,6 +126,7 @@ export const Playground = definePlayground<GaugeChartPlaygroundProps>({
       <GaugeChart
         fullWidth={values.fullWidth}
         accessibleData={values.accessibleData}
+        showDataTable={values.showDataTable}
         animate={values.animate}
         value={values.value}
         min={values.min}
@@ -125,6 +137,7 @@ export const Playground = definePlayground<GaugeChartPlaygroundProps>({
         thresholds={values.showThresholds && values.color === "default" ? thresholds : undefined}
         showThresholdTicks={values.showThresholdTicks}
         color={values.color === "default" ? undefined : (values.color as ShinColorProp)}
+        formatValue={values.valueFormat === "percent" ? (value: number) => `${value}%` : undefined}
         centerContent={
           <div className="text-center">
             <Heading level={4} size="h3">

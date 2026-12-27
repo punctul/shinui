@@ -160,6 +160,7 @@
     top: 0.5rem;
     inset-inline-end: var(--shin-space-sm);
     z-index: var(--shin-z-sticky);
+    background-color: var(--shin-codeblock-bg);
   }
 
   /* Phrasing-content wrapper (valid inside <code>), kept block-level. */
@@ -225,8 +226,8 @@
   }
 
   .shin-codeblock-pre:focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: -2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(-1 * var(--shin-focus-width));
     border-radius: var(--shin-radius-sm);
   }
 
@@ -267,7 +268,7 @@
 
   /* Line Highlighting */
   .shin-codeblock-line[data-highlighted="true"] {
-    background-color: color-mix(in oklch, var(--shin-primary) 10%, transparent);
+    background-color: color-mix(in oklch, var(--shin-primary) 10%, var(--shin-codeblock-bg));
     margin-inline: calc(-1 * var(--shin-codeblock-px));
     padding-inline: var(--shin-codeblock-px);
     border-inline-start: 3px solid var(--shin-primary);

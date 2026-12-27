@@ -4,7 +4,7 @@ export const doc = {
   slug: "data-table",
   title: "Data Table",
   description:
-    "High-performance data table featuring multi-column sorting, debounced search filtering, drag column resizing, built-in column visibility, and opt-in row virtualization.",
+    "Data table with multi-column sorting, debounced filtering, column resizing and visibility controls, and optional row virtualization.",
   rsc: false,
   npmImport:
     'import { Table } from "@punctul/core/table";\nimport { DataTable } from "@punctul/core/table/data";',
@@ -35,7 +35,7 @@ export const doc = {
       component: "DataTable",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
-      defaultValue: "'default'",
+      defaultValue: "'compact'",
       description: "Cell padding and row height density",
     },
     {
@@ -108,7 +108,28 @@ export const doc = {
       component: "DataTable",
       name: "pageSize",
       type: "number",
-      description: "Rows per page for client-side pagination",
+      description: "Controlled rows per page for client-side pagination",
+    },
+    {
+      component: "DataTable",
+      name: "defaultPageSize",
+      type: "number",
+      defaultValue: "smallest pageSizeOptions entry, else 25",
+      description:
+        "Initial rows per page for uncontrolled pagination; also enables pagination on its own",
+    },
+    {
+      component: "DataTable",
+      name: "pageSizeOptions",
+      type: "readonly number[]",
+      description:
+        "Rows-per-page choices; renders the built-in selector and enables pagination when pageSize is omitted (uncontrolled page size)",
+    },
+    {
+      component: "DataTable",
+      name: "onPageSizeChange",
+      type: "(pageSize: number) => void",
+      description: "Fired when the user picks a new page size (the table resets to page 1)",
     },
     {
       component: "DataTable",
@@ -173,7 +194,7 @@ export const doc = {
       name: "labels",
       type: "DataTableLabels",
       description:
-        "Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, pageStatus(page,total,count), sortStatus(descriptors), results(count), columns",
+        "Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, rowsPerPage, pageNumber(page), pageStatus(page,total,count), sortStatus(descriptors), results(count), columns, loading",
     },
     {
       component: "DataTable",
@@ -432,7 +453,7 @@ export const doc = {
       component: "Table",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
-      defaultValue: "'default'",
+      defaultValue: "'compact'",
       description: "Direct density prop on native <table> primitive",
     },
     {
@@ -476,6 +497,34 @@ export const doc = {
       defaultValue: "'default'",
       description:
         "Text tone for cell content — use muted for secondary columns and subtle for timestamps/metadata",
+    },
+    {
+      component: "ColumnDef<TData>",
+      name: "align",
+      type: "'start' | 'center' | 'end' | 'left' | 'right'",
+      description:
+        "Logical column alignment; left/right are legacy aliases that map to start/end and mirror in RTL",
+    },
+    {
+      component: "ColumnDef<TData>",
+      name: "numeric",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Uses tabular figures for numeric columns; pair with end alignment",
+    },
+    {
+      component: "TableCell",
+      name: "align",
+      type: "'start' | 'center' | 'end' | 'left' | 'right'",
+      description:
+        "Logical text alignment on the static Table primitive; left and right map to start and end and mirror in RTL",
+    },
+    {
+      component: "TableCell",
+      name: "numeric",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Uses tabular figures for numeric columns; pair with end alignment",
     },
     {
       component: "TableCell",

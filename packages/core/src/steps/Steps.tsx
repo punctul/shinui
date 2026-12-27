@@ -91,6 +91,7 @@ export function Step({
   description,
   state,
   loading = false,
+  marker,
   className,
   children,
   ...props
@@ -104,13 +105,14 @@ export function Step({
       className={cn("shin-step", className)}
       data-state={resolvedState}
       data-loading={isLoading ? "true" : undefined}
+      data-custom-marker={marker !== undefined ? "true" : undefined}
       aria-current={state === "current" ? "step" : undefined}
       aria-busy={isLoading ? "true" : undefined}
       {...props}
     >
       {srLabel ? <span className="shin-sr-text">{srLabel}</span> : null}
       <div className="shin-step-marker" aria-hidden="true">
-        {renderStepMarkerGlyph(resolvedState)}
+        {marker ?? renderStepMarkerGlyph(resolvedState)}
       </div>
       <div className="shin-step-body">
         <Title className="shin-step-title">{title}</Title>

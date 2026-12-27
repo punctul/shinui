@@ -23,11 +23,14 @@
   }
 
   /* Optional zero-JS mode: the browser scroll timeline drives scaleX off the
-     main thread (JS path takes over automatically when unsupported). */
-  .shin-scroll-progress[data-native="true"] {
-    opacity: 1;
-    animation: shin-scroll-progress-native var(--shin-ease-linear) both;
-    animation-timeline: scroll(root block);
+     main thread. Gated on scroll-timeline support so unsupported browsers keep
+     the base hidden/scaleX(0) state until the JS fallback takes over. */
+  @supports (animation-timeline: scroll()) {
+    .shin-scroll-progress[data-native="true"] {
+      opacity: 1;
+      animation: shin-scroll-progress-native var(--shin-ease-linear) both;
+      animation-timeline: scroll(root block);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

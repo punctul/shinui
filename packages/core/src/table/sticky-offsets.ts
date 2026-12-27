@@ -27,10 +27,11 @@ function effectiveWidth<TData>(
 export function getStickyColumnOffsets<TData>(
   columns: readonly ColumnDef<TData>[],
   columnWidths: ReadonlyMap<string, number>,
+  initialStartOffset = 0,
 ): Map<string, StickyColumnOffset> {
   const offsets = new Map<string, StickyColumnOffset>();
 
-  let start = 0;
+  let start = initialStartOffset;
   for (const column of columns) {
     if (column.sticky !== "start") continue;
     offsets.set(column.id, { start });

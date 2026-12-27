@@ -26,7 +26,7 @@ import { Timeline, TimelineItem } from "@punctul/core/timeline";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and font size density |
+| density | 'compact' \| 'default' \| 'ultra' | 'compact' | Padding and font size density |
 
 ### TimelineItem
 
@@ -36,6 +36,7 @@ import { Timeline, TimelineItem } from "@punctul/core/timeline";
 | time | ReactNode | — | Timestamp or relative time rendered opposite the title |
 | status | 'default' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'pending' | 'default' | Status token that colors the marker dot or icon border |
 | icon | ReactNode | — | Replaces the default dot marker; inherits the status color |
+| headerSlot | ReactNode | — | Replaces the default title/time header row |
 
 ## Source
 

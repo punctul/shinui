@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@punctul/core/card";
 import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -122,7 +123,7 @@ export const Playground = definePlayground<CardPlaygroundProps>({
         </CardContent>
         {values.hasFooter && (
           <CardFooter align={values.footerAlign}>
-            <Button variant="outline" density="compact" rightSlot={<ArrowRight size={14} />}>
+            <Button variant="outline" density="compact" rightSlot={<ArrowRight size={ICONS.sm} />}>
               View Metrics
             </Button>
             <Button variant="ghost" density="compact">

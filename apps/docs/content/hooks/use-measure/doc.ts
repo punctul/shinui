@@ -4,7 +4,7 @@ export const doc = {
   slug: "use-measure",
   title: "useMeasure",
   description:
-    "Element size measurement hook powered by ResizeObserver with SSR safety; position is refreshed on resize, not scroll.",
+    "ResizeObserver element measurement hook with SSR safety; position is refreshed on resize, not scroll.",
   rsc: false,
   npmImport: 'import { useMeasure } from "@punctul/primitives/performance";',
   props: [],

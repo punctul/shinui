@@ -11,24 +11,25 @@ export function isSameMonth(d1?: Date, d2?: Date): boolean {
   return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth();
 }
 
+function localDayTime(date: Date): number {
+  const day = new Date(0);
+  day.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+}
+
 export function isDateInRange(date: Date, from?: Date, to?: Date): boolean {
   if (!from || !to) return false;
-  const time = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-  const fromTime = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime();
-  const toTime = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime();
-  return time >= fromTime && time <= toTime;
+  const time = localDayTime(date);
+  return time >= localDayTime(from) && time <= localDayTime(to);
 }
 
 export function isDateBefore(d1: Date, d2: Date): boolean {
-  const t1 = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate()).getTime();
-  const t2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()).getTime();
-  return t1 < t2;
+  return localDayTime(d1) < localDayTime(d2);
 }
 
 export function isDateAfter(d1: Date, d2: Date): boolean {
-  const t1 = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate()).getTime();
-  const t2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()).getTime();
-  return t1 > t2;
+  return localDayTime(d1) > localDayTime(d2);
 }
 
 export function formatMonthYear(date: Date, locale = "default"): string {
@@ -46,7 +47,11 @@ export function formatMonthYear(date: Date, locale = "default"): string {
  * midnight to UTC, which shifts the day backwards in positive UTC offsets.
  */
 export function formatDateInput(date: Date): string {
-  const year = date.getFullYear();
+  const rawYear = date.getFullYear();
+  const year =
+    rawYear < 0
+      ? `-${String(Math.abs(rawYear)).padStart(4, "0")}`
+      : String(rawYear).padStart(4, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
@@ -105,15 +110,10 @@ export function parseTimeInput(value: string): TimeParts | null {
 
 /** Combines the local calendar day of `date` with `time`. */
 export function withTime(date: Date, time: TimeParts): Date {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    time.hours,
-    time.minutes,
-    time.seconds ?? 0,
-    0,
-  );
+  const next = new Date(0);
+  next.setFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+  next.setHours(time.hours, time.minutes, time.seconds ?? 0, 0);
+  return next;
 }
 
 /** Floors a time to the nearest step in seconds, wrapping at 24 hours. */

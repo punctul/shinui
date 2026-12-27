@@ -1,11 +1,17 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "bar-chart",
   title: "Bar Chart",
   description:
-    "High-performance pure SVG bar chart supporting rounded corners, vertical layout, automatic scale calculation, category axis labels, and responsive hover tooltips.",
+    "SVG bar chart with rounded bars, vertical or horizontal layout, automatic scale calculation, and hover tooltips.",
   rsc: false,
   npmImport: 'import { BarChart } from "@punctul/core/bar-chart";',
   props: [
@@ -24,7 +30,7 @@ export const doc = {
       component: "BarChart",
       name: "series",
       type: "ChartSeries[]",
-      description: "Configured bar series keys and color tokens",
+      description: "Configured bar series keys, color tokens, and pattern (CVD hatch overlay 1-4)",
     },
     {
       component: "BarChart",
@@ -120,8 +126,10 @@ export const doc = {
       component: "BarChart",
       name: "formatTickY",
       type: "(val: number) => string | number",
-      description: "Custom formatter for Y-axis tick labels",
+      description:
+        "Custom formatter for Y-axis tick labels (axis only; legacy fallback for tooltip and reference labels when formatValue is omitted)",
     },
+    formatValueProp("BarChart"),
     {
       component: "BarChart",
       name: "legend",

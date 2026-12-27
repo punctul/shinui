@@ -3,8 +3,8 @@
 import { useRovingFocus } from "@punctul/primitives/a11y";
 import { KEYS } from "@punctul/shared/constants";
 import { type CalendarDay, type CalendarSystem, isSameDay } from "@punctul/shared/date";
+import { isRtlElement } from "@punctul/shared/dom";
 import { type KeyboardEvent, useEffect, useRef } from "react";
-import { isRtlElement } from "./calendar-constants";
 import type { CalendarMode, DateRange } from "./types";
 import type { CalendarSelectionValue } from "./use-calendar";
 
@@ -157,7 +157,7 @@ export function CalendarDayGrid({
               return (
                 /* biome-ignore lint/a11y/useSemanticElements: interactive button in ARIA grid */
                 <button
-                  key={date.toISOString()}
+                  key={Number.isNaN(date.getTime()) ? `invalid-${index}` : toDateKey(date)}
                   type="button"
                   role="gridcell"
                   data-date={toDateKey(date)}

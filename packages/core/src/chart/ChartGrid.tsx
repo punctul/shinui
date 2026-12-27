@@ -127,13 +127,12 @@ export function ChartGrid({
 
       {/* Y-axis numeric labels */}
       {showLabelsY &&
-        computedLabelsY.map((item) => (
+        computedLabelsY.map((item, idx) => (
           <text
-            key={`label-y-${item.y}-${item.text}`}
+            key={`label-y-${idx}-${item.y}-${item.text}`}
             x={x1 - 8}
             y={item.y + 3}
             textAnchor="end"
-            fontSize={10}
             fill="var(--shin-fg-muted)"
             className="shin-chart-grid-text"
           >
@@ -160,13 +159,12 @@ export function ChartGrid({
 
       {/* X-axis category / tick labels */}
       {showLabelsX &&
-        computedLabelsX.map((item) => (
+        computedLabelsX.map((item, idx) => (
           <text
-            key={`label-x-${item.x}-${item.text}`}
+            key={`label-x-${idx}-${item.x}-${item.text}`}
             x={item.x}
             y={y2 + 16}
             textAnchor="middle"
-            fontSize={10}
             fill="var(--shin-fg-muted)"
             className="shin-chart-grid-text"
           >

@@ -28,13 +28,15 @@ export const Playground = definePlayground<CodeBlockPlaygroundProps>({
   component: "CodeBlock",
   controls: {
     variant: {
+      demo: true,
       options: ["terminal", "file", "ghost"],
       default: "file",
       description: "Visual chrome and framing style",
     },
     density: {
+      demo: true,
       options: ["compact", "default", "ultra"],
-      default: "default",
+      default: "compact",
       description: "Padding and font size scale",
     },
     language: {

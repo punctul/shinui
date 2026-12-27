@@ -3,7 +3,8 @@ import type { DocItem } from "../../types";
 export const doc = {
   slug: "alert",
   title: "Alert",
-  description: "Accessible callout notification banner with intent variants and icon alignment.",
+  description:
+    "Accessible callout banner with intent variants, title, description, and optional icon slots.",
   rsc: true,
   npmImport: 'import { Alert, AlertTitle, AlertDescription } from "@punctul/core/alert";',
   props: [
@@ -18,9 +19,9 @@ export const doc = {
       component: "Alert",
       name: "color",
       type: "ShinColorProp",
-      defaultValue: "'accent'",
+      defaultValue: "'info'",
       description:
-        "Semantic intent token (success, warning, danger, primary, secondary, accent) or custom CSS color (0 KB inline styles for tokens, WCAG AA contrast in dark mode)",
+        "Semantic intent token (info, success, warning, danger, primary, secondary, accent) or a custom CSS color.",
     },
     {
       component: "Alert",
@@ -46,16 +47,29 @@ export const doc = {
     },
     {
       component: "Alert",
-      name: "leftSlot",
+      name: "startSlot",
       type: "ReactNode",
       description:
-        "Leading slot rendered before the alert content (used instead of a dedicated icon prop)",
+        "Logical inline-start slot rendered before the alert content; preferred over the deprecated `leftSlot` alias (used instead of a dedicated icon prop)",
+    },
+    {
+      component: "Alert",
+      name: "endSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-end slot rendered after the alert content; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "Alert",
+      name: "leftSlot",
+      type: "ReactNode",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
     },
     {
       component: "Alert",
       name: "rightSlot",
       type: "ReactNode",
-      description: "Trailing slot rendered after the alert content",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
     {
       component: "AlertTitle",
@@ -66,9 +80,10 @@ export const doc = {
     {
       component: "AlertTitle",
       name: "as",
-      type: "'h2' | 'h3' | 'h4' | 'h5' | 'h6'",
-      defaultValue: "'h5'",
-      description: "Heading level so the title fits the surrounding document outline",
+      type: "'div' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'",
+      defaultValue: "'div'",
+      description:
+        "Element tag for the alert title; defaults to div so callouts do not break document heading order",
     },
     {
       component: "AlertDescription",

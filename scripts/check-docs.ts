@@ -14,7 +14,7 @@ import { walkFiles } from "./lib/files";
  * Run with `bun run check:docs`.
  */
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dirname, "..");
 const DOCS_DIR = resolve(ROOT, "docs");
 const REPORTS_DIR = resolve(DOCS_DIR, "reports");
 const INDEX_FILE = resolve(DOCS_DIR, "README.md");

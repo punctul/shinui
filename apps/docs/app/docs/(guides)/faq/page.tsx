@@ -1,8 +1,8 @@
 import { Badge } from "@punctul/core/badge";
 import { Button } from "@punctul/core/button";
 import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, MessageCircleQuestion } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { FaqAccordion } from "@/components/docs/FaqAccordion";
@@ -10,12 +10,14 @@ import { GuidePager } from "@/components/docs/GuidePager";
 import { OverviewPage } from "@/components/docs/OverviewPage";
 import type { TocItem } from "@/components/docs/toc-types";
 import { FAQ_GROUPS } from "@/content/faq";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
-  title: "FAQ — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "Frequently asked questions — ShinUI",
   description:
     "ShinUI frequently asked questions: React and Next.js compatibility, RSC boundaries, styling, data UI, distribution, and maintenance.",
-};
+  path: "/docs/faq",
+});
 
 const FAQ_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -28,7 +30,7 @@ export default function FaqPage() {
     <DocsPageShell toc={FAQ_TOC}>
       <OverviewPage
         eyebrow="Project"
-        title="Frequently Asked Questions"
+        title="Frequently asked questions"
         breadcrumb="FAQ"
         breadcrumbHref="/docs"
         description={
@@ -39,7 +41,11 @@ export default function FaqPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<MessageCircleQuestion size={12} />}>
+            <Badge
+              variant="soft"
+              density="compact"
+              leftSlot={<MessageCircleQuestion size={ICONS.xs} />}
+            >
               {FAQ_GROUPS.reduce((total, group) => total + group.items.length, 0)} answers
             </Badge>
             <Badge variant="outline" density="compact">
@@ -65,7 +71,11 @@ export default function FaqPage() {
             reasoning behind the server/client split.
           </Text>
           <div className="mt-md flex flex-wrap gap-sm">
-            <Button href="/docs/components" variant="solid" rightSlot={<ArrowRight size={14} />}>
+            <Button
+              href="/docs/components"
+              variant="solid"
+              rightSlot={<ArrowRight size={ICONS.sm} />}
+            >
               Component catalog
             </Button>
             <Button href="/docs/architecture" variant="outline">

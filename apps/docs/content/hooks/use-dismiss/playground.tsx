@@ -5,7 +5,7 @@ import { InlineCode } from "@punctul/core/typography";
 import { useDismiss } from "@punctul/primitives/a11y";
 import { useRef, useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseDismissPlaygroundProps {
   escapeKey: boolean;
@@ -64,10 +64,10 @@ function DismissDemo({ escapeKey, outsidePress, focusOut }: UseDismissPlayground
         )}
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useDismiss</InlineCode> detects outside pointer interactions and Escape key
         presses with safe multi-ref boundary exclusion.
-      </div>
+      </DemoCaption>
     </>
   );
 }

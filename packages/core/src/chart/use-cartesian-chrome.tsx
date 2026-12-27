@@ -5,6 +5,7 @@ import type { ShinColorProp } from "@punctul/tokens";
 import { useId, useMemo } from "react";
 import { ChartDataTable } from "./ChartDataTable";
 import { ChartLegend, type ChartLegendProps } from "./ChartLegend";
+import { resolveSeriesDash } from "./ChartPattern";
 import { useSyncChartIndex } from "./chart-sync";
 import { buildChartDataTable } from "./chart-utils";
 import {
@@ -43,6 +44,8 @@ interface UseCartesianChromeOptions {
   xDomain: readonly [number, number] | undefined;
   onBrushChange: ((domain: ChartBrushDomain | null) => void) | undefined;
   sampledSourceIndices?: readonly number[] | undefined;
+  /** Value formatter applied to numeric cells in the accessible data table. */
+  formatValue?: ((value: number) => string | number) | undefined;
 }
 
 /**
@@ -73,6 +76,7 @@ export function useCartesianChrome({
   xDomain,
   onBrushChange,
   sampledSourceIndices,
+  formatValue,
 }: UseCartesianChromeOptions) {
   const syncOwnerId = useId();
   const brushHelpId = useId();
@@ -124,6 +128,8 @@ export function useCartesianChrome({
             label: s.label,
             color: s.color ?? DEFAULT_SERIES_COLORS[idx % DEFAULT_SERIES_COLORS.length]!,
             active: s.active !== false,
+            pattern: s.pattern,
+            dash: resolveSeriesDash(s.dash, s.pattern),
           }))
         : [{ key: "value", label: defaultSeriesLabel, color, active: true }],
     [computedSeries, defaultSeriesLabel, color],
@@ -150,8 +156,11 @@ export function useCartesianChrome({
     [legendItems],
   );
   const dataTable = useMemo(
-    () => (accessibleData ? buildChartDataTable(normalized, tableSeries, "Category") : null),
-    [accessibleData, normalized, tableSeries],
+    () =>
+      accessibleData
+        ? buildChartDataTable(normalized, tableSeries, "Category", undefined, formatValue)
+        : null,
+    [accessibleData, normalized, tableSeries, formatValue],
   );
 
   const isHorizontal = orientation === "y";
@@ -171,14 +180,22 @@ export function useCartesianChrome({
     onMouseEnter: interaction.handleMouseEnter,
     onMouseMove: interaction.handleMouseMove,
     onMouseLeave: interaction.handleMouseLeave,
-    onBlur: onBrushChange ? undefined : interaction.handleMouseLeave,
+    onBlur: () => {
+      interaction.handleMouseLeave();
+    },
     onDoubleClick: onBrushChange ? brush.handleDoubleClick : undefined,
     onPointerDown: onBrushChange ? brush.handlePointerDown : interaction.handlePointerDown,
     onPointerMove: onBrushChange ? brush.handlePointerMove : interaction.handlePointerMove,
     onPointerUp: onBrushChange ? brush.handlePointerUp : interaction.handlePointerUp,
     onPointerCancel: onBrushChange ? brush.handlePointerCancel : interaction.handlePointerCancel,
     onPointerLeave: onBrushChange ? undefined : interaction.handlePointerLeave,
-    onKeyDown: onBrushChange ? brush.handleKeyDown : interaction.handleKeyDown,
+    onKeyDown: (event: React.KeyboardEvent<SVGSVGElement>) => {
+      if (onBrushChange) {
+        brush.handleKeyDown(event);
+        if (event.defaultPrevented) return;
+      }
+      interaction.handleKeyDown(event);
+    },
   };
 
   const brushDescription = onBrushChange ? (
@@ -189,9 +206,20 @@ export function useCartesianChrome({
     </desc>
   ) : null;
 
+  const announcedDomain =
+    brush.lastDomain && sampledSourceIndices
+      ? ([
+          domainStart + (sampledSourceIndices[brush.lastDomain[0]] ?? 0),
+          domainStart +
+            (sampledSourceIndices[brush.lastDomain[1]] ??
+              sampledSourceIndices[brush.lastDomain[0]] ??
+              0),
+        ] as const)
+      : brush.lastDomain;
+
   const liveRegion = onBrushChange ? (
     <span className="shin-sr-text" aria-live="polite">
-      {brush.lastDomain ? `Visible range ${brush.lastDomain[0]} to ${brush.lastDomain[1]}` : ""}
+      {announcedDomain ? `Visible range ${announcedDomain[0]} to ${announcedDomain[1]}` : ""}
     </span>
   ) : undefined;
 

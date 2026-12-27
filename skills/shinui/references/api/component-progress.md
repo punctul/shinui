@@ -30,7 +30,7 @@ import { Progress } from "@punctul/core/progress";
 | max | number | 100 | Maximum scale limit (defaults to 100) |
 | indeterminate | boolean | false | Renders infinite looping animation for undetermined wait times |
 | variant | 'primary' \| 'success' \| 'warning' \| 'danger' | 'primary' | Deprecated — use color. Preset alias of the matching intent color; color wins when both are provided |
-| color | ShinColorProp | — | Semantic intent token (primary, accent, success, warning, danger) or custom CSS color (0 KB inline styles for tokens, takes precedence over variant) |
+| color | ShinColorProp | — | Semantic intent token (primary, accent, success, warning, danger) or a custom CSS color; takes precedence over variant. |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Bar height and label density scale |
 | showValue | boolean | false | Renders the formatted value beside the label (hidden when indeterminate) |
 | label | ReactNode | — | Accessible text label rendered above the bar |

@@ -1,11 +1,34 @@
+import { PRESET_ICON_NAMES } from "../components/playground/preset-icons";
 import type { PropControlConfig } from "../components/playground/types";
 
 type PlaygroundSchema = Record<string, PropControlConfig>;
 
+export const DEFAULT_PLAYGROUND_COLORS = [
+  "default",
+  "primary",
+  "secondary",
+  "accent",
+  "info",
+  "success",
+  "warning",
+  "danger",
+] as const;
+
+const DEFAULT_COLOR_OPTIONS = new Set<string>(DEFAULT_PLAYGROUND_COLORS);
+
+const DEFAULT_SLOT_OPTIONS = new Set(["none", ...PRESET_ICON_NAMES]);
+
 function isKnownOption(config: PropControlConfig, value: string): boolean {
   if (config.type === "select") return config.options.includes(value);
-  if (config.type === "slot" || config.type === "color") {
-    return config.options === undefined || config.options.includes(value);
+  if (config.type === "color") {
+    return config.options === undefined
+      ? DEFAULT_COLOR_OPTIONS.has(value)
+      : config.options.includes(value);
+  }
+  if (config.type === "slot") {
+    return config.options === undefined
+      ? DEFAULT_SLOT_OPTIONS.has(value)
+      : config.options.includes(value);
   }
   return true;
 }
@@ -42,7 +65,10 @@ export function decodePlaygroundValues<T extends object>(
         const clamped = Math.min(Math.max(parsed, min), max);
         if (config.step !== undefined && config.step > 0) {
           const base = Number.isFinite(min) ? min : 0;
-          const snapped = base + Math.round((clamped - base) / config.step) * config.step;
+          const decimals = (String(config.step).split(".")[1] ?? "").length;
+          const snapped = Number(
+            (base + Math.round((clamped - base) / config.step) * config.step).toFixed(decimals),
+          );
           values[key] = Math.min(Math.max(snapped, min), max);
         } else {
           values[key] = clamped;

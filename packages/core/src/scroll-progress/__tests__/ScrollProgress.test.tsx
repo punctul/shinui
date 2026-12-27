@@ -1,4 +1,6 @@
 import { describe, expect, it } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { ScrollProgress } from "../ScrollProgress";
 
@@ -26,5 +28,16 @@ describe("ScrollProgress (Reading Progress Bar)", () => {
     const bar = screen.getByRole("progressbar", { name: "Lesson progress" });
     expect(bar.getAttribute("data-position")).toBe("absolute");
     expect(bar.getAttribute("aria-valuetext")).toBe("0%");
+  });
+
+  it("gates the native scroll-timeline animation behind @supports", () => {
+    const css = readFileSync(
+      resolve(import.meta.dirname, "../scroll-progress.css"),
+      "utf-8",
+    ).replace(/\s+/g, " ");
+    expect(css).toContain(
+      '@supports (animation-timeline: scroll()) { .shin-scroll-progress[data-native="true"] { opacity: 1;',
+    );
+    expect(css).toContain("animation-timeline: scroll(root block);");
   });
 });

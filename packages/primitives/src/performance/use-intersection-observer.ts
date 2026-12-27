@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface UseIntersectionObserverOptions {
   /** The element used as the viewport for checking visibility */
@@ -29,6 +29,9 @@ export function useIntersectionObserver<E extends HTMLElement = HTMLElement>({
 ] {
   const [entry, setEntry] = useState<IntersectionObserverEntry | null>(null);
   const [element, setElement] = useState<E | null>(null);
+  const thresholdKey = Array.isArray(threshold) ? threshold.join(",") : String(threshold);
+  const thresholdRef = useRef(threshold);
+  thresholdRef.current = threshold;
 
   useEffect(() => {
     if (!element || !enabled) {
@@ -40,8 +43,10 @@ export function useIntersectionObserver<E extends HTMLElement = HTMLElement>({
       return;
     }
 
+    void thresholdKey;
     const observer = new IntersectionObserver(
-      ([latestEntry]) => {
+      (entries) => {
+        const latestEntry = entries[entries.length - 1];
         if (!latestEntry) return;
         setEntry(latestEntry);
 
@@ -49,7 +54,7 @@ export function useIntersectionObserver<E extends HTMLElement = HTMLElement>({
           observer.disconnect();
         }
       },
-      { root, rootMargin, threshold },
+      { root, rootMargin, threshold: thresholdRef.current },
     );
 
     observer.observe(element);
@@ -57,7 +62,7 @@ export function useIntersectionObserver<E extends HTMLElement = HTMLElement>({
     return () => {
       observer.disconnect();
     };
-  }, [element, enabled, root, rootMargin, threshold, triggerOnce]);
+  }, [element, enabled, root, rootMargin, thresholdKey, triggerOnce]);
 
   return [setElement, entry];
 }

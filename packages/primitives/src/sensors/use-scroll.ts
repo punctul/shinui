@@ -58,9 +58,7 @@ export function useScroll(targetRef?: RefObject<HTMLElement | null>): ScrollPosi
     });
 
     const handleScroll = () => {
-      if (rafIdRef.current !== null) {
-        cancelAnimationFrame(rafIdRef.current);
-      }
+      if (rafIdRef.current !== null) return;
 
       rafIdRef.current = requestAnimationFrame(() => {
         rafIdRef.current = null;

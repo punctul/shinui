@@ -56,6 +56,12 @@ export const doc = {
       description: "Enable outside-pointer dismissal",
     },
     {
+      name: "ignoreSecondaryPointerDown",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Ignore secondary-button pointerdown events when checking outside clicks",
+    },
+    {
       name: "focusOut",
       type: "boolean",
       defaultValue: "false",

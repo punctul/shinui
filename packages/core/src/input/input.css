@@ -53,4 +53,32 @@
     width: 1.125em;
     height: 1.125em;
   }
+
+  .shin-input-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-2xs);
+    flex-shrink: 0;
+  }
+
+  /* Native time field refinements */
+  .shin-input[type="time"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shin-input[type="time"]::-webkit-datetime-edit {
+    padding: 0;
+  }
+
+  .shin-input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity var(--shin-transition-fast);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-input[type="time"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+  }
 }

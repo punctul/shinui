@@ -66,6 +66,33 @@ describe("useItemCollection", () => {
   });
 });
 
+describe("useItemCollection node re-registration", () => {
+  test("registerNode attaches nodes and re-sorts without changing item metadata", () => {
+    const { result } = renderHook(() => useItemCollection<Meta>());
+    const nodeA = document.createElement("div");
+    const nodeB = document.createElement("div");
+    // Visual order: B then A.
+    document.body.append(nodeB, nodeA);
+
+    act(() => {
+      result.current.registerItem("a", { label: "A" });
+      result.current.registerItem("b", { label: "B" });
+    });
+    expect(result.current.orderedIds).toEqual(["a", "b"]);
+
+    act(() => {
+      result.current.registerNode("a", nodeA);
+      result.current.registerNode("b", nodeB);
+    });
+
+    expect(result.current.orderedIds).toEqual(["b", "a"]);
+    expect(result.current.getItem("a")).toEqual({ label: "A" });
+
+    nodeA.remove();
+    nodeB.remove();
+  });
+});
+
 describe("useItemCollection DOM order", () => {
   test("sorts items by live DOM position when nodes are provided", () => {
     const { result } = renderHook(() => useItemCollection<Meta>());

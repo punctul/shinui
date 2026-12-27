@@ -1,12 +1,32 @@
 "use client";
 
+import { useFormReset } from "@punctul/primitives/form";
+import { useMergedRefs } from "@punctul/primitives/performance";
+import { useMounted } from "@punctul/primitives/sensors";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
 import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Input } from "../input/Input";
+import { ChevronDownIcon } from "../utils/icons";
 import type { NumberFieldProps } from "./types";
+
+const NUMBER_CACHE_LIMIT = 64;
+const numberFormatterCache = new Map<string, Intl.NumberFormat | null>();
+
+interface NumberSyntax {
+  group: string;
+  decimal: string;
+  digits: Map<string, string>;
+}
+const numberSyntaxCache = new Map<string, NumberSyntax>();
+
+function trimNumberCache<T>(cache: Map<string, T>, limit: number): void {
+  if (cache.size < limit) return;
+  const oldest = cache.keys().next().value;
+  if (oldest !== undefined) cache.delete(oldest);
+}
 
 /**
  * Bad consumer input (invalid BCP 47 locale or currency code) must not crash a
@@ -17,23 +37,32 @@ function createFormatter(
   format: Intl.NumberFormatOptions | undefined,
 ): Intl.NumberFormat | null {
   if (locale === undefined && format === undefined) return null;
-  try {
-    return new Intl.NumberFormat(locale, format);
-  } catch {
-    return null;
+  const key = `${locale ?? ""}\u0000${format === undefined ? "" : JSON.stringify(format)}`;
+  if (numberFormatterCache.has(key)) {
+    return numberFormatterCache.get(key) ?? null;
   }
+  let formatter: Intl.NumberFormat | null = null;
+  try {
+    formatter = new Intl.NumberFormat(locale, format);
+  } catch {
+    formatter = null;
+  }
+  trimNumberCache(numberFormatterCache, NUMBER_CACHE_LIMIT);
+  numberFormatterCache.set(key, formatter);
+  return formatter;
 }
 
-function getNumberSyntax(locale: string | undefined): {
-  group: string;
-  decimal: string;
-  digits: Map<string, string>;
-} {
+function getNumberSyntax(locale: string | undefined): NumberSyntax {
+  const key = locale ?? "";
+  const cached = numberSyntaxCache.get(key);
+  if (cached) return cached;
+
   const digits = new Map<string, string>();
   for (let digit = 0; digit <= 9; digit += 1) {
     digits.set(String(digit), String(digit));
   }
 
+  let syntax: NumberSyntax;
   try {
     const formatter = new Intl.NumberFormat(locale);
     const parts = formatter.formatToParts(12345.6);
@@ -41,14 +70,17 @@ function getNumberSyntax(locale: string | undefined): {
       const localized = formatter.format(digit);
       if (localized.length === 1) digits.set(localized, String(digit));
     }
-    return {
+    syntax = {
       group: parts.find((part) => part.type === "group")?.value ?? "",
       decimal: parts.find((part) => part.type === "decimal")?.value ?? ".",
       digits,
     };
   } catch {
-    return { group: ",", decimal: ".", digits };
+    syntax = { group: ",", decimal: ".", digits };
   }
+  trimNumberCache(numberSyntaxCache, NUMBER_CACHE_LIMIT);
+  numberSyntaxCache.set(key, syntax);
+  return syntax;
 }
 
 /**
@@ -74,8 +106,9 @@ export function NumberField({
   mixedLabel = "Mixed",
   label,
   error,
+  description,
   helperText,
-  density = "default",
+  density,
   variant = "default",
   disabled,
   onKeyDown,
@@ -84,21 +117,39 @@ export function NumberField({
   ref,
   ...props
 }: NumberFieldProps) {
+  const isControlled = controlledValue !== undefined;
   const [value, setValue] = useControllableState<number | null>({
     value: controlledValue,
     defaultValue: defaultValue ?? null,
     onChange: onValueChange,
   });
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedInputRef = useMergedRefs<HTMLInputElement>(ref, inputRef);
+
+  useFormReset(
+    inputRef,
+    () => {
+      if (!isControlled) {
+        setValue(defaultValue ?? null);
+        setDraft(formatValue(defaultValue ?? null));
+      }
+    },
+    !isControlled,
+  );
 
   const [draft, setDraft] = useState("");
   const [focused, setFocused] = useState(false);
+  const mounted = useMounted();
+  // Keep SSR and the hydration pass deterministic (en-US) when no locale is
+  // given, then switch to the runtime default locale after mount.
+  const effectiveLocale = locale ?? (mounted ? undefined : "en-US");
   const [mixedState, setMixedState] = useState({ mixed, edited: false });
   if (mixed !== mixedState.mixed) {
     setMixedState({ mixed, edited: false });
   }
   const isMixed = mixed && !mixedState.edited;
 
-  const formatter = createFormatter(locale, format);
+  const formatter = createFormatter(effectiveLocale, format);
 
   const formatValue = (next: number | null): string => {
     if (next === null) return "";
@@ -106,13 +157,18 @@ export function NumberField({
   };
 
   const parseValue = (raw: string): number | null => {
-    if (raw.trim() === "") return null;
+    const trimmed = raw.trim();
+    if (trimmed === "") return null;
 
-    const { group, decimal, digits } = getNumberSyntax(locale);
+    const { group, decimal, digits } = getNumberSyntax(effectiveLocale);
+    const isAccountingNegative =
+      format?.currencySign === "accounting" && trimmed.startsWith("(") && trimmed.endsWith(")");
 
-    const withoutGroups = group ? raw.split(group).join("") : raw;
+    const withoutParens = isAccountingNegative ? trimmed.slice(1, -1) : trimmed;
+    const withoutGroups = group ? withoutParens.split(group).join("") : withoutParens;
     const asciiDigits = withoutGroups.replace(/\p{Nd}/gu, (char) => digits.get(char) ?? "");
     const normalized = asciiDigits
+      .replace(/[\u2212\u2013]/g, "-")
       .replace(/\s/g, "")
       .split(decimal)
       .join(".")
@@ -122,8 +178,9 @@ export function NumberField({
       return null;
     }
 
-    const parsed = Number(normalized);
-    if (!Number.isFinite(parsed)) return null;
+    const rawParsed = Number(normalized);
+    if (!Number.isFinite(rawParsed)) return null;
+    const parsed = isAccountingNegative ? -Math.abs(rawParsed) : rawParsed;
     // Percent style formats 0.25 as "25%"; typed text must scale back down.
     return format?.style === "percent" ? parsed / 100 : parsed;
   };
@@ -145,9 +202,11 @@ export function NumberField({
   const requestedStep = step ?? 1;
   const safeStep = Number.isFinite(requestedStep) && requestedStep > 0 ? requestedStep : 1;
 
-  const stepValue = (direction: 1 | -1) => {
-    if (isMixed) return;
-    const stepped = clampToBounds((value ?? 0) + direction * safeStep);
+  const isReadOnly = Boolean(props.readOnly);
+
+  const stepValue = (direction: 1 | -1, multiplier = 1) => {
+    if (isMixed || disabled || isReadOnly) return;
+    const stepped = clampToBounds((value ?? 0) + direction * safeStep * multiplier);
     // Addition exposes binary float noise (0.2 + 0.1 -> 0.30000000000000004)
     // in the unformatted display. Keep 15 significant digits, enough for any
     // real input, without touching integer steps.
@@ -169,7 +228,8 @@ export function NumberField({
         tabIndex={-1}
         className="shin-number-field-stepper-button"
         aria-label={incrementLabel}
-        disabled={disabled || isMixed || atMax}
+        disabled={disabled || isReadOnly || isMixed || atMax}
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => stepValue(1)}
       >
         <svg
@@ -191,32 +251,24 @@ export function NumberField({
         tabIndex={-1}
         className="shin-number-field-stepper-button"
         aria-label={decrementLabel}
-        disabled={disabled || isMixed || atMin}
+        disabled={disabled || isReadOnly || isMixed || atMin}
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => stepValue(-1)}
       >
-        <svg
-          aria-hidden="true"
-          className="shin-number-field-stepper-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        <ChevronDownIcon className="shin-number-field-stepper-icon" />
       </button>
     </span>
   ) : undefined;
 
+  // Placed before `{...props}` so consumers can override `inputMode` (e.g.
+  // `inputMode="text"` for negative input on iOS decimal keypads).
   return (
     <Input
+      inputMode="decimal"
       {...props}
-      ref={ref}
+      ref={mergedInputRef}
       className={cn("shin-number-field", className)}
       type="text"
-      inputMode="decimal"
       role="spinbutton"
       placeholder={isMixed ? mixedLabel : props.placeholder}
       value={displayValue}
@@ -256,9 +308,10 @@ export function NumberField({
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || isMixed) return;
+        if (event.defaultPrevented || isMixed || isReadOnly) return;
 
         if (event.key === KEYS.Enter) {
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
           const parsed = parseValue(event.currentTarget.value);
           const next = parsed === null ? null : clampOnBlur ? clampToBounds(parsed) : parsed;
           setValue(next);
@@ -269,6 +322,25 @@ export function NumberField({
         if (event.key === KEYS.ArrowUp || event.key === KEYS.ArrowDown) {
           event.preventDefault();
           stepValue(event.key === KEYS.ArrowUp ? 1 : -1);
+        } else if (event.key === KEYS.PageUp || event.key === KEYS.PageDown) {
+          event.preventDefault();
+          stepValue(event.key === KEYS.PageUp ? 1 : -1, 10);
+        } else if (
+          event.key === KEYS.Home &&
+          min !== undefined &&
+          (event.shiftKey || event.ctrlKey || event.currentTarget.value === "")
+        ) {
+          event.preventDefault();
+          setValue(min);
+          if (focused) setDraft(formatValue(min));
+        } else if (
+          event.key === KEYS.End &&
+          max !== undefined &&
+          (event.shiftKey || event.ctrlKey || event.currentTarget.value === "")
+        ) {
+          event.preventDefault();
+          setValue(max);
+          if (focused) setDraft(formatValue(max));
         }
       }}
       disabled={disabled}
@@ -276,6 +348,7 @@ export function NumberField({
       density={density}
       label={label}
       error={error}
+      description={description}
       helperText={helperText}
       rightSlot={stepperSlot}
       aria-valuenow={isMixed ? undefined : (value ?? undefined)}

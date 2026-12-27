@@ -205,4 +205,45 @@ describe("Chart fullWidth fit", () => {
     const emptySvg = emptyContainer.querySelector("svg.shin-sparkline") as SVGElement;
     expect(emptySvg.getAttribute("viewBox")).toBe("0 0 120 36");
   });
+
+  test("renders showDataTable as a sibling below the chart stage for radial and gauge charts", () => {
+    const cases = [
+      {
+        stage: ".shin-gauge-chart-stage",
+        el: <GaugeChart value={64} centerContent="64%" showDataTable />,
+      },
+      {
+        stage: ".shin-radar-chart-stage",
+        el: (
+          <RadarChart
+            data={[
+              { label: "A", value: 10 },
+              { label: "B", value: 20 },
+              { label: "C", value: 30 },
+            ]}
+            showDataTable
+          />
+        ),
+      },
+      {
+        stage: ".shin-donut-chart-stage",
+        el: <DonutChart value={60} showDataTable />,
+      },
+      {
+        stage: ".shin-radial-bar-chart-stage",
+        el: (
+          <RadialBarChart data={[{ label: "A", value: 40 }]} legendPosition="right" showDataTable />
+        ),
+      },
+    ];
+    for (const { stage, el } of cases) {
+      const { container, unmount } = render(el);
+      const stageEl = container.querySelector(stage);
+      const tableWrapper = container.querySelector(".shin-chart-data-table-scroll");
+      expect(stageEl, stage).not.toBeNull();
+      expect(tableWrapper, stage).not.toBeNull();
+      expect(stageEl?.contains(tableWrapper), stage).toBe(false);
+      unmount();
+    }
+  });
 });

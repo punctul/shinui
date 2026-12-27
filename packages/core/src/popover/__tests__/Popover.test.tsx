@@ -32,6 +32,60 @@ describe("Popover (Anchored Floating Primitive + useDismiss)", () => {
     await waitFor(() => expect(screen.queryByText("Popover Details")).toBeNull());
   });
 
+  test("propagates density to portaled popover content", () => {
+    render(
+      <Popover density="ultra" defaultOpen>
+        <PopoverTrigger>Density</PopoverTrigger>
+        <PopoverContent aria-label="Density">Density content</PopoverContent>
+      </Popover>,
+    );
+    expect(document.querySelector(".shin-popover-content")?.getAttribute("data-density")).toBe(
+      "ultra",
+    );
+  });
+
+  test("inherits wrapper density into portaled content when prop is omitted", () => {
+    const { unmount } = render(
+      <div data-density="compact">
+        <Popover>
+          <PopoverTrigger>Scoped</PopoverTrigger>
+          <PopoverContent aria-label="Scoped">Scoped content</PopoverContent>
+        </Popover>
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Scoped" }));
+    expect(document.querySelector(".shin-popover-content")?.getAttribute("data-density")).toBe(
+      "compact",
+    );
+    unmount();
+
+    render(
+      <Popover>
+        <PopoverTrigger>Unscoped</PopoverTrigger>
+        <PopoverContent aria-label="Unscoped">Unscoped content</PopoverContent>
+      </Popover>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Unscoped" }));
+    expect(
+      document.querySelector(".shin-popover-content")?.getAttribute("data-density"),
+    ).toBeNull();
+  });
+
+  test("explicit density overrides an ancestor wrapper", () => {
+    render(
+      <div data-density="compact">
+        <Popover density="ultra">
+          <PopoverTrigger>Override</PopoverTrigger>
+          <PopoverContent aria-label="Override">Override content</PopoverContent>
+        </Popover>
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Override" }));
+    expect(document.querySelector(".shin-popover-content")?.getAttribute("data-density")).toBe(
+      "ultra",
+    );
+  });
+
   test("synchronizes with controlled state", () => {
     const handleOpenChange = mock();
     const { rerender } = render(
@@ -215,5 +269,31 @@ describe("Popover focus dismissal", () => {
     fireEvent.focusIn(outside);
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  test("closes and restores focus to trigger on Tab past last and Shift+Tab past first", async () => {
+    render(
+      <Popover defaultOpen={true}>
+        <PopoverTrigger>Open Popover</PopoverTrigger>
+        <PopoverContent aria-label="Tab content">
+          <button type="button">First</button>
+          <button type="button">Last</button>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Open Popover" });
+    const last = screen.getByRole("button", { name: "Last" });
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+
+    fireEvent.click(trigger);
+    const first = screen.getByRole("button", { name: "First" });
+    first.focus();
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
   });
 });

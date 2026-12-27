@@ -2,7 +2,8 @@ import { Badge } from "@punctul/core/badge";
 import { Button } from "@punctul/core/button";
 import { Card, CardContent } from "@punctul/core/card";
 import { CodeBlock } from "@punctul/core/codeblock";
-import { Heading, Text } from "@punctul/core/typography";
+import { Heading, InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, BookOpen, Gauge } from "lucide-react";
 import { INSTALL_PACKAGES } from "@/content/snippets";
 import { SHINUI_VERSION } from "@/lib/site";
@@ -35,23 +36,39 @@ export function FinalCta() {
             <Button
               href="/docs/getting-started"
               variant="solid"
-              leftSlot={<BookOpen size={16} />}
-              rightSlot={<ArrowRight size={16} />}
+              leftSlot={<BookOpen size={ICONS.md} />}
+              rightSlot={<ArrowRight size={ICONS.md} />}
             >
               Start building
             </Button>
-            <Button href="/docs/benchmarks" variant="outline" leftSlot={<Gauge size={16} />}>
+            <Button href="/docs/benchmarks" variant="outline" leftSlot={<Gauge size={ICONS.md} />}>
               See the benchmarks
             </Button>
           </div>
         </div>
-        <CodeBlock
-          code={QUICK_START}
-          language="bash"
-          variant="terminal"
-          filename="terminal"
-          density="compact"
-        />
+        <div className="space-y-sm">
+          <CodeBlock
+            code={QUICK_START}
+            language="bash"
+            variant="terminal"
+            filename="terminal"
+            density="compact"
+          />
+          <div className="flex flex-wrap items-center gap-sm">
+            <Text as="p" variant="caption" className="grow">
+              Packages are hosted on GitHub Packages and require a GitHub token with{" "}
+              <InlineCode>read:packages</InlineCode> before installing.
+            </Text>
+            <Button
+              href="/docs/getting-started#install"
+              variant="ghost"
+              density="compact"
+              rightSlot={<ArrowRight size={ICONS.sm} />}
+            >
+              Setup steps
+            </Button>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );

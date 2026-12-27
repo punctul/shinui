@@ -32,7 +32,7 @@ ShinUI enforces a **Modern Data-Attribute Hybrid** architecture for all CSS styl
 | Skin | `variant` / `data-variant` | Button `solid \| soft \| outline \| ghost`, Badge, IconTile `neutral \| soft \| solid \| outline`, Alert `soft \| solid \| outline` |
 | Intent / status color | `color` / `data-color` | `color="warning"`, `color="accent"`; Toast `variant` is the status preset (`success \| warning \| danger \| info`) |
 | Track chrome | `variant` | Segmented family: `soft` (filled track), `outline` (bordered track), `line` (underline tabs), `ghost` (no track); RadioGroup `default` stays the plain radio list (not `ShinFieldVariant`) |
-| Field skin | `variant` (`ShinFieldVariant`) | `default \| filled \| flush` shared by Input, Textarea, NativeSelect, TreeSelect, NumberField, TimePicker, Select, Combobox, DatePicker, DateTimePicker; OtpInput applies the same prop to its individual digit tiles instead of an outer wrapper |
+| Field skin | `variant` (`ShinFieldVariant`) | `default \| filled \| flush` shared by Input, Textarea, NativeSelect, NumberField, Select, Combobox, DatePicker, DateTimePicker; OtpInput applies the same prop to its individual digit tiles instead of an outer wrapper |
 | No-chrome surfaces | `variant="ghost"` | Button, Badge (transparent text-only), Menubar, Nav links, Navbar, EmptyState, CodeBlock, ToggleGroup |
 | Typography | `Text` props | `variant` is a preset shorthand; `size`, `tone`, and `weight` override it orthogonally |
 
@@ -69,10 +69,11 @@ ShinUI enforces a **Modern Data-Attribute Hybrid** architecture for all CSS styl
 A small set of structural classes is intentionally shared across components that render the same primitive:
 
 - `.shin-slot` — icon/slot layout inside buttons, menu items, etc.
+- `.shin-numeric` — tabular figures for metrics, tables, and numeric inputs.
 - `.shin-sr-text` — screen-reader-only text.
 - `.shin-touch-target` — invisible coarse-pointer hit area for small icon controls.
 - `.shin-field-label`, `.shin-field-required`, `.shin-field-description`, `.shin-field-helper`, `.shin-field-error` — shared form-field text scaffold used by `Input`, `Textarea`, `NativeSelect`, `OtpInput`, `Checkbox`, and `RadioGroup`.
-- `.shin-control` — shared form-control surface (borders, height, hover, focus ring, invalid, disabled, and the `default` / `filled` / `flush` variants) used by `Input`, `Textarea`, `NativeSelect`, `Select`, `Combobox`, `DatePicker`, `DateTimePicker`, `TimePicker`, and `NumberField`. All of them expose the shared `ShinFieldVariant` prop; `OtpInput` uses field tokens directly on its digit tiles so no outer border wraps the row.
+- `.shin-control` — shared form-control surface (borders, height, hover, focus ring, invalid, disabled, and the `default` / `filled` / `flush` variants) used by `Input`, `Textarea`, `NativeSelect`, `Select`, `Combobox`, `DatePicker`, `DateTimePicker`, and `NumberField`. All of them expose the shared `ShinFieldVariant` prop; `OtpInput` uses field tokens directly on its digit tiles so no outer border wraps the row.
 - `.shin-floating-panel` — shared anchored popup surface (positioning layer, surface, border, radius, elevation) used by `Popover`, `HoverCard`, `Select`, `Combobox`, `DatePicker`, `DateTimePicker`, and `ContextMenu`.
 - `.shin-option-item` — shared listbox/command option row (padding, radius, disabled state, coarse-pointer target) used by `Select`, `Combobox`, and `Command`.
 - `.shin-menu-item`, `.shin-menu-item-text`, `.shin-menu-item-slot-left/right`, `.shin-menu-separator`, `.shin-menu-label` — the single menu item/separator/label skin used by `DropdownMenu`, `ContextMenu`, and `Menubar`.
@@ -163,6 +164,10 @@ Components should inherit spacing and heights from CSS variables declared in `to
 - Surfaces & lists: `--shin-surface-padding`, `--shin-panel-padding`, `--shin-list-item-padding-{x,y}`, `--shin-list-item-font-size`
 - Identity & controls: `--shin-chip-padding-x`, `--shin-chip-height`, `--shin-chip-font-size`, `--shin-chip-dot-size`, `--shin-tab-height`, `--shin-tab-padding-x`, `--shin-switch-track-width`, `--shin-switch-track-height`, `--shin-switch-thumb-size`
 - Components: `--shin-card-title-font-size`, `--shin-calendar-cell-size`, `--shin-calendar-level-min-width`, `--shin-calendar-level-cell-height`, `--shin-choice-size`, `--shin-choice-dot-size`, `--shin-slider-track-height`, `--shin-slider-thumb-size`, `--shin-dropzone-min-height`, `--shin-dropzone-icon-size`, `--shin-timeline-marker-size`
+- Interaction & appearance (theme-aware): `--shin-surface-hover`, `--shin-surface-selected`, `--shin-c-active`, `--shin-danger-text`, `--shin-success-text`, `--shin-warning-mark`, `--shin-inverse-surface/fg`, `--shin-selection-bg/fg`, `--shin-elevation-1..4`
+- Static contracts (`:root`): `--shin-focus-width/offset`, `--shin-icon-xs..xl`, `--shin-radius-xl` (`--shin-focus-color` is theme-aware via `--shin-ring`)
+
+The ultra chip font floors at `0.6875rem` (11px); `--shin-text-2xs` (10px) is reserved for tracked uppercase micro-labels only. Components must never set `color: var(--shin-danger|success|warning)` as text — use the `-text`/`-mark` variants (graphics annotated with `color-contract-allow` are exempt).
 
 `--shin-touch-target` (2.75rem / 44px) is a **static** layout token, not density-varying; `@media (pointer: coarse)` rules promote interactive controls (including `.shin-control`, Checkbox/Radio labels, OTP boxes, ColorPicker swatches) to it.
 

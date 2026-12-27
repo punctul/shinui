@@ -7,9 +7,15 @@ export interface UseLocalStorageOptions<T> {
 }
 
 const SHIN_STORAGE_EVENT = "shinui-local-storage";
+const memoryFallback = new Map<string, string | null>();
 
 function getLocalStorage(): Storage | null {
-  return typeof window === "undefined" ? null : window.localStorage;
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -35,11 +41,13 @@ export function useLocalStorage<T>(
     raw: string | null;
     deserializer: (value: string) => T;
     parsed: T;
+    persisted: boolean;
   }>({
     key,
     raw: null,
     deserializer,
     parsed: initialValue,
+    persisted: true,
   });
 
   const subscribe = useCallback(
@@ -53,10 +61,17 @@ export function useLocalStorage<T>(
           if (event.storageArea && event.storageArea !== getLocalStorage()) return;
           // `storage.clear()` emits a StorageEvent with `key === null`.
           if (event.key === key || event.key === null) {
+            cacheRef.current.persisted = true;
+            if (event.key === null) memoryFallback.clear();
+            else memoryFallback.delete(key);
             callback();
           }
         } else if ("detail" in event) {
           if (event.detail?.key === key) {
+            const detailPersisted = (event.detail as { persisted?: boolean } | null)?.persisted;
+            if (detailPersisted !== false) {
+              cacheRef.current.persisted = true;
+            }
             callback();
           }
         }
@@ -79,7 +94,19 @@ export function useLocalStorage<T>(
     }
 
     try {
-      const item = getLocalStorage()?.getItem(key) ?? null;
+      const storage = getLocalStorage();
+      let item: string | null;
+      if (!storage) {
+        // Storage unavailable (e.g. blocked access): keep in-memory writes
+        // shared and observable across sibling hooks on the same key.
+        if (!memoryFallback.has(key)) return getFallback();
+        item = memoryFallback.get(key) ?? null;
+      } else if (cacheRef.current.key === key && cacheRef.current.persisted === false) {
+        if (!memoryFallback.has(key)) return cacheRef.current.parsed;
+        item = memoryFallback.get(key) ?? null;
+      } else {
+        item = storage.getItem(key);
+      }
       if (item === null) {
         return getFallback();
       }
@@ -91,7 +118,7 @@ export function useLocalStorage<T>(
         return cacheRef.current.parsed;
       }
       const parsed = deserializer(item);
-      cacheRef.current = { key, raw: item, deserializer, parsed };
+      cacheRef.current = { key, raw: item, deserializer, parsed, persisted: true };
       return parsed;
     } catch {
       return getFallback();
@@ -106,26 +133,48 @@ export function useLocalStorage<T>(
     (valueOrUpdater: T | ((prev: T) => T)) => {
       if (typeof window === "undefined") return;
 
+      let serialized: string | undefined;
+      let nextParsed: T;
       try {
         const nextValue =
           typeof valueOrUpdater === "function"
             ? (valueOrUpdater as (prev: T) => T)(getSnapshot())
             : valueOrUpdater;
-
-        const storage = getLocalStorage();
-        const serialized = serializer(nextValue);
-        if (serialized === undefined) {
-          storage?.removeItem(key);
-          cacheRef.current = { key, raw: null, deserializer, parsed: fallbackRef.current };
-        } else {
-          storage?.setItem(key, serialized);
-          cacheRef.current = { key, raw: serialized, deserializer, parsed: nextValue };
-        }
-
-        window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key } }));
+        serialized = serializer(nextValue);
+        nextParsed = serialized === undefined ? fallbackRef.current : deserializer(serialized);
       } catch (err) {
         console.warn(`[ShinUI useLocalStorage] Failed to set key "${key}":`, err);
+        return;
       }
+
+      const storage = getLocalStorage();
+      let persisted = true;
+      try {
+        if (!storage) {
+          persisted = false;
+        } else if (serialized === undefined) {
+          storage.removeItem(key);
+        } else {
+          storage.setItem(key, serialized);
+        }
+      } catch (err) {
+        persisted = false;
+        console.warn(`[ShinUI useLocalStorage] Failed to persist key "${key}":`, err);
+      }
+
+      if (persisted) {
+        memoryFallback.delete(key);
+      } else {
+        memoryFallback.set(key, serialized === undefined ? null : serialized);
+      }
+      cacheRef.current = {
+        key,
+        raw: serialized === undefined ? null : serialized,
+        deserializer,
+        parsed: nextParsed,
+        persisted,
+      };
+      window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key, persisted } }));
     },
     [key, getSnapshot, serializer, deserializer],
   );
@@ -133,13 +182,28 @@ export function useLocalStorage<T>(
   const removeValue = useCallback(() => {
     if (typeof window === "undefined") return;
 
+    let persisted = true;
     try {
-      getLocalStorage()?.removeItem(key);
-      cacheRef.current = { key, raw: null, deserializer, parsed: fallbackRef.current };
-      window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key } }));
+      const storage = getLocalStorage();
+      if (!storage) persisted = false;
+      else storage.removeItem(key);
     } catch (err) {
+      persisted = false;
       console.warn(`[ShinUI useLocalStorage] Failed to remove key "${key}":`, err);
     }
+    if (persisted) {
+      memoryFallback.delete(key);
+    } else {
+      memoryFallback.set(key, null);
+    }
+    cacheRef.current = {
+      key,
+      raw: null,
+      deserializer,
+      parsed: fallbackRef.current,
+      persisted,
+    };
+    window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key, persisted } }));
   }, [key, deserializer]);
 
   return [value, setValue, removeValue];

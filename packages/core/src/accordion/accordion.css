@@ -48,8 +48,8 @@
   }
 
   .shin-accordion-trigger:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--shin-ring);
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
     border-radius: var(--shin-radius-sm);
   }
 

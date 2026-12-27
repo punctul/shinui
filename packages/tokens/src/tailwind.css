@@ -7,7 +7,12 @@
   --color-background: var(--shin-bg);
   --color-surface: var(--shin-surface);
   --color-surface-secondary: var(--shin-surface-secondary);
+  --color-surface-elevated: var(--shin-surface-elevated);
+  --color-surface-hover: var(--shin-surface-hover);
+  --color-surface-selected: var(--shin-surface-selected);
   --color-overlay: var(--shin-overlay);
+  --color-inverse: var(--shin-inverse-surface);
+  --color-inverse-foreground: var(--shin-inverse-fg);
 
   --color-foreground: var(--shin-fg);
   --color-foreground-muted: var(--shin-fg-muted);
@@ -22,17 +27,24 @@
 
   --color-primary: var(--shin-primary);
   --color-primary-foreground: var(--shin-primary-fg);
+  --color-primary-hover: var(--shin-primary-hover);
+  --color-primary-active: var(--shin-primary-active);
   --color-secondary: var(--shin-secondary);
   --color-secondary-foreground: var(--shin-secondary-fg);
   --color-accent: var(--shin-accent);
   --color-accent-foreground: var(--shin-accent-fg);
+  --color-info: var(--shin-info);
+  --color-info-foreground: var(--shin-info-fg);
   --color-success: var(--shin-success);
   --color-success-foreground: var(--shin-success-fg);
+  --color-success-text: var(--shin-success-text);
   --color-warning: var(--shin-warning);
   --color-warning-foreground: var(--shin-warning-fg);
   --color-warning-text: var(--shin-warning-text);
+  --color-warning-mark: var(--shin-warning-mark);
   --color-danger: var(--shin-danger);
   --color-danger-foreground: var(--shin-danger-fg);
+  --color-danger-text: var(--shin-danger-text);
 
   --color-chart-1: var(--shin-chart-1);
   --color-chart-2: var(--shin-chart-2);
@@ -42,17 +54,30 @@
   --color-chart-6: var(--shin-chart-6);
   --color-chart-7: var(--shin-chart-7);
   --color-chart-8: var(--shin-chart-8);
+  --color-chart-seq-1: var(--shin-chart-seq-1);
+  --color-chart-seq-2: var(--shin-chart-seq-2);
+  --color-chart-seq-3: var(--shin-chart-seq-3);
+  --color-chart-seq-4: var(--shin-chart-seq-4);
+  --color-chart-seq-5: var(--shin-chart-seq-5);
+  --color-chart-div-1: var(--shin-chart-div-1);
+  --color-chart-div-2: var(--shin-chart-div-2);
+  --color-chart-div-3: var(--shin-chart-div-3);
+  --color-chart-div-4: var(--shin-chart-div-4);
+  --color-chart-div-5: var(--shin-chart-div-5);
+  --color-chart-cell-outline: var(--shin-chart-cell-outline);
 
   --color-trend-up: var(--shin-trend-up);
   --color-trend-down: var(--shin-trend-down);
 
   --font-sans: var(--shin-font-sans);
   --font-mono: var(--shin-font-mono);
+  --font-display: var(--shin-font-display);
 
   --radius-xs: var(--shin-radius-xs);
   --radius-sm: var(--shin-radius-sm);
   --radius-md: var(--shin-radius-md);
   --radius-lg: var(--shin-radius-lg);
+  --radius-xl: var(--shin-radius-xl);
   --radius-full: var(--shin-radius-full);
 
   --shadow-xs: var(--shin-shadow-xs);
@@ -61,8 +86,12 @@
   --shadow-md: var(--shin-shadow-md);
   --shadow-lg: var(--shin-shadow-lg);
   --shadow-xl: var(--shin-shadow-xl);
+  --shadow-elevation-1: var(--shin-elevation-1);
+  --shadow-elevation-2: var(--shin-elevation-2);
+  --shadow-elevation-3: var(--shin-elevation-3);
+  --shadow-elevation-4: var(--shin-elevation-4);
 
-  --blur-backdrop: var(--shin-backdrop-blur);
+  --blur-backdrop: var(--shin-backdrop-blur-radius);
 
   /*
    * Typography bridge (namespaced).
@@ -97,10 +126,18 @@
   --text-shin-6xl--line-height: var(--shin-leading-tight);
   --text-shin-7xl: var(--shin-text-7xl);
   --text-shin-7xl--line-height: var(--shin-leading-tight);
+  --text-shin-8xl: var(--shin-text-8xl);
+  --text-shin-8xl--line-height: var(--shin-leading-tight);
   --text-shin-9xl: var(--shin-text-9xl);
   --text-shin-9xl--line-height: var(--shin-leading-none);
   --text-shin-display: var(--shin-text-display);
   --text-shin-display--line-height: var(--shin-leading-tight);
+  --text-shin-body: var(--shin-text-body);
+  --text-shin-body--line-height: var(--shin-leading-loose);
+  --text-shin-label: var(--shin-text-label);
+  --text-shin-label--line-height: var(--shin-leading-normal);
+  --text-shin-caption: var(--shin-text-caption);
+  --text-shin-caption--line-height: var(--shin-leading-normal);
 
   --leading-shin-none: var(--shin-leading-none);
   --leading-shin-tight: var(--shin-leading-tight);
@@ -141,6 +178,7 @@
   --container-content: var(--shin-container-content);
   --container-copy: var(--shin-container-copy);
   --container-lead: var(--shin-container-lead);
+  --container-reading: var(--shin-container-reading);
   --container-label: var(--shin-container-label);
 
   --ease-spring: var(--shin-ease-spring);

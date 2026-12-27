@@ -49,4 +49,21 @@ describe("getSquarifiedTreemap", () => {
       expect(n.y).toBeGreaterThanOrEqual(0);
     }
   });
+
+  it("ignores non-finite values and returns empty for non-finite bounds", () => {
+    expect(
+      getSquarifiedTreemap([{ value: 10 }], { x: 0, y: 0, width: Number.NaN, height: 100 }),
+    ).toEqual([]);
+    const nodes = getSquarifiedTreemap(
+      [
+        { label: "Bad", value: Number.POSITIVE_INFINITY },
+        { label: "Good", value: 10 },
+      ],
+      { x: 0, y: 0, width: 100, height: 50 },
+    );
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0]?.label).toBe("Good");
+    expect(Number.isFinite(nodes[0]!.width)).toBe(true);
+    expect(Number.isFinite(nodes[0]!.height)).toBe(true);
+  });
 });

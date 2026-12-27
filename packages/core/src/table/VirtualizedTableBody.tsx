@@ -20,6 +20,7 @@ interface VirtualizedTableBodyProps<TData extends Record<string, unknown>> {
   virtualContainerRef: RefObject<HTMLDivElement | null>;
   labels?: DataTableLabels | undefined;
   stickyOffsets?: ReadonlyMap<string, StickyColumnOffset> | undefined;
+  selectionStickyOffset?: number | undefined;
 }
 
 function VirtualizedTableBodyInner<TData extends Record<string, unknown>>({
@@ -35,6 +36,7 @@ function VirtualizedTableBodyInner<TData extends Record<string, unknown>>({
   virtualContainerRef,
   labels,
   stickyOffsets,
+  selectionStickyOffset,
 }: VirtualizedTableBodyProps<TData>) {
   const resolvedItemHeight = useMemo(
     () =>
@@ -85,6 +87,7 @@ function VirtualizedTableBodyInner<TData extends Record<string, unknown>>({
             measureRef={typeof virtualRowHeight === "function" ? measureElement : undefined}
             dataIndex={virtualRow.index}
             stickyOffsets={stickyOffsets}
+            selectionStickyOffset={selectionStickyOffset}
           />
         );
       })}

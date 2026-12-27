@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/heatmap-chart)
 
-Zero-bundle React Server Component (0 KB JS) rendering 2D activity density grids with discrete color scales and a gradient legend. Use `HeatmapChartInteractive` from `@punctul/core/heatmap-chart/interactive` for hover/tap tooltips.
+RSC-safe 2D activity heatmap with discrete color scales and a gradient legend. Use `HeatmapChartInteractive` from `@punctul/core/heatmap-chart/interactive` for hover/tap tooltips.
 
 ## Installation
 
@@ -31,6 +31,7 @@ import { HeatmapChart } from "@punctul/core/heatmap-chart";
 | error | ReactNode | — | Error message; renders the shared chart error placeholder |
 | emptyContent | ReactNode | 'No data available' | Custom message for the empty-data placeholder |
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
 | data * | HeatmapDataPoint[] | — | Matrix data points: { x, y, value } |
 | xLabels | readonly string[] | — | Column labels along X axis (defaults to the unique data[].x values) |
@@ -40,8 +41,9 @@ import { HeatmapChart } from "@punctul/core/heatmap-chart";
 | cellRadius | number | 2 | Border radius for heatmap cell rectangles |
 | color | ShinColorProp | 'primary' | Base color used for calculating intensity alpha scale |
 | showLabels | boolean | true | Renders row and column text headers |
-| colorScale | readonly string[] | — | Explicit discrete color steps from low to high intensity (overrides the `color` alpha scale) |
+| colorScale | readonly string[] | — | Explicit discrete color steps from low to high intensity (overrides the `color` alpha scale); pair with --shin-chart-seq-1..5 for sequential scales |
 | emptyColor | string | 'color-mix(in srgb, var(--shin-border) 40%, transparent)' | Fill color for cells with zero or missing values |
+| formatValue | (value: number) => string | — | Formats numeric values in cell titles, legend labels, tooltips, and the accessible data table (default: String(value)) |
 | ariaLabel | string | — | Accessible label for the chart SVG |
 
 ### HeatmapChartInteractive
@@ -49,7 +51,7 @@ import { HeatmapChart } from "@punctul/core/heatmap-chart";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | tooltip | boolean | true | Show the hover/tap tooltip for cells |
-| formatValue | (value: number) => string | — | Custom value formatter for the tooltip |
+| formatValue | (value: number) => string | — | Formats numeric values in cell titles, legend labels, tooltips, and the accessible data table (default: String(value)) |
 
 ## Source
 

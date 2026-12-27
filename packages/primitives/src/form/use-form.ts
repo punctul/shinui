@@ -1,6 +1,5 @@
 import { type RefObject, type SubmitEvent, useCallback, useRef, useState } from "react";
-import { collectFormErrors, getFieldConstraintMessages } from "./collect-form-errors";
-import { getConstraintErrorMessage } from "./constraint-validation";
+import { collectFormErrors, validateFieldConstraints } from "./collect-form-errors";
 import { focusFirstInvalidField } from "./focus-first-invalid";
 import { useFormErrors } from "./form-errors-state";
 import { type RegisteredField, useFormRegister } from "./form-register";
@@ -15,6 +14,8 @@ type FormElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
  * instance property and tracks it; writing through the instance makes React
  * think nothing changed, so its `onChange` never runs for a controlled field.
  */
+const PROGRAMMATIC_RESET = Symbol.for("shinui.form.programmaticReset");
+
 function setNativeProperty(
   element: FormElement,
   key: "value" | "checked",
@@ -58,6 +59,101 @@ function findChoiceElement(
   return choiceElements(element, name, type).find((choice) => choice.value === value);
 }
 
+/**
+ * Sync a checkbox/radio choice through React's real trigger: React runs
+ * `onChange` for these inputs only from `click`, comparing `checked` against
+ * its value tracker. Setting the native checked state and suppressing the
+ * browser's pre-click toggle lets the listener observe the intended value.
+ */
+function syncChoice(element: HTMLInputElement, checked: boolean) {
+  setNativeProperty(element, "checked", checked);
+  const onClick = (event: Event) => {
+    event.preventDefault();
+    setNativeProperty(element, "checked", checked);
+  };
+  element.addEventListener("click", onClick);
+  try {
+    element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  } finally {
+    element.removeEventListener("click", onClick);
+  }
+}
+
+/**
+ * React mirrors a controlled input's `value`/`checked` prop into its
+ * `defaultValue`/`defaultChecked` defaults, so a native `form.reset()` keeps
+ * the old controlled value instead of restoring the HTML default.
+ */
+function isReactControlled(element: FormElement): boolean {
+  const propsKey = Object.getOwnPropertyNames(element).find((key) =>
+    key.startsWith("__reactProps$"),
+  );
+  if (!propsKey) return false;
+  const props = (element as unknown as Record<string, unknown>)[propsKey] as
+    | { value?: unknown; checked?: unknown }
+    | undefined;
+  if ("type" in element && (element.type === "checkbox" || element.type === "radio")) {
+    return props?.checked !== undefined;
+  }
+  return props?.value !== undefined;
+}
+
+/** Reset target for a controlled field that has no declared `defaultValues`. */
+function emptyFieldValue(field: RegisteredField): unknown {
+  const element = field.element;
+  if (!element) return undefined;
+  if ("type" in element && element.type === "radio") return "";
+  if ("type" in element && element.type === "checkbox") {
+    return choiceElements(element, field.name, "checkbox").length > 1 ? [] : false;
+  }
+  if (element.tagName === "SELECT" && (element as HTMLSelectElement).multiple) return [];
+  return "";
+}
+
+/** Current DOM value for a registered field (after native `form.reset()`). */
+function readFieldDomValue(field: RegisteredField): unknown {
+  const element = field.element;
+  if (!element) return undefined;
+  if ("type" in element && element.type === "radio") {
+    return (
+      choiceElements(element, field.name, "radio").find((choice) => choice.checked)?.value ?? ""
+    );
+  }
+  if ("type" in element && element.type === "checkbox") {
+    const choices = choiceElements(element, field.name, "checkbox");
+    if (choices.length > 1) {
+      return choices.filter((choice) => choice.checked).map((choice) => choice.value);
+    }
+    return (element as HTMLInputElement).checked;
+  }
+  if (element.tagName === "SELECT" && (element as HTMLSelectElement).multiple) {
+    return Array.from((element as HTMLSelectElement).selectedOptions).map((option) => option.value);
+  }
+  return element.value;
+}
+
+/** Structural equality for submit snapshots: arrays element-wise, objects by reference. */
+function sameFormValues(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  for (const key of keys) {
+    if (!Object.hasOwn(b, key)) return false;
+    const aValue = a[key];
+    const bValue = b[key];
+    if (Array.isArray(aValue) || Array.isArray(bValue)) {
+      if (!Array.isArray(aValue) || !Array.isArray(bValue) || aValue.length !== bValue.length) {
+        return false;
+      }
+      if (!aValue.every((item, index) => Object.is(item, bValue[index]))) return false;
+    } else if (!Object.is(aValue, bValue)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+const MAX_SUBMIT_VALIDATION_ATTEMPTS = 3;
+
 // Re-exported so the ejection registry ships the shared validation/store modules
 // with the `use-form` hook item (consumers import them from the same subpath).
 export {
@@ -82,8 +178,10 @@ export { readFormValues } from "./read-form-values";
  * Provides DOM-first, zero-rerender form state management, Standard Schema support,
  * and native HTML5 constraint validation with auto-focus error UX.
  */
+const EMPTY_DEFAULTS = {} as const;
+
 export function useForm<TValues extends Record<string, unknown> = Record<string, unknown>>({
-  defaultValues = {},
+  defaultValues = EMPTY_DEFAULTS as Partial<TValues>,
   schema,
   mode = "onSubmit",
   revalidateMode = "onChange",
@@ -126,10 +224,10 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
   // Helper to extract typed values from registered elements or form FormData
   const getValues = useCallback((): TValues => {
     return {
-      ...defaultValues,
+      ...defaultValuesRef.current,
       ...readFormValues(formRef.current, fieldsRef.current.values()),
     } as TValues;
-  }, [defaultValues]);
+  }, []);
 
   // Write a field's DOM value without touching dirty state (used by `reset`,
   // which must not mark the freshly-reset form as dirty). When `dispatch` is
@@ -137,24 +235,53 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
   const applyDomValue = useCallback((name: string, value: unknown, dispatch = false) => {
     const element = fieldsRef.current.get(name)?.element;
     if (!element) return;
-    let target: FormElement = element;
 
     if ("type" in element && element.type === "radio") {
-      const match = findChoiceElement(element, name, "radio", String(value));
-      if (match) {
-        setNativeProperty(match, "checked", true);
-        target = match;
+      const choices = choiceElements(element, name, "radio");
+      if (value === undefined || value === null || value === "") {
+        for (const choice of choices) {
+          if (dispatch) {
+            syncChoice(choice, false);
+          } else {
+            setNativeProperty(choice, "checked", false);
+          }
+        }
+      } else {
+        const match = findChoiceElement(element, name, "radio", String(value));
+        for (const choice of choices) {
+          if (choice !== match) setNativeProperty(choice, "checked", false);
+        }
+        if (match) {
+          if (dispatch) {
+            syncChoice(match, true);
+          } else {
+            setNativeProperty(match, "checked", true);
+          }
+        }
       }
-    } else if ("type" in element && element.type === "checkbox") {
+      return;
+    }
+
+    if ("type" in element && element.type === "checkbox") {
       if (Array.isArray(value)) {
         const selected = new Set(value.map(String));
         for (const choice of choiceElements(element, name, "checkbox")) {
-          setNativeProperty(choice, "checked", selected.has(choice.value));
+          const checked = selected.has(choice.value);
+          if (dispatch) {
+            syncChoice(choice, checked);
+          } else {
+            setNativeProperty(choice, "checked", checked);
+          }
         }
+      } else if (dispatch) {
+        syncChoice(element as HTMLInputElement, Boolean(value));
       } else {
         setNativeProperty(element, "checked", Boolean(value));
       }
-    } else if (element.tagName === "SELECT" && (element as HTMLSelectElement).multiple) {
+      return;
+    }
+
+    if (element.tagName === "SELECT" && (element as HTMLSelectElement).multiple) {
       const selected = new Set(Array.isArray(value) ? value.map(String) : [String(value)]);
       for (const option of Array.from((element as HTMLSelectElement).options)) {
         option.selected = selected.has(option.value);
@@ -167,9 +294,9 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
       );
     }
 
-    if (dispatch && typeof target.dispatchEvent === "function") {
-      target.dispatchEvent(new Event("input", { bubbles: true }));
-      target.dispatchEvent(new Event("change", { bubbles: true }));
+    if (dispatch && typeof element.dispatchEvent === "function") {
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+      element.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }, []);
 
@@ -195,44 +322,27 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
       const isCurrent = () => validationSeqRef.current.get(name) === seq;
 
       const field = fieldsRef.current.get(name);
-      let error: string | undefined;
+      let error = validateFieldConstraints(field, messages, formRef.current);
 
-      // 1. Check custom options validate function
-      if (field?.options?.validate && field.element) {
-        const val =
-          "type" in field.element && field.element.type === "checkbox"
-            ? (field.element as HTMLInputElement).checked
-            : field.element.value;
-        const res = field.options.validate(val);
-        if (typeof res === "string" && res) {
-          error = res;
-        } else if (res === false) {
-          error = "Invalid value";
-        }
-      }
-
-      // 2. Check HTML5 constraint validation on element
-      if (!error && field?.element && "checkValidity" in field.element) {
-        if (!field.element.checkValidity()) {
-          error = getConstraintErrorMessage(
-            field.element,
-            getFieldConstraintMessages(field, messages),
-          );
-        }
-      }
-
-      // 3. Check schema validation for this field (async — guard against races)
+      // Check schema validation for this field (async — guard against races and rejections)
       if (!error && schema) {
         const values = getValues();
-        const schemaResult = await validateWithSchema(schema, values);
+        try {
+          const schemaResult = await validateWithSchema(schema, values);
 
-        // A newer validation for this field started while we awaited; drop the
-        // stale result instead of overwriting the fresh error/clear.
-        if (!isCurrent()) {
-          return undefined;
-        }
-        if (schemaResult.errors[name]) {
-          error = schemaResult.errors[name];
+          // A newer validation for this field started while we awaited; drop the
+          // stale result instead of overwriting the fresh error/clear.
+          if (!isCurrent()) {
+            return undefined;
+          }
+          if (Object.hasOwn(schemaResult.errors, name) && schemaResult.errors[name]) {
+            error = schemaResult.errors[name];
+          }
+        } catch (err) {
+          if (!isCurrent()) {
+            return undefined;
+          }
+          error = err instanceof Error ? err.message : "Validation failed";
         }
       }
 
@@ -283,23 +393,41 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
       }
 
       if (formRef.current) {
-        formRef.current.reset();
+        const flagged = formRef.current as HTMLFormElement & {
+          [PROGRAMMATIC_RESET]?: boolean;
+        };
+        flagged[PROGRAMMATIC_RESET] = true;
+        try {
+          formRef.current.reset();
+        } finally {
+          delete flagged[PROGRAMMATIC_RESET];
+        }
       }
 
       // Apply defaults without marking fields dirty. Dispatching input/change
       // also updates controlled inputs, which would otherwise re-assert the old
       // React value on the next render.
-      const valuesToApply = newValues || defaultValues;
+      const valuesToApply = { ...defaultValuesRef.current, ...(newValues ?? {}) };
       isResettingRef.current = true;
       try {
         for (const [name, val] of Object.entries(valuesToApply)) {
           applyDomValue(name, val, true);
         }
+        // Fields without a default keep React's old controlled value unless they
+        // are notified of the DOM state restored by the native reset.
+        for (const [name, field] of Array.from(fieldsRef.current.entries())) {
+          if (Object.hasOwn(valuesToApply, name)) continue;
+          if (!field.element) continue;
+          const value = isReactControlled(field.element)
+            ? emptyFieldValue(field)
+            : readFieldDomValue(field);
+          applyDomValue(name, value, true);
+        }
       } finally {
         isResettingRef.current = false;
       }
     },
-    [applyDomValue, defaultValues, resetFieldState],
+    [applyDomValue, resetFieldState],
   );
 
   // Handle form submission
@@ -318,23 +446,49 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
         if (isSubmittingRef.current) return;
         isSubmittingRef.current = true;
         const token = submitTokenRef.current;
+        // Invalidate any in-flight per-field validations so they cannot
+        // overwrite submit-time errors or clear errors after submit finishes.
+        for (const [fieldName, seq] of validationSeqRef.current) {
+          validationSeqRef.current.set(fieldName, seq + 1);
+        }
 
         setIsSubmitted(true);
         setIsSubmitting(true);
 
         try {
-          const values = getValues();
-          const { errors: collectedErrors, firstInvalidName } = await collectFormErrors({
-            values,
-            fields: fieldsRef.current.values(),
-            form: formRef.current,
-            schema,
-            messages,
-          });
+          let values = getValues();
+          let collectedErrors: Record<string, string> = {};
+          let firstInvalidName: string | undefined;
+          let settled = false;
 
-          // `reset()` ran while validation was in flight: drop the stale result
-          // instead of re-populating errors / firing the valid handler.
-          if (submitTokenRef.current !== token) return;
+          for (let attempt = 0; attempt < MAX_SUBMIT_VALIDATION_ATTEMPTS; attempt += 1) {
+            const result = await collectFormErrors({
+              values,
+              fields: fieldsRef.current.values(),
+              form: formRef.current,
+              schema,
+              messages,
+            });
+
+            // `reset()` ran while validation was in flight: drop the stale result
+            // instead of re-populating errors / firing the valid handler.
+            if (submitTokenRef.current !== token) return;
+
+            // Fields changed during async validation: revalidate the fresh values
+            // instead of applying results for a snapshot that is no longer current.
+            const currentValues = getValues();
+            if (sameFormValues(values, currentValues)) {
+              collectedErrors = result.errors;
+              firstInvalidName = result.firstInvalidName;
+              settled = true;
+              break;
+            }
+            if (attempt === MAX_SUBMIT_VALIDATION_ATTEMPTS - 1) break;
+            values = currentValues;
+          }
+
+          // Values kept changing through the attempt bound: discard stale result.
+          if (!settled) return;
 
           hasValidatedRef.current = true;
           const hasErrors = Object.keys(collectedErrors).length > 0;

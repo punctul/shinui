@@ -23,6 +23,7 @@ export function useClipboard(options: UseClipboardOptions = {}): UseClipboardRet
   const [hasCopied, setHasCopied] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const seqRef = useRef(0);
 
   const clearTimer = useCallback(() => {
     if (timeoutRef.current !== null) {
@@ -32,10 +33,14 @@ export function useClipboard(options: UseClipboardOptions = {}): UseClipboardRet
   }, []);
 
   useEffect(() => {
-    return clearTimer;
+    return () => {
+      seqRef.current += 1;
+      clearTimer();
+    };
   }, [clearTimer]);
 
   const reset = useCallback(() => {
+    seqRef.current += 1;
     clearTimer();
     setHasCopied(false);
     setError(null);
@@ -43,6 +48,7 @@ export function useClipboard(options: UseClipboardOptions = {}): UseClipboardRet
 
   const copy = useCallback(
     async (text: string): Promise<boolean> => {
+      const seq = ++seqRef.current;
       clearTimer();
 
       if (typeof window === "undefined") {
@@ -62,26 +68,36 @@ export function useClipboard(options: UseClipboardOptions = {}): UseClipboardRet
           textArea.style.top = OFFSCREEN_OFFSET;
           textArea.setAttribute("readonly", "");
           document.body.appendChild(textArea);
-          textArea.select();
-          const successful = document.execCommand("copy");
-          document.body.removeChild(textArea);
-          if (!successful) {
-            throw new Error("Fallback copy command failed.");
+          try {
+            textArea.select();
+            const successful = document.execCommand("copy");
+            if (!successful) {
+              throw new Error("Fallback copy command failed.");
+            }
+          } finally {
+            if (textArea.parentNode) {
+              textArea.parentNode.removeChild(textArea);
+            }
           }
         }
+
+        if (seq !== seqRef.current) return false;
 
         setHasCopied(true);
         setError(null);
 
         if (timeout > 0) {
           timeoutRef.current = setTimeout(() => {
-            setHasCopied(false);
-            timeoutRef.current = null;
+            if (seq === seqRef.current) {
+              setHasCopied(false);
+              timeoutRef.current = null;
+            }
           }, timeout);
         }
 
         return true;
       } catch (err) {
+        if (seq !== seqRef.current) return false;
         const copyError = err instanceof Error ? err : new Error(String(err));
         setError(copyError);
         setHasCopied(false);

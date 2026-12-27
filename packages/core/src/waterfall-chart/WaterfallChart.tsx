@@ -1,9 +1,10 @@
 import { getLinearScale, getWaterfallSeries } from "@punctul/shared/math";
-import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import { ChartDataTable } from "../chart/ChartDataTable";
+import { ChartGrid } from "../chart/ChartGrid";
 import { renderChartState } from "../chart/ChartState";
-import { formatDefaultTick, truncateSvgLabel } from "../chart/chart-utils";
+import { ChartSurface } from "../chart/ChartSurface";
+import { defaultFormatValue, truncateSvgLabel } from "../chart/chart-utils";
 import type { WaterfallChartProps } from "./types";
 
 /**
@@ -19,7 +20,7 @@ export function WaterfallChart({
   decreaseColor = "danger",
   showGrid = true,
   showLabels = true,
-  formatValue = (value) => value.toLocaleString("en-US"),
+  formatValue = defaultFormatValue,
   ariaLabel,
   animate = true,
   accessibleData = true,
@@ -44,6 +45,7 @@ export function WaterfallChart({
   });
   if (stateNode) return stateNode;
 
+  const resolvedAriaLabel = ariaLabel ?? props["aria-label"] ?? "Waterfall chart";
   const steps = getWaterfallSeries(data.map((item) => ({ value: item.value }))).map(
     (step, index) => ({ ...step, label: data[index]?.label ?? "" }),
   );
@@ -80,11 +82,27 @@ export function WaterfallChart({
   const formatSigned = (value: number) => `${value >= 0 ? "+" : ""}${formatValue(value)}`;
 
   return (
-    <div
-      className={cn("shin-chart-container", "shin-waterfall-chart-container", className)}
-      style={fullWidth ? undefined : { maxWidth: width }}
-      data-animate={animate ? "true" : undefined}
-      data-fit={fullWidth ? "full" : undefined}
+    <ChartSurface
+      width={width}
+      fullWidth={fullWidth}
+      animate={animate}
+      className={
+        className ? `shin-waterfall-chart-container ${className}` : "shin-waterfall-chart-container"
+      }
+      footer={
+        accessibleData ? (
+          <ChartDataTable
+            columns={["Step", "Change", "Cumulative"]}
+            rows={steps.map((step) => [
+              step.label,
+              formatSigned(step.delta),
+              formatValue(step.end),
+            ])}
+            caption={resolvedAriaLabel}
+            visible={showDataTable}
+          />
+        ) : undefined
+      }
     >
       <svg
         {...props}
@@ -92,34 +110,20 @@ export function WaterfallChart({
         width="100%"
         height={height}
         role="img"
-        aria-label={ariaLabel ?? "Waterfall chart"}
+        aria-label={resolvedAriaLabel}
         className="shin-chart-svg"
         ref={ref}
       >
-        {ticks.map((tick, index) => {
-          const y = scaleY(tick);
-          return (
-            <g key={`waterfall-tick-${index}`}>
-              {showGrid && (
-                <line
-                  x1={padLeft}
-                  x2={width - padRight}
-                  y1={y}
-                  y2={y}
-                  className="shin-waterfall-chart-grid-line"
-                />
-              )}
-              <text
-                x={padLeft - 8}
-                y={y + 3}
-                textAnchor="end"
-                className="shin-waterfall-chart-tick"
-              >
-                {formatDefaultTick(tick)}
-              </text>
-            </g>
-          );
-        })}
+        <ChartGrid
+          width={width}
+          height={height}
+          pad={{ top: padTop, right: padRight, bottom: padBottom, left: padLeft }}
+          scaleY={scaleY}
+          ticksY={ticks}
+          horizontal={showGrid}
+          showLabelsY={showGrid}
+          stroke="var(--shin-border-subtle)"
+        />
 
         {steps.slice(0, -1).map((step, index) => {
           const y = scaleY(step.end);
@@ -177,15 +181,6 @@ export function WaterfallChart({
             </text>
           ))}
       </svg>
-
-      {accessibleData && (
-        <ChartDataTable
-          columns={["Step", "Change", "Cumulative"]}
-          rows={steps.map((step) => [step.label, formatSigned(step.delta), formatValue(step.end)])}
-          caption={ariaLabel ?? "Waterfall chart"}
-          visible={showDataTable}
-        />
-      )}
-    </div>
+    </ChartSurface>
   );
 }

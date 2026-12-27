@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   validate:
-    name: Test & Build
+    name: Validate & Build
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -71,26 +71,6 @@ jobs:
 
       - name: Verify Docs Registry Freshness
         run: bun run --filter @punctul/docs build:content-registry && git diff --exit-code -- apps/docs/content/registry.ts apps/docs/content/catalog.ts apps/docs/components/playground/generated-playgrounds.ts
-
-      - name: Test shared
-        timeout-minutes: 10
-        run: timeout -k 15 480 bun run test:unit:shared
-
-      - name: Test tokens
-        timeout-minutes: 10
-        run: timeout -k 15 480 bun run test:unit:tokens
-
-      - name: Test primitives
-        timeout-minutes: 10
-        run: timeout -k 15 480 bun run test:unit:primitives
-
-      - name: Test CLI
-        timeout-minutes: 10
-        run: timeout -k 15 480 bun run test:unit:cli
-
-      - name: Test core
-        timeout-minutes: 10
-        run: timeout -k 15 480 bun run test:unit:core
 
       - name: Check Export Drift
         run: bun run check:exports
@@ -169,6 +149,9 @@ jobs:
         timeout-minutes: 15
         run: timeout -k 15 840 bun run test:coverage:ci
 
+      # The coverage job runs the full suite once (tests + coverage gate); validate
+      # intentionally does not duplicate the test run.
+
   e2e:
     name: E2E (Playwright)
     needs: validate
@@ -219,9 +202,9 @@ jobs:
         if: github.event_name == 'push'
         run: bun run test:e2e
 
-      - name: Run smoke and interaction tests on pull requests
+      - name: Run smoke, interaction, accessibility and performance tests on pull requests
         if: github.event_name == 'pull_request'
-        run: bunx playwright test e2e/smoke.spec.ts e2e/interactions.spec.ts --project=desktop-chromium
+        run: bunx playwright test e2e/smoke.spec.ts e2e/interactions.spec.ts e2e/a11y.spec.ts e2e/perf.spec.ts --project=desktop-chromium
         working-directory: apps/docs
 
       - name: Run visual regression when Linux baselines exist

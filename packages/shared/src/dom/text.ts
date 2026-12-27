@@ -7,7 +7,7 @@ export function getNodeText(node: unknown): string {
     return String(node);
   }
   if (Array.isArray(node)) {
-    return node.map(getNodeText).join(" ");
+    return node.map(getNodeText).join("");
   }
   if (node && typeof node === "object" && "props" in node) {
     const props = (node as { props?: { children?: unknown } }).props;

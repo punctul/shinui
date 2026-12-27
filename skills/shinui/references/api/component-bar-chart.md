@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/bar-chart)
 
-High-performance pure SVG bar chart supporting rounded corners, vertical layout, automatic scale calculation, category axis labels, and responsive hover tooltips.
+SVG bar chart with rounded bars, vertical or horizontal layout, automatic scale calculation, and hover tooltips.
 
 ## Installation
 
@@ -33,7 +33,7 @@ import { BarChart } from "@punctul/core/bar-chart";
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
 | data * | readonly (number \| ChartDataPoint \| Record<string, unknown>)[] | — | Source dataset array |
-| series | ChartSeries[] | — | Configured bar series keys and color tokens |
+| series | ChartSeries[] | — | Configured bar series keys, color tokens, and pattern (CVD hatch overlay 1-4) |
 | xKey | string | — | Field name in data objects for categorical X labels |
 | barMode | 'grouped' \| 'stacked' | 'grouped' | Layout mode for multi-series bars |
 | layout | 'vertical' \| 'horizontal' | 'vertical' | Bar orientation axis |
@@ -47,7 +47,8 @@ import { BarChart } from "@punctul/core/bar-chart";
 | maxPoints | number | 500 | Maximum bars rendered; larger category datasets are evenly sampled before layout |
 | interactive | boolean | true | Enables hover highlight and value popover |
 | formatTickX | (val: string \| number, index: number) => string \| number | — | Custom formatter for X-axis tick labels |
-| formatTickY | (val: number) => string \| number | — | Custom formatter for Y-axis tick labels |
+| formatTickY | (val: number) => string \| number | — | Custom formatter for Y-axis tick labels (axis only; legacy fallback for tooltip and reference labels when formatValue is omitted) |
+| formatValue | (value: number) => string | — | Formats numeric values in tooltips, labels, and the accessible data table (default: String(value)); axis ticks use formatTickX/formatTickY |
 | legend | boolean \| ChartLegendProps | false | Show chart legend or legend config (auto-enabled when series is provided) |
 | padding | ChartPadding | — | Outer padding offsets (per-side: top 16, right 16, bottom 32 or 16 when showLabels is false, left 36) |
 | ariaLabel | string | — | Accessible label for the chart SVG |

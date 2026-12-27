@@ -54,7 +54,7 @@ export const doc = {
       name: "resetKey",
       type: "unknown",
       description:
-        "Changing key (e.g. filtered/sorted dataset reference) that invalidates cached dynamic measurements",
+        "Changing key that clears cached dynamic measurements when the size formula or item-to-row mapping changes (e.g. sort/filter or a new itemHeight function)",
     },
   ],
   returnType: "UseVirtualListReturn",

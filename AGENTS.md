@@ -189,6 +189,7 @@ export function Button(props) { ... }
    - [ ] **3. CLI Registry**: Rebuild registry via `bun run --filter shinui build:registry` and test ejection.
    - [ ] **4. Docs Playground & Metadata**: Update the matching `apps/docs/content/<components|hooks>/<slug>/playground.tsx` and `doc.ts` in the same change for every public API, default, visual state, or behavior update. Create the docs entry if it does not exist. Run `bun run --cwd apps/docs build:content-registry` and `bun run check:docs`.
    - [ ] **5. Agent Skill**: Run `bun run build:skill` when a public `doc.ts` changes. `bun run check:skill` (part of `check:docs`) verifies the generated references in `skills/shinui/references/api`; see [docs/agent-skill.md](docs/agent-skill.md).
+   - [ ] **6. Composition**: Follow [docs/composition.md](docs/composition.md) — every new visual region needs a `children`/subcomponent/`render*`/`*Slot` escape hatch, and `children` must never be accepted in types while being silently dropped.
 
 ---
 

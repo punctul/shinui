@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/button)
 
-Server-First button component rendering native <button> or <a> tag, with zero client JS overhead and optional interactive client ripple wrapper.
+Server-safe button rendering a native <button> or <a>, with an optional ButtonInteractive client entry for ripple and pending states.
 
 ## Installation
 
@@ -28,11 +28,13 @@ import { ButtonInteractive } from "@punctul/core/button/interactive";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | variant | 'solid' \| 'soft' \| 'outline' \| 'ghost' | 'solid' | Visual surface style (solid, soft, outline, or ghost); use the color prop for semantic intents (e.g. color="danger") |
-| color | ShinColorProp | — | Semantic intent token (primary, secondary, accent, success, warning, danger) or custom CSS color. Tokens render as data-color with 0 KB inline styles and automatic dark mode contrast. |
+| color | ShinColorProp | — | Semantic intent token (primary, secondary, accent, success, warning, danger) or a custom CSS color. |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Size and padding density scale |
 | href | string | undefined | Renders as an accessible anchor <a> when href is specified |
-| leftSlot | ReactNode | undefined | Leading content or icon |
-| rightSlot | ReactNode | undefined | Trailing content or icon |
+| startSlot | ReactNode | undefined | Logical inline-start content or icon; preferred over the deprecated `leftSlot` alias |
+| endSlot | ReactNode | undefined | Logical inline-end content or icon; preferred over the deprecated `rightSlot` alias |
+| leftSlot | ReactNode | undefined | Deprecated alias for `startSlot` (leading content or icon); `startSlot` takes precedence |
+| rightSlot | ReactNode | undefined | Deprecated alias for `endSlot` (trailing content or icon); `endSlot` takes precedence |
 | iconOnly | boolean | false | Renders button as an equal 1:1 aspect-ratio square for standalone icons |
 | disabled | boolean | false | Disables interaction and triggers visual muted state |
 | type | 'button' \| 'submit' \| 'reset' | — | Native HTML button type attribute |

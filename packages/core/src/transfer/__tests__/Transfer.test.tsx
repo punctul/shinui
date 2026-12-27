@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { Transfer } from "../Transfer";
@@ -40,6 +40,33 @@ function ControlledTransfer({
 }
 
 describe("Transfer (Client Dual-Panel Primitive)", () => {
+  it("supports a custom item renderer and heading level", () => {
+    render(
+      <Transfer
+        data={DATA}
+        titleAs="h4"
+        renderItem={(item, state) => (
+          <button
+            type="button"
+            data-testid={`item-${item.value}`}
+            aria-pressed={state.checked}
+            disabled={state.disabled}
+            onClick={() => state.onCheckedChange(!state.checked)}
+          >
+            {item.label} ({state.side})
+          </button>
+        )}
+      />,
+    );
+
+    expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(2);
+    const custom = screen.getByTestId("item-a");
+    expect(custom.textContent).toContain("available");
+    fireEvent.click(custom);
+    expect(custom.getAttribute("aria-pressed")).toBe("true");
+    expect((screen.getByTestId("item-d") as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("localizes empty-state copy", () => {
     render(<Transfer data={[]} emptyLeftLabel="Không có mục" emptyRightLabel="Chưa chọn mục" />);
 
@@ -173,5 +200,111 @@ describe("Transfer (Client Dual-Panel Primitive)", () => {
     expect(within(left).queryByText("Beta")).toBeNull();
     expect(within(right).getByText("Beta")).toBeDefined();
     expect(value).toEqual(["b"]);
+  });
+
+  it("does not move checked items hidden by the active filter", () => {
+    const onValueChange = mock();
+    render(<Transfer data={DATA} searchable onValueChange={onValueChange} />);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Alpha" }));
+    const searchInputs = screen.getAllByPlaceholderText("Filter items...");
+    fireEvent.change(searchInputs[0]!, { target: { value: "Beta" } });
+
+    const moveRight = screen.getByRole("button", {
+      name: "Move selected right",
+    }) as HTMLButtonElement;
+    expect(moveRight.disabled).toBe(true);
+    fireEvent.click(moveRight);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("does not recreate a controlled value array on every render", () => {
+    let iterations = 0;
+    const controlled = new Proxy(["b"], {
+      get(target, property, receiver) {
+        if (property === Symbol.iterator) iterations += 1;
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    const { container } = render(<Transfer data={DATA} value={controlled} />);
+    const { left } = getLists(container);
+    const before = iterations;
+
+    fireEvent.click(within(left).getByRole("checkbox", { name: "Alpha" }));
+    expect(iterations).toBe(before);
+  });
+
+  it("re-announces identical consecutive move statuses through the live region", () => {
+    const { container } = render(<Transfer data={DATA} />);
+    const { left } = getLists(container);
+
+    fireEvent.click(within(left).getByRole("checkbox", { name: "Alpha" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move selected right" }));
+    const firstStatus = container.querySelector(".shin-sr-text > span");
+    expect(firstStatus?.textContent).toBe("Moved 1 item to selected.");
+
+    const { left: leftAfter } = getLists(container);
+    fireEvent.click(within(leftAfter).getByRole("checkbox", { name: "Beta" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move selected right" }));
+    const secondStatus = container.querySelector(".shin-sr-text > span");
+    expect(secondStatus?.textContent).toBe("Moved 1 item to selected.");
+    expect(secondStatus).not.toBe(firstStatus);
+  });
+
+  it("supports searchable filtering, header select-all, and named hidden array inputs", () => {
+    const { container } = render(
+      <form>
+        <Transfer
+          name="members"
+          searchable
+          data={[
+            { value: "a", label: "Alpha" },
+            { value: "b", label: "Beta" },
+          ]}
+          defaultValue={["b"]}
+        />
+      </form>,
+    );
+
+    const hidden = container.querySelectorAll<HTMLInputElement>(
+      'input[type="hidden"][name="members"]',
+    );
+    expect(hidden).toHaveLength(1);
+    expect(hidden[0]?.value).toBe("b");
+    expect(hidden[0]?.getAttribute("data-shin-value-type")).toBe("array");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all Available" }));
+    expect((screen.getByRole("checkbox", { name: "Alpha" }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+
+    const searchInputs = screen.getAllByPlaceholderText("Filter items...");
+    fireEvent.change(searchInputs[0]!, { target: { value: "zzz" } });
+    expect(screen.getByText("No items available")).toBeDefined();
+  });
+
+  it("restores defaultValue on native form reset", () => {
+    const { container } = render(
+      <form>
+        <Transfer
+          name="members"
+          data={[
+            { value: "a", label: "Alpha" },
+            { value: "b", label: "Beta" },
+          ]}
+          defaultValue={["b"]}
+        />
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Alpha" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move selected right" }));
+    expect(container.querySelectorAll('input[type="hidden"][name="members"]')).toHaveLength(2);
+
+    fireEvent.reset(container.querySelector("form")!);
+    const hidden = container.querySelectorAll<HTMLInputElement>(
+      'input[type="hidden"][name="members"]',
+    );
+    expect(hidden).toHaveLength(1);
+    expect(hidden[0]?.value).toBe("b");
   });
 });

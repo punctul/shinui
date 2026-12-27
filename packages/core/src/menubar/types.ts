@@ -1,4 +1,5 @@
 import type { Placement } from "@floating-ui/dom";
+import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { TriggerRender } from "../utils/render";
 
@@ -7,6 +8,8 @@ export type MenubarVariant = "surface" | "outline" | "ghost" | "glass";
 export interface MenubarProps extends ComponentProps<"div"> {
   /** Bar surface treatment (default: "surface"). */
   variant?: MenubarVariant;
+  /** Density scope for the bar and its portaled menus. */
+  density?: ShinDensity | undefined;
 }
 
 export interface MenubarMenuProps {
@@ -37,7 +40,13 @@ export type MenubarContentProps = ComponentProps<"div">;
 export interface MenubarItemProps extends ComponentProps<"button"> {
   onSelect?: () => void;
   disabled?: boolean;
+  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  startSlot?: ReactNode;
+  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  endSlot?: ReactNode;
+  /** @deprecated Use `startSlot` instead. */
   leftSlot?: ReactNode;
+  /** @deprecated Use `endSlot` instead. */
   rightSlot?: ReactNode;
   /** Close the menu after selection (default: true). */
   closeOnSelect?: boolean;

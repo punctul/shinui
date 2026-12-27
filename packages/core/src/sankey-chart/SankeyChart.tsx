@@ -1,15 +1,12 @@
 import { getSankeyLayout } from "@punctul/shared/math";
-import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import { ChartDataTable } from "../chart/ChartDataTable";
+import { ChartRectPatternOverlay } from "../chart/ChartPattern";
 import { renderChartState } from "../chart/ChartState";
-import { truncateSvgLabel } from "../chart/chart-utils";
+import { ChartSurface } from "../chart/ChartSurface";
+import { defaultFormatValue, truncateSvgLabel } from "../chart/chart-utils";
 import { DEFAULT_SERIES_COLORS } from "../chart/types";
 import type { SankeyChartProps } from "./types";
-
-function formatDefaultValue(value: number): string {
-  return value.toLocaleString("en-US");
-}
 
 /**
  * Layered Sankey flow diagram. Pure SVG; node/ribbon geometry comes from
@@ -24,7 +21,7 @@ export function SankeyChart({
   nodeWidth = 14,
   nodePadding = 8,
   color,
-  formatValue = formatDefaultValue,
+  formatValue = defaultFormatValue,
   showLabels = true,
   ariaLabel,
   animate = true,
@@ -54,6 +51,7 @@ export function SankeyChart({
 
   const nodeById = new Map(layout.nodes.map((node) => [node.id, node]));
   const inputColorById = new Map(nodes.map((node) => [node.id, node.color]));
+  const inputPatternById = new Map(nodes.map((node) => [node.id, node.pattern]));
   const colorById = new Map<string, ShinColorProp>();
   layout.nodes.forEach((node, index) => {
     colorById.set(
@@ -80,11 +78,14 @@ export function SankeyChart({
   ) : null;
 
   return (
-    <div
-      className={cn("shin-chart-container", "shin-sankey-chart-container", className)}
-      style={fullWidth ? undefined : { maxWidth: width }}
-      data-animate={animate ? "true" : undefined}
-      data-fit={fullWidth ? "full" : undefined}
+    <ChartSurface
+      width={width}
+      fullWidth={fullWidth}
+      animate={animate}
+      className={
+        className ? `shin-sankey-chart-container ${className}` : "shin-sankey-chart-container"
+      }
+      footer={table}
     >
       <svg
         {...props}
@@ -116,6 +117,7 @@ export function SankeyChart({
 
         {layout.nodes.map((node) => {
           const resolvedColor = colorById.get(node.id) ?? color;
+          const nodePattern = inputPatternById.get(node.id);
           const isLastLayer = node.layer === layout.layers - 1;
           const labelX = isLastLayer ? node.x - 6 : node.x + node.width + 6;
           const labelWidth = isLastLayer ? node.x - 10 : width - (node.x + node.width + 10);
@@ -136,6 +138,15 @@ export function SankeyChart({
               >
                 <title>{`${node.label}: ${formatValue(node.value)}`}</title>
               </rect>
+              {nodePattern !== undefined && (
+                <ChartRectPatternOverlay
+                  x={node.x}
+                  y={node.y}
+                  width={node.width}
+                  height={Math.max(1, node.height)}
+                  pattern={nodePattern}
+                />
+              )}
               {showLabels && labelWidth > 20 ? (
                 <text
                   x={labelX}
@@ -151,8 +162,6 @@ export function SankeyChart({
           );
         })}
       </svg>
-
-      {table}
-    </div>
+    </ChartSurface>
   );
 }

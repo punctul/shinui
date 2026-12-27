@@ -30,17 +30,6 @@
     fill: currentColor;
   }
 
-  .shin-box-plot-chart-grid-line {
-    stroke: var(--shin-border-subtle);
-    stroke-width: 1;
-    stroke-dasharray: 3 3;
-  }
-
-  .shin-box-plot-chart-tick {
-    font-size: var(--shin-text-xs);
-    fill: var(--shin-fg-muted);
-  }
-
   .shin-box-plot-chart-label {
     font-size: var(--shin-text-xs);
     fill: var(--shin-fg-muted);

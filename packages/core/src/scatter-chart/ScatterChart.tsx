@@ -2,10 +2,19 @@
 
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
-import { type ComponentProps, type Ref, useCallback, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type Ref,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { ChartDataTable } from "../chart/ChartDataTable";
 import { ChartGrid } from "../chart/ChartGrid";
 import { ChartLegend, type ChartLegendProps } from "../chart/ChartLegend";
+import { ChartSeriesPatternDefs, chartSeriesHatchUrl } from "../chart/ChartPattern";
 import { renderChartState } from "../chart/ChartState";
 import { ChartSurface } from "../chart/ChartSurface";
 import { ChartTooltip } from "../chart/ChartTooltip";
@@ -14,6 +23,7 @@ import type {
   ChartFitProps,
   ChartGridConfig,
   ChartPadding,
+  ChartPattern,
   ChartStateProps,
   ChartTooltipData,
 } from "../chart/types";
@@ -22,12 +32,16 @@ import { ScatterMarks } from "./ScatterMarks";
 import {
   resolveBubbleRadius,
   type ScatterBubbleScale,
+  type ScatterMarkerShape,
   type ScatterPoint,
   type ScatterSeries,
   useScatterChartLayout,
 } from "./use-scatter-chart-layout";
 
-export type { ScatterBubbleScale, ScatterPoint, ScatterSeries };
+export type { ScatterBubbleScale, ScatterMarkerShape, ScatterPoint, ScatterSeries };
+
+const TABLE_COLUMNS_XY = ["X", "Y"] as const;
+const TABLE_COLUMNS_XYZ = ["X", "Y", "Size"] as const;
 
 export interface ScatterChartProps extends ComponentProps<"svg">, ChartFitProps, ChartStateProps {
   /** Array of 2D or 3D (bubble) data points */
@@ -40,6 +54,10 @@ export interface ScatterChartProps extends ComponentProps<"svg">, ChartFitProps,
   height?: number;
   /** Primary bubble color token or CSS variable/color (default: "primary") */
   color?: ShinColorProp;
+  /** Default marker shape for points without a series shape (default: "circle") */
+  shape?: ScatterMarkerShape;
+  /** Default CVD hatch overlay for points without a series pattern (1-4) */
+  pattern?: ChartPattern | undefined;
   /** Base point radius in pixels (default: 4) */
   pointRadius?: number;
   /** Maximum point radius when z dimension is provided (default: 18) */
@@ -58,6 +76,8 @@ export interface ScatterChartProps extends ComponentProps<"svg">, ChartFitProps,
   formatTickX?: ((value: number, index: number) => string | number) | undefined;
   /** Custom formatter for Y-axis tick labels. */
   formatTickY?: ((value: number) => string | number) | undefined;
+  /** Value formatter for tooltips (X, Y, Z), the bubble-size legend, and the accessible data table (default: String(value)). */
+  formatValue?: ((value: number) => string) | undefined;
   /** X-axis title rendered under the ticks. */
   xLabel?: string;
   /** Y-axis title rendered beside the ticks. */
@@ -88,6 +108,8 @@ export interface ScatterChartProps extends ComponentProps<"svg">, ChartFitProps,
   animate?: boolean;
   /** Render a visually hidden data table mirroring the chart data (default: true) */
   accessibleData?: boolean;
+  /** Render the accessible data table visibly below the chart (default: false) */
+  showDataTable?: boolean;
   /** Forwarded ref for the underlying SVG element */
   ref?: Ref<SVGSVGElement>;
 }
@@ -98,6 +120,8 @@ export function ScatterChart({
   width = 480,
   height = 260,
   color = "primary",
+  shape = "circle",
+  pattern,
   pointRadius = 4,
   maxBubbleRadius = 18,
   bubbleScale = "area",
@@ -107,6 +131,7 @@ export function ScatterChart({
   showLabelsY = true,
   formatTickX,
   formatTickY,
+  formatValue,
   xLabel,
   yLabel,
   legend = false,
@@ -125,6 +150,7 @@ export function ScatterChart({
   pointLabelPrefix = "Point",
   animate = true,
   accessibleData = true,
+  showDataTable = false,
   fullWidth = false,
   className,
   ref,
@@ -134,6 +160,7 @@ export function ScatterChart({
   const [hoveredSeries, setHoveredSeries] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const mergedRef = useMergedRefs(ref, svgRef);
+  const hatchId = useId();
 
   const {
     pad,
@@ -146,6 +173,9 @@ export function ScatterChart({
     hasZ,
     resolvedSeries,
     seriesColorMap,
+    seriesIndexMap,
+    seriesShapeMap,
+    seriesPatternMap,
     plotData,
     projected,
     radii,
@@ -161,6 +191,7 @@ export function ScatterChart({
     maxBubbleRadius,
     bubbleScale,
     accessibleData,
+    formatValue,
   });
 
   const handleHoverIndexChange = useCallback(
@@ -174,19 +205,53 @@ export function ScatterChart({
       const x = toFiniteNumber(d.x);
       const y = toFiniteNumber(d.y);
       const z = d.z === undefined ? undefined : toFiniteNumber(d.z);
+      const seriesEntry = d.series
+        ? resolvedSeries.find((entry) => entry.key === d.series)
+        : undefined;
+      const pointColor = d.color ?? (d.series ? seriesColorMap.get(d.series) : undefined) ?? color;
+      const pointShape = d.shape ?? (d.series ? seriesShapeMap.get(d.series) : undefined) ?? shape;
+      const pointPattern = d.series ? (seriesPatternMap.get(d.series) ?? pattern) : pattern;
+      const format = (value: number) => (formatValue ? formatValue(value) : value);
 
       setTooltip({
         x: scaleX(x),
         y: scaleY(y),
-        title: d.label ?? `${pointLabelPrefix} (${x}, ${y})`,
+        title: d.label ?? `${pointLabelPrefix} (${format(x)}, ${format(y)})`,
         items: [
-          { label: tooltipXLabel, value: x },
-          { label: tooltipYLabel, value: y },
-          ...(z !== undefined ? [{ label: tooltipZLabel, value: z }] : []),
+          ...(d.series !== undefined || resolvedSeries.length > 0
+            ? [
+                {
+                  label: "Series",
+                  value: seriesEntry?.label ?? d.series ?? "Default",
+                  color: pointColor,
+                  pattern: pointPattern,
+                  shape: pointShape,
+                },
+              ]
+            : []),
+          { label: tooltipXLabel, value: format(x) },
+          { label: tooltipYLabel, value: format(y) },
+          ...(z !== undefined ? [{ label: tooltipZLabel, value: format(z) }] : []),
         ],
       });
     },
-    [plotData, scaleX, scaleY, pointLabelPrefix, tooltipXLabel, tooltipYLabel, tooltipZLabel],
+    [
+      plotData,
+      scaleX,
+      scaleY,
+      formatValue,
+      pointLabelPrefix,
+      tooltipXLabel,
+      tooltipYLabel,
+      tooltipZLabel,
+      resolvedSeries,
+      seriesColorMap,
+      seriesShapeMap,
+      seriesPatternMap,
+      color,
+      shape,
+      pattern,
+    ],
   );
 
   const findClosestIndex = useCallback(
@@ -219,6 +284,13 @@ export function ScatterChart({
     resolveIndex: findClosestIndex,
     onHoverIndexChange: handleHoverIndexChange,
   });
+  const { hoverIndexRef } = pointer;
+
+  // Recompute the hovered point's tooltip when data/props change under the cursor.
+  useEffect(() => {
+    const index = hoverIndexRef.current;
+    if (index !== null) handleHoverIndexChange(index);
+  }, [handleHoverIndexChange, hoverIndexRef]);
 
   const accessibleLabel = ariaLabel ?? ["Scatter plot", xLabel, yLabel].filter(Boolean).join(" · ");
 
@@ -243,8 +315,18 @@ export function ScatterChart({
           key: entry.key,
           label: entry.label,
           color: entry.color,
+          pattern: entry.pattern,
+          shape: entry.shape,
         }))
-      : [{ key: "points", label: "Points", color }];
+      : [{ key: "points", label: "Points", color, pattern, shape }];
+
+  const defaultPatternIndex = resolvedSeries.length;
+  const patternEntries = [
+    ...resolvedSeries.map((entry) => ({ color: entry.color, pattern: entry.pattern ?? pattern })),
+    { color, pattern },
+  ];
+  const defaultPatternUrl =
+    pattern === undefined ? undefined : chartSeriesHatchUrl(hatchId, defaultPatternIndex, pattern);
 
   const legendElement = legendVisible ? (
     <ChartLegend
@@ -270,7 +352,11 @@ export function ScatterChart({
             maxBubbleRadius,
             bubbleScale,
           );
-          const label = formatTickY ? formatTickY(value) : formatDefaultTick(value);
+          const label = formatValue
+            ? formatValue(value)
+            : formatTickY
+              ? formatTickY(value)
+              : formatDefaultTick(value);
           return (
             <li key={`size-${value}`} className="shin-scatter-chart-size-legend-item">
               <span
@@ -299,7 +385,8 @@ export function ScatterChart({
           {sizeLegendElement}
           {accessibleData && (
             <ChartDataTable
-              columns={hasZ ? ["X", "Y", "Size"] : ["X", "Y"]}
+              visible={showDataTable}
+              columns={hasZ ? TABLE_COLUMNS_XYZ : TABLE_COLUMNS_XY}
               rows={tableRows}
               totalRows={data.length}
               caption={accessibleLabel}
@@ -320,17 +407,13 @@ export function ScatterChart({
         aria-keyshortcuts={interactive ? "ArrowLeft ArrowRight Home End Escape" : undefined}
         className="shin-chart-svg"
         ref={mergedRef}
-        onMouseEnter={pointer.handleMouseEnter}
-        onMouseMove={pointer.handleMouseMove}
-        onMouseLeave={pointer.handleMouseLeave}
-        onPointerDown={pointer.handlePointerDown}
-        onPointerMove={pointer.handlePointerMove}
-        onPointerUp={pointer.handlePointerUp}
-        onPointerCancel={pointer.handlePointerCancel}
-        onPointerLeave={pointer.handlePointerLeave}
         onBlur={pointer.handleMouseLeave}
-        onKeyDown={pointer.handleKeyDown}
+        {...pointer.svgProps}
       >
+        <defs>
+          <ChartSeriesPatternDefs idPrefix={hatchId} series={patternEntries} />
+        </defs>
+
         {/* Coordinate Grid */}
         {showGrid && (
           <ChartGrid
@@ -382,6 +465,13 @@ export function ScatterChart({
           radii={radii}
           pointRadius={pointRadius}
           seriesColorMap={seriesColorMap}
+          seriesIndexMap={seriesIndexMap}
+          seriesShapeMap={seriesShapeMap}
+          seriesPatternMap={seriesPatternMap}
+          hatchId={hatchId}
+          defaultShape={shape}
+          defaultPattern={pattern}
+          defaultPatternUrl={defaultPatternUrl}
           color={color}
           hoveredSeries={hoveredSeries}
         />

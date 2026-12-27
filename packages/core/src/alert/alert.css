@@ -63,8 +63,11 @@
   }
 
   .shin-alert-description {
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-alert[data-variant="solid"] .shin-alert-description {
     color: inherit;
-    opacity: 0.9;
   }
 
   /* Intent Channel Color Bridge via data-color */

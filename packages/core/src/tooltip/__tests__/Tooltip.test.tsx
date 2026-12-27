@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, mock } from "bun:test";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Button } from "../../button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../Tooltip";
@@ -211,6 +211,32 @@ describe("Tooltip (Anchored Micro-Guidance Primitive)", () => {
     expect(screen.getByText("Second tip")).toBeDefined();
   });
 
+  it("composes consumer onFocus and onBlur on TooltipContent", () => {
+    let focuses = 0;
+    let blurs = 0;
+    render(
+      <Tooltip open={true}>
+        <TooltipTrigger>Target</TooltipTrigger>
+        <TooltipContent
+          onFocus={() => {
+            focuses += 1;
+          }}
+          onBlur={() => {
+            blurs += 1;
+          }}
+        >
+          Tip
+        </TooltipContent>
+      </Tooltip>,
+    );
+
+    const tooltip = screen.getByRole("tooltip");
+    fireEvent.focus(tooltip);
+    expect(focuses).toBe(1);
+    fireEvent.blur(tooltip);
+    expect(blurs).toBe(1);
+  });
+
   it("opens synchronously when delayDuration is 0", () => {
     render(
       <Tooltip delayDuration={0}>
@@ -222,5 +248,57 @@ describe("Tooltip (Anchored Micro-Guidance Primitive)", () => {
     const trigger = screen.getByRole("button", { name: "Instant" });
     fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
     expect(screen.getByRole("tooltip").textContent).toBe("Now");
+  });
+
+  it("inherits wrapper density on portaled tooltip content", () => {
+    const { unmount } = render(
+      <div data-density="compact">
+        <Tooltip open>
+          <TooltipTrigger>Scoped</TooltipTrigger>
+          <TooltipContent>Scoped tip</TooltipContent>
+        </Tooltip>
+      </div>,
+    );
+    expect(screen.getByRole("tooltip").getAttribute("data-density")).toBe("compact");
+    unmount();
+
+    render(
+      <Tooltip open>
+        <TooltipTrigger>Plain</TooltipTrigger>
+        <TooltipContent>Plain tip</TooltipContent>
+      </Tooltip>,
+    );
+    expect(screen.getByRole("tooltip").getAttribute("data-density")).toBeNull();
+  });
+
+  it("closes a previously open controlled tooltip when another controlled tooltip opens", () => {
+    const onFirstOpenChange = mock();
+    const { rerender } = render(
+      <>
+        <Tooltip open onOpenChange={onFirstOpenChange}>
+          <TooltipTrigger>First</TooltipTrigger>
+          <TooltipContent>First tip</TooltipContent>
+        </Tooltip>
+        <Tooltip open={false} onOpenChange={() => {}}>
+          <TooltipTrigger>Second</TooltipTrigger>
+          <TooltipContent>Second tip</TooltipContent>
+        </Tooltip>
+      </>,
+    );
+
+    rerender(
+      <>
+        <Tooltip open onOpenChange={onFirstOpenChange}>
+          <TooltipTrigger>First</TooltipTrigger>
+          <TooltipContent>First tip</TooltipContent>
+        </Tooltip>
+        <Tooltip open onOpenChange={() => {}}>
+          <TooltipTrigger>Second</TooltipTrigger>
+          <TooltipContent>Second tip</TooltipContent>
+        </Tooltip>
+      </>,
+    );
+
+    expect(onFirstOpenChange).toHaveBeenCalledWith(false);
   });
 });

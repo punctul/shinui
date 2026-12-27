@@ -34,7 +34,7 @@ export function EmptyStateIcon({
   ...props
 }: EmptyStateIconProps & { ref?: Ref<HTMLDivElement> }) {
   return (
-    <div ref={ref} className={cn("shin-empty-state-icon", className)} {...props}>
+    <div ref={ref} aria-hidden="true" className={cn("shin-empty-state-icon", className)} {...props}>
       {children}
     </div>
   );

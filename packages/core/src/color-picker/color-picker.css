@@ -70,11 +70,23 @@
     cursor: inherit;
   }
 
+  .shin-color-picker:is([data-invalid="true"], [aria-invalid="true"]) .shin-color-picker-swatch {
+    border-color: var(--shin-danger);
+  }
+
   .shin-color-picker-chip {
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    background-color: var(--shin-color-picker-swatch, transparent);
+    background-image:
+      linear-gradient(
+        var(--shin-color-picker-swatch, transparent),
+        var(--shin-color-picker-swatch, transparent)
+      ),
+      repeating-conic-gradient(var(--shin-border-subtle) 0% 25%, var(--shin-surface) 0% 50%);
+    background-size:
+      100% 100%,
+      8px 8px;
     pointer-events: none;
     transition: box-shadow var(--shin-transition-fast);
   }
@@ -88,8 +100,8 @@
 
   .shin-color-picker-input:focus-visible + .shin-color-picker-chip,
   .shin-color-picker-color:focus-visible + .shin-color-picker-chip {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   /* Dashed rim distinguishes the custom well from the fixed presets. */

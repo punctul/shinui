@@ -130,4 +130,144 @@ describe("useLocalStorage", () => {
     expect(window.localStorage.getItem("key-b")).toBeNull();
     expect(result.current[0]).toBeUndefined();
   });
+
+  test("keeps in-memory state when localStorage throws", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    try {
+      const { result } = renderHook(() => useLocalStorage("blocked-key", "initial"));
+      expect(result.current[0]).toBe("initial");
+
+      act(() => {
+        result.current[1]("next");
+      });
+      expect(result.current[0]).toBe("next");
+
+      act(() => {
+        result.current[1]((prev) => `${prev}!`);
+      });
+      expect(result.current[0]).toBe("next!");
+
+      act(() => {
+        result.current[2]();
+      });
+      expect(result.current[0]).toBe("initial");
+    } finally {
+      if (descriptor) Object.defineProperty(window, "localStorage", descriptor);
+    }
+  });
+
+  test("keeps the in-memory value when a write throws, then persists later writes", () => {
+    const { result } = renderHook(() => useLocalStorage("quota-key", "initial"));
+
+    const originalSetItem = window.localStorage.setItem;
+    window.localStorage.setItem = () => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    };
+    try {
+      act(() => {
+        result.current[1]("next");
+      });
+      expect(result.current[0]).toBe("next");
+    } finally {
+      window.localStorage.setItem = originalSetItem;
+    }
+
+    act(() => {
+      result.current[1]("after");
+    });
+    expect(result.current[0]).toBe("after");
+    expect(window.localStorage.getItem("quota-key")).toBe(JSON.stringify("after"));
+  });
+
+  test("caches deserialized shape and tolerates SecurityError in storage listener", () => {
+    const { result } = renderHook(() =>
+      useLocalStorage("date-key", "init", {
+        serializer: (v) => JSON.stringify(v),
+        deserializer: (raw) => `parsed:${JSON.parse(raw)}`,
+      }),
+    );
+
+    act(() => {
+      result.current[1]("hello");
+    });
+    expect(result.current[0]).toBe("parsed:hello");
+
+    const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    try {
+      expect(() => {
+        const storageEvent = Object.assign(new Event("storage"), {
+          key: "date-key",
+          storageArea: {},
+        });
+        window.dispatchEvent(storageEvent);
+      }).not.toThrow();
+    } finally {
+      if (descriptor) Object.defineProperty(window, "localStorage", descriptor);
+    }
+  });
+
+  test("recovers from an unpersisted write when an external or sibling write succeeds", () => {
+    const hook1 = renderHook(() => useLocalStorage("recover-key", "initial"));
+    const hook2 = renderHook(() => useLocalStorage("recover-key", "initial"));
+
+    const originalSetItem = window.localStorage.setItem;
+    window.localStorage.setItem = () => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    };
+    try {
+      act(() => {
+        hook1.result.current[1]("unpersisted");
+      });
+      expect(hook1.result.current[0]).toBe("unpersisted");
+      expect(hook2.result.current[0]).toBe("unpersisted");
+    } finally {
+      window.localStorage.setItem = originalSetItem;
+    }
+
+    act(() => {
+      hook2.result.current[1]("recovered");
+    });
+    expect(hook1.result.current[0]).toBe("recovered");
+    expect(hook2.result.current[0]).toBe("recovered");
+  });
+
+  test("keeps sibling hooks in sync when localStorage is blocked", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    try {
+      const hook1 = renderHook(() => useLocalStorage("blocked-sync-key", "a"));
+      const hook2 = renderHook(() => useLocalStorage("blocked-sync-key", "a"));
+
+      act(() => {
+        hook1.result.current[1]("b");
+      });
+      expect(hook1.result.current[0]).toBe("b");
+      expect(hook2.result.current[0]).toBe("b");
+
+      act(() => {
+        hook2.result.current[2]();
+      });
+      expect(hook1.result.current[0]).toBe("a");
+      expect(hook2.result.current[0]).toBe("a");
+    } finally {
+      if (descriptor) Object.defineProperty(window, "localStorage", descriptor);
+    }
+  });
 });

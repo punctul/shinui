@@ -13,6 +13,7 @@ interface OtpInputPlaygroundProps {
   label: string;
   disabled: boolean;
   hasError: boolean;
+  description: string;
 }
 
 function OtpPreview({ values }: { values: OtpInputPlaygroundProps }) {
@@ -32,6 +33,7 @@ function OtpPreview({ values }: { values: OtpInputPlaygroundProps }) {
         value={code}
         onValueChange={setCode}
         error={values.hasError ? "That code is not valid" : undefined}
+        description={values.hasError ? undefined : values.description || undefined}
         helperText={values.hasError ? undefined : "Paste the full code or type it digit by digit."}
       />
       <Text variant="muted">
@@ -71,12 +73,16 @@ export const Playground = definePlayground<OtpInputPlaygroundProps>({
       default: false,
       description: "Show the validation message",
     },
+    description: {
+      default: "",
+      description: "Canonical helper text; overrides the default helper when set",
+    },
   },
   snippet: (values) => `<OtpInput
   label="${values.label}"
   length={${values.length}}${values.mask ? "\n  mask" : ""}
   density="${values.density}"
-  variant="${values.variant}"${values.disabled ? "\n  disabled" : ""}
+  variant="${values.variant}"${values.disabled ? "\n  disabled" : ""}${values.description ? `\n  description="${values.description}"` : ""}
   onComplete={(code) => console.log("Verified", code)}
 />`,
   render: (values) => (

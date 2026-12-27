@@ -14,7 +14,7 @@ import {
   isDateInRange,
   isSameDay,
 } from "@punctul/shared/date";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CalendarMode, DateRange } from "./types";
 
 export type CalendarSelectionValue = Date | DateRange | Date[] | undefined;
@@ -136,33 +136,59 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     return mounted ? new Date() : new Date(2000, 0, 1);
   }, [controlledMonth, defaultMonth, selectedPropAnchor, defaultSelectedAnchor, mounted]);
 
-  const [currentMonth, setCurrentMonth] = useControllableState<Date>({
+  const [currentMonthState, setCurrentMonthState] = useControllableState<Date>({
     value: controlledMonth,
     // Computed once: `initialMonth()` must not run on every render.
     defaultValue: useState(() => initialMonth())[0],
     onChange: onMonthChange,
     isControlled: monthControlled,
   });
+  const [clientInitialMonth, setClientInitialMonth] = useState<Date | null>(null);
+  const clientInitialMonthRef = useRef<Date | null>(null);
+  clientInitialMonthRef.current = clientInitialMonth;
+  const currentMonth =
+    monthControlled || controlledMonth !== undefined
+      ? currentMonthState
+      : (clientInitialMonth ?? currentMonthState);
+  const currentMonthRef = useRef(currentMonth);
+  currentMonthRef.current = currentMonth;
 
+  // Post-hydration fallback to the client's month without calling the
+  // controlled setter, so mounting never emits `onMonthChange`.
   useEffect(() => {
     if (
       !mounted ||
       controlledMonth ||
+      monthControlled ||
       defaultMonth ||
       selectedPropAnchor ||
       defaultSelectedAnchor
     ) {
       return;
     }
-    setCurrentMonth(new Date());
+    setClientInitialMonth((prev) => prev ?? new Date());
   }, [
     mounted,
     controlledMonth,
+    monthControlled,
     defaultMonth,
     selectedPropAnchor,
     defaultSelectedAnchor,
-    setCurrentMonth,
   ]);
+
+  const setCurrentMonth = useCallback(
+    (month: Date | ((prev: Date) => Date)) => {
+      const next = typeof month === "function" ? month(currentMonthRef.current) : month;
+      if (clientInitialMonthRef.current !== null && Object.is(next, currentMonthRef.current)) {
+        return;
+      }
+      currentMonthRef.current = next;
+      clientInitialMonthRef.current = null;
+      setClientInitialMonth(null);
+      setCurrentMonthState(next);
+    },
+    [setCurrentMonthState],
+  );
 
   const visibleDate = calendarSystem.getDate(currentMonth);
 
@@ -195,6 +221,27 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     return new Date(base.getFullYear(), base.getMonth(), base.getDate());
   });
 
+  // Keep the roving focus inside the visible grid when the displayed month
+  // changes (navigation, controlled month updates, or the post-hydration
+  // fallback). Runs before the selected-sync effect so an external selection
+  // change in the same commit still wins.
+  const visibleMonthKey = `${visibleDate.year}-${visibleDate.month}`;
+  const prevVisibleMonthRef = useRef(visibleMonthKey);
+  useEffect(() => {
+    if (prevVisibleMonthRef.current === visibleMonthKey) return;
+    prevVisibleMonthRef.current = visibleMonthKey;
+    const focusedParts = calendarSystem.getDate(focusedDate);
+    const daysInMonth = calendarSystem.getDaysInMonth(visibleDate.year, visibleDate.month);
+    const next = calendarSystem.toDate({
+      year: visibleDate.year,
+      month: visibleDate.month,
+      day: Math.min(focusedParts.day, daysInMonth),
+    });
+    if (!isSameDay(next, focusedDate)) {
+      setFocusedDate(next);
+    }
+  }, [calendarSystem, visibleMonthKey, visibleDate.year, visibleDate.month, focusedDate]);
+
   // Keep roving focus in sync when the selected value changes externally
   // (controlled `selected` prop), so the tab stop never points at a stale day.
   useEffect(() => {
@@ -202,29 +249,6 @@ export function useCalendar(options: UseCalendarOptions = {}): UseCalendarReturn
     if (!next) return;
     setFocusedDate((prev) => (isSameDay(prev, next) ? prev : next));
   }, [selected]);
-
-  // Keep the roving focus inside the visible grid when navigation changes the
-  // month (and after the post-hydration current-month correction).
-  useEffect(() => {
-    if (selectedPropAnchor) return;
-    if (gridDays.some(({ date }) => isSameDay(date, focusedDate))) return;
-    const focusedParts = calendarSystem.getDate(focusedDate);
-    const daysInMonth = calendarSystem.getDaysInMonth(visibleDate.year, visibleDate.month);
-    setFocusedDate(
-      calendarSystem.toDate({
-        year: visibleDate.year,
-        month: visibleDate.month,
-        day: Math.min(focusedParts.day, daysInMonth),
-      }),
-    );
-  }, [
-    calendarSystem,
-    gridDays,
-    selectedPropAnchor,
-    focusedDate,
-    visibleDate.year,
-    visibleDate.month,
-  ]);
 
   const moveFocus = useCallback(
     (next: Date) => {

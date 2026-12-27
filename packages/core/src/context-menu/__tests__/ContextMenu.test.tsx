@@ -41,6 +41,19 @@ describe("ContextMenu (Pointer & Keyboard Invocation)", () => {
     expect(screen.getByRole("menuitem", { name: "Paste" })).toBeDefined();
   });
 
+  test("propagates density to the portaled menu content", () => {
+    render(
+      <ContextMenu density="default">
+        <ContextMenuTrigger data-testid="density-area">Area</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Copy</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByTestId("density-area"), { clientX: 10, clientY: 20 });
+    expect(screen.getByRole("menu").getAttribute("data-density")).toBe("default");
+  });
+
   test("render element owns its styling without the removed trigger class", () => {
     render(
       <ContextMenu>
@@ -242,5 +255,78 @@ describe("ContextMenu (Pointer & Keyboard Invocation)", () => {
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "F10", shiftKey: true });
     expect(screen.getByRole("menu")).toBeDefined();
+  });
+
+  test("inherits wrapper density for portaled menu content when omitted", () => {
+    const { unmount } = render(
+      <div data-density="compact">
+        <ContextMenu>
+          <ContextMenuTrigger data-testid="scoped-area">Area</ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem>Copy</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+      </div>,
+    );
+    fireEvent.contextMenu(screen.getByTestId("scoped-area"), { clientX: 10, clientY: 20 });
+    const menu = screen.getByRole("menu");
+    expect(menu.getAttribute("data-density")).toBe("compact");
+    expect(screen.getByRole("menuitem", { name: "Copy" }).closest("[data-density]")).toBe(menu);
+    unmount();
+
+    const outside = render(
+      <ContextMenu>
+        <ContextMenuTrigger data-testid="plain-area">Area</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Copy</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByTestId("plain-area"), { clientX: 10, clientY: 20 });
+    expect(screen.getByRole("menu").getAttribute("data-density")).toBeNull();
+    outside.unmount();
+
+    render(
+      <div data-density="compact">
+        <ContextMenu density="ultra">
+          <ContextMenuTrigger data-testid="override-area">Area</ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem>Copy</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+      </div>,
+    );
+    fireEvent.contextMenu(screen.getByTestId("override-area"), { clientX: 10, clientY: 20 });
+    expect(screen.getByRole("menu").getAttribute("data-density")).toBe("ultra");
+  });
+
+  test("left-clicking the trigger area and right-clicking outside both dismiss an open menu", async () => {
+    renderContextMenu();
+    const area = screen.getByTestId("area");
+    const outside = screen.getByTestId("outside");
+
+    fireEvent.contextMenu(area, { clientX: 10, clientY: 10 });
+    expect(screen.getByRole("menu")).toBeDefined();
+    fireEvent.pointerDown(area, { button: 0 });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+
+    fireEvent.contextMenu(area, { clientX: 10, clientY: 10 });
+    expect(screen.getByRole("menu")).toBeDefined();
+    fireEvent.pointerDown(outside, { button: 2 });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
+  test("inherits ancestor density when mounted with defaultOpen", () => {
+    render(
+      <div data-density="compact">
+        <ContextMenu defaultOpen>
+          <ContextMenuTrigger data-testid="default-open-area">Area</ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem>Copy</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+      </div>,
+    );
+    expect(screen.getByRole("menu").getAttribute("data-density")).toBe("compact");
   });
 });

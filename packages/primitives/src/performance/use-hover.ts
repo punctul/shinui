@@ -17,65 +17,69 @@ export function useHover<T extends HTMLElement = HTMLElement>(
 ): [RefCallback<T>, boolean] {
   const { enterDelay = 0, leaveDelay = 0 } = options;
   const [isHovered, setIsHovered] = useState(false);
+  const enterDelayRef = useRef(enterDelay);
+  enterDelayRef.current = enterDelay;
+  const leaveDelayRef = useRef(leaveDelay);
+  leaveDelayRef.current = leaveDelay;
   const enterTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const ref = useCallback<RefCallback<T>>(
-    (node) => {
-      if (!node || typeof window === "undefined") return undefined;
+  const ref = useCallback<RefCallback<T>>((node) => {
+    if (!node || typeof window === "undefined") return undefined;
 
-      const clearTimers = () => {
-        if (enterTimerRef.current !== null) {
-          clearTimeout(enterTimerRef.current);
-          enterTimerRef.current = null;
-        }
-        if (leaveTimerRef.current !== null) {
-          clearTimeout(leaveTimerRef.current);
-          leaveTimerRef.current = null;
-        }
-      };
+    const clearEnterTimer = () => {
+      if (enterTimerRef.current !== null) {
+        clearTimeout(enterTimerRef.current);
+        enterTimerRef.current = null;
+      }
+    };
 
-      const handlePointerEnter = () => {
-        if (leaveTimerRef.current !== null) {
-          clearTimeout(leaveTimerRef.current);
-          leaveTimerRef.current = null;
-        }
-        if (enterDelay > 0) {
-          enterTimerRef.current = setTimeout(() => {
-            setIsHovered(true);
-            enterTimerRef.current = null;
-          }, enterDelay);
-        } else {
+    const clearLeaveTimer = () => {
+      if (leaveTimerRef.current !== null) {
+        clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = null;
+      }
+    };
+
+    const handlePointerEnter = () => {
+      clearLeaveTimer();
+      clearEnterTimer();
+      const delay = enterDelayRef.current;
+      if (delay > 0) {
+        enterTimerRef.current = setTimeout(() => {
           setIsHovered(true);
-        }
-      };
-
-      const handlePointerLeave = () => {
-        if (enterTimerRef.current !== null) {
-          clearTimeout(enterTimerRef.current);
           enterTimerRef.current = null;
-        }
-        if (leaveDelay > 0) {
-          leaveTimerRef.current = setTimeout(() => {
-            setIsHovered(false);
-            leaveTimerRef.current = null;
-          }, leaveDelay);
-        } else {
+        }, delay);
+      } else {
+        setIsHovered(true);
+      }
+    };
+
+    const handlePointerLeave = () => {
+      clearEnterTimer();
+      clearLeaveTimer();
+      const delay = leaveDelayRef.current;
+      if (delay > 0) {
+        leaveTimerRef.current = setTimeout(() => {
           setIsHovered(false);
-        }
-      };
+          leaveTimerRef.current = null;
+        }, delay);
+      } else {
+        setIsHovered(false);
+      }
+    };
 
-      node.addEventListener("pointerenter", handlePointerEnter);
-      node.addEventListener("pointerleave", handlePointerLeave);
+    node.addEventListener("pointerenter", handlePointerEnter);
+    node.addEventListener("pointerleave", handlePointerLeave);
 
-      return () => {
-        node.removeEventListener("pointerenter", handlePointerEnter);
-        node.removeEventListener("pointerleave", handlePointerLeave);
-        clearTimers();
-      };
-    },
-    [enterDelay, leaveDelay],
-  );
+    return () => {
+      node.removeEventListener("pointerenter", handlePointerEnter);
+      node.removeEventListener("pointerleave", handlePointerLeave);
+      clearEnterTimer();
+      clearLeaveTimer();
+      setIsHovered(false);
+    };
+  }, []);
 
   return [ref, isHovered];
 }

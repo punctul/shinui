@@ -3,12 +3,21 @@
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { clamp, getLinearScale } from "@punctul/shared/math";
 import type { ShinColorProp } from "@punctul/tokens";
-import { type ComponentProps, type Ref, useCallback, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type Ref,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { ChartDataTable } from "../chart/ChartDataTable";
+import { ChartGrid } from "../chart/ChartGrid";
 import { renderChartState } from "../chart/ChartState";
 import { ChartSurface } from "../chart/ChartSurface";
 import { ChartTooltip } from "../chart/ChartTooltip";
-import { clampChartPadding, formatDefaultTick, toFiniteNumber } from "../chart/chart-utils";
+import { clampChartPadding, getSampledIndices, toFiniteNumber } from "../chart/chart-utils";
 import type {
   ChartFitProps,
   ChartPadding,
@@ -17,6 +26,8 @@ import type {
 } from "../chart/types";
 import { useChartPointerInteraction } from "../chart/use-chart-pointer-interaction";
 import { CandleMarks } from "./CandleMarks";
+
+const TABLE_COLUMNS = ["Period", "Open", "High", "Low", "Close"] as const;
 
 export interface CandlestickDataPoint {
   label: string | number;
@@ -42,6 +53,10 @@ export interface CandlestickChartProps
   bearishColor?: ShinColorProp;
   /** Show horizontal grid lines (default: true) */
   showGrid?: boolean;
+  /** Maximum candles rendered; larger datasets are evenly sampled (default: 500) */
+  maxPoints?: number | undefined;
+  /** Value formatter for tooltip OHLC values and the accessible data table (default: String(value)). */
+  formatValue?: ((value: number) => string) | undefined;
   /** Enable hover tracking and tooltip (default: true) */
   interactive?: boolean;
   /** Outer padding offsets */
@@ -52,6 +67,8 @@ export interface CandlestickChartProps
   animate?: boolean;
   /** Render a visually hidden data table mirroring the chart data (default: true) */
   accessibleData?: boolean;
+  /** Render the accessible data table visibly below the chart (default: false) */
+  showDataTable?: boolean;
   /** Forwarded ref for the underlying SVG element */
   ref?: Ref<SVGSVGElement>;
 }
@@ -63,6 +80,8 @@ export function CandlestickChart({
   bullishColor = "success",
   bearishColor = "danger",
   showGrid = true,
+  maxPoints = 500,
+  formatValue,
   interactive = true,
   padding: customPadding,
   ariaLabel,
@@ -71,6 +90,7 @@ export function CandlestickChart({
   emptyContent,
   animate = true,
   accessibleData = true,
+  showDataTable = false,
   fullWidth = false,
   className,
   ref,
@@ -80,7 +100,12 @@ export function CandlestickChart({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const mergedRef = useMergedRefs(ref, svgRef);
 
-  const { pad, scaleY, candleWidth, candleGap, getCenterX, gridTicksY } = useMemo(() => {
+  const chartData = useMemo(() => {
+    const sourceIndices = getSampledIndices(data.length, Math.max(2, maxPoints));
+    return sourceIndices.length === data.length ? data : sourceIndices.map((index) => data[index]!);
+  }, [data, maxPoints]);
+
+  const { pad, scaleY, step, candleWidth, getCenterX, gridTicksY } = useMemo(() => {
     const pad = clampChartPadding(
       {
         top: customPadding?.top ?? 20,
@@ -97,11 +122,15 @@ export function CandlestickChart({
     let minVal = Infinity;
     let maxVal = -Infinity;
 
-    for (const d of data) {
+    for (const d of chartData) {
+      const open = toFiniteNumber(d.open);
+      const close = toFiniteNumber(d.close);
       const low = toFiniteNumber(d.low);
       const high = toFiniteNumber(d.high);
-      if (low < minVal) minVal = low;
-      if (high > maxVal) maxVal = high;
+      const rowMin = Math.min(open, close, low, high);
+      const rowMax = Math.max(open, close, low, high);
+      if (rowMin < minVal) minVal = rowMin;
+      if (rowMax > maxVal) maxVal = rowMax;
     }
 
     if (!Number.isFinite(minVal)) minVal = 0;
@@ -111,7 +140,7 @@ export function CandlestickChart({
 
     const scaleY = getLinearScale([minVal, maxVal], [height - pad.bottom, pad.top]);
 
-    const candleCount = data.length;
+    const candleCount = chartData.length;
     const step = candleCount > 0 ? chartWidth / candleCount : 0;
     const candleWidth = candleCount > 0 ? Math.max(1, step * 0.7) : 0;
     const candleGap = candleCount > 0 ? Math.max(0, step - candleWidth) : 0;
@@ -119,17 +148,17 @@ export function CandlestickChart({
     const getCenterX = (i: number) => pad.left + i * step + step / 2;
     const gridTicksY = [minVal, (minVal + maxVal) / 2, maxVal];
 
-    return { pad, scaleY, candleWidth, candleGap, getCenterX, gridTicksY };
-  }, [data, customPadding, width, height]);
+    return { pad, scaleY, step, candleWidth, candleGap, getCenterX, gridTicksY };
+  }, [chartData, customPadding, width, height]);
 
   const handleHoverIndexChange = useCallback(
     (index: number | null) => {
-      if (index === null || !data[index]) {
+      if (index === null || !chartData[index]) {
         setTooltip(null);
         return;
       }
 
-      const d = data[index]!;
+      const d = chartData[index]!;
       const cx = getCenterX(index);
       const open = toFiniteNumber(d.open);
       const close = toFiniteNumber(d.close);
@@ -137,63 +166,68 @@ export function CandlestickChart({
       const low = toFiniteNumber(d.low);
       const isBull = close >= open;
       const changePct = open !== 0 ? (((close - open) / Math.abs(open)) * 100).toFixed(2) : "0.00";
+      const format = (value: number) => (formatValue ? formatValue(value) : value);
 
       setTooltip({
         x: cx,
         y: scaleY(high),
         title: String(d.label),
         items: [
-          { label: "Open", value: open },
-          { label: "High", value: high },
-          { label: "Low", value: low },
+          { label: "Open", value: format(open) },
+          { label: "High", value: format(high) },
+          { label: "Low", value: format(low) },
           {
             label: "Close",
-            value: `${close} (${Number(changePct) >= 0 ? "+" : ""}${changePct}%)`,
+            value: `${format(close)} (${Number(changePct) >= 0 ? "+" : ""}${changePct}%)`,
             color: isBull ? bullishColor : bearishColor,
           },
         ],
       });
     },
-    [data, getCenterX, scaleY, bullishColor, bearishColor],
+    [chartData, getCenterX, scaleY, formatValue, bullishColor, bearishColor],
   );
 
   const findClosestIndex = useCallback(
     (mouseX: number): number | null => {
-      const stride = candleWidth + candleGap;
-      if (stride <= 0 || data.length === 0) return null;
+      if (step <= 0 || chartData.length === 0) return null;
 
-      const raw = (mouseX - pad.left - stride / 2) / stride;
-      const idx = clamp(Math.round(raw), 0, data.length - 1);
+      const raw = (mouseX - pad.left - step / 2) / step;
+      const idx = clamp(Math.round(raw), 0, chartData.length - 1);
       const dist = Math.abs(getCenterX(idx) - mouseX);
 
-      return dist < stride ? idx : null;
+      return dist < Math.max(step, candleWidth) ? idx : null;
     },
-    [candleWidth, candleGap, data.length, pad.left, getCenterX],
+    [step, candleWidth, chartData.length, pad.left, getCenterX],
   );
 
   const pointer = useChartPointerInteraction({
     interactive,
-    count: data.length,
+    count: chartData.length,
     svgRef,
     isActive: tooltip !== null,
     fallbackSyncWithoutRaf: true,
     resolveIndex: findClosestIndex,
     onHoverIndexChange: handleHoverIndexChange,
   });
+  const { hoverIndexRef } = pointer;
 
-  const tableRows = useMemo(
-    () =>
-      accessibleData
-        ? data.map((point) => [
-            point.label,
-            toFiniteNumber(point.open),
-            toFiniteNumber(point.high),
-            toFiniteNumber(point.low),
-            toFiniteNumber(point.close),
-          ])
-        : [],
-    [accessibleData, data],
-  );
+  // Recompute the hovered candle's tooltip when data/props change under the cursor.
+  useEffect(() => {
+    const index = hoverIndexRef.current;
+    if (index !== null) handleHoverIndexChange(index);
+  }, [handleHoverIndexChange, hoverIndexRef]);
+
+  const tableRows = useMemo(() => {
+    if (!accessibleData) return [];
+    const format = (value: number) => (formatValue ? formatValue(value) : value);
+    return chartData.map((point) => [
+      point.label,
+      format(toFiniteNumber(point.open)),
+      format(toFiniteNumber(point.high)),
+      format(toFiniteNumber(point.low)),
+      format(toFiniteNumber(point.close)),
+    ]);
+  }, [accessibleData, chartData, formatValue]);
 
   const stateNode = renderChartState({
     loading,
@@ -217,7 +251,8 @@ export function CandlestickChart({
       footer={
         accessibleData ? (
           <ChartDataTable
-            columns={["Period", "Open", "High", "Low", "Close"]}
+            visible={showDataTable}
+            columns={TABLE_COLUMNS}
             rows={tableRows}
             totalRows={data.length}
             caption={ariaLabel ?? "Candlestick chart"}
@@ -236,46 +271,15 @@ export function CandlestickChart({
         aria-keyshortcuts={interactive ? "ArrowLeft ArrowRight Home End Escape" : undefined}
         className="shin-chart-svg"
         ref={mergedRef}
-        onMouseEnter={pointer.handleMouseEnter}
-        onMouseMove={pointer.handleMouseMove}
-        onMouseLeave={pointer.handleMouseLeave}
         onBlur={pointer.handleMouseLeave}
-        onPointerDown={pointer.handlePointerDown}
-        onPointerMove={pointer.handlePointerMove}
-        onPointerUp={pointer.handlePointerUp}
-        onPointerCancel={pointer.handlePointerCancel}
-        onPointerLeave={pointer.handlePointerLeave}
-        onKeyDown={pointer.handleKeyDown}
+        {...pointer.svgProps}
       >
-        {showGrid &&
-          gridTicksY.map((tick) => {
-            const y = scaleY(tick);
-            return (
-              <g key={`grid-tick-${tick}`}>
-                <line
-                  x1={pad.left}
-                  y1={y}
-                  x2={width - pad.right}
-                  y2={y}
-                  stroke="var(--shin-border)"
-                  strokeDasharray="3 3"
-                  strokeWidth={1}
-                />
-                <text
-                  x={pad.left - 8}
-                  y={y + 3}
-                  textAnchor="end"
-                  fontSize={10}
-                  fill="var(--shin-fg-muted)"
-                >
-                  {formatDefaultTick(tick)}
-                </text>
-              </g>
-            );
-          })}
+        {showGrid && (
+          <ChartGrid width={width} height={height} pad={pad} scaleY={scaleY} ticksY={gridTicksY} />
+        )}
 
         <CandleMarks
-          data={data}
+          data={chartData}
           getCenterX={getCenterX}
           candleWidth={candleWidth}
           scaleY={scaleY}

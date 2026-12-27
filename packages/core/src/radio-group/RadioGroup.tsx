@@ -1,10 +1,13 @@
 "use client";
 
+import { useFormReset } from "@punctul/primitives/form";
 import { useMergedRefs, useSlidingIndicator } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
+import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useRef } from "react";
+import { FieldError, FieldHelper } from "../utils/field";
 import { RadioGroupContext, useRadioGroupContext } from "./RadioGroupContext";
 import type { RadioGroupItemProps, RadioGroupProps } from "./types";
 
@@ -23,46 +26,68 @@ export function RadioGroup(props: RadioGroupProps) {
     name: providedName,
     disabled = false,
     required,
-    density = "default",
+    density,
     orientation,
     variant = "default",
     color,
     style,
+    label,
+    description,
+    error,
     children,
     ref: forwardedRef,
     "aria-invalid": ariaInvalid,
+    "aria-describedby": ariaDescribedBy,
+    "aria-labelledby": ariaLabelledBy,
     ...restProps
   } = props;
   const generatedName = useId();
+  const generatedFieldId = useId();
   const groupName = providedName || `shin-radio-group-${generatedName}`;
+  const fieldId = `shin-radio-group-${generatedFieldId}`;
+  const labelId = `${fieldId}-label`;
+  const errorId = error ? `${fieldId}-error` : undefined;
+  const helperId = description && !error ? `${fieldId}-helper` : undefined;
   const resolvedOrientation = orientation ?? (variant !== "default" ? "horizontal" : "vertical");
-  const isInvalid = ariaInvalid === true || ariaInvalid === "true";
+  const isInvalid = Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
+  const hasField = Boolean(label || description || error);
 
-  const [value, setValue] = useControllableState({
+  const [value, setValue] = useControllableState<string | undefined>({
     value: controlledValue,
     defaultValue,
-    onChange: onValueChange,
+    onChange: (next) => {
+      if (next !== undefined) onValueChange?.(next);
+    },
     isControlled: isValueControlled,
   });
+
+  const resetAnchorRef = useRef<HTMLDivElement | null>(null);
+  useFormReset(
+    resetAnchorRef,
+    () => {
+      if (!isValueControlled) setValue(defaultValue);
+    },
+    !isValueControlled,
+  );
 
   // Mirrors the Tabs soft indicator: measure the active option and move one
   // absolutely-positioned overlay instead of animating each item's background.
   const { containerRef: groupRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     enabled: variant === "soft",
-    updateKey: `${value ?? ""}:${density}:${resolvedOrientation}:${variant}`,
+    updateKey: `${value ?? ""}:${density ?? "inherit"}:${resolvedOrientation}:${variant}`,
     resolveTarget: (group) => {
       const checked = group.querySelector<HTMLInputElement>(".shin-radio-input:checked");
       return checked?.closest<HTMLElement>(".shin-radio-item") ?? null;
     },
   });
-  const mergedGroupRef = useMergedRefs<HTMLDivElement>(forwardedRef, groupRef);
+  const mergedGroupRef = useMergedRefs<HTMLDivElement>(forwardedRef, groupRef, resetAnchorRef);
 
   const colorProps = getColorProps(color, style);
 
   const contextValue = useMemo(
     () => ({
       value,
-      onValueChange: setValue,
+      onValueChange: (next: string) => setValue(next),
       name: groupName,
       disabled,
       required,
@@ -72,26 +97,56 @@ export function RadioGroup(props: RadioGroupProps) {
     [value, setValue, groupName, disabled, required, density, color],
   );
 
+  const radiogroup = (
+    <div
+      ref={mergedGroupRef}
+      role="radiogroup"
+      aria-orientation={resolvedOrientation}
+      aria-invalid={isInvalid ? "true" : undefined}
+      aria-labelledby={describedBy(ariaLabelledBy, label ? labelId : undefined)}
+      aria-describedby={describedBy(ariaDescribedBy, errorId, helperId)}
+      className={hasField ? "shin-radio-group" : cn("shin-radio-group", className)}
+      data-orientation={resolvedOrientation}
+      data-variant={variant}
+      data-density={density}
+      data-disabled={disabled ? "true" : undefined}
+      data-invalid={isInvalid ? "true" : undefined}
+      {...colorProps}
+      {...restProps}
+    >
+      {variant === "soft" && (
+        <span ref={indicatorRef} className="shin-radio-indicator" aria-hidden="true" />
+      )}
+      {children}
+    </div>
+  );
+
+  if (!hasField) {
+    return <RadioGroupContext value={contextValue}>{radiogroup}</RadioGroupContext>;
+  }
+
   return (
     <RadioGroupContext value={contextValue}>
       <div
-        ref={mergedGroupRef}
-        role="radiogroup"
-        aria-orientation={resolvedOrientation}
-        aria-invalid={isInvalid ? "true" : undefined}
-        className={cn("shin-radio-group", className)}
-        data-orientation={resolvedOrientation}
-        data-variant={variant}
-        data-density={density}
-        data-disabled={disabled ? "true" : undefined}
+        className={cn("shin-radio-group-field", className)}
         data-invalid={isInvalid ? "true" : undefined}
-        {...colorProps}
-        {...restProps}
       >
-        {variant === "soft" && (
-          <span ref={indicatorRef} className="shin-radio-indicator" aria-hidden="true" />
+        {label && (
+          <span id={labelId} className="shin-field-label">
+            {label}
+            {required && (
+              <span className="shin-field-required" aria-hidden="true">
+                *
+              </span>
+            )}
+          </span>
         )}
-        {children}
+        {radiogroup}
+        {error ? (
+          <FieldError id={errorId}>{error}</FieldError>
+        ) : description ? (
+          <FieldHelper id={helperId}>{description}</FieldHelper>
+        ) : null}
       </div>
     </RadioGroupContext>
   );
@@ -111,6 +166,8 @@ export function RadioGroupItem({
   id: providedId,
   color,
   style,
+  onChange,
+  "aria-describedby": itemAriaDescribedBy,
   ...props
 }: RadioGroupItemProps) {
   const {
@@ -151,9 +208,12 @@ export function RadioGroupItem({
           checked={isChecked}
           disabled={isDisabled}
           required={isRequired}
-          aria-describedby={descId}
+          aria-describedby={describedBy(itemAriaDescribedBy, descId)}
           className="shin-radio-input"
-          onChange={() => onValueChange(itemValue)}
+          onChange={(event) => {
+            onValueChange(itemValue);
+            onChange?.(event);
+          }}
           {...props}
         />
         <span className="shin-radio-circle" aria-hidden="true">

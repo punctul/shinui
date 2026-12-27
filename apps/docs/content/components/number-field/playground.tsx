@@ -22,6 +22,7 @@ interface NumberFieldPlaygroundProps {
   disabled: boolean;
   hasError: boolean;
   mixed: boolean;
+  description: string;
 }
 
 function formatOptions(style: NumberFormatStyle): Intl.NumberFormatOptions | undefined {
@@ -54,6 +55,7 @@ function NumberFieldPreview({ values }: { values: NumberFieldPlaygroundProps }) 
         mixed={values.mixed}
         mixedLabel="Mixed"
         error={values.hasError ? "Value must stay within the configured bounds" : undefined}
+        description={values.hasError ? undefined : values.description || undefined}
         helperText={values.hasError ? undefined : `Current value: ${value ?? "empty"}`}
       />
       <Text variant="muted">
@@ -129,6 +131,10 @@ export const Playground = definePlayground<NumberFieldPlaygroundProps>({
       default: false,
       description: "Show the multi-select mixed placeholder",
     },
+    description: {
+      default: "",
+      description: "Canonical helper text; overrides the live value helper when set",
+    },
   },
   snippet: (values) => {
     const format = formatOptions(values.formatStyle);
@@ -145,7 +151,7 @@ export const Playground = definePlayground<NumberFieldPlaygroundProps>({
   density="${values.density}"
   variant="${values.variant}"${values.stepper ? "" : "\n  stepper={false}"}${
     values.clampOnBlur ? "" : "\n  clampOnBlur={false}"
-  }${values.disabled ? "\n  disabled" : ""}${values.mixed ? "\n  mixed" : ""}${values.hasError ? '\n  error="Value must stay within the configured bounds"' : ""}
+  }${values.disabled ? "\n  disabled" : ""}${values.mixed ? "\n  mixed" : ""}${values.hasError ? '\n  error="Value must stay within the configured bounds"' : values.description ? `\n  description="${values.description}"` : ""}
 />`;
   },
   render: (values) => (

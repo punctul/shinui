@@ -22,7 +22,8 @@ behavior lives in explicit client entrypoints or client sub-components.
 | `@punctul/core/table/data` | Client | DataTable with sorting, filtering, selection, virtualization. |
 | `@punctul/core/chart` | Server | Static chart primitives and layout helpers. |
 | `@punctul/core/chart/interactive` | Client | Tooltip, crosshair, brush zoom, interactive legend. |
-| `@punctul/core/line-chart`, `bar-chart`, … | Client | Chart families (they use client interaction/reduced-motion hooks). |
+| `@punctul/core/line-chart`, `area-chart`, `bar-chart`, `scatter-chart`, `candlestick-chart` | Client | Interactive chart families (they use client interaction/reduced-motion hooks). |
+| `@punctul/core/box-plot-chart`, `donut-chart`, `funnel-chart`, `gauge-chart`, `heatmap-chart`, `radar-chart`, `radial-bar-chart`, `sankey-chart`, `sparkline`, `treemap-chart`, `waterfall-chart` | Server | Static RSC-safe chart families; interactive tooltips are opt-in subpaths (for example `heatmap-chart/interactive`). |
 | `@punctul/core/modal`, `alert-dialog`, `popover`, `dropdown-menu`, `tooltip` | Client | Interactive overlays. |
 | `@punctul/core/nav` | Server | Navigation landmarks, sections, labels, anchors. |
 | `@punctul/core/nav/interactive` | Client | Router-driven active links. |
@@ -135,3 +136,9 @@ class instances, or DOM nodes unless the client component is the one creating th
 - Keep mutations in Server Actions or route handlers.
 - Use `useActionState`/`useOptimistic` inside the client island for pending and optimistic UI.
 - Do not fetch from `useEffect` when a server component can fetch instead.
+
+## Entrypoints added for newer features
+
+- `AlertDialog`: use `@punctul/core/alert-dialog/slots` for server-safe `AlertDialogHeader` and `AlertDialogFooter`.
+- Hooks: `useStickToBottom` is `@punctul/primitives/performance`; `useSelection` is `@punctul/primitives/state`; `useFormReset` is `@punctul/primitives/form`.
+- Pure helpers: `parseAnsi` from `@punctul/shared/ansi`; `diffLines` from `@punctul/shared/diff`.

@@ -27,7 +27,7 @@ import { StatusIndicator } from "@punctul/core/status-indicator";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | status | 'online' \| 'offline' \| 'busy' \| 'away' \| 'syncing' \| 'danger' \| 'warning' | 'online' | Status state determining the color indicator |
-| color | ShinColorProp | — | Semantic intent token (primary, accent, success, etc.) or custom CSS color override (takes precedence over status, 0 KB inline styles for tokens) |
+| color | ShinColorProp | — | Semantic intent token (primary, accent, success, etc.) or a custom CSS color; takes precedence over status. |
 | size | 'sm' \| 'md' \| 'lg' | 'md' | Dot diameter dimension scale |
 | ping | boolean | false | Animates an expanding radar ripple effect around dot |
 | label | string | — | Optional accompanying status text label |

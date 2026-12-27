@@ -2,6 +2,7 @@
 
 import { Button } from "@punctul/core/button";
 import { EmptyState } from "@punctul/core/empty-state";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Plus } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -50,7 +51,7 @@ export const Playground = definePlayground<EmptyStatePlaygroundProps>({
         <EmptyState.Description>{values.description}</EmptyState.Description>
         {values.hasAction && (
           <EmptyState.Actions>
-            <Button variant="solid" density="compact" leftSlot={<Plus size={14} />}>
+            <Button variant="solid" density="compact" leftSlot={<Plus size={ICONS.sm} />}>
               Create Project
             </Button>
           </EmptyState.Actions>

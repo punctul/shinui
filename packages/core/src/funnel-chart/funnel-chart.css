@@ -11,7 +11,7 @@
     cursor: pointer;
   }
 
-  .shin-funnel-chart-stage[data-color] {
+  .shin-funnel-chart-node[data-color] {
     color: var(--shin-c);
   }
 

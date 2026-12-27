@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/empty-state)
 
-Clean, professional zero-state placeholder for empty lists, search queries, and zero-record data tables.
+Empty-state placeholder for empty lists, search queries, and zero-record data tables.
 
 ## Installation
 

@@ -41,7 +41,7 @@ export interface DropzoneProps extends Omit<ComponentProps<"div">, "onDrop" | "c
    * Set false for a drop-only surface (e.g. a canvas that owns its clicks).
    */
   clickToBrowse?: boolean;
-  /** Form field name for the click-to-browse input; ignored when `clickToBrowse` is false. */
+  /** Form field name used for native `<form>` submission of accepted files. */
   name?: string;
   labels?: DropzoneLabels;
   /** Second argument is the drop event, so callers can read pointer coordinates. */

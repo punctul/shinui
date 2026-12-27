@@ -6,5 +6,5 @@
       "@punctul/tokens": ["../packages/tokens/src/index.ts"]
     }
   },
-  "include": ["./**/*", "../packages/tokens/src/index.ts"]
+  "include": ["./**/*", "../packages/tokens/src/index.ts", "../packages/tokens/src/dtcg.ts"]
 }

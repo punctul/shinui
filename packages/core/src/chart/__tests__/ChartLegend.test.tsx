@@ -67,4 +67,44 @@ describe("<ChartLegend /> Component", () => {
     expect(root?.getAttribute("data-position")).toBe("bottom");
     expect(root?.getAttribute("data-align")).toBe("center");
   });
+
+  test("mirrors CVD pattern, dash, and marker shape metadata on indicators", () => {
+    const { container } = render(
+      <ChartLegend
+        items={[
+          {
+            key: "circle",
+            label: "Circle",
+            color: "chart-1",
+            pattern: 4,
+            shape: "circle",
+          },
+          {
+            key: "square",
+            label: "Square",
+            color: "chart-2",
+            shape: "square",
+          },
+          {
+            key: "line",
+            label: "Line",
+            color: "chart-3",
+            dash: "6 4",
+          },
+          {
+            key: "diamond",
+            label: "Diamond",
+            color: "chart-4",
+            shape: "diamond",
+          },
+        ]}
+      />,
+    );
+    const indicators = [...container.querySelectorAll(".shin-chart-legend-indicator")];
+    expect(indicators[0]?.getAttribute("data-pattern")).toBe("4");
+    expect(indicators[0]?.className).toContain("shin-chart-pattern");
+    expect(indicators[1]?.getAttribute("data-shape")).toBe("square");
+    expect(indicators[2]?.getAttribute("data-shape")).toBeNull();
+    expect(indicators[3]?.getAttribute("data-shape")).toBe("diamond");
+  });
 });

@@ -164,8 +164,11 @@ export function LatencyChart() {
 }
 ```
 
-Chart families are client components. Use `@punctul/core/chart` for static primitives and
-`@punctul/core/chart/interactive` only when composing a custom interactive chart.
+Client chart families are `LineChart`, `AreaChart`, `BarChart`, `ScatterChart`, and
+`CandlestickChart`; `BoxPlotChart`, `DonutChart`, `FunnelChart`, `GaugeChart`, `HeatmapChart`,
+`RadarChart`, `RadialBarChart`, `SankeyChart`, `Sparkline`, `TreemapChart`, and `WaterfallChart`
+are RSC-safe. Use `@punctul/core/chart` for static primitives and `@punctul/core/chart/interactive`
+only when composing a custom interactive chart.
 
 ## 6. Searchable combobox
 
@@ -235,3 +238,4 @@ export function EventFeed({ events }: { events: { id: string; title: string }[] 
 
 Use `DataTable` for tabular data, `VirtualGrid` for card grids, and `TreeView` for hierarchies.
 Do not render thousands of rows without virtualization.
+

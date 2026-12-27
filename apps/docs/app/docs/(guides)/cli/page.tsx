@@ -6,20 +6,22 @@ import { List, ListItem } from "@punctul/core/list";
 import { Step, Steps } from "@punctul/core/steps";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@punctul/core/table";
 import { Heading, InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, FileDiff, FolderCog, Package, Terminal } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { GuidePager } from "@/components/docs/GuidePager";
 import { OverviewPage } from "@/components/docs/OverviewPage";
 import { MutedCell, StrongCell } from "@/components/docs/TableCellText";
 import type { TocItem } from "@/components/docs/toc-types";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
-  title: "CLI & Distribution — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "CLI & distribution — ShinUI",
   description:
     "Use ShinUI as package subpaths or eject source with the shinui CLI: init, add, list, diff, shinui.json, and update workflow.",
-};
+  path: "/docs/cli",
+});
 
 const CLI_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -62,8 +64,8 @@ export default function CliPage() {
     <DocsPageShell toc={CLI_TOC}>
       <OverviewPage
         eyebrow="Project"
-        title="CLI & Distribution"
-        breadcrumb="CLI & Distribution"
+        title="CLI & distribution"
+        breadcrumb="CLI & distribution"
         breadcrumbHref="/docs"
         description={
           <>
@@ -74,10 +76,10 @@ export default function CliPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Package size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Package size={ICONS.xs} />}>
               Subpath packages
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Terminal size={12} />}>
+            <Badge variant="outline" density="compact" leftSlot={<Terminal size={ICONS.xs} />}>
               Source ejection
             </Badge>
           </>
@@ -187,7 +189,7 @@ export default function CliPage() {
             <CodeBlock code={INSPECT_CODE} language="bash" variant="terminal" filename="terminal" />
             <div className="space-y-md">
               <div className="flex items-center gap-sm">
-                <FileDiff size={16} aria-hidden="true" className="text-accent" />
+                <FileDiff size={ICONS.md} aria-hidden="true" className="text-accent" />
                 <Heading level={3} size="h4">
                   Diff before overwrite
                 </Heading>
@@ -253,7 +255,7 @@ export default function CliPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <FolderCog size={16} aria-hidden="true" className="text-primary" />
+                  <FolderCog size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Recommended loop</CardTitle>
                 </div>
               </CardHeader>
@@ -274,7 +276,7 @@ export default function CliPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Package size={16} aria-hidden="true" className="text-accent" />
+                  <Package size={ICONS.md} aria-hidden="true" className="text-accent" />
                   <CardTitle>Package loop</CardTitle>
                 </div>
               </CardHeader>
@@ -306,7 +308,11 @@ export default function CliPage() {
             </ListItem>
           </List>
           <div className="mt-lg flex flex-wrap gap-sm">
-            <Button href="/docs/components" variant="outline" rightSlot={<ArrowRight size={14} />}>
+            <Button
+              href="/docs/components"
+              variant="outline"
+              rightSlot={<ArrowRight size={ICONS.sm} />}
+            >
               Browse the registry
             </Button>
             <Button href="/docs/getting-started" variant="ghost">

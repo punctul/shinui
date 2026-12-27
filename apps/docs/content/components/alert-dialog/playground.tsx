@@ -6,11 +6,10 @@ import {
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@punctul/core/alert-dialog";
+import { AlertDialogFooter, AlertDialogHeader } from "@punctul/core/alert-dialog/slots";
 import { Button } from "@punctul/core/button";
 import { definePlayground } from "@/components/playground/define-playground";
 

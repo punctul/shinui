@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@punctul/core/dropdown-menu";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ChevronDown, Copy, Edit, Trash2 } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -47,18 +48,21 @@ export const Playground = definePlayground<DropdownMenuPlaygroundProps>({
       <DropdownMenu placement={values.placement}>
         <DropdownMenuTrigger
           render={
-            <Button variant="outline" rightSlot={<ChevronDown size={14} aria-hidden="true" />}>
+            <Button
+              variant="outline"
+              rightSlot={<ChevronDown size={ICONS.sm} aria-hidden="true" />}
+            >
               {values.triggerText}
             </Button>
           }
         />
         <DropdownMenuContent offsetValue={values.offsetValue}>
-          <DropdownMenuItem leftSlot={<Copy size={14} />}>Copy link</DropdownMenuItem>
-          <DropdownMenuItem disabled={values.disabledItem} leftSlot={<Edit size={14} />}>
+          <DropdownMenuItem leftSlot={<Copy size={ICONS.sm} />}>Copy link</DropdownMenuItem>
+          <DropdownMenuItem disabled={values.disabledItem} leftSlot={<Edit size={ICONS.sm} />}>
             Edit project
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem leftSlot={<Trash2 size={14} />}>Delete item</DropdownMenuItem>
+          <DropdownMenuItem leftSlot={<Trash2 size={ICONS.sm} />}>Delete item</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );

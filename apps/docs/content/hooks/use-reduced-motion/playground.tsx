@@ -3,8 +3,10 @@
 import { Badge } from "@punctul/core/badge";
 import { InlineCode } from "@punctul/core/typography";
 import { useReducedMotion } from "@punctul/primitives/sensors";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 function ReducedMotionDemo() {
   const reduced = useReducedMotion();
@@ -12,7 +14,7 @@ function ReducedMotionDemo() {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Operating-system preference</span>
+        <Eyebrow>Operating-system preference</Eyebrow>
         <Badge variant="soft" color={reduced ? "warning" : "success"} className="text-shin-lg">
           {reduced ? "● REDUCED MOTION" : "○ FULL MOTION"}
         </Badge>
@@ -33,13 +35,13 @@ function ReducedMotionDemo() {
         </span>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Toggle “Reduce motion” in your OS accessibility settings.{" "}
         <InlineCode>useReducedMotion</InlineCode> subscribes through{" "}
         <InlineCode>useMediaQuery</InlineCode>, so the value updates live without a reload. CSS
         animations should still use <InlineCode>var(--shin-duration-*)</InlineCode> tokens, which
         collapse automatically.
-      </div>
+      </DemoCaption>
     </>
   );
 }

@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { act, fireEvent, render } from "@testing-library/react";
+import { ChartDataTable } from "../../chart/ChartDataTable";
+import { getSampledIndices } from "../../chart/chart-utils";
 import { CandlestickChart } from "..";
 
 describe("CandlestickChart Component", () => {
@@ -51,6 +53,50 @@ describe("CandlestickChart Component", () => {
     expect(container.querySelector(".shin-chart-tooltip")).toBeNull();
   });
 
+  test("refreshes the hovered tooltip when candle data updates", () => {
+    const { container, rerender } = render(
+      <CandlestickChart data={data} width={400} height={200} />,
+    );
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+    fireEvent.keyDown(svg, { key: "ArrowRight" });
+    expect(container.querySelector(".shin-chart-tooltip-title")?.textContent).toBe("09:00");
+
+    rerender(
+      <CandlestickChart
+        data={[{ label: "12:00", open: 200, high: 220, low: 190, close: 210 }, ...data.slice(1)]}
+        width={400}
+        height={200}
+      />,
+    );
+
+    expect(container.querySelector(".shin-chart-tooltip-title")?.textContent).toBe("12:00");
+    expect(container.querySelector(".shin-chart-tooltip")?.textContent).toContain("200");
+  });
+
+  test("keeps the hidden data table columns stable across hover re-renders", () => {
+    const tableMemo = ChartDataTable as unknown as {
+      type: (props: Parameters<typeof ChartDataTable>[0]) => unknown;
+    };
+    const originalType = tableMemo.type;
+    let renders = 0;
+    tableMemo.type = (props) => {
+      renders += 1;
+      return originalType(props);
+    };
+    try {
+      const { container } = render(<CandlestickChart data={data} width={400} height={200} />);
+      expect(renders).toBe(1);
+
+      const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+      fireEvent.keyDown(svg, { key: "ArrowRight" });
+
+      expect(container.querySelector(".shin-chart-tooltip")).not.toBeNull();
+      expect(renders).toBe(1);
+    } finally {
+      tableMemo.type = originalType;
+    }
+  });
+
   test("scales >42 candles inside plot bounds and handles open === 0 cleanly", async () => {
     const candles = Array.from({ length: 60 }, (_, idx) => ({
       label: `D${idx + 1}`,
@@ -74,5 +120,72 @@ describe("CandlestickChart Component", () => {
     });
     const tooltip = container.querySelector(".shin-chart-tooltip");
     expect(tooltip?.textContent).toContain("+0.00%");
+  });
+
+  test("samples candles above maxPoints and keeps tooltip and accessible table working", async () => {
+    const candles = Array.from({ length: 2_000 }, (_, idx) => ({
+      label: `C${idx}`,
+      open: 100 + (idx % 50),
+      high: 110 + (idx % 50),
+      low: 90 + (idx % 50),
+      close: 105 + (idx % 50),
+    }));
+    const expectedCount = getSampledIndices(2_000, 100).length;
+
+    const { container } = render(
+      <CandlestickChart data={candles} maxPoints={100} width={400} height={200} showDataTable />,
+    );
+
+    expect(container.querySelectorAll(".shin-candlestick-chart-body").length).toBe(expectedCount);
+    expect(expectedCount).toBeLessThanOrEqual(100);
+
+    const table = container.querySelector("table.shin-chart-data-table");
+    expect(table).not.toBeNull();
+    expect(table?.querySelector("caption")?.textContent).toContain("2000");
+    expect((table?.querySelectorAll("tbody tr").length ?? 0) <= 200).toBe(true);
+
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+    svg.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 400,
+        height: 200,
+        right: 400,
+        bottom: 200,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    await act(async () => {
+      fireEvent.mouseEnter(svg, { clientX: 60, clientY: 100 });
+      fireEvent.mouseMove(svg, { clientX: 60, clientY: 100 });
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    });
+    expect(container.querySelector(".shin-chart-tooltip")).not.toBeNull();
+
+    await act(async () => {
+      fireEvent.keyDown(svg, { key: "ArrowRight" });
+    });
+    expect(container.querySelector(".shin-chart-tooltip")).not.toBeNull();
+  });
+
+  test("formats tooltip OHLC values and data table cells with formatValue", () => {
+    const { container } = render(
+      <CandlestickChart data={data} formatValue={(value) => `$${value}`} showDataTable />,
+    );
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+    fireEvent.keyDown(svg, { key: "ArrowRight" });
+
+    const tooltip = container.querySelector(".shin-chart-tooltip");
+    expect(tooltip?.textContent).toContain("$100");
+    expect(tooltip?.textContent).toContain("$110");
+    expect(tooltip?.textContent).toContain("$95");
+    expect(tooltip?.textContent).toContain("$105 (+5.00%)");
+
+    const table = container.querySelector(".shin-chart-data-table");
+    expect(table?.textContent).toContain("$100");
+    expect(table?.textContent).toContain("09:00");
   });
 });

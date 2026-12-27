@@ -5,7 +5,7 @@ import { Button } from "@punctul/core/button";
 import { useVirtualList } from "@punctul/primitives/performance";
 import { useMemo, useRef } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseVirtualListPlaygroundProps {
   itemCount: number;
@@ -83,11 +83,11 @@ function VirtualListDemo({ itemCount, itemHeight, overscan }: UseVirtualListPlay
         </div>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Computed virtual scroll height:{" "}
         <strong className="font-mono text-primary">{totalSize.toLocaleString()}px</strong>. Only
         visible nodes (+ {overscan} buffer) exist in the DOM.
-      </div>
+      </DemoCaption>
     </>
   );
 }

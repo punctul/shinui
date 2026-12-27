@@ -17,7 +17,8 @@ npx shinui add alert-dialog
 Or import the published package:
 
 ```tsx
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogAction, AlertDialogCancel } from "@punctul/core/alert-dialog";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from "@punctul/core/alert-dialog";
+import { AlertDialogHeader, AlertDialogFooter } from "@punctul/core/alert-dialog/slots";
 ```
 
 ## Props
@@ -38,13 +39,17 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogAction,
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| role | "alertdialog" | "alertdialog" | Backdrop clicks never dismiss; Escape still cancels |
+| initialFocus | RefObject<HTMLElement \| null> \| "none" | — | Overrides initial focus when the dialog opens (defaults to [data-autofocus="true"], e.g. AlertDialogCancel) |
 
 ### AlertDialogCancel
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | autoFocus | boolean | true | Focus starts on the least destructive action |
+
+## Usage notes
+
+- AlertDialogContent always sets role="alertdialog" and disables backdrop click dismissal; Escape still cancels.
 
 ## Source
 

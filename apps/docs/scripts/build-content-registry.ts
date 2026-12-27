@@ -4,6 +4,7 @@ import type { ControlDefinition } from "../components/playground/types";
 import { getCliEject } from "../content/cli";
 import { HOOK_GROUPS, NAV_GROUPS } from "../content/nav";
 import type { DocItem, RegistryEntry } from "../content/types";
+import { validatePlaygroundControls } from "../lib/content-registry-validate";
 
 const COMPONENTS_DIR = resolve(import.meta.dirname, "../content/components");
 const HOOKS_DIR = resolve(import.meta.dirname, "../content/hooks");
@@ -58,21 +59,30 @@ for (const [kind, slugs, docs] of [
   ["components", componentSlugs, componentsDocs],
   ["hooks", hookSlugs, hooksDocs],
 ] as const) {
-  for (const slug of slugs) {
-    try {
-      const doc = await loadDoc(kind, slug);
-      if (doc.slug !== slug) {
-        validationErrors.push(
-          `content/${kind}/${slug}/doc.ts declares slug "${doc.slug}" — it must match the directory name "${slug}"`,
-        );
-        continue;
+  const results = await Promise.all(
+    slugs.map(async (slug) => {
+      try {
+        const doc = await loadDoc(kind, slug);
+        return { slug, doc, error: null as unknown };
+      } catch (error) {
+        return { slug, doc: null as DocItem | null, error };
       }
-      docs.set(slug, doc);
-    } catch (error) {
+    }),
+  );
+  for (const { slug, doc, error } of results) {
+    if (error !== null || doc === null) {
       validationErrors.push(
         `content/${kind}/${slug}/doc.ts failed to load: ${error instanceof Error ? error.message : String(error)}`,
       );
+      continue;
     }
+    if (doc.slug !== slug) {
+      validationErrors.push(
+        `content/${kind}/${slug}/doc.ts declares slug "${doc.slug}" — it must match the directory name "${slug}"`,
+      );
+      continue;
+    }
+    docs.set(slug, doc);
   }
 }
 
@@ -137,46 +147,8 @@ for (const slug of hooksDocs.keys()) {
 // build instead of silently drifting.
 // ---------------------------------------------------------------------------
 
-/** Returns the quoted-literal members of a doc prop type (e.g. 'a' | 'b'), or null when the type is not a literal union. */
-function parseLiteralUnion(type: string): string[] | null {
-  const members = type.split("|").map((member) => member.trim());
-  if (members.length < 2) return null;
-  if (!members.every((member) => /^(['"]).*\1$/.test(member))) return null;
-  return members.map((member) => member.slice(1, -1));
-}
-
-/** Unwraps a documented defaultValue (strips quotes, ignores undefined). */
-function parseDocDefault(defaultValue: string | undefined): string | null {
-  if (defaultValue === undefined) return null;
-  const value = defaultValue.trim();
-  if (value === "" || value === "undefined") return null;
-  if (
-    (value.startsWith("'") && value.endsWith("'") && value.length >= 2) ||
-    (value.startsWith('"') && value.endsWith('"') && value.length >= 2)
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
-}
-
-function matchesDocDefault(docDefault: string, controlDefault: string | number | boolean): boolean {
-  if (typeof controlDefault === "boolean") return docDefault === String(controlDefault);
-  if (typeof controlDefault === "number") {
-    const parsed = Number(docDefault);
-    if (!Number.isNaN(parsed)) return parsed === controlDefault;
-  }
-  return docDefault === String(controlDefault);
-}
-
 interface PlaygroundModule {
   Playground?: { controls?: Readonly<Record<string, ControlDefinition>> };
-}
-
-function normalizeDocPropNames(name: string): string[] {
-  return name
-    .split(" / ")
-    .map((part) => part.replace(/^options\./, "").trim())
-    .filter(Boolean);
 }
 
 async function validatePlayground(
@@ -190,58 +162,7 @@ async function validatePlayground(
     // Composite playgrounds (e.g. form) without declarative controls are exempt.
     if (controls === undefined) return;
 
-    // Index both the exact documented name (`options.timeout`) and its bare
-    // property key (`timeout`) so controls are validated regardless of whether
-    // the doc table uses an `options.` prefix.
-    const propByName = new Map<string, DocItem["props"][number]>();
-    for (const prop of doc.props) {
-      for (const name of normalizeDocPropNames(prop.name)) {
-        propByName.set(name, prop);
-      }
-    }
-
-    for (const [name, control] of Object.entries(controls)) {
-      const prop = propByName.get(name);
-      if (prop === undefined) continue; // playground-only helper controls (e.g. interactive) are allowed
-
-      const isDemoControl = control.demo === true;
-      // Color pickers and numeric knobs (preview sizes, timeouts) are demo-domain:
-      // their initial values showcase the component rather than mirror the API default.
-      const isDemoDomain =
-        ("kind" in control && control.kind === "color") || typeof control.default === "number";
-
-      if (
-        !isDemoControl &&
-        !isDemoDomain &&
-        "options" in control &&
-        control.options !== undefined
-      ) {
-        const union = parseLiteralUnion(prop.type);
-        if (union !== null) {
-          const options: readonly string[] = control.options;
-          const unknown = options.filter((option) => !union.includes(option));
-          if (unknown.length > 0) {
-            validationErrors.push(
-              `content/${kind}/${slug}/playground.tsx control "${name}": options [${unknown.join(", ")}] are not part of the documented type "${prop.type}"`,
-            );
-          }
-        }
-      }
-
-      const docDefault = parseDocDefault(prop.defaultValue);
-      if (
-        !isDemoControl &&
-        !isDemoDomain &&
-        !prop.name.includes(" / ") &&
-        docDefault !== null &&
-        control.default !== undefined &&
-        !matchesDocDefault(docDefault, control.default)
-      ) {
-        validationErrors.push(
-          `content/${kind}/${slug}/playground.tsx control "${name}": default ${JSON.stringify(control.default)} does not match documented defaultValue "${prop.defaultValue}" (mark the control with demo: true if this is an intentional showcase value)`,
-        );
-      }
-    }
+    validationErrors.push(...validatePlaygroundControls(kind, slug, doc.props, controls));
   } catch (error) {
     validationErrors.push(
       `content/${kind}/${slug}/playground.tsx failed to load: ${error instanceof Error ? error.message : String(error)}`,
@@ -383,10 +304,10 @@ export async function loadPlayground(
   kind: "component" | "hook",
   slug: string,
 ): Promise<ComponentType | undefined> {
-  const loader =
-    kind === "component"
-      ? COMPONENT_PLAYGROUNDS[slug as ComponentSlug]
-      : HOOK_PLAYGROUNDS[slug as HookSlug];
+  const map: Record<string, () => Promise<ComponentType>> =
+    kind === "component" ? COMPONENT_PLAYGROUNDS : HOOK_PLAYGROUNDS;
+  if (!Object.hasOwn(map, slug)) return undefined;
+  const loader = map[slug];
   return loader ? await loader() : undefined;
 }
 `;
@@ -410,26 +331,24 @@ export const HOOK_REGISTRY: RegistryEntry[] = ${serializeEntries(hooks)};
 `;
 }
 
-writeFileSync(CATALOG_FILE, generateCatalogSource());
-writeFileSync(GENERATED_MAPS_FILE, generatePlaygroundMapsSource());
-writeFileSync(REGISTRY_FILE, generateRegistrySource());
+const outputs: Array<[string, string]> = [
+  [CATALOG_FILE, generateCatalogSource()],
+  [GENERATED_MAPS_FILE, generatePlaygroundMapsSource()],
+  [REGISTRY_FILE, generateRegistrySource()],
+];
+
+const writtenFiles: string[] = [];
+for (const [filePath, nextContent] of outputs) {
+  writeFileSync(filePath, nextContent);
+  writtenFiles.push(filePath);
+}
 
 // `check --write` (not just `format`) so generated output is also lint-clean:
 // it applies the organize-imports assist alongside formatting.
 // Use `bun x` via process.execPath — some build images (e.g. Vercel) ship `bun`
 // without a `bunx` executable on PATH.
 const formatted = Bun.spawnSync(
-  [
-    process.execPath,
-    "x",
-    "biome",
-    "check",
-    "--write",
-    "--unsafe",
-    CATALOG_FILE,
-    GENERATED_MAPS_FILE,
-    REGISTRY_FILE,
-  ],
+  [process.execPath, "x", "biome", "check", "--write", "--unsafe", ...writtenFiles],
   { cwd: import.meta.dirname },
 );
 if (formatted.exitCode !== 0) {

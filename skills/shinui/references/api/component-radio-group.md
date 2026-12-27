@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/radio-group)
 
-A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant) and composes with FormField + FormLabel via aria-labelledby.
+A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant). Built-in `label`, `description`, and `error` props wire `aria-labelledby`, `aria-describedby`, and `aria-invalid` on the radiogroup.
 
 ## Installation
 
@@ -34,8 +34,11 @@ import { RadioGroup, RadioGroupItem } from "@punctul/core/radio-group";
 | variant | 'default' \| 'soft' \| 'outline' | 'default' | Visual presentation; soft and outline default to horizontal and preserve native radio semantics. Soft uses a sliding active indicator; outline uses a filled active segment |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Item spacing and scale |
 | disabled | boolean | false | Disables all radio items in group |
-| required | boolean | false | Marks the radio options required for HTML5 constraint validation; FormField injects the name, label, description, and error wiring |
-| color | ShinColorProp | 'primary' | Semantic intent token (primary, accent, success, etc.) or custom CSS color cascaded to all options (0 KB inline styles for tokens) |
+| required | boolean | false | Marks the radio options required for HTML5 constraint validation and appends an asterisk to the group label |
+| label | ReactNode | — | Group label rendered above the radios and wired via `aria-labelledby` |
+| description | ReactNode | — | Canonical helper text rendered below the group when there is no error |
+| error | ReactNode | — | Validation message rendered below the group with `role='alert'`; sets `aria-invalid` and invalid styling |
+| color | ShinColorProp | 'primary' | Semantic intent token (primary, accent, success, etc.) or a custom CSS color cascaded to all options. |
 
 ### RadioGroupItem
 

@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/card)
 
-Pure Server Component surface container with image media, header actions, aligned footer actions, multiple visual variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.
+Surface container with image media, header and footer action slots, variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.
 
 ## Installation
 
@@ -26,7 +26,7 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| variant | 'default' \| 'elevated' \| 'glass' | 'default' | Border and shadow surface variant |
+| variant | 'default' \| 'elevated' \| 'glass' | 'default' | Border and shadow surface variant; elevated lifts onto --shin-surface-elevated with --shin-elevation-2 |
 | interactive | boolean | false | Enable interactive hover/press feedback orthogonally on any card variant |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Internal padding scale |
 | as | ElementType | 'div' | HTML element to render as (e.g. 'article', 'section', 'a') |

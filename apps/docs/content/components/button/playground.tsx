@@ -18,6 +18,15 @@ interface ButtonPlaygroundProps {
   children: string;
 }
 
+function sanitizePlaygroundHref(href: string): string | undefined {
+  const trimmed = href.trim();
+  if (!trimmed || trimmed.includes("\\")) return undefined;
+  if ((trimmed.startsWith("/") && !trimmed.startsWith("//")) || trimmed.startsWith("#")) {
+    return trimmed;
+  }
+  return undefined;
+}
+
 export const Playground = definePlayground<ButtonPlaygroundProps>({
   component: "Button",
   controls: {
@@ -71,10 +80,11 @@ export const Playground = definePlayground<ButtonPlaygroundProps>({
   },
   snippet: (values) => {
     const component = values.interactive ? "ButtonInteractive" : "Button";
+    const safeHref = sanitizePlaygroundHref(values.href);
     return `<${component}
   variant="${values.variant}"${values.color !== "default" ? `\n  color="${values.color}"` : ""}
   density="${values.density}"${values.disabled ? "\n  disabled" : ""}${values.iconOnly ? "\n  iconOnly" : ""}${
-    values.href.length > 0 ? `\n  href="${values.href}"` : ""
+    safeHref ? `\n  href="${safeHref}"` : ""
   }${values.interactive && values.loading ? "\n  loading" : ""}${
     values.leftSlot !== "none" && !values.iconOnly ? `\n  leftSlot={<Rocket size={16} />}` : ""
   }${values.rightSlot !== "none" ? `\n  rightSlot={<ArrowRight size={16} />}` : ""}
@@ -85,6 +95,7 @@ export const Playground = definePlayground<ButtonPlaygroundProps>({
   render: (values, { slotIcon, getSlotIcon }) => {
     const Comp = values.interactive ? ButtonInteractive : Button;
     const rightSlotIcon = values.rightSlot === "none" ? undefined : getSlotIcon(values.rightSlot);
+    const safeHref = sanitizePlaygroundHref(values.href);
 
     return (
       <Comp
@@ -93,7 +104,7 @@ export const Playground = definePlayground<ButtonPlaygroundProps>({
         density={values.density}
         disabled={values.disabled}
         iconOnly={values.iconOnly}
-        {...(values.href.length > 0 ? { href: values.href } : {})}
+        {...(safeHref ? { href: safeHref } : {})}
         {...(values.interactive ? { loading: values.loading } : {})}
         leftSlot={!values.iconOnly ? slotIcon : undefined}
         rightSlot={!values.iconOnly ? rightSlotIcon : undefined}

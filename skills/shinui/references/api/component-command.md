@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/command)
 
-High-speed spotlight command palette with instant fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization. Search text is indexed recursively from element props.children, so children rendered purely internally by custom components (text not exposed via props) cannot be matched — provide `value` and/or `keywords` on such items.
+Spotlight command palette with fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization. Search text is indexed recursively from element props.children, so children rendered purely internally by custom components (text not exposed via props) cannot be matched — provide `value` and/or `keywords` on such items.
 
 ## Installation
 
@@ -26,7 +26,7 @@ import { Command, CommandDialog, CommandInput, CommandList, CommandEmpty, Comman
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| density | 'compact' \| 'default' \| 'ultra' | 'default' | List density scale |
+| density | 'compact' \| 'default' \| 'ultra' | 'compact' | List density scale |
 | filter | (text: string, search: string, keywords?: string[]) => boolean | — | Custom scoring filter function for fuzzy item matching |
 | value | string | — | Controlled selected item value |
 | onValueChange | (value: string) => void | — | Callback fired when selected value changes |

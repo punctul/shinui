@@ -10,6 +10,8 @@ interface SwitchPlaygroundProps {
   disabled: boolean;
   density: "compact" | "default" | "ultra";
   label: string;
+  description: string;
+  error: string;
 }
 
 export const Playground = definePlayground<SwitchPlaygroundProps>({
@@ -34,11 +36,18 @@ export const Playground = definePlayground<SwitchPlaygroundProps>({
     label: {
       default: "Deployment notifications",
     },
+    description: {
+      default: "Alerts are sent to the workspace admins.",
+    },
+    error: {
+      default: "",
+      description: "Validation message; hides the description and sets aria-invalid",
+    },
   },
   snippet: (values) => `<Switch
   defaultChecked={${values.checked}}${values.color !== "default" ? `\n  color="${values.color}"` : ""}${values.disabled ? "\n  disabled" : ""}
   density="${values.density}"
-  label="${values.label}"
+  label="${values.label}"${values.description ? `\n  description="${values.description}"` : ""}${values.error ? `\n  error="${values.error}"` : ""}
 />`,
   render: (values) => {
     return (
@@ -49,6 +58,8 @@ export const Playground = definePlayground<SwitchPlaygroundProps>({
         disabled={values.disabled}
         density={values.density}
         label={values.label}
+        description={values.description || undefined}
+        error={values.error || undefined}
       />
     );
   },

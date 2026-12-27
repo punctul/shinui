@@ -63,7 +63,7 @@ export const doc = {
       type: "ShinColorProp",
       defaultValue: "'primary'",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color for active tab indicator (0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the active tab indicator.",
     },
     {
       component: "TabsList",
@@ -93,15 +93,29 @@ export const doc = {
     },
     {
       component: "TabsTrigger",
+      name: "startSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-start slot before the tab label; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "TabsTrigger",
+      name: "endSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-end slot after the tab label; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "TabsTrigger",
       name: "leftSlot",
       type: "ReactNode",
-      description: "Leading slot before the tab label",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
     },
     {
       component: "TabsTrigger",
       name: "rightSlot",
       type: "ReactNode",
-      description: "Trailing slot after the tab label",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
     {
       component: "TabsContent",

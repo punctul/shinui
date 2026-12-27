@@ -2,6 +2,7 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@punctul/core/alert";
 import { Button } from "@punctul/core/button";
+import { Card, CardContent } from "@punctul/core/card";
 import {
   Form,
   FormControl,
@@ -13,10 +14,10 @@ import {
   FormSubmit,
 } from "@punctul/core/form";
 import { Input } from "@punctul/core/input";
-import { InlineCode } from "@punctul/core/typography";
+import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
+import { InlineCode, Text } from "@punctul/core/typography";
 import type { StandardSchemaV1 } from "@punctul/primitives/form";
 import { type ReactNode, type SubmitEvent, useState } from "react";
-import { SegmentedControl, stringOptions } from "@/components/docs/SegmentedControl";
 import { PlaygroundLayout } from "@/components/playground/PlaygroundLayout";
 
 // Standard Schema V1 Specification mock (compatible with Zod 3.24+ & Valibot 1.0+)
@@ -170,7 +171,7 @@ export function FormPlayground() {
       </Form>
 
       {submittedData && (
-        <Alert variant="soft" color="accent" className="mt-lg">
+        <Alert variant="soft" color="info" className="mt-lg">
           <AlertTitle>Form submitted successfully</AlertTitle>
           <AlertDescription>
             <pre className="mt-xs mb-0 text-shin-sm bg-surface-secondary p-xs rounded-sm overflow-x-auto">
@@ -185,56 +186,93 @@ export function FormPlayground() {
   const controls = (
     <div className="flex flex-col gap-md p-md">
       <InspectorField name="mode" hint="validation engine">
-        <SegmentedControl
-          options={stringOptions(["schema", "html5", "server"])}
+        <ToggleGroup
+          type="single"
+          variant="soft"
+          indicator="sliding"
+          density="compact"
           value={mode}
-          onChange={(m) => {
-            setMode(m as typeof mode);
+          onValueChange={(next) => {
+            if (!next) return;
+            setMode(next as typeof mode);
             handleReset();
           }}
-          ariaLabel="Validation engine"
-        />
+          aria-label="Validation engine"
+        >
+          {["schema", "html5", "server"].map((option) => (
+            <ToggleGroupItem key={option} value={option}>
+              {option}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </InspectorField>
 
       <InspectorField name="density" hint="field spacing">
-        <SegmentedControl
-          options={stringOptions(["compact", "default", "ultra"])}
+        <ToggleGroup
+          type="single"
+          variant="soft"
+          indicator="sliding"
+          density="compact"
           value={density}
-          onChange={(value) => setDensity(value as typeof density)}
-          ariaLabel="Field spacing density"
-        />
+          onValueChange={(next) => {
+            if (next) setDensity(next as typeof density);
+          }}
+          aria-label="Field spacing density"
+        >
+          {["compact", "default", "ultra"].map((option) => (
+            <ToggleGroupItem key={option} value={option}>
+              {option}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </InspectorField>
 
       <InspectorField name="scrollOnError" hint="focus invalid">
-        <SegmentedControl
-          options={stringOptions(["on", "off"])}
+        <ToggleGroup
+          type="single"
+          variant="soft"
+          indicator="sliding"
+          density="compact"
           value={scrollOnError ? "on" : "off"}
-          onChange={(value) => setScrollOnError(value === "on")}
-          ariaLabel="Scroll to first invalid field"
-        />
+          onValueChange={(next) => {
+            if (next) setScrollOnError(next === "on");
+          }}
+          aria-label="Scroll to first invalid field"
+        >
+          {["on", "off"].map((option) => (
+            <ToggleGroupItem key={option} value={option}>
+              {option}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </InspectorField>
 
-      <div className="px-md py-sm rounded-sm bg-surface border border-border text-shin-sm leading-shin-relaxed text-foreground-muted">
-        {mode === "schema" && (
-          <span>
-            <strong>Standard Schema (~standard):</strong> Client-side validation using any compliant
-            schema (Zod/Valibot) without heavy client bundle overhead.
-          </span>
-        )}
-        {mode === "html5" && (
-          <span>
-            <strong>HTML5 Native Constraints:</strong> Uses native <InlineCode>required</InlineCode>
-            , <InlineCode>type=&quot;email&quot;</InlineCode> with ShinUI balloon suppression.
-          </span>
-        )}
-        {mode === "server" && (
-          <span>
-            <strong>React 19 Server Action:</strong> Maps server validation errors via{" "}
-            <InlineCode>serverErrors</InlineCode> (enter <InlineCode>admin@example.com</InlineCode>{" "}
-            to simulate error).
-          </span>
-        )}
-      </div>
+      <Card density="compact">
+        <CardContent>
+          <Text variant="muted">
+            {mode === "schema" && (
+              <span>
+                <strong>Standard Schema (~standard):</strong> Client-side validation using any
+                compliant schema (Zod/Valibot) without heavy client bundle overhead.
+              </span>
+            )}
+            {mode === "html5" && (
+              <span>
+                <strong>HTML5 Native Constraints:</strong> Uses native{" "}
+                <InlineCode>required</InlineCode>, <InlineCode>type=&quot;email&quot;</InlineCode>{" "}
+                with ShinUI balloon suppression.
+              </span>
+            )}
+            {mode === "server" && (
+              <span>
+                <strong>React 19 Server Action:</strong> Maps server validation errors via{" "}
+                <InlineCode>serverErrors</InlineCode> (enter{" "}
+                <InlineCode>admin@example.com</InlineCode> to simulate error).
+              </span>
+            )}
+          </Text>
+        </CardContent>
+      </Card>
     </div>
   );
 

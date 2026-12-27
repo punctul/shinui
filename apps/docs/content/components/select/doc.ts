@@ -4,7 +4,7 @@ export const doc = {
   slug: "select",
   title: "Select & NativeSelect",
   description:
-    "Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option. The custom Select trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+    "Accessible floating select powered by @floating-ui/dom with roving keyboard focus; NativeSelect provides a native HTML <select> option. Both support built-in label, description, error, and async/empty states.",
   rsc: true,
   npmImport:
     'import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@punctul/core/select";\nimport { NativeSelect } from "@punctul/core/select/native";',
@@ -73,7 +73,75 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Forwards aria-required to the trigger button when used standalone or inside FormControl",
+        "Forwards aria-required to the trigger button when used standalone or inside FormControl and shows a required indicator on the label",
+    },
+    {
+      component: "Select",
+      name: "label",
+      type: "ReactNode",
+      description: "Visible field label rendered above the trigger and wired via aria-labelledby",
+    },
+    {
+      component: "Select",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text shown below the trigger when there is no error",
+    },
+    {
+      component: "Select",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid",
+    },
+    {
+      component: "Select",
+      name: "helperText",
+      type: "ReactNode",
+      description: "Deprecated alias for `description`; `description` takes precedence",
+    },
+    {
+      component: "Select",
+      name: "clearable",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Shows an accessible clear button next to the trigger when a value is selected",
+    },
+    {
+      component: "Select",
+      name: "clearLabel",
+      type: "string",
+      defaultValue: "'Clear selection'",
+      description: "Accessible label for the clear button",
+    },
+    {
+      component: "Select",
+      name: "loading",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "Replaces dropdown items with a loading status row (role='status') and marks the trigger aria-busy",
+    },
+    {
+      component: "Select",
+      name: "loadingContent",
+      type: "ReactNode",
+      defaultValue: "'Loading…'",
+      description: "Content rendered in the loading state",
+    },
+    {
+      component: "Select",
+      name: "errorContent",
+      type: "ReactNode",
+      description:
+        "Content rendered in the dropdown as an error status (role='alert') instead of items when not loading",
+    },
+    {
+      component: "Select",
+      name: "emptyContent",
+      type: "ReactNode",
+      description:
+        "Content rendered as an empty status row when the dropdown has no children/items and is not loading or in error",
     },
     {
       component: "Select",
@@ -152,15 +220,29 @@ export const doc = {
     },
     {
       component: "SelectItem",
+      name: "startSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-start icon or avatar; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "SelectItem",
+      name: "endSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-end icon or meta content slot; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "SelectItem",
       name: "leftSlot",
       type: "ReactNode",
-      description: "Leading icon or avatar",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
     },
     {
       component: "SelectItem",
       name: "rightSlot",
       type: "ReactNode",
-      description: "Trailing icon or meta content slot",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
     {
       component: "SelectGroup",
@@ -196,15 +278,23 @@ export const doc = {
     },
     {
       component: "NativeSelect",
+      name: "description",
+      type: "ReactNode",
+      description:
+        "Canonical helper text shown below the select when there is no error; rendered with aria-describedby",
+    },
+    {
+      component: "NativeSelect",
       name: "error",
       type: "ReactNode",
-      description: "Validation error status",
+      description:
+        "Validation error rendered with role='alert'; takes precedence over description and sets aria-invalid",
     },
     {
       component: "NativeSelect",
       name: "helperText",
       type: "ReactNode",
-      description: "Guidance sub-text",
+      description: "Deprecated alias for `description`; `description` takes precedence",
     },
     {
       component: "NativeSelect",

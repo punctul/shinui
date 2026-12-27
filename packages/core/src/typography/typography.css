@@ -10,7 +10,7 @@
   .shin-heading {
     margin: 0;
     color: var(--shin-fg);
-    font-family: inherit;
+    font-family: var(--shin-font-display);
   }
 
   .shin-heading[data-size="display"] {
@@ -251,8 +251,7 @@
     color: var(--shin-fg-subtle);
   }
 
-  .shin-inline-code,
-  .shin-prose :not(pre) > code {
+  .shin-inline-code {
     font-family: var(--shin-font-mono);
     font-size: 0.85em; /* optical: em-relative to surrounding inline text */
     padding: 0.15em 0.4em; /* optical: em-relative to inline text */
@@ -274,92 +273,7 @@
   }
 
   /* ==========================================================================
-   4. PROSE CONTAINER (Rich Content Typographic Rhythm)
-   ========================================================================== */
-  .shin-prose {
-    color: var(--shin-fg);
-    line-height: var(--shin-leading-display);
-  }
-
-  .shin-prose > * + * {
-    margin-top: var(--shin-space-lg);
-  }
-
-  .shin-prose h1,
-  .shin-prose h2,
-  .shin-prose h3,
-  .shin-prose h4 {
-    color: var(--shin-fg);
-    font-weight: var(--shin-weight-bold);
-    letter-spacing: var(--shin-tracking-snug);
-    margin-top: var(--shin-space-2xl);
-    margin-bottom: var(--shin-space-md);
-  }
-
-  .shin-prose h1 {
-    font-size: var(--shin-text-5xl);
-  }
-  .shin-prose h2 {
-    font-size: var(--shin-text-4xl);
-  }
-  .shin-prose h3 {
-    font-size: var(--shin-text-3xl);
-  }
-  .shin-prose h4 {
-    font-size: var(--shin-text-2xl);
-  }
-
-  .shin-prose p {
-    margin: 0;
-  }
-
-  .shin-prose ul,
-  .shin-prose ol {
-    padding-inline-start: var(--shin-space-xl);
-    margin: var(--shin-space-lg) 0;
-  }
-
-  .shin-prose li {
-    margin-top: var(--shin-space-xs);
-  }
-
-  .shin-prose hr {
-    border: 0;
-    border-top: 1px solid var(--shin-border);
-    margin: var(--shin-space-2xl) 0;
-  }
-
-  /* Prose Scales via [data-size] */
-  .shin-prose[data-size="sm"] {
-    font-size: var(--shin-text-md);
-    line-height: var(--shin-leading-loose);
-  }
-  .shin-prose[data-size="sm"] h1 {
-    font-size: var(--shin-text-4xl);
-  }
-  .shin-prose[data-size="sm"] h2 {
-    font-size: var(--shin-text-3xl);
-  }
-  .shin-prose[data-size="sm"] h3 {
-    font-size: var(--shin-text-2xl);
-  }
-
-  .shin-prose[data-size="lg"] {
-    font-size: var(--shin-text-2xl);
-    line-height: var(--shin-leading-display);
-  }
-  .shin-prose[data-size="lg"] h1 {
-    font-size: var(--shin-text-7xl);
-  }
-  .shin-prose[data-size="lg"] h2 {
-    font-size: var(--shin-text-5xl);
-  }
-  .shin-prose[data-size="lg"] h3 {
-    font-size: var(--shin-text-4xl);
-  }
-
-  /* ==========================================================================
-   5. COLORS (via global Intent Channel)
+   4. COLORS (via global Intent Channel)
    ========================================================================== */
   .shin-heading[data-color],
   .shin-text[data-color] {
@@ -383,8 +297,11 @@
       color var(--shin-duration-fast) var(--shin-ease-smooth);
   }
 
-  @media (hover: none) {
+  @media (hover: none), (max-width: 48rem) {
     .shin-heading-anchor {
+      position: static;
+      display: inline-block;
+      margin-inline-start: var(--shin-space-xs);
       opacity: 0.7;
     }
   }

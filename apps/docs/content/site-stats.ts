@@ -1,4 +1,4 @@
-import { NAV_GROUPS } from "./nav";
+import { HOOK_GROUPS, NAV_GROUPS } from "./nav";
 import { COMPONENT_REGISTRY, HOOK_REGISTRY } from "./registry";
 
 const CHART_GROUP = NAV_GROUPS.find((group) => group.id === "charts");
@@ -15,6 +15,7 @@ export const SITE_STATS = {
   componentCount: COMPONENT_REGISTRY.length,
   rscComponentCount: COMPONENT_REGISTRY.filter((entry) => entry.rsc).length,
   hookCount: HOOK_REGISTRY.length,
+  hookGroupCount: HOOK_GROUPS.length,
   chartFamilyCount: CHART_GROUP?.slugs.filter((slug) => slug !== "chart").length ?? 0,
   chartFamilySlugs: CHART_GROUP?.slugs.filter((slug) => slug !== "chart") ?? [],
 } as const;

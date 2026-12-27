@@ -29,7 +29,7 @@ export function useAnimatedNumber(value: number, options: UseAnimatedNumberOptio
     const to = value;
     if (from === to) return;
 
-    if (reducedMotion || durationMs <= 0) {
+    if (reducedMotion || durationMs <= 0 || !Number.isFinite(from) || !Number.isFinite(to)) {
       displayRef.current = to;
       setDisplay(to);
       return;
@@ -37,7 +37,7 @@ export function useAnimatedNumber(value: number, options: UseAnimatedNumberOptio
 
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / durationMs);
+      const t = Math.min(1, Math.max(0, (now - start) / durationMs));
       const eased = 1 - (1 - t) ** 3;
       const next = from + (to - from) * eased;
       displayRef.current = next;

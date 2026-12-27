@@ -1,17 +1,24 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "heatmap-chart",
   title: "Heatmap Chart",
   description:
-    "Zero-bundle React Server Component (0 KB JS) rendering 2D activity density grids with discrete color scales and a gradient legend. Use `HeatmapChartInteractive` from `@punctul/core/heatmap-chart/interactive` for hover/tap tooltips.",
+    "RSC-safe 2D activity heatmap with discrete color scales and a gradient legend. Use `HeatmapChartInteractive` from `@punctul/core/heatmap-chart/interactive` for hover/tap tooltips.",
   rsc: true,
   npmImport: 'import { HeatmapChart } from "@punctul/core/heatmap-chart";',
   props: [
     fullWidthProp("HeatmapChart"),
     ...chartStateProps("HeatmapChart"),
     accessibleDataProp("HeatmapChart"),
+    showDataTableProp("HeatmapChart"),
     animateProp("HeatmapChart"),
     {
       component: "HeatmapChart",
@@ -72,7 +79,7 @@ export const doc = {
       name: "colorScale",
       type: "readonly string[]",
       description:
-        "Explicit discrete color steps from low to high intensity (overrides the `color` alpha scale)",
+        "Explicit discrete color steps from low to high intensity (overrides the `color` alpha scale); pair with --shin-chart-seq-1..5 for sequential scales",
     },
     {
       component: "HeatmapChart",
@@ -80,6 +87,13 @@ export const doc = {
       type: "string",
       defaultValue: "'color-mix(in srgb, var(--shin-border) 40%, transparent)'",
       description: "Fill color for cells with zero or missing values",
+    },
+    {
+      component: "HeatmapChart",
+      name: "formatValue",
+      type: "(value: number) => string",
+      description:
+        "Formats numeric values in cell titles, legend labels, tooltips, and the accessible data table (default: String(value))",
     },
     {
       component: "HeatmapChart",
@@ -98,7 +112,8 @@ export const doc = {
       component: "HeatmapChartInteractive",
       name: "formatValue",
       type: "(value: number) => string",
-      description: "Custom value formatter for the tooltip",
+      description:
+        "Formats numeric values in cell titles, legend labels, tooltips, and the accessible data table (default: String(value))",
     },
   ],
 } satisfies DocItem;

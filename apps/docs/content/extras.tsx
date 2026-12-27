@@ -15,6 +15,6 @@ export const COMPONENT_EXTRAS: Record<string, ComponentType> = {
 };
 
 export const COMPONENT_EXTRA_TOC: Record<string, readonly TocItem[]> = {
-  card: [{ id: "clickable-cards", label: "Clickable Cards" }],
-  form: [{ id: "validation", label: "Validation Architecture" }],
+  card: [{ id: "clickable-cards", label: "Clickable cards" }],
+  form: [{ id: "validation", label: "Validation architecture" }],
 };

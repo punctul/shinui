@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
+import { escapeRegExp, stripComments } from "./lib/css";
 import { walkFiles } from "./lib/files";
 import { collectReachableFiles } from "./lib/module-graph";
 
@@ -27,13 +28,6 @@ const SELECTOR_PATTERN = /\.(shin-[a-z0-9]+(?:-[a-z0-9]+)*)/g;
 
 interface ClassUsage {
   files: Set<string>;
-}
-
-function stripComments(source: string): string {
-  return source.replace(
-    /("([^"\\]|\\.)*"|'([^'\\]|\\.)*')|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
-    (_match, literal: string | undefined) => literal ?? "",
-  );
 }
 
 function collectClasses(content: string): string[] {
@@ -122,7 +116,7 @@ for (const component of components) {
   }
 
   for (const [className, usage] of usages) {
-    const selector = new RegExp(`\\.${className.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
+    const selector = new RegExp(`\\.${escapeRegExp(className)}(?![\\w-])`);
     if (selector.test(distCss)) continue;
     const owners = [...(classOwners.get(className) ?? [])].join(", ");
     const files = [...usage.files].join(", ");

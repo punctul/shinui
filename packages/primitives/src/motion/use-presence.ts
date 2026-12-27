@@ -1,8 +1,8 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-// Covers the slowest token (`--shin-duration-draw: 800ms`) plus buffer so the
-// fallback timer can never unmount a node mid-exit.
-const MAX_EXIT_WAIT_MS = 1000;
+// The fallback timer derives its duration from the element's computed
+// transition/animation time (plus a small buffer); no fixed cap, so long exits
+// are never cut short.
 const EXIT_BUFFER_MS = 20;
 
 function parseTimeList(value: string): number[] {
@@ -35,7 +35,9 @@ function getExitWaitMs(node: HTMLElement): number {
     parseTimeList(style.animationDuration),
     parseTimeList(style.animationDelay),
   );
-  return Math.min(Math.max(0, maxTransition, maxAnimation) + EXIT_BUFFER_MS, MAX_EXIT_WAIT_MS);
+  const maxTime = Math.max(0, maxTransition, maxAnimation);
+  if (maxTime === 0) return 0;
+  return maxTime + EXIT_BUFFER_MS;
 }
 
 /**

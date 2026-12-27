@@ -1,9 +1,11 @@
 "use client";
 
+import { useFormReset } from "@punctul/primitives/form";
+import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
-import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { useId, useState } from "react";
+import { type SyntheticEvent, useRef, useState } from "react";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
 import type { OtpInputProps } from "./types";
 
 /**
@@ -21,8 +23,9 @@ export function OtpInput({
   mask = false,
   label,
   error,
+  description,
   helperText,
-  density = "default",
+  density,
   variant = "default",
   id: providedId,
   disabled,
@@ -31,10 +34,15 @@ export function OtpInput({
   "aria-describedby": ariaDescribedBy,
   onFocus,
   onBlur,
+  onSelect,
+  onClick,
+  onKeyUp,
+  onPaste,
   ref,
   ...props
 }: OtpInputProps) {
   const safeLength = Number.isFinite(length) && length > 0 ? Math.floor(length) : 6;
+  const isControlled = controlledValue !== undefined;
 
   const [rawCode, setCode] = useControllableState<string>({
     value: controlledValue,
@@ -45,15 +53,52 @@ export function OtpInput({
     },
   });
 
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs<HTMLInputElement>(ref, inputRef);
+
+  useFormReset(
+    inputRef,
+    () => {
+      if (!isControlled) setCode(defaultValue ?? "");
+    },
+    !isControlled,
+  );
+
   const code = rawCode.replace(/\D/g, "").slice(0, safeLength);
   const [focused, setFocused] = useState(false);
-  const activeIndex = focused ? Math.min(code.length, safeLength - 1) : -1;
+  const [selection, setSelection] = useState<{ start: number; end: number } | null>(null);
 
-  const generatedId = useId();
-  const inputId = providedId || `shin-otp-input-${generatedId}`;
-  const errorId = error ? `${inputId}-error` : undefined;
-  const helperId = helperText && !error ? `${inputId}-helper` : undefined;
-  const isInvalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+  const syncSelection = (target: HTMLInputElement) => {
+    const start = target.selectionStart ?? code.length;
+    const end = target.selectionEnd ?? start;
+    setSelection({ start, end });
+  };
+
+  const activeStart = focused
+    ? Math.min(selection ? selection.start : code.length, safeLength - 1)
+    : -1;
+  const activeEnd = focused
+    ? Math.min(
+        selection ? Math.max(selection.end - 1, selection.start) : code.length,
+        safeLength - 1,
+      )
+    : -1;
+
+  const effectiveHelper = description ?? helperText;
+  const {
+    fieldId: inputId,
+    errorId,
+    helperId,
+    isInvalid,
+    getDescribedBy,
+  } = useField({
+    id: providedId,
+    prefix: "otp-input",
+    error,
+    helperText: effectiveHelper,
+    ariaInvalid,
+    ariaDescribedBy,
+  });
 
   return (
     <div
@@ -62,16 +107,7 @@ export function OtpInput({
       data-disabled={disabled ? "true" : undefined}
       data-invalid={isInvalid ? "true" : undefined}
     >
-      {label && (
-        <label htmlFor={inputId} className="shin-field-label">
-          {label}
-          {required && (
-            <span className="shin-field-required" aria-hidden="true">
-              *
-            </span>
-          )}
-        </label>
-      )}
+      <FieldLabel htmlFor={inputId} label={label} required={required} />
 
       <div
         className="shin-otp-input-boxes"
@@ -81,22 +117,34 @@ export function OtpInput({
       >
         {Array.from({ length: safeLength }, (_, index) => {
           const char = code[index];
+          const isActive = focused && index >= activeStart && index <= activeEnd;
+          const showCaret = focused && !char && index === activeStart;
           return (
             <span
               key={index}
               className="shin-otp-input-slot"
               aria-hidden="true"
               data-filled={char ? "true" : undefined}
-              data-active={focused && index === activeIndex ? "true" : undefined}
+              data-active={isActive ? "true" : undefined}
             >
-              {char ? (mask ? "•" : char) : ""}
+              {char ? (
+                mask ? (
+                  "•"
+                ) : (
+                  char
+                )
+              ) : showCaret ? (
+                <span className="shin-otp-input-caret" />
+              ) : (
+                ""
+              )}
             </span>
           );
         })}
 
         <input
           {...props}
-          ref={ref}
+          ref={mergedRef}
           id={inputId}
           type="text"
           inputMode="numeric"
@@ -109,33 +157,86 @@ export function OtpInput({
           disabled={disabled}
           required={required}
           aria-invalid={isInvalid ? "true" : undefined}
-          aria-describedby={describedBy(ariaDescribedBy, errorId, helperId)}
+          aria-describedby={getDescribedBy()}
           className="shin-otp-input-native"
           onChange={(event) => {
-            setCode(event.target.value.replace(/\D/g, "").slice(0, safeLength));
+            const raw = event.target.value;
+            const digitsOnly = raw.replace(/\D/g, "");
+            // Mid-code typing on an already-full OTP overwrites the slot at the
+            // caret instead of silently truncating the trailing digit.
+            if (
+              digitsOnly.length === safeLength + 1 &&
+              code.length === safeLength &&
+              event.target.selectionStart !== null &&
+              event.target.selectionStart <= safeLength
+            ) {
+              const insertPos = Math.max(0, event.target.selectionStart - 1);
+              const inserted = digitsOnly[insertPos] ?? "";
+              const replaced =
+                code.slice(0, insertPos) + inserted + code.slice(insertPos + 1, safeLength);
+              setCode(replaced);
+              const nextCaret = Math.min(insertPos + 1, safeLength);
+              setSelection({ start: nextCaret, end: nextCaret });
+              requestAnimationFrame(() => {
+                inputRef.current?.setSelectionRange?.(nextCaret, nextCaret);
+              });
+              return;
+            }
+            const next = digitsOnly.slice(0, safeLength);
+            setCode(next);
+            const nextPos = Math.min(event.target.selectionStart ?? next.length, next.length);
+            setSelection({ start: nextPos, end: nextPos });
+          }}
+          onPaste={(event) => {
+            const digits = event.clipboardData.getData("text").replace(/\D/g, "");
+            if (!disabled && !props.readOnly && digits) {
+              event.preventDefault();
+              const target = event.currentTarget;
+              const start = target.selectionStart ?? code.length;
+              const end = target.selectionEnd ?? code.length;
+              const replacesAll = digits.length >= safeLength;
+              const next = replacesAll
+                ? digits.slice(0, safeLength)
+                : (code.slice(0, start) + digits + code.slice(end)).slice(0, safeLength);
+              const nextCaret = replacesAll
+                ? next.length
+                : Math.min(start + digits.length, safeLength);
+              setCode(next);
+              setSelection({ start: nextCaret, end: nextCaret });
+              requestAnimationFrame(() => {
+                inputRef.current?.setSelectionRange?.(nextCaret, nextCaret);
+              });
+            }
+            onPaste?.(event);
+          }}
+          onSelect={(event: SyntheticEvent<HTMLInputElement>) => {
+            syncSelection(event.currentTarget);
+            onSelect?.(event);
+          }}
+          onClick={(event) => {
+            syncSelection(event.currentTarget);
+            onClick?.(event);
+          }}
+          onKeyUp={(event) => {
+            syncSelection(event.currentTarget);
+            onKeyUp?.(event);
           }}
           onFocus={(event) => {
             setFocused(true);
+            syncSelection(event.currentTarget);
             onFocus?.(event);
           }}
           onBlur={(event) => {
             setFocused(false);
+            setSelection(null);
             onBlur?.(event);
           }}
         />
       </div>
 
-      {error && (
-        <span id={errorId} className="shin-field-error" role="alert">
-          {error}
-        </span>
-      )}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
 
-      {!error && helperText && (
-        <span id={helperId} className="shin-field-helper">
-          {helperText}
-        </span>
-      )}
+      {!error && effectiveHelper && <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>}
     </div>
   );
 }

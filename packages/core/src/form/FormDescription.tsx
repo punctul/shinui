@@ -14,15 +14,19 @@ export function FormDescription({
   id: providedId,
   ...props
 }: FormDescriptionProps) {
-  const { descriptionId, setHasDescription } = useFormFieldContext();
+  const { descriptionId, setDescriptionId, setHasDescription } = useFormFieldContext();
   const id = providedId || descriptionId;
 
-  // Register presence so the control only advertises an existing description id.
+  // Register presence/id so the control only advertises an existing description id.
   useEffect(() => {
     if (!children) return undefined;
     setHasDescription(true);
-    return () => setHasDescription(false);
-  }, [children, setHasDescription]);
+    setDescriptionId(providedId);
+    return () => {
+      setHasDescription(false);
+      setDescriptionId(undefined);
+    };
+  }, [children, providedId, setDescriptionId, setHasDescription]);
 
   if (!children) return null;
 

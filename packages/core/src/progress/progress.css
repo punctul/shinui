@@ -32,6 +32,7 @@
   .shin-progress-track {
     position: relative;
     width: 100%;
+    height: var(--shin-space-sm);
     overflow: hidden;
     border-radius: var(--shin-radius-full);
     background-color: var(--shin-surface-secondary);
@@ -115,15 +116,13 @@
   }
 
   /* Density Heights */
-  .shin-progress-container[data-density="default"] .shin-progress-track {
-    height: var(--shin-space-sm);
-  }
-
-  .shin-progress-container[data-density="compact"] .shin-progress-track {
+  .shin-progress-container[data-density="compact"] .shin-progress-track,
+  [data-density="compact"] .shin-progress-container:not([data-density]) .shin-progress-track {
     height: var(--shin-space-xs);
   }
 
-  .shin-progress-container[data-density="ultra"] .shin-progress-track {
+  .shin-progress-container[data-density="ultra"] .shin-progress-track,
+  [data-density="ultra"] .shin-progress-container:not([data-density]) .shin-progress-track {
     height: var(--shin-space-2xs);
   }
 }

@@ -231,7 +231,7 @@ describe("ShinUI Form Component Suite", () => {
         <FormField name="email">
           <FormLabel>Email</FormLabel>
           <FormControl>
-            <Input helperText="We never share it." placeholder="merged" />
+            <Input required helperText="We never share it." placeholder="merged" />
           </FormControl>
           <FormMessage />
         </FormField>
@@ -381,7 +381,7 @@ describe("Form group and density wiring", () => {
     expect(trigger.getAttribute("aria-labelledby")).toBe("my-form-second-label");
   });
 
-  test("Form density scales spacing only and FormSubmit keeps its own density", () => {
+  test("Form density scales spacing and FormSubmit inherits unless overridden", () => {
     render(
       <Form density="compact">
         <FormField name="email">
@@ -397,9 +397,7 @@ describe("Form group and density wiring", () => {
 
     const form = document.querySelector("form") as HTMLFormElement;
     expect(form.getAttribute("data-density")).toBe("compact");
-    expect(screen.getByRole("button", { name: "Send" }).getAttribute("data-density")).toBe(
-      "default",
-    );
+    expect(screen.getByRole("button", { name: "Send" }).getAttribute("data-density")).toBeNull();
     expect(screen.getByRole("button", { name: "Compact" }).getAttribute("data-density")).toBe(
       "compact",
     );
@@ -505,5 +503,200 @@ describe("Form required propagation", () => {
       fireEvent.submit(hookBtn.form!);
     });
     expect(actionCalls).toEqual(["a@b.com"]);
+  });
+
+  test("reset with useForm does not recurse and restores defaultValues", () => {
+    const onReset = mock();
+    function WithHook() {
+      const form = useForm({ defaultValues: { email: "a@b.com" } });
+      return (
+        <Form form={form} onReset={onReset}>
+          <input {...form.register("email")} />
+          <button type="button" onClick={() => form.reset()}>
+            Reset
+          </button>
+        </Form>
+      );
+    }
+
+    render(<WithHook />);
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "changed@b.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Reset" }));
+
+    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(input.value).toBe("a@b.com");
+  });
+
+  test("lets a native action submit once without preventDefault or manual submit", async () => {
+    const { container } = render(
+      <Form action="/api/login">
+        <FormSubmit>Sign In</FormSubmit>
+      </Form>,
+    );
+    const form = container.querySelector("form") as HTMLFormElement;
+    let nativeSubmits = 0;
+    form.submit = () => {
+      nativeSubmits += 1;
+    };
+
+    const submitEvent = new Event("submit", { bubbles: true, cancelable: true });
+    await act(async () => {
+      fireEvent(form, submitEvent);
+    });
+
+    expect(submitEvent.defaultPrevented).toBe(false);
+    expect(nativeSubmits).toBe(0);
+  });
+
+  test("prevents default and manually submits once when a native action has a schema", async () => {
+    const schema = (values: Record<string, unknown>) =>
+      values.email === "ok@b.com" ? {} : { email: "Bad email" };
+    const { container } = render(
+      <Form id="native-schema-form" action="/api/login" schema={schema}>
+        <input name="email" defaultValue="ok@b.com" />
+      </Form>,
+    );
+    const form = container.querySelector("form") as HTMLFormElement;
+    let nativeSubmits = 0;
+    form.submit = () => {
+      nativeSubmits += 1;
+    };
+
+    const submitEvent = new Event("submit", { bubbles: true, cancelable: true });
+    await act(async () => {
+      fireEvent(form, submitEvent);
+    });
+
+    expect(submitEvent.defaultPrevented).toBe(true);
+    expect(nativeSubmits).toBe(1);
+  });
+
+  test("keeps default description and message ids wired to the control", () => {
+    render(
+      <Form id="my-form" serverErrors={{ email: "Bad email" }}>
+        <FormField name="email">
+          <FormLabel>Email</FormLabel>
+          <FormControl>
+            <input placeholder="default-ids" />
+          </FormControl>
+          <FormDescription>Help</FormDescription>
+          <FormMessage />
+        </FormField>
+      </Form>,
+    );
+
+    const input = screen.getByPlaceholderText("default-ids");
+    expect(input.getAttribute("aria-describedby")).toContain("my-form-email-description");
+    expect(input.getAttribute("aria-describedby")).toContain("my-form-email-error");
+    expect(input.getAttribute("aria-errormessage")).toBe("my-form-email-error");
+  });
+
+  test("wires a custom FormDescription id into aria-describedby", () => {
+    render(
+      <Form id="my-form">
+        <FormField name="email">
+          <FormLabel>Email</FormLabel>
+          <FormControl>
+            <input placeholder="custom-desc" />
+          </FormControl>
+          <FormDescription id="email-help">Help</FormDescription>
+        </FormField>
+      </Form>,
+    );
+
+    const input = screen.getByPlaceholderText("custom-desc");
+    const describedBy = input.getAttribute("aria-describedby") ?? "";
+    expect(describedBy).toContain("email-help");
+    expect(describedBy).not.toContain("my-form-email-description");
+    expect(screen.getByText("Help").id).toBe("email-help");
+  });
+
+  test("wires a custom FormMessage id into aria-describedby and aria-errormessage", () => {
+    render(
+      <Form id="my-form" serverErrors={{ email: "Bad email" }}>
+        <FormField name="email">
+          <FormLabel>Email</FormLabel>
+          <FormControl>
+            <input placeholder="custom-msg" />
+          </FormControl>
+          <FormMessage id="email-error" />
+        </FormField>
+      </Form>,
+    );
+
+    const input = screen.getByPlaceholderText("custom-msg");
+    const describedBy = input.getAttribute("aria-describedby") ?? "";
+    expect(describedBy).toContain("email-error");
+    expect(describedBy).not.toContain("my-form-email-error");
+    expect(input.getAttribute("aria-errormessage")).toBe("email-error");
+    expect(screen.getByRole("alert").id).toBe("email-error");
+  });
+
+  test("defaults to noValidate when schema is set and calls native form.submit() when valid", async () => {
+    const schema = (values: Record<string, unknown>) =>
+      values.email === "ok@b.com" ? {} : { email: "Bad email" };
+    const { container } = render(
+      <Form action="/api/login" schema={schema}>
+        <FormField name="email">
+          <FormLabel>Email</FormLabel>
+          <FormControl>
+            <input name="email" required defaultValue="bad" placeholder="email" />
+          </FormControl>
+          <FormMessage />
+        </FormField>
+        <FormSubmit>Go</FormSubmit>
+      </Form>,
+    );
+
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(form.noValidate).toBe(true);
+
+    let nativeSubmits = 0;
+    form.submit = () => {
+      nativeSubmits += 1;
+    };
+
+    await act(async () => {
+      fireEvent.submit(form);
+    });
+    expect(nativeSubmits).toBe(0);
+    expect(screen.getByRole("alert").textContent).toBe("Bad email");
+
+    fireEvent.change(screen.getByPlaceholderText("email"), { target: { value: "ok@b.com" } });
+    await act(async () => {
+      fireEvent.submit(form);
+    });
+    expect(nativeSubmits).toBe(1);
+  });
+
+  test("programmatic form.reset(newValues) does not double-reset or lose new values", () => {
+    const onReset = mock();
+    let capturedForm: ReturnType<typeof useForm<{ email: string }>> | null = null;
+    function Harness() {
+      const form = useForm({ defaultValues: { email: "initial@a.com" } });
+      capturedForm = form;
+      return (
+        <Form form={form} onReset={onReset}>
+          <Input {...form.register("email")} placeholder="email" />
+        </Form>
+      );
+    }
+
+    const { container } = render(<Harness />);
+    const input = screen.getByPlaceholderText("email") as HTMLInputElement;
+    const formEl = container.querySelector("form")!;
+    let nativeResets = 0;
+    formEl.addEventListener("reset", () => {
+      nativeResets += 1;
+    });
+    expect(input.value).toBe("initial@a.com");
+
+    act(() => {
+      capturedForm?.reset({ email: "new@b.com" });
+    });
+    expect(input.value).toBe("new@b.com");
+    expect(nativeResets).toBe(1);
+    expect(onReset).toHaveBeenCalledTimes(1);
   });
 });

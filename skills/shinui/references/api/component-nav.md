@@ -53,6 +53,7 @@ import { NavLinkActive } from "@punctul/core/nav/interactive";
 | :--- | :--- | :--- | :--- |
 | exact | boolean | false | Match pathname === href instead of a startsWith prefix match |
 | match | (pathname: string) => boolean | — | Fully custom route matcher; overrides exact/prefix matching |
+| render | ReactElement \| (props) => ReactElement | — | Replaces the default <a> — same render escape hatch and merged props as NavLink, with active state supplied by the router pathname |
 
 ### NavSkipLink
 

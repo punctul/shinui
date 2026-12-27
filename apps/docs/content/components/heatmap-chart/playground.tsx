@@ -8,6 +8,7 @@ import { chartCommonControls } from "../../common-controls";
 interface HeatmapChartPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   cellSize: number;
   cellRadius: number;
@@ -16,6 +17,7 @@ interface HeatmapChartPlaygroundProps {
   colorScale: "default" | "sequential" | "warm";
   showLabels: boolean;
   highlightEmpty: boolean;
+  valueFormat: "number" | "sessions";
 }
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -62,6 +64,10 @@ export const Playground = definePlayground<HeatmapChartPlaygroundProps>({
   component: "HeatmapChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     cellSize: {
       min: 16,
       max: 32,
@@ -102,6 +108,11 @@ export const Playground = definePlayground<HeatmapChartPlaygroundProps>({
       default: "chart-1",
       description: "CSS variable gradient fill color",
     },
+    valueFormat: {
+      options: ["number", "sessions"],
+      default: "number",
+      description: "Value formatter used by cell titles, legend, tooltips, and the data table",
+    },
   },
   snippet: (values) => `<HeatmapChartInteractive${values.fullWidth ? "\n  fullWidth" : ""}
   data={activityData}
@@ -110,12 +121,12 @@ export const Playground = definePlayground<HeatmapChartPlaygroundProps>({
   cellSize={${values.cellSize}}
   cellRadius={${values.cellRadius}}
   gap={${values.gap}}
-  color="var(--shin-${values.color})"${values.colorScale === "sequential" ? '\n  colorScale={["chart-1", "chart-2", "chart-3", "chart-4"]}' : values.colorScale === "warm" ? '\n  colorScale={["chart-2", "chart-5", "chart-4"]}' : ""}${values.showLabels ? "" : "\n  showLabels={false}"}${values.highlightEmpty ? '\n  emptyColor="var(--shin-fg-subtle)"' : ""}
+  color="var(--shin-${values.color})"${values.colorScale === "sequential" ? '\n  colorScale={["chart-seq-1", "chart-seq-2", "chart-seq-3", "chart-seq-4", "chart-seq-5"]}' : values.colorScale === "warm" ? '\n  colorScale={["chart-2", "chart-5", "chart-4"]}' : ""}${values.showLabels ? "" : "\n  showLabels={false}"}${values.highlightEmpty ? '\n  emptyColor="var(--shin-fg-subtle)"' : ""}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "sessions" ? '\n  formatValue={(value) => value + " sessions"}' : ""}
 />`,
   render: (values) => {
     const scale =
       values.colorScale === "sequential"
-        ? (["chart-1", "chart-2", "chart-3", "chart-4"] as const)
+        ? (["chart-seq-1", "chart-seq-2", "chart-seq-3", "chart-seq-4", "chart-seq-5"] as const)
         : values.colorScale === "warm"
           ? (["chart-2", "chart-5", "chart-4"] as const)
           : undefined;
@@ -134,6 +145,7 @@ export const Playground = definePlayground<HeatmapChartPlaygroundProps>({
         <HeatmapChartInteractive
           fullWidth={values.fullWidth}
           accessibleData={values.accessibleData}
+          showDataTable={values.showDataTable}
           animate={values.animate}
           data={activityData}
           xLabels={days}
@@ -145,6 +157,9 @@ export const Playground = definePlayground<HeatmapChartPlaygroundProps>({
           {...(scale ? { colorScale: scale } : {})}
           showLabels={values.showLabels}
           {...(values.highlightEmpty ? { emptyColor: "var(--shin-fg-subtle)" } : {})}
+          formatValue={
+            values.valueFormat === "sessions" ? (value: number) => `${value} sessions` : undefined
+          }
         />
       </>
     );

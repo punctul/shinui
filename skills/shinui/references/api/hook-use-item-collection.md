@@ -29,6 +29,7 @@ Signature: `UseItemCollectionReturn<T>`
 | items | Map<string, T> | Registered items keyed by stable id |
 | orderedIds | string[] | Ids in document order for items registered with a node, otherwise first-seen order |
 | registerItem | (id: string, item: T, node?: HTMLElement \| null) => () => void | Register or update an item; pass node to sort by document order. The return value unregisters it |
+| registerNode | (id: string, node: HTMLElement \| null) => void | Attach or replace an item's node without changing its first-seen order; document order recomputes when the node changes |
 | unregisterItem | (id: string) => void | Remove an item by id |
 | getItem | (id: string) => T \| undefined | O(1) metadata lookup |
 

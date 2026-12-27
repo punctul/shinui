@@ -4,6 +4,7 @@ import { CodeBlock } from "@punctul/core/codeblock";
 import { IconTile } from "@punctul/core/icon-tile";
 import { List, ListItem } from "@punctul/core/list";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, Server, Smartphone, Sparkles } from "lucide-react";
 import { Eyebrow } from "@/components/docs/Eyebrow";
 
@@ -52,7 +53,7 @@ export function ArchitectureSection() {
                 Server boundary
               </Badge>
               <IconTile color="primary" aria-hidden="true">
-                <Server size={16} aria-hidden="true" />
+                <Server size={ICONS.md} aria-hidden="true" />
               </IconTile>
             </div>
             <CardTitle>Render once, ship no runtime</CardTitle>
@@ -67,7 +68,7 @@ export function ArchitectureSection() {
         </Card>
 
         <div aria-hidden="true" className="hidden justify-center lg:flex">
-          <ArrowRight size={20} aria-hidden="true" className="text-foreground-subtle" />
+          <ArrowRight size={ICONS.lg} aria-hidden="true" className="text-foreground-subtle" />
         </div>
 
         <Card>
@@ -77,7 +78,7 @@ export function ArchitectureSection() {
                 Client island
               </Badge>
               <IconTile color="accent" aria-hidden="true">
-                <Smartphone size={16} aria-hidden="true" />
+                <Smartphone size={ICONS.md} aria-hidden="true" />
               </IconTile>
             </div>
             <CardTitle>Opt in only where interaction lives</CardTitle>
@@ -97,7 +98,7 @@ export function ArchitectureSection() {
           <div className="grid gap-lg lg:grid-cols-[1fr_1.2fr] lg:items-start">
             <div className="space-y-sm">
               <div className="flex items-center gap-xs">
-                <Sparkles size={16} aria-hidden="true" className="text-accent" />
+                <Sparkles size={ICONS.md} aria-hidden="true" className="text-accent" />
                 <Eyebrow>The boundary is the API</Eyebrow>
               </div>
               <Text>

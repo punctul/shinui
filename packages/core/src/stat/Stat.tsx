@@ -1,6 +1,7 @@
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import type { Ref } from "react";
+import { ChevronDownIcon } from "../utils/icons";
 import type {
   StatChartProps,
   StatHelpTextProps,
@@ -16,7 +17,7 @@ import type {
  * Modern Data-Attribute Hybrid architecture with Intent Channel color bridging.
  */
 export function StatRoot({
-  density = "default",
+  density,
   color,
   className,
   style,
@@ -90,6 +91,8 @@ export function StatTrend({
   value,
   color,
   animate = false,
+  icon,
+  trendLabel,
   className,
   style,
   ref,
@@ -107,36 +110,27 @@ export function StatTrend({
       {...colorProps}
       {...props}
     >
-      {trend === "up" && (
-        <svg
-          className="shin-trend-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="18 15 12 9 6 15" />
-        </svg>
-      )}
-      {trend === "down" && (
-        <svg
-          className="shin-trend-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+      {icon ?? (
+        <>
+          {trend === "up" && (
+            <svg
+              className="shin-trend-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+          )}
+          {trend === "down" && <ChevronDownIcon className="shin-trend-icon" strokeWidth={3} />}
+        </>
       )}
       <span className="shin-sr-text">
-        {trend === "up" ? "Increase" : trend === "down" ? "Decrease" : "No change"}
+        {trendLabel ?? (trend === "up" ? "Increase" : trend === "down" ? "Decrease" : "No change")}
       </span>
       {animate ? (
         <span key={String(value)} className="shin-stat-value-text">

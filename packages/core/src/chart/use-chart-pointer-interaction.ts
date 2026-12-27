@@ -91,7 +91,7 @@ export function useChartPointerInteraction({
   // A cached client-to-SVG matrix includes the element's viewport position, so
   // it is wrong after any scroll or resize. Drop it; the next move rebuilds it.
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (!interactive || typeof window === "undefined") return;
     const invalidate = () => {
       projectorRef.current = null;
     };
@@ -101,7 +101,7 @@ export function useChartPointerInteraction({
       window.removeEventListener("scroll", invalidate, { capture: true });
       window.removeEventListener("resize", invalidate);
     };
-  }, []);
+  }, [interactive]);
 
   // Drop stale hover when the plotted dataset shrinks below the current index.
   useEffect(() => {
@@ -120,7 +120,11 @@ export function useChartPointerInteraction({
   });
 
   const processMove = (clientX: number, clientY: number, svg: SVGSVGElement) => {
-    const project = projectorRef.current ?? createSVGProjector(svg);
+    let project = projectorRef.current;
+    if (!project) {
+      project = createSVGProjector(svg);
+      projectorRef.current = project;
+    }
     const point = project(clientX, clientY);
     applyHover(resolveIndexRef.current(point.x, point.y));
   };
@@ -224,6 +228,18 @@ export function useChartPointerInteraction({
     }
   };
 
+  const svgProps = {
+    onMouseEnter: handleMouseEnter,
+    onMouseMove: handleMouseMove,
+    onMouseLeave: handleMouseLeave,
+    onPointerDown: handlePointerDown,
+    onPointerMove: handlePointerMove,
+    onPointerUp: handlePointerUp,
+    onPointerCancel: handlePointerCancel,
+    onPointerLeave: handlePointerLeave,
+    onKeyDown: handleKeyDown,
+  };
+
   return {
     svgRef,
     hoverIndexRef,
@@ -238,5 +254,6 @@ export function useChartPointerInteraction({
     handlePointerCancel,
     handlePointerLeave,
     handleKeyDown,
+    svgProps,
   };
 }

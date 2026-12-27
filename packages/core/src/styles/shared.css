@@ -12,6 +12,11 @@
     line-height: var(--shin-leading-none);
   }
 
+  /* Tabular figures for metrics, tables, and numeric inputs. */
+  .shin-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
   .shin-slot > svg {
     width: 1em;
     height: 1em;
@@ -138,7 +143,7 @@
   }
 
   .shin-control:is([data-invalid="true"], [aria-invalid="true"], :has([aria-invalid="true"])) {
-    border-color: var(--shin-danger);
+    border-color: var(--shin-danger-text);
   }
 
   .shin-control[data-variant="flush"]:is(
@@ -146,29 +151,33 @@
     [aria-invalid="true"],
     :has([aria-invalid="true"])
   ) {
-    border-bottom-color: var(--shin-danger);
+    border-bottom-color: var(--shin-danger-text);
   }
 
   .shin-control:focus-visible {
     border-color: var(--shin-ring);
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   .shin-control:is([data-invalid="true"], [aria-invalid="true"]):focus-visible {
-    border-color: var(--shin-danger);
-    outline-color: var(--shin-danger);
+    border-color: var(--shin-danger-text);
+    outline-color: var(--shin-danger-text);
   }
 
-  div.shin-control:focus-within {
+  div.shin-control:has(input:focus, textarea:focus, select:focus) {
     border-color: var(--shin-ring);
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
-  div.shin-control:is([data-invalid="true"], :has([aria-invalid="true"])):focus-within {
-    border-color: var(--shin-danger);
-    outline-color: var(--shin-danger);
+  div.shin-control:is([data-invalid="true"], :has([aria-invalid="true"])):has(
+    input:focus,
+    textarea:focus,
+    select:focus
+  ) {
+    border-color: var(--shin-danger-text);
+    outline-color: var(--shin-danger-text);
   }
 
   .shin-control[data-variant="filled"]:not([data-invalid="true"]):not([aria-invalid="true"]):not(
@@ -194,7 +203,7 @@
     [aria-invalid="true"]
   ):focus-visible {
     outline: none;
-    border-bottom-color: var(--shin-danger);
+    border-bottom-color: var(--shin-danger-text);
     box-shadow: 0 1px 0 0 var(--shin-danger);
   }
 
@@ -209,7 +218,7 @@
   }
 
   .shin-field-required {
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
   }
 
   .shin-field-description,
@@ -225,7 +234,7 @@
     font-size: var(--shin-text-sm);
     font-weight: var(--shin-weight-medium);
     line-height: var(--shin-leading-normal);
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
   }
 
   /* Standalone field labels mirror the FormField invalid label color. */
@@ -233,7 +242,7 @@
   .shin-textarea-container[data-invalid="true"] > .shin-field-label,
   .shin-select-container[data-invalid="true"] > .shin-field-label,
   .shin-otp-input-container[data-invalid="true"] > .shin-field-label {
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
   }
 
   /* Shared anchored floating panel surface (Popover, HoverCard, Select, Combobox, DatePicker, ContextMenu). */
@@ -242,11 +251,11 @@
     top: 0;
     left: 0;
     z-index: var(--shin-z-overlay);
-    background-color: var(--shin-surface);
+    background-color: var(--shin-surface-elevated);
     color: var(--shin-fg);
     border: 1px solid var(--shin-border);
     border-radius: var(--shin-radius-md);
-    box-shadow: var(--shin-shadow-lg);
+    box-shadow: var(--shin-elevation-3);
     outline: none;
   }
 

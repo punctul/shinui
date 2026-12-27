@@ -56,7 +56,8 @@ Do this before writing imports.
    - `ButtonInteractive` for ripple/loading/haptic; `Button` otherwise.
    - `@punctul/core/table` for static tables; `@punctul/core/table/data` for DataTable.
    - `@punctul/core/chart` for static primitives; `@punctul/core/chart/interactive` for tooltips,
-     crosshairs, and brush zoom. Chart families are client components.
+     crosshairs, and brush zoom. Client chart families are `LineChart`, `AreaChart`, `BarChart`,
+     `ScatterChart`, and `CandlestickChart`; the other chart families and `Sparkline` are RSC-safe.
 4. **Component before markup.** Never hand-roll a `<button>`, `<dialog>`, content `<ul>`/`<ol>`,
    scroll container, menu, tooltip, or toast when ShinUI ships one.
 5. **Style with props and tokens.**
@@ -89,8 +90,8 @@ Do this before writing imports.
 | Hierarchical data | `TreeView` | nested `<ul>` |
 | Accordion / disclosure | `Accordion` | manual `<details>` state |
 | Form and validation | `Form`, `FormField`, `FormControl`, `FormMessage` | manual state synchronization |
-| Select | `NativeSelect` for simple; `Select` for custom; `Combobox` for search; `TreeSelect` for hierarchy | raw `<select>` with custom popup |
-| Date/time | `DatePicker`, `TimePicker`, `DateTimePicker` | handmade calendar |
+| Select | `NativeSelect` for simple; `Select` for custom; `Combobox` for search; `TreeView` for hierarchy | raw `<select>` with custom popup |
+| Date/time | `DatePicker`, `DateTimePicker`; `Input type="time"` for time-only fields | handmade calendar |
 | Upload | `Dropzone` | raw file input |
 | Chart | `LineChart`, `BarChart`, `AreaChart`, … | Recharts / Chart.js |
 | Notifications | `Toast` + one `Toaster` | `alert()` |

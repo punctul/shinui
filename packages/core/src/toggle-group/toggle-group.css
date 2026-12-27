@@ -10,8 +10,11 @@
   .shin-toggle-group {
     position: relative;
     display: inline-flex;
+    align-items: center;
     gap: var(--shin-space-2xs);
     padding: var(--shin-space-2xs);
+    min-height: var(--shin-control-height);
+    box-sizing: border-box;
     border-radius: var(--shin-radius-md);
     background-color: var(--shin-surface-secondary);
     border: 1px solid var(--shin-border-subtle);
@@ -19,6 +22,8 @@
 
   .shin-toggle-group .shin-button {
     border-radius: var(--shin-radius-sm);
+    min-height: calc(var(--shin-control-height) - 2 * var(--shin-space-2xs) - 2px);
+    height: calc(var(--shin-control-height) - 2 * var(--shin-space-2xs) - 2px);
   }
 
   .shin-toggle-group-indicator {

@@ -1,7 +1,7 @@
 # Testing
 
 > **Type:** Guide · **Status:** Active
-> **Owner:** @shinui/maintainers · **Last reviewed:** 2026-12-03
+> **Owner:** @shinui/maintainers · **Last reviewed:** 2026-12-27
 > **Applies to:** v0.1.x
 > **Canonical for:** local and CI test commands, Bun version pinning, test timeouts, and hang diagnosis
 > **Related:** [Review Gates](./review-gates.md) · [Architecture](./architecture.md) · [Contributing](../CONTRIBUTING.md)
@@ -62,10 +62,13 @@ shared → tokens → primitives → cli → core
 Core runs last because it is the largest suite. Each step has its own timeout, so a hang
 identifies the package instead of hiding the whole run.
 
-- **CI `validate`**: build, upload `dist`, then the five package test steps.
-- **CI `coverage`**: separate job; downloads `dist` and runs `test:coverage:ci`.
-- **CI `e2e`**: Playwright smoke + interactions on pull requests; full suite on `main`.
-- **Release `verify`**: lint, typecheck, build, the same five package test steps, export and
+- **CI `validate`**: lint, rules, typecheck, build, upload `dist`, and the export/package/interop
+  and docs checks. It does not rerun the unit suite.
+- **CI `coverage`**: separate job; downloads `dist` and runs the full suite once with
+  `test:coverage:ci` (tests + coverage gate).
+- **CI `e2e`**: Playwright smoke, interactions, accessibility and performance specs on pull
+  requests; full suite on `main`.
+- **Release `verify`**: lint, typecheck, build, the five package test steps, export and
   package checks. The release job itself does not rerun tests.
 
 Every package test step runs under a process watchdog with a `SIGKILL` fallback (`-k 15`):
@@ -138,7 +141,9 @@ a step that reaches its 10-minute timeout is hanging, not merely slow.
 ## 7. Coverage
 
 `test:coverage:ci` runs the full suite and writes `coverage/lcov.info`. The gate
-is ratcheted by `scripts/check-coverage.ts`.
+counts only source files under `packages/*/src` (excluding tests and `dist`); source files with
+no lcov record are included with zero hits, while docs content and scripts are excluded from
+the denominator. The gate is ratcheted by `scripts/check-coverage.ts`.
 
 Bun 1.4.4+ fixed several coverage-counting bugs, so percentages can move after a Bun upgrade.
 Run the gate, inspect the diff, and only update `scripts/coverage-baseline.json` with

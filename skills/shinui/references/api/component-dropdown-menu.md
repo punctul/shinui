@@ -30,6 +30,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 | defaultOpen | boolean | false | Initial uncontrolled open state |
 | onOpenChange | (open: boolean) => void | — | Callback fired when dropdown menu toggles |
 | placement | Placement | 'bottom-start' | Floating placement alignment relative to trigger |
+| density | "compact" \| "default" \| "ultra" | — | Density scope for portaled menu items and labels |
 
 ### DropdownMenuTrigger
 
@@ -50,21 +51,41 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 | :--- | :--- | :--- | :--- |
 | onSelect | () => void | — | Callback invoked when menu item is clicked or selected with Enter/Space |
 | disabled | boolean | false | Disables item interaction and bypasses roving keyboard focus |
-| leftSlot | ReactNode | — | Leading icon or shortcut decorator |
-| rightSlot | ReactNode | — | Trailing accelerator text (e.g. ⌘K) or badge |
+| startSlot | ReactNode | — | Logical inline-start icon or shortcut decorator; preferred over the deprecated `leftSlot` alias |
+| endSlot | ReactNode | — | Logical inline-end accelerator text (e.g. ⌘K) or badge; preferred over the deprecated `rightSlot` alias |
+| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
+| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
 | closeOnSelect | boolean | true | Whether selecting the item closes the owning menu; set false to keep it open |
 
 ### DropdownMenuSeparator
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| className | string | — | CSS class override appended to the rendered <hr> divider |
+| …native props | ComponentProps<'hr'> | — | Native divider attributes forwarded to the rendered <hr> element |
 
 ### DropdownMenuLabel
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | children | ReactNode | — | Non-interactive section heading label |
+
+### DropdownMenuCheckboxItem
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| checked / defaultChecked / onCheckedChange | boolean \| 'indeterminate' / boolean / (checked: boolean) => void | — | Checkable menuitemcheckbox entry with indeterminate support; stays open on select by default |
+
+### DropdownMenuRadioGroup
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| value / defaultValue / onValueChange | string / string / (value: string) => void | — | Groups DropdownMenuRadioItem entries for mutually exclusive selection |
+
+### DropdownMenuRadioItem
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| value * | string | — | Choice value rendered as role=menuitemradio inside DropdownMenuRadioGroup |
 
 ## Source
 

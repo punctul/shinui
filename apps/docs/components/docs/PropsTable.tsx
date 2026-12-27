@@ -1,5 +1,6 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@punctul/core/table";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { VisuallyHidden } from "@punctul/core/visually-hidden";
 import type { DocPropItem } from "@/content/types";
 import { MutedCell } from "./TableCellText";
 
@@ -64,7 +65,15 @@ export function PropsTable({
 
 function renderSingleTable(items: DocPropItem[], kind: "props" | "returns", showDefault: boolean) {
   return (
-    <Table density="default">
+    <Table
+      density="default"
+      className="min-w-[36rem]"
+      containerProps={{
+        tabIndex: 0,
+        role: "region",
+        "aria-label": kind === "returns" ? "Return value properties" : "Component props",
+      }}
+    >
       <TableHeader>
         <TableRow>
           <TableHead className={showDefault ? "w-[22%]" : "w-1/4"}>
@@ -81,8 +90,9 @@ function renderSingleTable(items: DocPropItem[], kind: "props" | "returns", show
             <TableCell>
               <InlineCode>{p.name}</InlineCode>
               {p.required && (
-                <Text as="span" color="danger" title="Required" className="ml-2xs">
-                  <strong>*</strong>
+                <Text as="span" color="danger" className="ml-2xs">
+                  <strong aria-hidden="true">*</strong>
+                  <VisuallyHidden> (required)</VisuallyHidden>
                 </Text>
               )}
             </TableCell>

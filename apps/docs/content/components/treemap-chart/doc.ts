@@ -1,17 +1,24 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "treemap-chart",
   title: "Treemap Chart",
-  description:
-    "Zero-bundle React Server Component (0 KB JS) calculating squarified 2D rectangular partitions for hierarchical asset and storage visualization.",
+  description: "RSC-safe treemap with squarified rectangular partitions for hierarchical data.",
   rsc: true,
   npmImport: 'import { TreemapChart } from "@punctul/core/treemap-chart";',
   props: [
     fullWidthProp("TreemapChart"),
     ...chartStateProps("TreemapChart"),
     accessibleDataProp("TreemapChart"),
+    showDataTableProp("TreemapChart"),
     animateProp("TreemapChart"),
     {
       component: "TreemapChart",
@@ -19,7 +26,7 @@ export const doc = {
       type: "readonly TreemapDataItem[]",
       required: true,
       description:
-        "Hierarchical data nodes: { label: string; value: number; color?: string; [key: string]: unknown }",
+        "Hierarchical data nodes: { label: string; value: number; color?: string; pattern?: 1|2|3|4; [key: string]: unknown }; pattern adds a CVD hatch overlay",
     },
     {
       component: "TreemapChart",
@@ -69,12 +76,9 @@ export const doc = {
       type: "string",
       description: "Accessible label for the chart SVG",
     },
-    {
-      component: "TreemapChart",
-      name: "formatValue",
-      type: "(value: number) => string",
+    formatValueProp("TreemapChart", {
       description:
-        "Locale-independent value formatter for tile sublabels (default: en-US grouping)",
-    },
+        "Formats numeric values in tile titles, sublabels, and the accessible data table (default: String(value))",
+    }),
   ],
 } satisfies DocItem;

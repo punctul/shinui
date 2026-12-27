@@ -52,5 +52,12 @@ describe("docToMarkdown", () => {
     expect(markdown).toContain("(/docs/hooks/sample)");
     expect(markdown).toContain("Signature: `{ value: string }`");
     expect(markdown).not.toContain("| value | string | Current value |");
+    expect(markdown).not.toContain("## Usage notes");
+  });
+
+  test("renders usage notes as a bullet list before the source section", () => {
+    const markdown = docToMarkdown({ ...doc, notes: ["First note.", "Second note."] }, "component");
+    expect(markdown).toContain("## Usage notes\n\n- First note.\n- Second note.");
+    expect(markdown.indexOf("## Usage notes")).toBeLessThan(markdown.indexOf("## Source"));
   });
 });

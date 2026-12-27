@@ -17,7 +17,7 @@ describe("List (semantic content list)", () => {
     expect(list.getAttribute("role")).toBe("list");
     expect(list.getAttribute("data-marker")).toBe("disc");
     expect(list.getAttribute("data-orientation")).toBe("vertical");
-    expect(list.getAttribute("data-density")).toBe("default");
+    expect(list.getAttribute("data-density")).toBeNull();
     expect(list.getAttribute("data-tone")).toBe("default");
     expect(list.getAttribute("data-size")).toBe("md");
     expect(screen.getAllByRole("listitem")).toHaveLength(2);

@@ -24,7 +24,7 @@ export interface WaterfallChartProps extends ComponentProps<"svg">, ChartFitProp
   showGrid?: boolean | undefined;
   /** Render category labels under the bars (default: true) */
   showLabels?: boolean | undefined;
-  /** Locale-independent value formatter (default: en-US grouping). */
+  /** Value formatter for bar titles and the accessible data table (default: String(value)). */
   formatValue?: ((value: number) => string) | undefined;
   /** Accessible label for the chart SVG */
   ariaLabel?: string | undefined;

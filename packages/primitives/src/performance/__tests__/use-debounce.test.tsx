@@ -59,4 +59,25 @@ describe("useDebounce & useDebouncedCallback", () => {
     });
     expect(fn).toHaveBeenCalledTimes(1);
   });
+
+  test("preserves re-entrant calls triggered inside flush()", async () => {
+    const calls: string[] = [];
+    const { result } = renderHook(() =>
+      useDebouncedCallback((val: string) => {
+        calls.push(val);
+        if (val === "first") result.current("second");
+      }, 30),
+    );
+
+    act(() => {
+      result.current("first");
+      result.current.flush();
+    });
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50));
+    });
+
+    expect(calls).toEqual(["first", "second"]);
+  });
 });

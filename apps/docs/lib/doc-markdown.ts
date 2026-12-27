@@ -88,6 +88,11 @@ export function docToMarkdown(doc: DocItemView, kind: "component" | "hook"): str
     blocks.push(renderPropSections(doc.returns ?? [], false));
   }
 
+  const notes = doc.notes ?? [];
+  if (notes.length > 0) {
+    blocks.push(`## Usage notes\n\n${notes.map((note) => `- ${note}`).join("\n")}`);
+  }
+
   blocks.push(`## Source\n\n${sourcePath}`);
 
   return `${blocks.join("\n\n")}\n`;

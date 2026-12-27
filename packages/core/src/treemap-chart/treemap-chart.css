@@ -22,6 +22,14 @@
     .shin-treemap-chart-cell:hover {
       opacity: 1;
     }
+
+    .shin-treemap-chart-node:hover .shin-chart-rect-hatch {
+      opacity: 1;
+    }
+  }
+
+  .shin-treemap-chart-node:has(.shin-treemap-chart-cell:hover) .shin-chart-rect-hatch {
+    opacity: 1;
   }
 
   .shin-treemap-chart-label {

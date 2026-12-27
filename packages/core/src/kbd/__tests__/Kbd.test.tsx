@@ -9,7 +9,7 @@ describe("Kbd (RSC Keycap Primitive)", () => {
     const kbd = screen.getByTestId("kbd-key");
     expect(kbd.tagName.toLowerCase()).toBe("kbd");
     expect(kbd.className).toContain("shin-kbd");
-    expect(kbd.getAttribute("data-density")).toBe("default");
+    expect(kbd.getAttribute("data-density")).toBeNull();
     expect(kbd.textContent).toBe("⌘");
   });
 

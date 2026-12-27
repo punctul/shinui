@@ -4,8 +4,10 @@ import { Badge } from "@punctul/core/badge";
 import { Kbd } from "@punctul/core/kbd";
 import { useHotkey } from "@punctul/primitives/a11y";
 import { useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseHotkeyPlaygroundProps {
   combo: "mod+k" | "mod+b" | "shift+?" | "escape" | "mod+enter";
@@ -28,7 +30,7 @@ function HotkeyDemo({ combo, enabled }: UseHotkeyPlaygroundProps) {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Active Shortcut</span>
+        <Eyebrow>Active Shortcut</Eyebrow>
         <div className="flex items-center gap-xs">
           {keys.map((k, i) => (
             <span key={k} className="flex items-center gap-xs">
@@ -48,9 +50,9 @@ function HotkeyDemo({ combo, enabled }: UseHotkeyPlaygroundProps) {
         <Badge variant="outline">Triggered: {pressedCount} times</Badge>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Press the shortcut above anywhere on the screen to observe callback execution.
-      </div>
+      </DemoCaption>
     </>
   );
 }

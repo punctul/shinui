@@ -3,18 +3,6 @@
    * ShinUI LineChart Styles
    */
 
-  .shin-chart-series[data-color] {
-    color: var(--shin-c);
-  }
-
-  .shin-chart-line {
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: stroke-width var(--shin-transition-fast);
-  }
-
   .shin-chart-crosshair {
     stroke: var(--shin-border);
     stroke-width: 1px;

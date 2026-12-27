@@ -2,8 +2,8 @@ import { Badge } from "@punctul/core/badge";
 import { Button } from "@punctul/core/button";
 import { CodeBlock } from "@punctul/core/codeblock";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, Code2 } from "lucide-react";
-import type { Metadata } from "next";
 import type { CatalogItem } from "@/components/docs/CatalogGrid";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
@@ -13,12 +13,14 @@ import type { TocItem } from "@/components/docs/toc-types";
 import { getHookDoc } from "@/content/docs";
 import { HOOK_GROUPS } from "@/content/nav";
 import { SITE_STATS } from "@/content/site-stats";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Hook Catalog — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "Hook catalog — ShinUI",
   description:
     "Browse ShinUI's headless hooks by domain: state, accessibility, performance, sensors, overlays, forms, and motion.",
-};
+  path: "/docs/hooks",
+});
 
 const HOOKS_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -59,7 +61,7 @@ export default function HooksCatalogPage() {
     <DocsPageShell toc={HOOKS_TOC}>
       <OverviewPage
         eyebrow="Explore"
-        title="Hook Catalog"
+        title="Hook catalog"
         breadcrumb="Hooks"
         description={
           <>
@@ -70,7 +72,11 @@ export default function HooksCatalogPage() {
         }
         actions={
           <>
-            <Button href="/docs/components" variant="outline" rightSlot={<ArrowRight size={16} />}>
+            <Button
+              href="/docs/components"
+              variant="outline"
+              rightSlot={<ArrowRight size={ICONS.md} />}
+            >
               Browse components
             </Button>
             <Button href="/docs/architecture" variant="ghost">
@@ -80,7 +86,7 @@ export default function HooksCatalogPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Code2 size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Code2 size={ICONS.xs} />}>
               {SITE_STATS.hookCount} hooks
             </Badge>
             <Badge variant="outline" density="compact">

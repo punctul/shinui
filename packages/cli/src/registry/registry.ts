@@ -35,19 +35,29 @@ export function listRegistryItems(): RegistryItem[] {
 /**
  * Resolves a list of item names and all their transitive registry dependencies
  */
-export function resolveDependencies(names: string[]): RegistryItem[] {
+export function resolveDependencies(
+  names: string[],
+  lookup: (name: string) => RegistryItem | null = getRegistryItem,
+): RegistryItem[] {
   const resolved = new Map<string, RegistryItem>();
   const visited = new Set<string>();
 
-  function traverse(itemKey: string) {
+  function traverse(itemKey: string, requiredBy?: string) {
     if (visited.has(itemKey)) return;
     visited.add(itemKey);
 
-    const item = getRegistryItem(itemKey);
-    if (!item) return;
+    const item = lookup(itemKey);
+    if (!item) {
+      if (requiredBy !== undefined) {
+        throw new Error(
+          `Registry item "${requiredBy}" depends on missing registry item "${itemKey}".`,
+        );
+      }
+      return;
+    }
 
     for (const dep of item.registryDependencies) {
-      traverse(dep);
+      traverse(dep, item.name);
     }
 
     resolved.set(item.name, item);

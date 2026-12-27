@@ -33,6 +33,38 @@ describe("VirtualListItem", () => {
     expect(container.querySelector(".shin-virtual-list-item-slot-right")).not.toBeNull();
   });
 
+  test("supports startSlot/endSlot aliases with precedence over leftSlot/rightSlot", () => {
+    const { container, rerender } = render(
+      <VirtualListItem
+        startSlot={<span data-testid="row-start">S</span>}
+        endSlot={<span data-testid="row-end">E</span>}
+      >
+        Row content
+      </VirtualListItem>,
+    );
+
+    expect(screen.getByTestId("row-start")).toBeDefined();
+    expect(screen.getByTestId("row-end")).toBeDefined();
+    expect(container.querySelector(".shin-virtual-list-item-slot-left")).not.toBeNull();
+    expect(container.querySelector(".shin-virtual-list-item-slot-right")).not.toBeNull();
+
+    rerender(
+      <VirtualListItem
+        startSlot={<span data-testid="row-start">S</span>}
+        endSlot={<span data-testid="row-end">E</span>}
+        leftSlot={<span data-testid="row-legacy-left">L</span>}
+        rightSlot={<span data-testid="row-legacy-right">R</span>}
+      >
+        Row content
+      </VirtualListItem>,
+    );
+
+    expect(screen.getByTestId("row-start")).toBeDefined();
+    expect(screen.getByTestId("row-end")).toBeDefined();
+    expect(screen.queryByTestId("row-legacy-left")).toBeNull();
+    expect(screen.queryByTestId("row-legacy-right")).toBeNull();
+  });
+
   test("merges className and forwards native props and ref", () => {
     const ref = createRef<HTMLDivElement>();
 

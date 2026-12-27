@@ -1,5 +1,5 @@
 import type { ShinColorProp, ShinDensity } from "@punctul/tokens";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 export type StatDensity = ShinDensity;
 export type StatTrendDirection = "up" | "down" | "neutral";
@@ -24,6 +24,10 @@ export interface StatTrendProps extends ComponentProps<"span"> {
   color?: ShinColorProp | undefined;
   /** Opt-in slide-in update animation when the trend value changes (default: false). */
   animate?: boolean;
+  /** Replaces the default up/down trend icon entirely. */
+  icon?: ReactNode;
+  /** Screen-reader override for the trend direction (default: Increase / Decrease / No change). */
+  trendLabel?: string | undefined;
 }
 
 export interface StatHelpTextProps extends ComponentProps<"p"> {}

@@ -5,6 +5,7 @@
    */
 
   .shin-hover-card-trigger {
+    position: relative;
     display: inline-flex;
     align-items: center;
     background: transparent;
@@ -18,9 +19,21 @@
     cursor: help;
   }
 
+  @media (pointer: coarse) {
+    .shin-hover-card-trigger::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+
   .shin-hover-card-content {
     border-radius: var(--shin-radius-lg);
-    box-shadow: var(--shin-shadow-xl);
+    box-shadow: var(--shin-elevation-3);
     padding: var(--shin-space-lg);
     width: max-content;
     max-width: min(92vw, 22rem);

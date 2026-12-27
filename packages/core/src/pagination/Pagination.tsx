@@ -17,7 +17,7 @@ import type {
  * Modern Data-Attribute Hybrid architecture with Intent Channel color bridging.
  */
 export function PaginationRoot({
-  density = "default",
+  density,
   color,
   className,
   style,
@@ -65,10 +65,8 @@ export function PaginationItem({
         variant={variant}
         color={color}
         style={style}
-        className={className}
+        className={cn("shin-pagination-item", className)}
         aria-current={isActive ? "page" : undefined}
-        // Omit Button's default data-density so <Pagination density="..."> cascades.
-        {...({ "data-density": undefined } as Record<string, undefined>)}
         {...(rest as ButtonProps)}
         {...(href !== undefined ? ({ href } as Partial<ButtonProps>) : undefined)}
       >
@@ -85,17 +83,20 @@ function renderPaginationDirectionItem(
   renderIcon: () => ReactNode,
   iconPosition: "before" | "after",
 ) {
-  const {
-    label = defaultLabel,
-    ariaLabel = defaultAriaLabel,
-    className,
-    href,
-    children: _children,
-    ...rest
-  } = props;
+  const { label = defaultLabel, ariaLabel, className, href, children, ...rest } = props;
+
+  // Avoid overriding custom visible `label` or `children` text with a generic
+  // default aria-label (WCAG 2.5.3 Label in Name).
+  const resolvedAriaLabel =
+    ariaLabel !== undefined
+      ? ariaLabel
+      : children === undefined && label === defaultLabel
+        ? defaultAriaLabel
+        : undefined;
 
   const content =
-    iconPosition === "before" ? (
+    children ??
+    (iconPosition === "before" ? (
       <>
         {renderIcon()}
         <span>{label}</span>
@@ -105,12 +106,12 @@ function renderPaginationDirectionItem(
         <span>{label}</span>
         {renderIcon()}
       </>
-    );
+    ));
 
   return (
     <PaginationItem
       {...({
-        "aria-label": ariaLabel,
+        "aria-label": resolvedAriaLabel,
         className,
         ...rest,
         ...(href !== undefined ? { href } : undefined),

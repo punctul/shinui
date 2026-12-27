@@ -12,7 +12,7 @@ export const doc = {
     colorProp({
       component: "IconTile",
       description:
-        "Semantic intent token (primary, secondary, accent, success, warning, danger, neutral, muted) or a custom CSS color. Tokens render as data-color with 0 KB inline styles.",
+        "Semantic intent token (primary, secondary, accent, success, warning, danger, neutral, muted) or a custom CSS color.",
     }),
     {
       component: "IconTile",

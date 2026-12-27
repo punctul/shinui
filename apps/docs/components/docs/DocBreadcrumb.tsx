@@ -6,6 +6,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@punctul/core/breadcrumb";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Home } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -24,7 +25,7 @@ export function DocBreadcrumb({ section, sectionHref, current }: DocBreadcrumbPr
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="/" className="inline-flex items-center gap-2xs">
-            <Home size={14} />
+            <Home size={ICONS.sm} />
             <span>Home</span>
           </BreadcrumbLink>
         </BreadcrumbItem>

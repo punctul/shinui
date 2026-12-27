@@ -1,11 +1,10 @@
 "use client";
 
-import { getRovingKeyMove, useHotkey } from "@punctul/primitives/a11y";
-import { usePresence } from "@punctul/primitives/motion";
-import { useDebounce, useMergedRefs, useVirtualList } from "@punctul/primitives/performance";
+import { getRovingKeyMove } from "@punctul/primitives/a11y";
+import { useDebounce } from "@punctul/primitives/performance";
 import { useControllableState, useItemCollection } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { getNodeText, mergeRefs } from "@punctul/shared/dom";
+import { composeEventHandlers, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import {
   type KeyboardEvent,
@@ -17,27 +16,30 @@ import {
   useRef,
   useState,
 } from "react";
-import { Modal, ModalContent } from "../modal";
+import { CloseIcon } from "../utils/icons";
 import { MenuSeparatorBase } from "../utils/menu-core";
-import { CommandContext, CommandDialogContext, useCommandContext } from "./CommandContext";
+import {
+  CommandContext,
+  CommandDialogCloseContext,
+  CommandDialogContext,
+  useCommandContext,
+} from "./CommandContext";
 import type {
   CommandDataItem,
   CommandDataRow,
-  CommandDialogProps,
   CommandEmptyProps,
   CommandGroupProps,
   CommandInputProps,
-  CommandItemProps,
-  CommandListProps,
   CommandProps,
   CommandSeparatorProps,
-  CommandShortcutProps,
 } from "./types";
 
 interface ItemRegistration {
   id: string;
   text: string;
   keywords?: string[] | undefined;
+  /** Precomputed lowercased search strings for fast data-mode filtering. */
+  searchHaystack?: readonly string[] | undefined;
   disabled?: boolean | undefined;
   onSelect?: (() => void) | undefined;
   data?: CommandDataItem | undefined;
@@ -56,6 +58,20 @@ function defaultFilter(text: string, search: string, keywords?: string[]): boole
   return query.split(/\s+/).every((token) => haystack.some((value) => value.includes(token)));
 }
 
+function matchesPrecomputedTokens(haystack: readonly string[], tokens: readonly string[]): boolean {
+  for (const token of tokens) {
+    let matched = false;
+    for (const value of haystack) {
+      if (value.includes(token)) {
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) return false;
+  }
+  return true;
+}
+
 /**
  * ShinUI Command Root.
  * Provides command palette state, search filtering, and roving keyboard navigation.
@@ -63,7 +79,7 @@ function defaultFilter(text: string, search: string, keywords?: string[]): boole
 export function Command(props: CommandProps) {
   const isValueControlled = Object.hasOwn(props, "value");
   const {
-    density = "default",
+    density = "compact",
     filter = defaultFilter,
     value: controlledValue,
     onValueChange,
@@ -74,6 +90,7 @@ export function Command(props: CommandProps) {
     onSearch,
     searchDebounce = 150,
     className,
+    onKeyDown,
     children,
     ...restProps
   } = props;
@@ -82,6 +99,7 @@ export function Command(props: CommandProps) {
     items: collectionItems,
     orderedIds: collectionOrderedIds,
     registerItem: registerCollectionItem,
+    registerNode,
   } = useItemCollection<ItemRegistration>();
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
@@ -98,6 +116,7 @@ export function Command(props: CommandProps) {
     isControlled: isValueControlled,
   });
 
+  const closeDialog = use(CommandDialogCloseContext);
   const baseId = useId();
   const listId = `shin-command-list-${baseId}`;
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -177,6 +196,10 @@ export function Command(props: CommandProps) {
         id: internalId,
         text: item.value,
         keywords: item.keywords,
+        searchHaystack: [
+          item.value.toLowerCase(),
+          ...(item.keywords ?? []).map((k) => k.toLowerCase()),
+        ],
         disabled: item.disabled,
         onSelect: item.onSelect,
         data: item,
@@ -193,15 +216,24 @@ export function Command(props: CommandProps) {
   // Compute visible items based on current search query
   const filteredItemIds = useMemo(() => {
     const visible = new Set<string>();
+    const trimmedQuery = query.trim().toLowerCase();
+    const skipFilter = !effectiveShouldFilter || trimmedQuery.length === 0;
+    const isDefaultFilter = filter === defaultFilter;
+    const tokens = isDefaultFilter && !skipFilter ? trimmedQuery.split(/\s+/) : null;
+
     for (const id of orderedItemIds) {
       const item = items.get(id);
       if (!item) continue;
-      if ((dataMode && !effectiveShouldFilter) || filter(item.text, query, item.keywords)) {
+      if (skipFilter) {
+        visible.add(id);
+      } else if (tokens && item.searchHaystack) {
+        if (matchesPrecomputedTokens(item.searchHaystack, tokens)) visible.add(id);
+      } else if (filter(item.text, query, item.keywords)) {
         visible.add(id);
       }
     }
     return visible;
-  }, [orderedItemIds, items, filter, query, dataMode, effectiveShouldFilter]);
+  }, [orderedItemIds, items, filter, query, effectiveShouldFilter]);
 
   // Order of currently visible, non-disabled items
   const activeCandidateIds = useMemo(() => {
@@ -276,13 +308,15 @@ export function Command(props: CommandProps) {
       if (!item || item.disabled) return;
       item.onSelect?.();
       setSelectedValue(item.text);
+      closeDialog?.();
     },
-    [items, setSelectedValue],
+    [items, setSelectedValue, closeDialog],
   );
 
   // Global keyboard navigation within the Command container
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       const count = activeCandidateIds.length;
       if (count === 0) return;
 
@@ -336,6 +370,7 @@ export function Command(props: CommandProps) {
       keyboardNavVersion,
       density,
       registerItem,
+      registerNode,
       filteredItemIds,
       orderedItemIds: activeCandidateIds,
       orderedIndexMap,
@@ -354,6 +389,7 @@ export function Command(props: CommandProps) {
       keyboardNavVersion,
       density,
       registerItem,
+      registerNode,
       filteredItemIds,
       activeCandidateIds,
       orderedIndexMap,
@@ -372,85 +408,12 @@ export function Command(props: CommandProps) {
       <div
         className={cn("shin-command", className)}
         data-density={density}
-        onKeyDown={handleKeyDown}
         {...restProps}
+        onKeyDown={composeEventHandlers(onKeyDown, handleKeyDown)}
       >
         {children}
       </div>
     </CommandContext>
-  );
-}
-
-/**
- * ShinUI CommandDialog.
- * Modal wrapper connecting Command with native HTML5 `<dialog>` and shortcut toggle (e.g. Cmd+K).
- */
-export function CommandDialog({
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-  hotkey = "mod+k",
-  closeOnSelect = true,
-  onExitComplete,
-  children,
-  className,
-  ...props
-}: CommandDialogProps) {
-  const [open, setOpen] = useControllableState({
-    value: controlledOpen,
-    defaultValue: defaultOpen,
-    onChange: onOpenChange,
-  });
-  const { present, ref: dialogPresenceRef } = usePresence<HTMLDialogElement>(open, {
-    onExitComplete,
-  });
-  // Fresh session key on every open keeps <Command> mounted while exiting
-  // (via usePresence) while synchronously clearing prior search state on reopen.
-  const [sessionState, setSessionState] = useState({ prevOpen: open, session: 0 });
-  if (open !== sessionState.prevOpen) {
-    setSessionState({
-      prevOpen: open,
-      session: open ? sessionState.session + 1 : sessionState.session,
-    });
-  }
-
-  // Bind global hotkey (Cmd+K / Ctrl+K). `enableInInputs` lets the same hotkey
-  // close the palette while its input is focused. A parent may own the shortcut
-  // instead (e.g. to lazy-mount this dialog), in which case `hotkey` is false.
-  const hotkeyEnabled = hotkey !== false;
-  useHotkey(
-    hotkeyEnabled ? hotkey : "",
-    () => {
-      setOpen((prev) => !prev);
-    },
-    { enableInInputs: true, enabled: hotkeyEnabled },
-  );
-
-  return (
-    <Modal open={open} onOpenChange={setOpen} variant="dialog" size="lg">
-      <ModalContent
-        ref={dialogPresenceRef}
-        aria-label={props["aria-labelledby"] ? undefined : (props["aria-label"] ?? "Command menu")}
-        className={cn("shin-command-modal", className)}
-      >
-        <CommandDialogContext value={true}>
-          {present ? (
-            <Command
-              key={sessionState.session}
-              {...props}
-              onValueChange={(val) => {
-                props.onValueChange?.(val);
-                if (closeOnSelect) {
-                  setOpen(false);
-                }
-              }}
-            >
-              {children}
-            </Command>
-          ) : null}
-        </CommandDialogContext>
-      </ModalContent>
-    </Modal>
   );
 }
 
@@ -464,11 +427,16 @@ export function CommandInput({
   onValueChange,
   autoFocus,
   clearLabel = "Clear search query",
+  ref: forwardedRef,
   ...props
 }: CommandInputProps) {
   const { query, setQuery, inputRef, listId, orderedItemIds, activeIndex } = useCommandContext();
   const inDialog = use(CommandDialogContext);
   const shouldAutofocus = autoFocus ?? inDialog;
+  const mergedRef = useMemo(
+    () => mergeRefs<HTMLInputElement>(inputRef, forwardedRef),
+    [inputRef, forwardedRef],
+  );
 
   // Virtual focus: the input keeps DOM focus and announces the active option.
   const activeItemId = orderedItemIds[activeIndex];
@@ -489,7 +457,7 @@ export function CommandInput({
         <path d="m21 21-4.3-4.3" />
       </svg>
       <input
-        ref={inputRef}
+        ref={mergedRef}
         type="text"
         role="combobox"
         aria-expanded="true"
@@ -520,217 +488,9 @@ export function CommandInput({
             inputRef.current?.focus();
           }}
         >
-          <svg
-            width="10"
-            height="10"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
+          <CloseIcon width={10} height={10} strokeWidth={2.5} />
         </button>
       )}
-    </div>
-  );
-}
-
-function CommandDataItemRow({
-  row,
-  activeId,
-  renderItem,
-}: {
-  row: CommandDataRow;
-  activeId: string | undefined;
-  renderItem: CommandListProps["renderItem"];
-}) {
-  const { orderedIndexMap, selectedValue, lastPointerRef, setActiveIndex, selectItem } =
-    useCommandContext();
-  const item = row.item;
-  const itemId = row.itemId;
-  if (!item || !itemId) return null;
-
-  const disabled = Boolean(item.disabled);
-  const currentIndex = orderedIndexMap.get(itemId) ?? -1;
-  const isActive = activeId === itemId;
-  const isSelected = selectedValue !== undefined && selectedValue === item.value;
-  const content = renderItem ? (
-    renderItem(item, { active: isActive, selected: isSelected })
-  ) : (
-    <>
-      <span>{item.label ?? item.value}</span>
-      {item.shortcut !== undefined && <CommandShortcut>{item.shortcut}</CommandShortcut>}
-    </>
-  );
-
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Keyboard selection is handled centrally in Command root
-    // biome-ignore lint/a11y/useFocusableInteractive: Managed virtual focus via aria-activedescendant on input
-    <div
-      id={itemId}
-      role="option"
-      aria-selected={isSelected}
-      aria-disabled={disabled}
-      data-active={isActive ? "true" : undefined}
-      data-selected={isSelected ? "true" : undefined}
-      data-disabled={disabled ? "true" : undefined}
-      className="shin-command-item shin-option-item"
-      onClick={() => {
-        if (!disabled) selectItem(itemId);
-      }}
-      onPointerMove={(event) => {
-        if (disabled || currentIndex === -1) return;
-        const prev = lastPointerRef?.current;
-        if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
-        if (lastPointerRef) {
-          lastPointerRef.current = { x: event.clientX, y: event.clientY };
-        }
-        setActiveIndex(currentIndex);
-      }}
-    >
-      {content}
-    </div>
-  );
-}
-
-/**
- * ShinUI CommandList.
- * Scrollable container for command items and groups. Data-driven results from
- * `Command.items` / `onSearch` render here and can be virtualized.
- */
-export function CommandList({
-  className,
-  children,
-  virtualized = false,
-  itemHeight,
-  renderItem,
-  ref: forwardedRef,
-  ...props
-}: CommandListProps) {
-  const {
-    listId,
-    dataRows,
-    loading,
-    loadingLabel,
-    orderedItemIds,
-    activeIndex,
-    keyboardNavVersion,
-  } = useCommandContext();
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const mergedRef = useMergedRefs<HTMLDivElement>(forwardedRef, containerRef);
-  const safeItemHeight =
-    itemHeight !== undefined && Number.isFinite(itemHeight) && itemHeight > 0 ? itemHeight : 36;
-  const isVirtual = virtualized && dataRows !== null;
-  const { virtualItems, totalSize, scrollToIndex } = useVirtualList({
-    itemCount: isVirtual && dataRows ? dataRows.length : 0,
-    itemHeight: safeItemHeight,
-    containerRef,
-    overscan: 4,
-    resetKey: dataRows,
-  });
-
-  const activeId = orderedItemIds[activeIndex];
-  const rowIndexByItemId = useMemo(() => {
-    const map = new Map<string, number>();
-    if (dataRows) {
-      dataRows.forEach((row, index) => {
-        if (row.kind === "item" && row.itemId) map.set(row.itemId, index);
-      });
-    }
-    return map;
-  }, [dataRows]);
-  const activeRowIndex = activeId ? (rowIndexByItemId.get(activeId) ?? -1) : -1;
-  const lastScrolledNavVersionRef = useRef(0);
-
-  // Keep the active option scrolled into view during keyboard navigation only.
-  useEffect(() => {
-    if (keyboardNavVersion === lastScrolledNavVersionRef.current || !activeId) return;
-    lastScrolledNavVersionRef.current = keyboardNavVersion;
-    if (isVirtual && activeRowIndex >= 0) {
-      scrollToIndex(activeRowIndex, { align: "auto" });
-      return;
-    }
-    const container = containerRef.current;
-    const el = document.getElementById(activeId);
-    if (!container || !el) return;
-    const containerRect = container.getBoundingClientRect();
-    const elRect = el.getBoundingClientRect();
-    if (elRect.top < containerRect.top) {
-      container.scrollTop -= containerRect.top - elRect.top;
-    } else if (elRect.bottom > containerRect.bottom) {
-      container.scrollTop += elRect.bottom - containerRect.bottom;
-    }
-  }, [activeId, activeRowIndex, isVirtual, scrollToIndex, keyboardNavVersion]);
-
-  const rowContent = dataRows ? (
-    isVirtual ? (
-      <div className="shin-command-virtual-track" role="presentation" style={{ height: totalSize }}>
-        {virtualItems.map((virtualItem) => {
-          const row = dataRows[virtualItem.index];
-          if (!row) return null;
-          return (
-            <div
-              key={row.key}
-              role="presentation"
-              className="shin-command-virtual-row"
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: virtualItem.size,
-                transform: `translate3d(0, ${virtualItem.start}px, 0)`,
-              }}
-            >
-              {row.kind === "group" ? (
-                <div className="shin-command-group-heading" role="presentation">
-                  {row.heading}
-                </div>
-              ) : (
-                <CommandDataItemRow row={row} activeId={activeId} renderItem={renderItem} />
-              )}
-            </div>
-          );
-        })}
-      </div>
-    ) : (
-      dataRows.map((row) =>
-        row.kind === "group" ? (
-          <div key={row.key} className="shin-command-group-heading" role="presentation">
-            {row.heading}
-          </div>
-        ) : (
-          <CommandDataItemRow key={row.key} row={row} activeId={activeId} renderItem={renderItem} />
-        ),
-      )
-    )
-  ) : (
-    children
-  );
-
-  return (
-    <div
-      ref={mergedRef}
-      id={listId}
-      role="listbox"
-      aria-busy={loading ? true : undefined}
-      data-virtualized={isVirtual ? "true" : undefined}
-      className={cn("shin-command-list", className)}
-      tabIndex={-1}
-      {...props}
-    >
-      {loading && (
-        <div className="shin-command-loading" role="status" aria-live="polite">
-          {loadingLabel ?? "Loading..."}
-        </div>
-      )}
-      {rowContent}
-      {dataRows ? children : null}
     </div>
   );
 }
@@ -744,9 +504,16 @@ export function CommandEmpty({
   children = "No results found.",
   ...props
 }: CommandEmptyProps) {
-  const { filteredItemIds, loading } = useCommandContext();
+  const { filteredItemIds, loading, query } = useCommandContext();
+  const [settled, setSettled] = useState(false);
 
-  if (loading || filteredItemIds.size > 0) return null;
+  // Wait one effect cycle on mount so compound CommandItems can register before
+  // declaring the list empty (avoids Frame 1 flash & spurious SR announcement).
+  useEffect(() => {
+    setSettled(true);
+  }, []);
+
+  if (loading || filteredItemIds.size > 0 || (!settled && query.length === 0)) return null;
 
   return (
     <div
@@ -781,117 +548,6 @@ export function CommandGroup({ heading, className, children, ...props }: Command
       )}
       <div className="shin-command-group-items">{children}</div>
     </div>
-  );
-}
-
-/**
- * ShinUI CommandItem.
- * Interactive command entry supporting keyboard selection, mouse hover, and click action.
- */
-export function CommandItem({
-  value,
-  keywords,
-  disabled = false,
-  onSelect,
-  className,
-  children,
-  onClick,
-  ref: forwardedRef,
-  ...props
-}: CommandItemProps) {
-  const id = useId();
-  const itemId = `shin-command-item-${id}`;
-  const {
-    registerItem,
-    filteredItemIds,
-    orderedIndexMap,
-    activeIndex,
-    setActiveIndex,
-    selectItem,
-    selectedValue,
-    lastPointerRef,
-  } = useCommandContext();
-
-  const itemText = value ?? getNodeText(children);
-  const nodeRef = useRef<HTMLDivElement | null>(null);
-  const mergedRef = useMemo(() => mergeRefs<HTMLDivElement>(forwardedRef, nodeRef), [forwardedRef]);
-
-  // Keep the callbacks/keywords in refs so an inline `onSelect`/`keywords` prop
-  // does not re-register the item (and rebuild the items Map) every parent render.
-  const onSelectRef = useRef(onSelect);
-  onSelectRef.current = onSelect;
-  const keywordsRef = useRef(keywords);
-  keywordsRef.current = keywords;
-  const keywordsKey = keywords ? keywords.join("\u0000") : "";
-  const isVisible = filteredItemIds.has(itemId);
-
-  useEffect(() => {
-    // `keywordsKey` re-registers only when keyword content changes, not when an
-    // inline `keywords` array changes identity. Visibility is derived in render
-    // (`filteredItemIds`), so it must not tear down the registration on every
-    // keystroke — that rebuilt the whole items Map per character.
-    void keywordsKey;
-    return registerItem(
-      itemId,
-      itemText,
-      keywordsRef.current,
-      disabled,
-      () => onSelectRef.current?.(),
-      nodeRef.current,
-    );
-  }, [registerItem, itemId, itemText, keywordsKey, disabled]);
-
-  if (!isVisible) return null;
-
-  const currentIndexInOrdered = orderedIndexMap.get(itemId) ?? -1;
-  const isActive = currentIndexInOrdered !== -1 && currentIndexInOrdered === activeIndex;
-  const isSelected = selectedValue !== undefined && selectedValue === itemText;
-
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Keyboard selection is handled centrally in Command root
-    // biome-ignore lint/a11y/useFocusableInteractive: Managed virtual focus via aria-activedescendant on input
-    <div
-      id={itemId}
-      role="option"
-      aria-selected={isSelected}
-      aria-disabled={disabled}
-      data-active={isActive ? "true" : undefined}
-      data-selected={isSelected ? "true" : undefined}
-      data-disabled={disabled ? "true" : undefined}
-      className={cn("shin-command-item", "shin-option-item", className)}
-      onClick={(e) => {
-        if (disabled) return;
-        // Route clicks through the shared selection path so controlled value
-        // and closeOnSelect behave identically to keyboard selection.
-        selectItem(itemId);
-        onClick?.(e);
-      }}
-      onPointerMove={(e) => {
-        if (disabled || currentIndexInOrdered === -1) return;
-        const prev = lastPointerRef?.current;
-        if (prev && prev.x === e.clientX && prev.y === e.clientY) return;
-        if (lastPointerRef) {
-          lastPointerRef.current = { x: e.clientX, y: e.clientY };
-        }
-        setActiveIndex(currentIndexInOrdered);
-      }}
-      {...props}
-      ref={mergedRef}
-    >
-      {children}
-    </div>
-  );
-}
-
-/**
- * ShinUI CommandShortcut.
- * Styled badge for displaying keybindings in a command item.
- */
-export function CommandShortcut({ className, children, ...props }: CommandShortcutProps) {
-  return (
-    <span className={cn("shin-command-shortcut", className)} {...props}>
-      {children}
-    </span>
   );
 }
 

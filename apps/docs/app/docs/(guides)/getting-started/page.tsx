@@ -5,8 +5,8 @@ import { CodeBlock } from "@punctul/core/codeblock";
 import { List, ListItem } from "@punctul/core/list";
 import { Step, Steps } from "@punctul/core/steps";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, Terminal } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { GuidePager } from "@/components/docs/GuidePager";
@@ -20,12 +20,14 @@ import {
   STYLES_IMPORT,
   TAILWIND_IMPORT,
 } from "@/content/snippets";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Getting Started — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "Getting started — ShinUI",
   description:
     "Install ShinUI with Bun, import tokens, render a React Server Component, add a client island, and configure the optional Tailwind v4 bridge.",
-};
+  path: "/docs/getting-started",
+});
 
 const GETTING_STARTED_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -60,8 +62,8 @@ export default function GettingStartedPage() {
     <DocsPageShell toc={GETTING_STARTED_TOC}>
       <OverviewPage
         eyebrow="Start here"
-        title="Getting Started"
-        breadcrumb="Getting Started"
+        title="Getting started"
+        breadcrumb="Getting started"
         breadcrumbHref="/docs"
         description={
           <>
@@ -72,7 +74,11 @@ export default function GettingStartedPage() {
         }
         actions={
           <>
-            <Button href="/docs/components" variant="outline" rightSlot={<ArrowRight size={16} />}>
+            <Button
+              href="/docs/components"
+              variant="outline"
+              rightSlot={<ArrowRight size={ICONS.md} />}
+            >
               Browse components
             </Button>
             <Button href="/docs/architecture" variant="ghost">
@@ -246,13 +252,13 @@ export default function GettingStartedPage() {
         >
           <CodeBlock code={CLI_QUICKSTART} language="bash" variant="terminal" filename="terminal" />
           <div className="mt-md flex flex-wrap gap-sm">
-            <Button href="/docs/cli" variant="outline" leftSlot={<Terminal size={14} />}>
+            <Button href="/docs/cli" variant="outline" leftSlot={<Terminal size={ICONS.sm} />}>
               CLI &amp; distribution guide
             </Button>
             <Button
               href="/docs/components/button"
               variant="ghost"
-              rightSlot={<ArrowRight size={14} />}
+              rightSlot={<ArrowRight size={ICONS.sm} />}
             >
               Inspect Button
             </Button>
@@ -293,6 +299,11 @@ export default function GettingStartedPage() {
                 </Button>
               </CardFooter>
             </Card>
+          </div>
+          <div className="mt-md">
+            <Button href="/docs/recipes" variant="ghost" density="compact">
+              See complete recipes
+            </Button>
           </div>
         </DocSection>
 

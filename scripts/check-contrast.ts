@@ -146,7 +146,6 @@ if (import.meta.main) {
 
   const WHITE: Oklch = [1, 0, 0];
   const BLACK: Oklch = [0, 0, 0];
-  const CHART_DARK_FG: Oklch = [0.12, 0.01, 260];
 
   const failures: string[] = [];
   let checked = 0;
@@ -156,13 +155,22 @@ if (import.meta.main) {
     if (ratio + 1e-9 < min) failures.push(`${label}: ${ratio.toFixed(2)}:1 < ${min}:1`);
   }
 
-  const INTENTS = ["primary", "secondary", "accent", "success", "warning", "danger"] as const;
+  const INTENTS = [
+    "primary",
+    "secondary",
+    "accent",
+    "info",
+    "success",
+    "warning",
+    "danger",
+  ] as const;
   const INK_INTENTS = [...INTENTS, "muted", "subtle"] as const;
   const CHARTS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `chart-${n}`);
   const SYNTAX = ["keyword", "string", "comment", "fn", "number", "literal"].map(
     (n) => `syntax-${n}`,
   );
-  const CHART_EXPLICIT_DARK_FG = new Set(["chart-2", "chart-4", "chart-6", "chart-7"]);
+  // Matches the auto-contrast rule in tokens.css: L < 0.58 -> white; else near-black.
+  const CHART_AUTO_LIGHTNESS = 0.58;
 
   for (const [theme, map] of [
     ["light", lightMap],
@@ -178,6 +186,9 @@ if (import.meta.main) {
       text(`fg/${surface}`, c("fg"), c(surface));
       text(`fg-muted/${surface}`, c("fg-muted"), c(surface));
     }
+    text("fg/surface-hover", c("fg"), c("surface-hover"));
+    text("fg/surface-selected", c("fg"), c("surface-selected"));
+    text("primary/surface-selected", c("primary"), c("surface-selected"));
     text("fg-subtle/surface", c("fg-subtle"), c("surface"));
     text("fg-subtle/surface-secondary", c("fg-subtle"), c("surface-secondary"));
 
@@ -196,6 +207,30 @@ if (import.meta.main) {
     }
     text("warning-text/surface", c("warning-text"), c("surface"));
     text("warning-text/surface-secondary", c("warning-text"), c("surface-secondary"));
+
+    /* Brand intents also appear as link/icon text on every surface. */
+    for (const surface of ["bg", "surface", "surface-secondary"]) {
+      text(`primary/${surface}`, c("primary"), c(surface));
+      text(`accent/${surface}`, c("accent"), c(surface));
+      text(`info/${surface}`, c("info"), c(surface));
+      text(`danger-text/${surface}`, c("danger-text"), c(surface));
+      text(`success-text/${surface}`, c("success-text"), c(surface));
+    }
+    text("primary-active/primary-fg", c("primary-active"), c("primary-fg"));
+
+    /* Non-text affordances outside the intent loop. */
+    for (const surface of ["bg", "surface", "surface-secondary"]) {
+      graphic(`warning-mark/${surface}`, c("warning-mark"), c(surface));
+    }
+    text("inverse-fg/inverse-surface", c("inverse-fg"), c("inverse-surface"));
+    text("selection-fg/selection-bg", c("selection-fg"), c("selection-bg"));
+    for (const surface of ["surface", "surface-secondary"]) {
+      check(
+        `${theme} chart-cell-outline/${surface}`,
+        contrast(c("chart-cell-outline"), c(surface)),
+        1.5,
+      );
+    }
 
     /* Intent ink on surface and on its 12% soft tint. */
     for (const intent of INK_INTENTS) {
@@ -220,11 +255,7 @@ if (import.meta.main) {
       graphic(`${token}/surface`, c(token), c("surface"));
       graphic(`${token}/surface-secondary`, c(token), c("surface-secondary"));
       const color = c(token);
-      const autoFg: Oklch = CHART_EXPLICIT_DARK_FG.has(token)
-        ? CHART_DARK_FG
-        : color[0] < 0.62
-          ? WHITE
-          : BLACK;
+      const autoFg: Oklch = color[0] < CHART_AUTO_LIGHTNESS ? WHITE : BLACK;
       text(`${token}/${token}-fg(auto)`, color, autoFg);
       const hoverFg: Oklch = [1 - autoFg[0], 0, 0];
       text(`${token}-hover/${token}-fg`, mixOklch(color, hoverFg, 0.88), autoFg);
@@ -236,6 +267,7 @@ if (import.meta.main) {
     graphic("border-hover/surface", c("border-hover"), c("surface"));
     graphic("ring/bg", c("ring"), c("bg"));
     graphic("ring/surface", c("ring"), c("surface"));
+    graphic("ring/surface-secondary", c("ring"), c("surface-secondary"));
   }
 
   if (failures.length > 0) {

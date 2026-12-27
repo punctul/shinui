@@ -58,7 +58,7 @@ export const ChartDataTable = memo(function ChartDataTableBase({
     `(${cappedNote})`
   ) : undefined;
 
-  return (
+  const table = (
     <table
       className={cn(visible ? undefined : "shin-sr-text", "shin-chart-data-table", className)}
       data-visible={visible ? "true" : undefined}
@@ -89,5 +89,20 @@ export const ChartDataTable = memo(function ChartDataTableBase({
         ))}
       </tbody>
     </table>
+  );
+
+  if (!visible) return table;
+  const scrollLabel =
+    typeof caption === "string" && caption.trim() ? caption.trim() : "Chart data table";
+  return (
+    <section
+      className="shin-chart-data-table-scroll"
+      role="region"
+      aria-label={scrollLabel}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable table regions need a keyboard focus stop (WCAG 2.1.1)
+      tabIndex={0}
+    >
+      {table}
+    </section>
   );
 });

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { basename, relative, resolve } from "node:path";
+import { walkFiles } from "./lib/files";
 
 interface PackageManifest {
   name?: string;
@@ -10,6 +11,9 @@ interface PackageManifest {
   homepage?: string;
   files?: string[];
   sideEffects?: unknown;
+  main?: string;
+  module?: string;
+  bin?: string | Record<string, string>;
   publishConfig?: { access?: string };
   exports?: Record<string, unknown>;
 }
@@ -90,6 +94,10 @@ for (const pkg of PACKAGES) {
 
   const manifest = JSON.parse(readFileSync(manifestPath, "utf-8")) as PackageManifest;
 
+  if (manifest.name !== label) {
+    error(`${label}: manifest "name" must be "${label}" (found: ${String(manifest.name)})`);
+  }
+
   if (typeof manifest.version !== "string" || !SEMVER_RE.test(manifest.version)) {
     error(`${label}: invalid SemVer "version" (${String(manifest.version)})`);
   } else {
@@ -141,7 +149,32 @@ for (const pkg of PACKAGES) {
 
   const distDir = resolve(pkgDir, "dist");
   if (!existsSync(distDir)) {
-    warn(`${label}: dist/ not found — run "bun run build" before packing`);
+    error(`${label}: dist/ not found — run "bun run build" before packing`);
+  } else {
+    for (const file of walkFiles(distDir)) {
+      const rel = relative(distDir, file);
+      const name = basename(file);
+      if (rel.split(/[\\/]/).includes("__tests__") || /\.(?:test|spec)\./.test(name)) {
+        error(`${label}: test artifact must not be published: dist/${rel}`);
+      }
+    }
+    for (const field of ["main", "module"] as const) {
+      const target = manifest[field];
+      if (typeof target === "string" && !existsSync(resolve(pkgDir, target))) {
+        error(`${label}: "${field}" target "${target}" does not exist — run "bun run build"`);
+      }
+    }
+  }
+  if (existsSync(distDir) && manifest.bin) {
+    const binEntries =
+      typeof manifest.bin === "string"
+        ? [[label, manifest.bin] as const]
+        : Object.entries(manifest.bin);
+    for (const [binName, target] of binEntries) {
+      if (!existsSync(resolve(pkgDir, target))) {
+        error(`${label}: bin "${binName}" target "${target}" does not exist`);
+      }
+    }
   }
 }
 

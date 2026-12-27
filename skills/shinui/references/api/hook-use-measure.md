@@ -4,7 +4,7 @@
 
 > Headless utility hook · [Live documentation](/docs/hooks/use-measure)
 
-Element size measurement hook powered by ResizeObserver with SSR safety; position is refreshed on resize, not scroll.
+ResizeObserver element measurement hook with SSR safety; position is refreshed on resize, not scroll.
 
 ## Installation
 

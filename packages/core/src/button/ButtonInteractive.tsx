@@ -25,6 +25,8 @@ export function ButtonInteractive({
   loading = false,
   haptic = false,
   loadingText,
+  startSlot,
+  endSlot,
   leftSlot,
   rightSlot,
   iconOnly = false,
@@ -81,8 +83,10 @@ export function ButtonInteractive({
   };
 
   const spinner = <span className="shin-button-spinner" aria-hidden="true" />;
+  const callerStartSlot = startSlot ?? leftSlot;
+  const callerEndSlot = endSlot ?? rightSlot;
 
-  let resolvedLeftSlot = leftSlot;
+  let resolvedLeftSlot = callerStartSlot;
   let resolvedChildren = children;
   let overlaySpinner: ReactNode = null;
 
@@ -90,7 +94,7 @@ export function ButtonInteractive({
     if (iconOnly) {
       resolvedLeftSlot = undefined;
       resolvedChildren = spinner;
-    } else if (leftSlot || loadingText) {
+    } else if (callerStartSlot || loadingText) {
       resolvedLeftSlot = spinner;
       resolvedChildren = loadingText ?? children;
     } else {
@@ -112,7 +116,7 @@ export function ButtonInteractive({
       aria-busy={loading || undefined}
       data-loading={loading ? "true" : undefined}
       leftSlot={resolvedLeftSlot}
-      rightSlot={rightSlot}
+      rightSlot={callerEndSlot}
       iconOnly={iconOnly}
       className={className}
       onClick={handleClick}

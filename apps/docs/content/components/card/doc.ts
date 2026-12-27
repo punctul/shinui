@@ -4,7 +4,7 @@ export const doc = {
   slug: "card",
   title: "Card",
   description:
-    "Pure Server Component surface container with image media, header actions, aligned footer actions, multiple visual variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.",
+    "Surface container with image media, header and footer action slots, variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.",
   rsc: true,
   npmImport:
     'import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardImage, CardTitle } from "@punctul/core/card";',
@@ -14,7 +14,8 @@ export const doc = {
       name: "variant",
       type: "'default' | 'elevated' | 'glass'",
       defaultValue: "'default'",
-      description: "Border and shadow surface variant",
+      description:
+        "Border and shadow surface variant; elevated lifts onto --shin-surface-elevated with --shin-elevation-2",
     },
     {
       component: "Card",

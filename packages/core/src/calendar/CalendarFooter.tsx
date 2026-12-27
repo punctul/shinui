@@ -2,7 +2,7 @@ import type { ShinDensity } from "@punctul/tokens";
 import { Button } from "../button";
 
 interface CalendarFooterProps {
-  density: ShinDensity;
+  density: ShinDensity | undefined;
   showTodayButton: boolean;
   todayLabel: string;
   todayDisabled?: boolean | undefined;

@@ -16,7 +16,13 @@ import { diffCommand } from "../commands/diff";
 import { initCommand } from "../commands/init";
 import { listCommand } from "../commands/list";
 import { getRegistryItem, listRegistryItems, resolveDependencies } from "../registry/registry";
-import { DEFAULT_CONFIG, loadConfig, resolveWithin, saveConfig } from "../utils/config";
+import {
+  DEFAULT_CONFIG,
+  loadConfig,
+  resolveAliases,
+  resolveWithin,
+  saveConfig,
+} from "../utils/config";
 import { normalizeImports } from "../utils/normalize";
 
 // CLI commands communicate failure through `process.exitCode`; clear it after
@@ -104,6 +110,33 @@ describe("ShinUI CLI Tool", () => {
     }
   });
 
+  test("keeps @charset first and detects imports by rule instead of comment text", () => {
+    const charsetDir = mkdtempSync(join(tmpdir(), "shinui-charset-init-"));
+    try {
+      mkdirSync(join(charsetDir, "app"), { recursive: true });
+      writeFileSync(
+        join(charsetDir, "app/globals.css"),
+        '@charset "UTF-8";\n\n/* tokens.css is mentioned in a comment only */\nbody { color: red; }\n',
+        "utf-8",
+      );
+
+      initCommand(charsetDir);
+      const css = readFileSync(join(charsetDir, "app/globals.css"), "utf-8");
+      expect(css).toMatch(
+        /^@charset "UTF-8";\s*@import "\.\.\/styles\/tokens\.css";\n@import "\.\.\/styles\/base\.css";/,
+      );
+      expect(css).toContain("/* tokens.css is mentioned in a comment only */");
+      expect(css).toContain("body { color: red; }");
+
+      // A second init must not duplicate the imports.
+      initCommand(charsetDir);
+      const again = readFileSync(join(charsetDir, "app/globals.css"), "utf-8");
+      expect(again).toBe(css);
+    } finally {
+      rmSync(charsetDir, { recursive: true, force: true });
+    }
+  });
+
   test("addCommand ejects components and hooks into project", () => {
     addCommand(["button", "use-virtual-list"], {}, testDir);
 
@@ -168,6 +201,71 @@ describe("ShinUI CLI Tool", () => {
       expect(existsSync(join(unknownDir, "components/shinui/button/Button.tsx"))).toBe(false);
     } finally {
       rmSync(unknownDir, { recursive: true, force: true });
+    }
+  });
+
+  test("normalizes trailing slashes, rejects root utils alias, handles absolute css entry, and flags uninstalled diff target", () => {
+    const secDir = mkdtempSync(join(tmpdir(), "shinui-sec-"));
+    try {
+      writeFileSync(
+        join(secDir, "shinui.json"),
+        JSON.stringify({
+          style: "default",
+          aliases: {
+            components: "@/components/ui///",
+            hooks: "@/hooks/ui/",
+            utils: "@/lib/utils/",
+          },
+        }),
+        "utf-8",
+      );
+      const loaded = loadConfig(secDir);
+      expect(loaded?.aliases).toEqual({
+        components: "@/components/ui",
+        hooks: "@/hooks/ui",
+        utils: "@/lib/utils",
+      });
+
+      expect(() =>
+        resolveAliases(
+          {
+            ...DEFAULT_CONFIG,
+            aliases: { ...DEFAULT_CONFIG.aliases, utils: "." },
+          },
+          secDir,
+        ),
+      ).toThrow();
+      expect(() =>
+        resolveAliases(
+          {
+            ...DEFAULT_CONFIG,
+            aliases: { ...DEFAULT_CONFIG.aliases, utils: "@/" },
+          },
+          secDir,
+        ),
+      ).toThrow();
+
+      // Absolute tailwind.css inside cwd works and links relatively.
+      const absCssDir = mkdtempSync(join(tmpdir(), "shinui-abs-css-"));
+      try {
+        mkdirSync(join(absCssDir, "app"), { recursive: true });
+        const absCssPath = join(absCssDir, "app/globals.css");
+        writeFileSync(absCssPath, '@import "tailwindcss";\n', "utf-8");
+        saveConfig({ ...DEFAULT_CONFIG, tailwind: { css: absCssPath } }, absCssDir);
+        initCommand(absCssDir);
+        const css = readFileSync(absCssPath, "utf-8");
+        expect(css).toContain('@import "../styles/tokens.css";');
+        expect(css).toContain('@import "../styles/base.css";');
+      } finally {
+        rmSync(absCssDir, { recursive: true, force: true });
+      }
+
+      // Explicit diff of an uninstalled component must report failure.
+      process.exitCode = 0;
+      diffCommand("button", secDir);
+      expect(process.exitCode as number | undefined).toBe(1);
+    } finally {
+      rmSync(secDir, { recursive: true, force: true });
     }
   });
 });
@@ -272,9 +370,9 @@ describe("ShinUI CLI ejection fidelity", () => {
     expect(menuCore).toContain('from "@/lib/utils"');
     expect(menuCore).not.toContain('from "@punctul/');
 
-    // The roving registry carries the primitive hook import (flattened sibling).
+    // The roving registry links to the standalone use-roving-focus hook.
     const roving = readFileSync(join(ejectDir, "hooks/shinui/use-roving-registry.ts"), "utf-8");
-    expect(roving).toContain('from "./use-roving-registry-use-roving-focus"');
+    expect(roving).toContain('from "./use-roving-focus"');
 
     const renderTypes = readFileSync(join(ejectDir, "lib/render.ts"), "utf-8");
     expect(renderTypes).toContain("TriggerRender");
@@ -303,8 +401,9 @@ describe("ShinUI CLI ejection fidelity", () => {
       "utf-8",
     );
     expect(dropdownTypes).toContain('from "@/lib/render"');
+    expect(existsSync(join(ejectDir, "hooks/shinui/use-roving-focus.ts"))).toBe(true);
     expect(existsSync(join(ejectDir, "hooks/shinui/use-roving-registry-use-roving-focus.ts"))).toBe(
-      true,
+      false,
     );
   });
 
@@ -470,7 +569,7 @@ describe("ShinUI CLI ejection fidelity", () => {
     expect(select).toContain('from "@/hooks/shinui/use-roving-registry"');
 
     const roving = readFileSync(join(ejectDir, "hooks/shinui/use-roving-registry.ts"), "utf-8");
-    expect(roving).toContain('from "./use-roving-registry-use-roving-focus"');
+    expect(roving).toContain('from "./use-roving-focus"');
   });
 
   test("honors custom shinui.json aliases when ejecting", () => {
@@ -558,7 +657,6 @@ describe("ShinUI CLI isolated per-component ejection", () => {
     "table",
     "date-picker",
     "date-time-picker",
-    "time-picker",
     "toast",
   ] as const;
 

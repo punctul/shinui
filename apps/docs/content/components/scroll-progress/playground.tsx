@@ -1,7 +1,9 @@
 "use client";
 
+import { Card } from "@punctul/core/card";
 import { ScrollArea } from "@punctul/core/scroll-area";
 import { ScrollProgress } from "@punctul/core/scroll-progress";
+import { Text } from "@punctul/core/typography";
 import { useRef } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -21,7 +23,7 @@ function ScrollProgressPreview({ height }: ScrollProgressPlaygroundProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="relative w-full rounded-md border border-border bg-surface overflow-hidden">
+    <Card className="relative w-full">
       <ScrollProgress
         height={height}
         targetRef={viewportRef}
@@ -31,13 +33,13 @@ function ScrollProgressPreview({ height }: ScrollProgressPlaygroundProps) {
       <ScrollArea viewportRef={viewportRef} className="h-60 p-lg" aria-label="Scroll progress demo">
         <div className="flex flex-col gap-md pr-sm">
           {DEMO_PARAGRAPHS.map((paragraph) => (
-            <p key={paragraph} className="text-shin-sm text-foreground-muted leading-shin-relaxed">
+            <Text key={paragraph} variant="muted" className="pr-sm">
               {paragraph}
-            </p>
+            </Text>
           ))}
         </div>
       </ScrollArea>
-    </div>
+    </Card>
   );
 }
 

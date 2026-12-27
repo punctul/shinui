@@ -28,11 +28,13 @@
     color: var(--shin-fg-muted);
   }
 
-  .shin-list[data-density="compact"] {
+  .shin-list[data-density="compact"],
+  [data-density="compact"] .shin-list:not([data-density]) {
     gap: var(--shin-space-3xs);
   }
 
-  .shin-list[data-density="ultra"] {
+  .shin-list[data-density="ultra"],
+  [data-density="ultra"] .shin-list:not([data-density]) {
     gap: var(--shin-space-0);
   }
 

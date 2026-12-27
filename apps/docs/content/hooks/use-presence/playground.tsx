@@ -5,8 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { usePresence } from "@punctul/primitives/motion";
 import { useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UsePresencePlaygroundProps {
   initialOpen: boolean;
@@ -26,7 +28,7 @@ function PresenceDemo({ initialOpen, durationMs }: UsePresencePlaygroundProps) {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Element Lifecycle</span>
+        <Eyebrow>Element Lifecycle</Eyebrow>
         <div className="flex items-center gap-sm">
           <Badge
             variant={open ? "solid" : "soft"}
@@ -45,7 +47,7 @@ function PresenceDemo({ initialOpen, durationMs }: UsePresencePlaygroundProps) {
             style={{ transitionDuration: `${durationMs}ms` }}
             className="w-full p-xl rounded-lg bg-surface border border-border shadow-md text-center transition-all ease-out data-[state=open]:opacity-100 data-[state=open]:scale-100 data-[state=closed]:opacity-0 data-[state=closed]:scale-90 select-none"
           >
-            <div className="font-bold text-shin-xl text-foreground mb-2xs">✨ Present Element</div>
+            <div className="font-bold text-shin-xl text-foreground mb-2xs">Present Element</div>
             <div className="text-shin-sm text-foreground-muted">
               <InlineCode>data-state="{open ? "open" : "closed"}"</InlineCode> | Transition:{" "}
               {durationMs}ms
@@ -71,10 +73,10 @@ function PresenceDemo({ initialOpen, durationMs }: UsePresencePlaygroundProps) {
         </Badge>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>usePresence</InlineCode> keeps nodes in the DOM until CSS transitions settle,
         then signals unmount.
-      </div>
+      </DemoCaption>
     </>
   );
 }

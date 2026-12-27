@@ -1,6 +1,7 @@
 "use client";
 
-import { describedBy, mergeRefs } from "@punctul/shared/dom";
+import { useMergedRefs } from "@punctul/primitives/performance";
+import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import { useEffect, useId, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import type { CheckboxProps } from "./types";
  */
 export function Checkbox({
   className,
-  density = "default",
+  density,
   checked,
   defaultChecked,
   indeterminate = false,
@@ -39,6 +40,7 @@ export function Checkbox({
   const isInvalid = Boolean(error) || ariaInvalid === true || ariaInvalid === "true";
 
   const innerRef = useRef<HTMLInputElement | null>(null);
+  const mergedInputRef = useMergedRefs<HTMLInputElement>(innerRef, externalRef);
   const [indeterminateState, setIndeterminateState] = useState({
     prop: indeterminate,
     cleared: false,
@@ -71,7 +73,7 @@ export function Checkbox({
       <label htmlFor={inputId} className="shin-checkbox-label-wrapper">
         <span className="shin-checkbox-control shin-touch-target">
           <input
-            ref={mergeRefs(innerRef, externalRef)}
+            ref={mergedInputRef}
             id={inputId}
             type="checkbox"
             checked={checked}

@@ -8,6 +8,14 @@ export {
 export { ChartGrid, type ChartGridProps } from "./ChartGrid";
 export { ChartLegend, type ChartLegendProps } from "./ChartLegend";
 export {
+  ChartPatternDefs,
+  ChartRectPatternOverlay,
+  ChartSeriesPatternDefs,
+  chartHatchUrl,
+  chartSeriesHatchUrl,
+  resolveSeriesDash,
+} from "./ChartPattern";
+export {
   type ChartReferenceArea,
   type ChartReferenceAreaAxis,
   ChartReferenceAreas,
@@ -30,7 +38,9 @@ export type {
   ChartFitProps,
   ChartGridConfig,
   ChartLegendItem,
+  ChartMarkerShape,
   ChartPadding,
+  ChartPattern,
   ChartSeries,
   ChartStateProps,
   ChartTooltipData,

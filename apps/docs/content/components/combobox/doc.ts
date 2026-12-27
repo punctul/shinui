@@ -4,7 +4,7 @@ export const doc = {
   slug: "combobox",
   title: "Combobox",
   description:
-    "Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+    "Searchable single- and multi-select combobox with grouped options, anchored collision detection, and keyboard navigation. Supports built-in label, description, error, clearable, and async loading/error states.",
   rsc: false,
   npmImport:
     'import { Combobox, ComboboxTrigger, ComboboxInput, ComboboxContent, ComboboxList, ComboboxItem, ComboboxEmpty, ComboboxGroup, ComboboxLabel, ComboboxSeparator } from "@punctul/core/combobox";',
@@ -32,7 +32,8 @@ export const doc = {
       name: "multiple",
       type: "boolean",
       defaultValue: "false",
-      description: "Enables multi-selection tag mode",
+      description:
+        "Enables multi-selection tag mode; when tags exist, a visually hidden hint describes the Backspace/Delete removal shortcut via aria-describedby",
     },
     {
       component: "Combobox",
@@ -80,7 +81,69 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Forwards aria-required to the trigger button when used standalone or inside FormControl",
+        "Forwards aria-required to the trigger/input and shows a required indicator on the label",
+    },
+    {
+      component: "Combobox",
+      name: "label",
+      type: "ReactNode",
+      description:
+        "Visible field label rendered above the trigger and wired via aria-labelledby to the trigger and search input",
+    },
+    {
+      component: "Combobox",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text shown below the trigger when there is no error",
+    },
+    {
+      component: "Combobox",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid",
+    },
+    {
+      component: "Combobox",
+      name: "helperText",
+      type: "ReactNode",
+      description: "Deprecated alias for `description`; `description` takes precedence",
+    },
+    {
+      component: "Combobox",
+      name: "clearable",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Shows an accessible clear button next to the trigger when a selection exists",
+    },
+    {
+      component: "Combobox",
+      name: "clearLabel",
+      type: "string",
+      defaultValue: "'Clear selection'",
+      description: "Accessible label for the clear button",
+    },
+    {
+      component: "Combobox",
+      name: "loading",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "Replaces option list contents with a loading status row (role='status') and marks the trigger, input, and content aria-busy",
+    },
+    {
+      component: "Combobox",
+      name: "loadingContent",
+      type: "ReactNode",
+      defaultValue: "'Loading…'",
+      description: "Content rendered in the loading state",
+    },
+    {
+      component: "Combobox",
+      name: "errorContent",
+      type: "ReactNode",
+      description:
+        "Content rendered in the list as an error status (role='alert') instead of options when not loading",
     },
     {
       component: "Combobox",

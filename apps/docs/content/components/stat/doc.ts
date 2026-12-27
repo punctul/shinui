@@ -4,7 +4,7 @@ export const doc = {
   slug: "stat",
   title: "Stat & Metric",
   description:
-    "Performance Data UI KPI metric card featuring tabular numeric values, trend indicators (up/down/neutral), and optional sparkline chart integration.",
+    "KPI metric card with tabular numeric values, trend indicators (up/down/neutral), and optional sparkline integration.",
   rsc: true,
   npmImport: 'import { Stat } from "@punctul/core/stat";',
   props: [
@@ -20,7 +20,7 @@ export const doc = {
       name: "color",
       type: "ShinColorProp",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color for card theme (0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the card theme.",
     },
     {
       component: "StatLabel",
@@ -73,6 +73,18 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description: "Play opt-in slide-in update feedback when the trend value changes",
+    },
+    {
+      component: "StatTrend",
+      name: "icon",
+      type: "ReactNode",
+      description: "Replaces the default up/down arrow icon entirely",
+    },
+    {
+      component: "StatTrend",
+      name: "trendLabel",
+      type: "string",
+      description: "Overrides the screen-reader direction label (e.g. 'Increased', 'Decreased')",
     },
     {
       component: "StatHelpText",

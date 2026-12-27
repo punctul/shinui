@@ -55,4 +55,15 @@ describe("useAnimatedNumber", () => {
     await flushFrames(10);
     expect(result.current).toBe(500);
   });
+
+  test("snaps immediately on non-finite values", async () => {
+    const { result, rerender } = renderHook(
+      ({ value }: { value: number }) => useAnimatedNumber(value, { durationMs: 80 }),
+      { initialProps: { value: 10 } },
+    );
+
+    rerender({ value: Number.NaN });
+    await flushFrames(10);
+    expect(Number.isNaN(result.current)).toBe(true);
+  });
 });

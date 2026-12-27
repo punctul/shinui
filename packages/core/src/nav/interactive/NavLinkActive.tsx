@@ -36,8 +36,8 @@ export function NavLinkActive({
   }
 
   const isActive = (() => {
-    if (href === undefined) return false;
     if (match) return match(pathname);
+    if (href === undefined) return false;
     if (exact) return pathname === href;
     // Boundary-aware prefix match: "/docs" matches "/docs" and
     // "/docs/components", never "/docs-other" or "/".

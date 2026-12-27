@@ -44,16 +44,16 @@ export interface VirtualListProps<T> extends Omit<ComponentProps<"div">, "childr
   overscan?: number | undefined;
   /** Switch to horizontal virtualization (default: false) */
   horizontal?: boolean | undefined;
-  /** Density scale for `VirtualListItem` rows (default: "default") */
+  /** Density scale for `VirtualListItem` rows (default: "compact") */
   density?: ShinDensity | undefined;
   /** Initial scroll offset in pixels (default: 0) */
   initialScrollOffset?: number | undefined;
   /** Initial or fallback viewport size before layout measurement (default: 400) */
   defaultViewportSize?: number | undefined;
   /**
-   * Clear cached dynamic item measurements when this value changes (e.g. after
-   * sorting or filtering). Required for variable-height lists whose row at an
-   * index can change.
+   * Clears cached dynamic item measurements when this value changes. Bump it
+   * when the size formula or item-to-row mapping changes (e.g. after sorting,
+   * filtering, or switching to a new `itemHeight` function).
    */
   resetKey?: unknown;
   /** Render prop called for each visible virtual item */
@@ -73,7 +73,7 @@ export function VirtualList<T>({
   itemHeight,
   overscan = 3,
   horizontal = false,
-  density = "default",
+  density = "compact",
   initialScrollOffset = 0,
   defaultViewportSize = 400,
   resetKey,
@@ -90,8 +90,7 @@ export function VirtualList<T>({
   const containerRef = externalContainerRef ?? localContainerRef;
 
   // Memoized size adapter: keeps `itemHeight` referentially stable across
-  // renders so the virtualizer does not rebuild its O(n) prefix sums and
-  // re-run every item's ref callback on each render.
+  // renders so every item's ref callback is not re-run on each render.
   const resolvedItemHeight = useMemo(
     () =>
       typeof itemHeight === "function"

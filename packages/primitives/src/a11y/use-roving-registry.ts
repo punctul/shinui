@@ -128,17 +128,28 @@ export function useRovingRegistry(
     const count = ids.length;
     if (count === 0) return null;
 
+    const findMatch = (query: string, startIndex: number): string | null => {
+      for (let offset = 0; offset < count; offset++) {
+        const index = (startIndex + offset + count) % count;
+        const id = ids[index];
+        if (id === undefined) continue;
+        const label = (labelsRef.current.get(id) ?? "").trim().toLowerCase();
+        if (label.startsWith(query)) return id;
+      }
+      return null;
+    };
+
     // A single character advances past the current item; longer prefixes refine
     // from the current item so the match can be narrowed.
     const start = buffer.length === 1 ? focusedIndexRef.current + 1 : focusedIndexRef.current;
-    for (let offset = 0; offset < count; offset++) {
-      const index = (start + offset + count) % count;
-      const id = ids[index];
-      if (id === undefined) continue;
-      const label = (labelsRef.current.get(id) ?? "").toLowerCase();
-      if (label.startsWith(buffer)) return id;
-    }
-    return null;
+    const match = findMatch(buffer, start);
+    if (match) return match;
+
+    // A failed prefix must not poison the buffer: retry from the latest
+    // character so one miss starts a fresh search (and repeated letters cycle).
+    const latest = char.toLowerCase();
+    bufferRef.current = latest;
+    return findMatch(latest, focusedIndexRef.current + 1);
   }, []);
 
   const getItemProps = useCallback(

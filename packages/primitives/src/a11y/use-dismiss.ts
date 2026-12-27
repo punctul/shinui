@@ -1,5 +1,6 @@
 import { KEYS } from "@punctul/shared/constants";
 import { type RefObject, useEffect, useRef } from "react";
+import { useIsomorphicLayoutEffect } from "../performance/use-isomorphic-layout-effect";
 
 export interface UseDismissOptions<
   TTarget extends Element = HTMLElement,
@@ -24,6 +25,12 @@ export interface UseDismissOptions<
   focusOut?: boolean;
   /** Element refocused after an Escape dismissal (outside press keeps focus). */
   restoreFocusOnEscape?: RefObject<HTMLElement | null> | undefined;
+  /**
+   * Ignore secondary-button (right-click) pointerdown events inside `ignoreRefs`
+   * so context menus can re-anchor smoothly on platforms that fire `contextmenu`
+   * on mouseup (e.g. Windows).
+   */
+  ignoreSecondaryPointerDown?: boolean;
 }
 
 interface OverlayEntry {
@@ -64,12 +71,16 @@ function registerOverlay(
  * with a parent must close the child, while interacting with a child must not
  * dismiss the parent.
  */
-function isInsideNewerOverlay(target: Node, currentEntry: OverlayEntry): boolean {
+function isInsideNewerOverlay(
+  event: Event,
+  target: Node | null,
+  currentEntry: OverlayEntry,
+): boolean {
   const index = overlayStack.indexOf(currentEntry);
   if (index === -1) return false;
 
   for (let i = index + 1; i < overlayStack.length; i++) {
-    if (overlayStack[i]?.ref.current?.contains(target)) return true;
+    if (eventContainsElement(event, target, overlayStack[i]?.ref.current)) return true;
   }
   return false;
 }
@@ -88,6 +99,17 @@ function hasNestedOverlay(currentEntry: OverlayEntry): boolean {
   return false;
 }
 
+function eventContainsElement(
+  event: Event,
+  target: Node | null,
+  el: Element | null | undefined,
+): boolean {
+  if (!el) return false;
+  const path = typeof event.composedPath === "function" ? event.composedPath() : null;
+  if (path && path.length > 0) return path.includes(el);
+  return target !== null && el.contains(target);
+}
+
 /**
  * Handles light dismiss behavior (click outside and Escape key).
  * Essential fallback for modals, popovers, and floating menus.
@@ -104,6 +126,7 @@ export function useDismiss<
   outsidePress = true,
   focusOut = false,
   restoreFocusOnEscape,
+  ignoreSecondaryPointerDown = false,
 }: UseDismissOptions<TTarget, TIgnore>): void {
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
@@ -119,12 +142,14 @@ export function useDismiss<
   outsidePressRef.current = outsidePress;
   const restoreFocusRef = useRef(restoreFocusOnEscape);
   restoreFocusRef.current = restoreFocusOnEscape;
+  const ignoreSecondaryRef = useRef(ignoreSecondaryPointerDown);
+  ignoreSecondaryRef.current = ignoreSecondaryPointerDown;
   const entryRef = useRef<OverlayEntry | null>(null);
   if (entryRef.current) {
     entryRef.current.escapeKey = escapeKey;
   }
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!enabled) return;
 
     const { entry, unregister } = registerOverlay(ref, escapeKeyRef.current);
@@ -136,17 +161,19 @@ export function useDismiss<
       if (!target) return;
 
       const container = ref.current;
-      if (!container || container.contains(target)) {
+      if (!container || eventContainsElement(event, target, container)) {
         return;
       }
 
       for (const ignoreRef of ignoreRefsRef.current) {
-        if (ignoreRef.current?.contains(target)) {
-          return;
+        if (eventContainsElement(event, target, ignoreRef.current)) {
+          if (!ignoreSecondaryRef.current || event.button === 2) {
+            return;
+          }
         }
       }
 
-      if (isInsideNewerOverlay(target, entry)) {
+      if (isInsideNewerOverlay(event, target, entry)) {
         return;
       }
 
@@ -155,6 +182,7 @@ export function useDismiss<
 
     function handleKeyDown(event: KeyboardEvent) {
       if (!escapeKeyRef.current || event.defaultPrevented) return;
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === KEYS.Escape) {
         if (hasNestedOverlay(entry)) return;
         // The overlay owns this Escape press: stop it before a parent native
@@ -166,7 +194,7 @@ export function useDismiss<
       }
     }
 
-    const doc = typeof document !== "undefined" ? document : null;
+    const doc = ref.current?.ownerDocument ?? (typeof document !== "undefined" ? document : null);
     if (!doc) {
       return () => {
         entryRef.current = null;
@@ -187,7 +215,7 @@ export function useDismiss<
 
   useEffect(() => {
     if (!enabled || !focusOut) return;
-    const doc = typeof document !== "undefined" ? document : null;
+    const doc = ref.current?.ownerDocument ?? (typeof document !== "undefined" ? document : null);
     if (!doc) return;
 
     function handleFocusIn(event: FocusEvent) {
@@ -195,13 +223,15 @@ export function useDismiss<
       if (!target) return;
 
       const container = ref.current;
-      if (!container || container.contains(target)) return;
+      if (!container || eventContainsElement(event, target, container)) return;
 
-      for (const ignoreRef of ignoreRefsRef.current) {
-        if (ignoreRef.current?.contains(target)) return;
+      if (!ignoreSecondaryRef.current) {
+        for (const ignoreRef of ignoreRefsRef.current) {
+          if (eventContainsElement(event, target, ignoreRef.current)) return;
+        }
       }
 
-      if (entryRef.current && isInsideNewerOverlay(target, entryRef.current)) return;
+      if (entryRef.current && isInsideNewerOverlay(event, target, entryRef.current)) return;
 
       onDismissRef.current(event);
     }

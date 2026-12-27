@@ -34,7 +34,8 @@ import { OtpInput } from "@punctul/core/otp-input";
 | mask | boolean | false | Replaces filled slot digits with bullets |
 | label | ReactNode | — | Field label associated with the native input |
 | error | ReactNode | — | Invalid state and validation message |
-| helperText | ReactNode | — | Guidance rendered below the slots when there is no error |
+| description | ReactNode | — | Canonical guidance rendered below the slots when there is no error |
+| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Slot height, gap, and font size scale |
 | variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the OTP control surface |
 

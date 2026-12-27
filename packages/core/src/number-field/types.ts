@@ -21,6 +21,9 @@ export interface NumberFieldProps
   mixedLabel?: string | undefined;
   label?: ReactNode;
   error?: ReactNode;
+  /** Canonical helper text shown below the input when there is no error. */
+  description?: ReactNode;
+  /** @deprecated Use `description` instead. */
   helperText?: ReactNode;
   density?: ShinDensity;
   variant?: ShinFieldVariant;

@@ -9,6 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@punctul/core/breadcrumb";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Home } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -71,7 +72,7 @@ export const Playground = definePlayground<BreadcrumbPlaygroundProps>({
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink href="/" className="inline-flex items-center gap-xs">
-              {values.showHomeIcon && <Home size={14} aria-hidden="true" />}
+              {values.showHomeIcon && <Home size={ICONS.sm} aria-hidden="true" />}
               <span>Home</span>
             </BreadcrumbLink>
           </BreadcrumbItem>

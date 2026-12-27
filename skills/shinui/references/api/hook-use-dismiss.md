@@ -30,6 +30,7 @@ import { useDismiss } from "@punctul/primitives/a11y";
 | ignoreRefs | Array<RefObject<HTMLElement \| null>> | [] | Refs to ignore on outside clicks (e.g. popover trigger button) |
 | escapeKey | boolean | true | Whether pressing Escape triggers dismissal |
 | outsidePress | boolean | true | Whether clicking outside container triggers dismissal |
+| ignoreSecondaryPointerDown | boolean | false | Ignore secondary-button (right-click) pointerdown events so context menus can re-anchor without immediately dismissing |
 | focusOut | boolean | false | Dismiss when focus leaves the container and its ignore refs (for example, Tab navigation) |
 | restoreFocusOnEscape | RefObject<HTMLElement \| null> \| undefined | undefined | Element refocused after an Escape dismissal; outside presses keep focus where it landed |
 

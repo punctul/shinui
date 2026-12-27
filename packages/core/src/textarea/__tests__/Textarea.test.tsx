@@ -48,4 +48,38 @@ describe("Textarea (RSC Form Input Primitive)", () => {
     expect(screen.getByText("Max 100 characters")).toBeDefined();
     expect(screen.queryByText("5 / 100")).toBeNull();
   });
+
+  it("wires description to aria-describedby and keeps the count id after it", () => {
+    render(
+      <Textarea
+        label="Bio"
+        description="Tell us about yourself."
+        maxLength={50}
+        showCount
+        value="Hi"
+        onChange={() => {}}
+      />,
+    );
+    const textarea = screen.getByLabelText("Bio");
+    const description = screen.getByText("Tell us about yourself.");
+    const count = screen.getByText("2 / 50");
+    expect(textarea.getAttribute("aria-describedby")).toBe(`${description.id} ${count.id}`);
+  });
+
+  it("keeps helperText as an alias, prefers description, and lets error win", () => {
+    const { rerender } = render(<Textarea label="Bio" helperText="Legacy hint" />);
+    const textarea = screen.getByLabelText("Bio");
+    expect(textarea.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
+
+    rerender(<Textarea label="Bio" description="Canonical hint" helperText="Legacy hint" />);
+    expect(screen.getByText("Canonical hint")).toBeDefined();
+    expect(screen.queryByText("Legacy hint")).toBeNull();
+
+    rerender(<Textarea label="Bio" description="Canonical hint" error="Too short" />);
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Too short");
+    expect(screen.queryByText("Canonical hint")).toBeNull();
+    expect(textarea.getAttribute("aria-describedby")).toBe(error.id);
+    expect(textarea.getAttribute("aria-invalid")).toBe("true");
+  });
 });

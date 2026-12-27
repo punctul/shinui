@@ -2,6 +2,7 @@
 
 import { Button } from "@punctul/core/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@punctul/core/tooltip";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { isDocsRoute } from "@/lib/site";
@@ -29,7 +30,7 @@ export function MobileNavTrigger() {
           />
         }
       >
-        <Menu size={18} />
+        <Menu size={ICONS.lg} />
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>

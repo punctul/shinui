@@ -2,9 +2,98 @@ import { describe, expect, mock, test } from "bun:test";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { BarChart } from "../../bar-chart";
 import { LineChart } from "../../line-chart";
+import { ChartTooltip } from "../ChartTooltip";
 import { getSyncPosition, publishSyncPosition } from "../chart-sync";
+import { getSampledIndices } from "../chart-utils";
+import { useChartBrush } from "../use-chart-brush";
+import { useChartInteraction } from "../use-chart-interaction";
+import { useChartLayout } from "../use-chart-layout";
 
 const flush = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
+function BrushRenderProbe({ onRender }: { onRender: () => void }) {
+  onRender();
+  const brush = useChartBrush({
+    enabled: true,
+    count: 5,
+    scaleX: (index) => index * 100,
+    pad: { top: 0, right: 0, bottom: 0, left: 0 },
+    width: 500,
+    height: 200,
+  });
+  return (
+    <svg
+      aria-hidden="true"
+      ref={(node) => {
+        if (!node) return;
+        node.getBoundingClientRect = () =>
+          ({
+            left: 0,
+            top: 0,
+            width: 500,
+            height: 200,
+            right: 500,
+            bottom: 200,
+            x: 0,
+            y: 0,
+            toJSON: () => ({}),
+          }) as DOMRect;
+      }}
+      onPointerDown={brush.handlePointerDown}
+      onPointerMove={brush.handlePointerMove}
+      onPointerUp={brush.handlePointerUp}
+    />
+  );
+}
+
+function ComposedChartProbe() {
+  // Inline arrays mirror the docs playground: fresh identities on every render.
+  const data = [
+    { time: "00:00", p50: 42, p99: 96 },
+    { time: "03:00", p50: 36, p99: 88 },
+    { time: "06:00", p50: 28, p99: 71 },
+  ];
+  const series = [
+    { key: "p50", label: "p50 latency", color: "chart-1" },
+    { key: "p99", label: "p99 latency", color: "chart-2" },
+  ];
+  const { normalized, scaleX, scaleY } = useChartLayout(
+    data,
+    560,
+    240,
+    undefined,
+    500,
+    "monotone",
+    series,
+    undefined,
+    "time",
+  );
+  const { tooltip, handleMouseEnter, handleMouseMove, handleMouseLeave } = useChartInteraction({
+    normalized,
+    scaleX,
+    scaleY,
+    color: "primary",
+    interactive: true,
+    series,
+    tooltipLabel: "ms",
+    pointLabelPrefix: "Sample",
+  });
+
+  return (
+    <div className="shin-chart-container">
+      <svg
+        viewBox="0 0 560 240"
+        className="shin-chart-svg"
+        role="img"
+        aria-label="Composed chart probe"
+        onMouseEnter={handleMouseEnter}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+      />
+      <ChartTooltip data={tooltip} />
+    </div>
+  );
+}
 
 describe("chart interactivity", () => {
   test("renders reference lines with labels and fallback values", () => {
@@ -36,6 +125,42 @@ describe("chart interactivity", () => {
 
     publishSyncPosition("dashboard", "chart-a", null);
     expect(getSyncPosition("dashboard")).toBe(null);
+  });
+
+  test("shows zero for a missing multi-series key instead of row.value", async () => {
+    const { container } = render(
+      <LineChart
+        data={[{ label: "Jan", value: 99, a: 10 }]}
+        series={[
+          { key: "a", label: "A" },
+          { key: "b", label: "B" },
+        ]}
+        width={480}
+      />,
+    );
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+    svg.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 480,
+        height: 240,
+        right: 480,
+        bottom: 240,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    await act(async () => {
+      fireEvent.mouseMove(svg, { clientX: 100, clientY: 120 });
+      await flush();
+    });
+
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip.textContent).toContain("B");
+    expect(tooltip.textContent).toContain("0");
+    expect(tooltip.textContent).not.toContain("99");
   });
 
   test("maps pointer coordinates through the rendered SVG scale", async () => {
@@ -347,6 +472,66 @@ describe("chart interactivity", () => {
     expect(onBrushChange).toHaveBeenLastCalledWith(null);
   });
 
+  test("a non-shift arrow clears the keyboard brush rectangle", async () => {
+    const onBrushChange = mock();
+    const { container } = render(
+      <LineChart data={[10, 20, 30, 40, 50]} width={480} onBrushChange={onBrushChange} />,
+    );
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+
+    await act(async () => {
+      fireEvent.keyDown(svg, { key: "ArrowRight" });
+      fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true });
+    });
+    expect(container.querySelector(".shin-chart-brush")).not.toBeNull();
+
+    await act(async () => {
+      fireEvent.keyDown(svg, { key: "ArrowLeft" });
+    });
+    expect(container.querySelector(".shin-chart-brush")).toBeNull();
+  });
+
+  test("keyboard brush keys do not also move the hover crosshair", async () => {
+    const onBrushChange = mock();
+    const { container } = render(
+      <LineChart data={[10, 20, 30, 40, 50]} width={480} onBrushChange={onBrushChange} />,
+    );
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+
+    await act(async () => {
+      fireEvent.keyDown(svg, { key: "ArrowRight" });
+    });
+
+    expect(container.querySelector(".shin-chart-keyboard-cursor")).not.toBeNull();
+    expect(container.querySelector(".shin-chart-crosshair")).toBeNull();
+    expect(container.querySelector(".shin-chart-tooltip")).toBeNull();
+  });
+
+  test("announces sampled BarChart brush domains in source indices", async () => {
+    const onBrushChange = mock();
+    const data = Array.from({ length: 20 }, (_, index) => index + 1);
+    const sourceIndices = getSampledIndices(data.length, 5);
+    expect(sourceIndices[0]).toBe(0);
+    expect(sourceIndices[1]).not.toBe(1);
+
+    const { container } = render(
+      <BarChart data={data} width={400} height={220} maxPoints={5} onBrushChange={onBrushChange} />,
+    );
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+
+    await act(async () => {
+      fireEvent.keyDown(svg, { key: "ArrowRight" });
+      fireEvent.keyDown(svg, { key: "ArrowRight", shiftKey: true });
+      fireEvent.keyDown(svg, { key: "Enter" });
+    });
+
+    expect(onBrushChange).toHaveBeenLastCalledWith([sourceIndices[0], sourceIndices[1]]);
+    const liveTexts = [...container.querySelectorAll('.shin-sr-text[aria-live="polite"]')].map(
+      (node) => node.textContent,
+    );
+    expect(liveTexts).toContain(`Visible range ${sourceIndices[0]} to ${sourceIndices[1]}`);
+  });
+
   test("a pointer brush discards a pending keyboard selection", async () => {
     const onBrushChange = mock();
     const { container } = render(
@@ -380,6 +565,39 @@ describe("chart interactivity", () => {
     });
 
     expect(onBrushChange).toHaveBeenLastCalledWith(null);
+  });
+
+  test("brush pointermove ignores repeated moves within the same data index", async () => {
+    let renders = 0;
+    const { container } = render(
+      <BrushRenderProbe
+        onRender={() => {
+          renders += 1;
+        }}
+      />,
+    );
+    const svg = container.querySelector("svg") as SVGSVGElement;
+    expect(renders).toBe(1);
+
+    await act(async () => {
+      fireEvent.pointerDown(svg, { clientX: 0, clientY: 100, pointerId: 1 });
+    });
+    expect(renders).toBe(2);
+
+    await act(async () => {
+      fireEvent.pointerMove(svg, { clientX: 40, clientY: 100, pointerId: 1 });
+    });
+    expect(renders).toBe(2);
+
+    await act(async () => {
+      fireEvent.pointerMove(svg, { clientX: 260, clientY: 100, pointerId: 1 });
+    });
+    expect(renders).toBe(3);
+
+    await act(async () => {
+      fireEvent.pointerMove(svg, { clientX: 280, clientY: 100, pointerId: 1 });
+    });
+    expect(renders).toBe(3);
   });
 
   test("BarChart supports brushing and reference areas", async () => {
@@ -482,5 +700,40 @@ describe("chart interactivity", () => {
     });
 
     expect(onBrushChange).toHaveBeenLastCalledWith([0, 1]);
+  });
+
+  test("composed chart primitives tolerate inline series without looping on hover", async () => {
+    const { container } = render(<ComposedChartProbe />);
+    const svg = container.querySelector("svg.shin-chart-svg") as SVGSVGElement;
+    svg.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 560,
+        height: 240,
+        right: 560,
+        bottom: 240,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    await act(async () => {
+      fireEvent.mouseEnter(svg);
+      fireEvent.mouseMove(svg, { clientX: 100, clientY: 120 });
+      await flush();
+    });
+
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip.textContent).toContain("p50 latency");
+    expect(tooltip.textContent).toContain("42");
+    expect(tooltip.textContent).toContain("p99 latency");
+    expect(tooltip.textContent).toContain("96");
+
+    await act(async () => {
+      fireEvent.mouseLeave(svg);
+      await flush();
+    });
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });

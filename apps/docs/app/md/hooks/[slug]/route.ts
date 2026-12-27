@@ -1,22 +1,14 @@
-import { getHookDoc } from "@/content/docs";
-import { docToMarkdown } from "@/lib/doc-markdown";
+import { getAllHooks, getHookDoc } from "@/content/docs";
+import { markdownResponse } from "@/lib/md-route";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const dynamicParams = false;
 
-const MARKDOWN_HEADERS = {
-  "Content-Type": "text/markdown; charset=utf-8",
-  "Cache-Control": "public, max-age=300, s-maxage=3600",
-};
+export function generateStaticParams() {
+  return getAllHooks().map((doc) => ({ slug: doc.slug }));
+}
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const doc = getHookDoc(slug);
-
-  if (!doc) {
-    return new Response("Not found\n", { status: 404, headers: MARKDOWN_HEADERS });
-  }
-
-  return new Response(docToMarkdown(doc, "hook"), {
-    headers: MARKDOWN_HEADERS,
-  });
+  return markdownResponse("hook", getHookDoc(slug));
 }

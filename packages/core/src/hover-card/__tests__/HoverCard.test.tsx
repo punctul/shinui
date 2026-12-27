@@ -151,4 +151,25 @@ describe("HoverCard (Rich Hover Preview)", () => {
     expect(screen.getByRole("tooltip").getAttribute("data-state")).toBe("closed");
     await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
   });
+
+  it("inherits wrapper density on portaled hover card content", () => {
+    const { unmount } = render(
+      <div data-density="compact">
+        <HoverCard open>
+          <HoverCardTrigger>Scoped</HoverCardTrigger>
+          <HoverCardContent>Scoped preview</HoverCardContent>
+        </HoverCard>
+      </div>,
+    );
+    expect(screen.getByRole("tooltip").getAttribute("data-density")).toBe("compact");
+    unmount();
+
+    render(
+      <HoverCard open>
+        <HoverCardTrigger>Plain</HoverCardTrigger>
+        <HoverCardContent>Plain preview</HoverCardContent>
+      </HoverCard>,
+    );
+    expect(screen.getByRole("tooltip").getAttribute("data-density")).toBeNull();
+  });
 });

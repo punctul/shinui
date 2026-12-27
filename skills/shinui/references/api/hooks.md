@@ -4,13 +4,14 @@
 
 Read only the hook reference you need. Do not load every file in this directory.
 
-## State & Data
+## State & data
 
 - [useControllableState](hook-use-controllable-state.md) — Manages dual controlled and uncontrolled React component state without boilerplate sync effects.
 - [useItemCollection](hook-use-item-collection.md) — Ordered, id-keyed collection backing listbox/menu/combobox items.
+- [useSelection](hook-use-selection.md) — Unified single/multi selection state with select-all, range selection, and controlled/uncontrolled support for tables, lists, and trees.
 - [useToggle](hook-use-toggle.md) — Ergonomic boolean state toggling hook returning [value, toggle, setValue] with optional forced boolean override.
 
-## Accessibility & Interaction
+## Accessibility & interaction
 
 - [useClipboard](hook-use-clipboard.md) — Copies text to clipboard with auto-resetting feedback timer (hasCopied) and fallback for older browsers.
 - [useDismiss](hook-use-dismiss.md) — Light-dismiss handler listening to outside pointer clicks and Escape key presses for popovers and dialogs.
@@ -18,40 +19,42 @@ Read only the hook reference you need. Do not load every file in this directory.
 - [useRovingFocus](hook-use-roving-focus.md) — WAI-ARIA Roving Tabindex hook managing Arrow, Home, and End navigation (including grid row movement) with automatic focus synchronization.
 - [useRovingRegistry](hook-use-roving-registry.md) — Id-based registry over useRovingFocus.
 
-## Performance & Measurement
+## Performance & measurement
 
 - [useDebounce & useDebouncedCallback](hook-use-debounce.md) — Debounces fast changing inputs (like search bars) with cancel and flush support.
 - [useHover](hook-use-hover.md) — Tracks hover state on an element using Pointer Events with enter and leave debounce delays to prevent flicker.
-- [useIntersectionObserver](hook-use-intersection-observer.md) — Native IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading with 0 KB bloatware.
+- [useIntersectionObserver](hook-use-intersection-observer.md) — IntersectionObserver hook for viewport detection, infinite scroll triggers, and lazy loading.
 - [useIsomorphicLayoutEffect](hook-use-isomorphic-layout-effect.md) — SSR-safe layout effect that uses useLayoutEffect on the client and useEffect during server rendering, avoiding React hydration warnings while keeping layout measurements synchro…
-- [useMeasure](hook-use-measure.md) — Element size measurement hook powered by ResizeObserver with SSR safety; position is refreshed on resize, not scroll.
+- [useMeasure](hook-use-measure.md) — ResizeObserver element measurement hook with SSR safety; position is refreshed on resize, not scroll.
 - [useMergedRefs](hook-use-merged-refs.md) — Stable ref-merging hook.
 - [useSlidingIndicator](hook-use-sliding-indicator.md) — Positions one absolutely-positioned indicator over the active item of a container (sliding tabs pill, segmented radio control).
+- [useStickToBottom](hook-use-stick-to-bottom.md) — Pins a scroll container to the bottom as content is appended, until the user scrolls up.
 - [useVirtualList](hook-use-virtual-list.md) — Core virtualization hook computing visible slices via O(log N) binary search and handling dynamic element measurement.
 
-## Sensors & Browser State
+## Sensors & browser state
 
 - [useColorMode](hook-use-color-mode.md) — Headless color-mode state: persists the user choice, follows prefers-color-scheme while unstored or set to system, and resolves to a concrete light/dark value.
-- [useLocalStorage](hook-use-local-storage.md) — Type-safe reactive localStorage hook with Zero Hydration Mismatch guarantee and automatic cross-tab synchronization.
-- [useMediaQuery](hook-use-media-query.md) — SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia with zero hydration lag.
+- [useLocalStorage](hook-use-local-storage.md) — Type-safe reactive localStorage hook with SSR-safe hydration and automatic cross-tab synchronization.
+- [useMediaQuery](hook-use-media-query.md) — SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia.
 - [useMounted](hook-use-mounted.md) — SSR-safe hydration flag.
 - [useReducedMotion](hook-use-reduced-motion.md) — Reactive prefers-reduced-motion sensor for JavaScript-driven motion.
 - [useScroll](hook-use-scroll.md) — Tracks scroll coordinates (x, y), scroll direction, and scrolling status with frame-aligned requestAnimationFrame throttling.
 - [useScrollSpy](hook-use-scroll-spy.md) — Tracks which anchored section is inside the reading band of the viewport.
 
-## Overlays & Dialogs
+## Overlays & dialogs
 
 - [useFloating](hook-use-floating.md) — Anchored floating positioning primitive using @floating-ui/dom.
 - [useFloatingOverlay](hook-use-floating-overlay.md) — Shared anchored-floating overlay engine that collapses light dismiss (outside press + Escape with focus restore), @floating-ui/dom positioning with auto-update, and exit presenc…
 - [useModalMeta](hook-use-modal-meta.md) — Shared id + presence bookkeeping for modal-like components (Modal, AlertDialog, CommandDialog).
 - [useNativeDialog](hook-use-native-dialog.md) — Synchronizes declarative React open state with native HTML5 <dialog> (.showModal() / .close()), autofocus markers [data-autofocus], and native close events.
 
-## Forms & Validation
+## Forms & validation
 
 - [useFilePicker](hook-use-file-picker.md) — Opens the native file picker from any trigger and resolves the selected files, or null when the dialog is cancelled.
 - [useForm](hook-use-form.md) — Headless form state and validation engine for React 19.
+- [useFormReset](hook-use-form-reset.md) — Subscribes to the native reset event on the nearest enclosing <form> so uncontrolled custom controls restore their default state when a user resets the form.
 
-## Motion & Presence
+## Motion & presence
 
 - [useAnimatedList](hook-use-animated-list.md) — List adapter for exit animations (toasts, stacked notifications).
 - [useAnimatedNumber](hook-use-animated-number.md) — Animates a numeric value toward its target with an ease-out tween on requestAnimationFrame, honoring prefers-reduced-motion.

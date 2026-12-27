@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
+import { stripComments } from "./lib/css";
 import { walkFiles } from "./lib/files";
 
 /**
@@ -35,19 +36,13 @@ interface Finding {
 
 const findings: Finding[] = [];
 
-function stripCommentsPreserveLines(source: string): string {
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "))
-    .replace(/\/\/[^\n]*/g, "");
-}
-
 function scan(
   file: string,
   hints: ReadonlyArray<{ pattern: RegExp; hint: string }>,
-  stripComments = false,
+  shouldStripComments = false,
 ): void {
   const raw = readFileSync(file, "utf-8");
-  const source = stripComments ? stripCommentsPreserveLines(raw) : raw;
+  const source = shouldStripComments ? stripComments(raw, { preserveLines: true }) : raw;
   const lines = source.split("\n");
   for (const [index, line] of lines.entries()) {
     for (const { pattern, hint } of hints) {

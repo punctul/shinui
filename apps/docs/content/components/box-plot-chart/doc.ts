@@ -3,6 +3,7 @@ import {
   animateProp,
   chartStateProps,
   colorProp,
+  formatValueProp,
   fullWidthProp,
 } from "../../props";
 import type { DocItem } from "../../types";
@@ -11,7 +12,7 @@ export const doc = {
   slug: "box-plot-chart",
   title: "Box Plot Chart",
   description:
-    "Zero-bundle React Server Component (0 KB JS) computing Tukey five-number summaries with whiskers and outlier circles for distribution comparison.",
+    "RSC-safe box plot computing Tukey five-number summaries with whiskers and outlier circles.",
   rsc: true,
   npmImport: 'import { BoxPlotChart } from "@punctul/core/box-plot-chart";',
   props: [
@@ -56,13 +57,10 @@ export const doc = {
       defaultValue: "true",
       description: "Renders circles for values outside the 1.5 × IQR Tukey fences",
     },
-    {
-      component: "BoxPlotChart",
-      name: "formatValue",
-      type: "(value: number) => string",
+    formatValueProp("BoxPlotChart", {
       description:
-        "Locale-independent value formatter for box titles and data-table rows (default: en-US grouping)",
-    },
+        "Formats numeric five-number summaries in box titles and the accessible data table (default: String(value))",
+    }),
     {
       component: "BoxPlotChart",
       name: "ariaLabel",

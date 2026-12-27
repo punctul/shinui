@@ -78,6 +78,7 @@ function readControlElement(
     }
     if (type === "radio") {
       if (input.checked) setFormField(result, name, input.value);
+      else if (!Object.hasOwn(result, name)) setFormField(result, name, "");
       return;
     }
     if (type === "number") {

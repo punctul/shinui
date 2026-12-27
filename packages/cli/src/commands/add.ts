@@ -74,7 +74,7 @@ export function resolveItemFileTarget(
   }
   if (item.name === "cn") {
     return {
-      targetPath: `${aliases.utilsPath}.ts`,
+      targetPath: resolveWithin(targetDir, `${aliases.utilsPath}.ts`),
       display: fileName,
     };
   }

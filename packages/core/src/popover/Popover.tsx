@@ -3,11 +3,13 @@
 import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
+import { KEYS } from "@punctul/shared/constants";
 import { getFocusableElements } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { type MouseEvent, useCallback, useEffect, useId, useMemo, useRef } from "react";
 import { Portal } from "../utils/Portal";
 import { renderButtonTrigger } from "../utils/renderButtonTrigger";
+import { useInheritedDensity } from "../utils/use-inherited-density";
 import { PopoverContext, usePopoverContext } from "./PopoverContext";
 import type {
   PopoverContentProps,
@@ -26,6 +28,7 @@ export function Popover({
   onOpenChange,
   placement = "bottom",
   strategy = "absolute",
+  density,
   children,
 }: PopoverProps) {
   const [open, setOpen] = useControllableState({
@@ -38,6 +41,7 @@ export function Popover({
   const popoverId = `shin-popover-${baseId}`;
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLElement | null>(null);
+  const resolvedDensity = useInheritedDensity(density, triggerRef, !!open);
 
   const contextValue = useMemo(
     () => ({
@@ -48,8 +52,9 @@ export function Popover({
       popoverId,
       placement,
       strategy,
+      density: resolvedDensity,
     }),
-    [open, setOpen, popoverId, placement, strategy],
+    [open, setOpen, popoverId, placement, strategy, resolvedDensity],
   );
 
   return <PopoverContext value={contextValue}>{children}</PopoverContext>;
@@ -107,9 +112,27 @@ export function PopoverContent({
   style,
   ...props
 }: PopoverContentProps) {
-  const { open, setOpen, contentRef, triggerRef, popoverId, placement, strategy } =
+  const { open, setOpen, contentRef, triggerRef, popoverId, placement, strategy, density } =
     usePopoverContext();
   const shouldAutoFocus = autoFocus ?? role === "dialog";
+
+  // Light dismiss (outside click excluding the trigger, Escape restores focus)
+  // + anchored positioning + presence, shared with every floating overlay.
+  // Declared before autoFocus so the overlay registers in overlayStack before
+  // any focusin event fires when opening a nested Popover.
+  const { present, surfaceRef, state } = useFloatingOverlay({
+    open,
+    onOpenChange: setOpen,
+    referenceRef: triggerRef,
+    contentRef,
+    ignoreRefs: [triggerRef],
+    restoreFocusOnEscape: triggerRef,
+    focusOut: true,
+    placement,
+    strategy,
+    offset: offsetValue,
+  });
+  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
 
   useEffect(() => {
     if (!open || !shouldAutoFocus) return;
@@ -129,22 +152,6 @@ export function PopoverContent({
     );
   }, [open, role, hasAccessibleName]);
 
-  // Light dismiss (outside click excluding the trigger, Escape restores focus)
-  // + anchored positioning + presence, shared with every floating overlay.
-  const { present, surfaceRef, state } = useFloatingOverlay({
-    open,
-    onOpenChange: setOpen,
-    referenceRef: triggerRef,
-    contentRef,
-    ignoreRefs: [triggerRef],
-    restoreFocusOnEscape: triggerRef,
-    focusOut: true,
-    placement,
-    strategy,
-    offset: offsetValue,
-  });
-  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
-
   if (!present && !forceMount) {
     return null;
   }
@@ -152,12 +159,14 @@ export function PopoverContent({
   return (
     <Portal>
       {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: aria-modal is only emitted for the dialog role */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: dynamic overlay role handles Tab boundary focus return */}
       <div
         ref={mergedSurfaceRef}
         id={popoverId}
         role={role}
         aria-modal={role === "dialog" ? "false" : undefined}
         data-state={state}
+        data-density={density}
         hidden={!present || undefined}
         inert={!open || undefined}
         tabIndex={-1}
@@ -172,6 +181,27 @@ export function PopoverContent({
           ...style,
         }}
         {...props}
+        onKeyDown={(event) => {
+          props.onKeyDown?.(event);
+          if (event.defaultPrevented || event.key !== KEYS.Tab) return;
+          const surface = contentRef.current;
+          const trigger = triggerRef.current;
+          if (!surface || !trigger) return;
+          const focusables = getFocusableElements(surface);
+          const active = document.activeElement;
+          if (event.shiftKey) {
+            if (focusables.length === 0 || active === focusables[0] || active === surface) {
+              event.preventDefault();
+              trigger.focus();
+              setOpen(false);
+            }
+          } else if (focusables.length === 0 || active === focusables[focusables.length - 1]) {
+            // Restore focus to trigger before closing so native Tab advances to
+            // the next control in document order instead of jumping to body end.
+            trigger.focus();
+            setOpen(false);
+          }
+        }}
       >
         {children}
       </div>

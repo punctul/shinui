@@ -5,7 +5,7 @@ import { Button } from "@punctul/core/button";
 import { Kbd } from "@punctul/core/kbd";
 import { useRovingFocus } from "@punctul/primitives/a11y";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 const DEMO_ITEMS = ["Profile", "Billing", "Team", "Security", "Integrations", "API Keys"];
 
@@ -66,10 +66,10 @@ function RovingFocusDemo({
         })}
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Click any button, then use keyboard Arrow keys or <Kbd>Home</Kbd> / <Kbd>End</Kbd> to move
         roving tabIndex.
-      </div>
+      </DemoCaption>
     </>
   );
 }

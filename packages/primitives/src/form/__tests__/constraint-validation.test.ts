@@ -16,6 +16,7 @@ type ValidityFlags = Partial<
     | "rangeOverflow"
     | "stepMismatch"
     | "badInput"
+    | "valid"
   >
 >;
 
@@ -101,6 +102,11 @@ describe("getConstraintErrorMessage", () => {
     expect(getConstraintErrorMessage(withValidity(document.createElement("input"), {}))).toBe(
       "Invalid value",
     );
+  });
+
+  test("returns an empty message for a valid control", () => {
+    const valid = withValidity(document.createElement("input"), { valid: true });
+    expect(getConstraintErrorMessage(valid)).toBe("");
   });
 });
 

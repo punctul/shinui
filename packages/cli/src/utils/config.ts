@@ -1,5 +1,12 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve, sep } from "node:path";
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 
 export interface ShinUIConfig {
   $schema?: string;
@@ -30,14 +37,73 @@ export const DEFAULT_CONFIG: ShinUIConfig = {
 const CONFIG_FILE = "shinui.json";
 
 /**
+ * Pure containment check: true when `resolved` is `root` or a descendant of
+ * it, honoring the separator boundary. Windows paths compare case-insensitively
+ * (drive/directory casing can differ).
+ */
+export function isPathWithin(
+  root: string,
+  resolved: string,
+  platform: string = process.platform,
+): boolean {
+  const win32 = platform === "win32";
+  const normalize = (value: string): string => {
+    const unified = win32 ? value.replace(/\\/g, "/") : value;
+    const trimmed = unified.replace(/\/+$/, "");
+    return win32 ? trimmed.toLowerCase() : trimmed;
+  };
+  const normalizedRoot = normalize(root);
+  const normalizedResolved = normalize(resolved);
+  return (
+    normalizedResolved === normalizedRoot || normalizedResolved.startsWith(`${normalizedRoot}/`)
+  );
+}
+
+function resolveRealTarget(targetPath: string): string {
+  const missing: string[] = [];
+  let cursor = resolve(targetPath);
+  let symlinkHops = 0;
+  while (!existsSync(cursor)) {
+    // existsSync follows symlinks, so a dangling link looks missing; follow it explicitly.
+    let linkTarget: string | null = null;
+    if (symlinkHops < 40) {
+      try {
+        if (lstatSync(cursor).isSymbolicLink()) {
+          linkTarget = readlinkSync(cursor);
+        }
+      } catch {
+        linkTarget = null;
+      }
+    }
+    if (linkTarget !== null) {
+      cursor = resolve(dirname(cursor), linkTarget);
+      symlinkHops++;
+      continue;
+    }
+    const parent = dirname(cursor);
+    if (parent === cursor) break;
+    missing.push(basename(cursor));
+    cursor = parent;
+  }
+  const realBase = existsSync(cursor) ? realpathSync(cursor) : cursor;
+  return missing.length > 0 ? join(realBase, ...missing.toReversed()) : realBase;
+}
+
+/**
  * Resolves `targetPath` relative to `baseDir` and rejects paths that escape
- * outside `baseDir` (e.g. `../` traversal or outside absolute paths).
+ * outside `baseDir` (including `../` traversal, outside absolute paths, and
+ * symlinks pointing outside `baseDir`).
  */
 export function resolveWithin(baseDir: string, targetPath: string): string {
   const root = resolve(baseDir);
   const resolved = resolve(root, targetPath);
-  if (resolved !== root && !resolved.startsWith(`${root}${sep}`)) {
+  if (!isPathWithin(root, resolved)) {
     throw new Error(`Invalid path "${targetPath}": escapes target directory "${root}".`);
+  }
+  const realRoot = resolveRealTarget(root);
+  const realResolved = resolveRealTarget(resolved);
+  if (!isPathWithin(realRoot, realResolved)) {
+    throw new Error(`Invalid path "${targetPath}": symlink escapes target directory "${root}".`);
   }
   return resolved;
 }
@@ -48,6 +114,12 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 
 function stripTsExtension(value: string): string {
   return value.replace(/\.tsx?$/, "");
+}
+
+function normalizeAlias(value: unknown, fallback: string): string {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim().replace(/\/+$/, "");
+  return trimmed || fallback;
 }
 
 export function loadConfig(cwd = process.cwd()): ShinUIConfig | null {
@@ -73,11 +145,7 @@ export function loadConfig(cwd = process.cwd()): ShinUIConfig | null {
   const tailwind = isPlainRecord(parsed.tailwind) ? parsed.tailwind : undefined;
   const aliases = isPlainRecord(parsed.aliases) ? parsed.aliases : undefined;
 
-  const utilsAlias = stripTsExtension(
-    typeof aliases?.utils === "string" && aliases.utils.trim()
-      ? aliases.utils.trim()
-      : DEFAULT_CONFIG.aliases.utils,
-  );
+  const utilsAlias = stripTsExtension(normalizeAlias(aliases?.utils, DEFAULT_CONFIG.aliases.utils));
 
   const cssPath =
     typeof tailwind?.css === "string" && tailwind.css.trim()
@@ -95,14 +163,8 @@ export function loadConfig(cwd = process.cwd()): ShinUIConfig | null {
       ...(cssPath !== undefined ? { css: cssPath } : {}),
     },
     aliases: {
-      components:
-        typeof aliases?.components === "string" && aliases.components.trim()
-          ? aliases.components.trim()
-          : DEFAULT_CONFIG.aliases.components,
-      hooks:
-        typeof aliases?.hooks === "string" && aliases.hooks.trim()
-          ? aliases.hooks.trim()
-          : DEFAULT_CONFIG.aliases.hooks,
+      components: normalizeAlias(aliases?.components, DEFAULT_CONFIG.aliases.components),
+      hooks: normalizeAlias(aliases?.hooks, DEFAULT_CONFIG.aliases.hooks),
       utils: utilsAlias,
     },
   };
@@ -111,6 +173,18 @@ export function loadConfig(cwd = process.cwd()): ShinUIConfig | null {
 export function saveConfig(config: ShinUIConfig, cwd = process.cwd()): void {
   const filePath = resolve(cwd, CONFIG_FILE);
   writeFileSync(filePath, JSON.stringify(config, null, 2), "utf-8");
+}
+
+/** Updates only `tailwind.css` in an existing shinui.json, preserving unknown fields. */
+export function saveTailwindCss(css: string, cwd = process.cwd()): void {
+  const filePath = resolve(cwd, CONFIG_FILE);
+  const parsed: unknown = JSON.parse(readFileSync(filePath, "utf-8"));
+  if (!isPlainRecord(parsed)) {
+    throw new Error(`Invalid ${CONFIG_FILE}: root value must be a JSON object.`);
+  }
+  const tailwind = isPlainRecord(parsed.tailwind) ? parsed.tailwind : {};
+  parsed.tailwind = { ...tailwind, css };
+  writeFileSync(filePath, JSON.stringify(parsed, null, 2), "utf-8");
 }
 
 export interface ResolvedAliases {
@@ -133,7 +207,7 @@ export interface ResolvedAliases {
 }
 
 function aliasToPath(alias: string, cwd = process.cwd()): string {
-  const rel = alias.replace(/^[@~]\//, "");
+  const rel = alias === "@" || alias === "~" ? "." : alias.replace(/^[@~]\//, "");
   return resolveWithin(cwd, rel);
 }
 
@@ -144,16 +218,29 @@ function deriveLibAlias(utilsAlias: string): string {
 }
 
 export function resolveAliases(config: ShinUIConfig, cwd = process.cwd()): ResolvedAliases {
-  const utilsAlias = stripTsExtension(config.aliases.utils);
-  const utilsPath = aliasToPath(utilsAlias, cwd);
+  const root = resolve(cwd);
+  const componentsAlias = normalizeAlias(
+    config.aliases.components,
+    DEFAULT_CONFIG.aliases.components,
+  );
+  const hooksAlias = normalizeAlias(config.aliases.hooks, DEFAULT_CONFIG.aliases.hooks);
+  const utilsAlias = stripTsExtension(
+    normalizeAlias(config.aliases.utils, DEFAULT_CONFIG.aliases.utils),
+  );
+  const utilsPath = aliasToPath(utilsAlias, root);
+  if (utilsPath === root) {
+    throw new Error(
+      `Invalid aliases.utils "${config.aliases.utils}": must point to a file inside the project directory.`,
+    );
+  }
   return {
-    componentsDir: aliasToPath(config.aliases.components, cwd),
-    hooksDir: aliasToPath(config.aliases.hooks, cwd),
+    componentsDir: aliasToPath(componentsAlias, root),
+    hooksDir: aliasToPath(hooksAlias, root),
     utilsPath,
     utilsAlias,
     libDir: dirname(utilsPath),
     libAlias: deriveLibAlias(utilsAlias),
-    hooksAlias: config.aliases.hooks,
-    componentsAlias: config.aliases.components,
+    hooksAlias,
+    componentsAlias,
   };
 }

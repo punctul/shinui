@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/description-list)
 
-Semantic key/value metadata list backed by native <dl>/<dt>/<dd> markup, with horizontal or stacked rows, density scales, and optional dividers. Pure React Server Component.
+Semantic key/value metadata list backed by native <dl>/<dt>/<dd> markup, with horizontal or stacked rows, density scales, and optional dividers.
 
 ## Installation
 
@@ -27,7 +27,7 @@ import { DescriptionList } from "@punctul/core/description-list";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | orientation | 'vertical' \| 'horizontal' | 'vertical' | Stack term above description or place them on one row; horizontal rows collapse to stacked below 40rem |
-| density | 'compact' \| 'default' \| 'ultra' | 'default' | Row padding and term/description gap scale |
+| density | 'compact' \| 'default' \| 'ultra' | 'compact' | Row padding and term/description gap scale |
 | divided | boolean | false | Draw a separator between adjacent rows |
 
 ### DescriptionListItem

@@ -45,6 +45,13 @@ export const doc = {
       description: "Whether clicking outside container triggers dismissal",
     },
     {
+      name: "ignoreSecondaryPointerDown",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "Ignore secondary-button (right-click) pointerdown events so context menus can re-anchor without immediately dismissing",
+    },
+    {
       name: "focusOut",
       type: "boolean",
       defaultValue: "false",

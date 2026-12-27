@@ -7,10 +7,25 @@ import { CodeBlock } from "@punctul/core/codeblock";
 import { SplitPanes } from "@punctul/core/resizable";
 import { ScrollArea } from "@punctul/core/scroll-area";
 import { Separator } from "@punctul/core/separator";
-import { Heading } from "@punctul/core/typography";
+import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
+import { Heading, Text } from "@punctul/core/typography";
+import { VisuallyHidden } from "@punctul/core/visually-hidden";
 import { useClipboard } from "@punctul/primitives/a11y";
-import { Check, Contrast, Languages, Link2, RotateCcw } from "lucide-react";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
+import {
+  Check,
+  Contrast,
+  Languages,
+  Link2,
+  Monitor,
+  Moon,
+  RotateCcw,
+  Smartphone,
+  Sun,
+  Tablet,
+} from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { usePlaygroundCli } from "./playground-cli-context";
 
 /**
  * Uses `SplitPanes stackBelow="lg"` so the desktop split and mobile stack
@@ -43,14 +58,24 @@ export function PlaygroundLayout({
 }: PlaygroundLayoutProps) {
   const [direction, setDirection] = useState<"ltr" | "rtl">("ltr");
   const [surface, setSurface] = useState<"default" | "subtle">("default");
+  const [previewTheme, setPreviewTheme] = useState<"inherit" | "light" | "dark">("inherit");
+  const [viewport, setViewport] = useState<"full" | "tablet" | "mobile">("full");
+  const [snippetFormat, setSnippetFormat] = useState<"package" | "cli">("package");
+  const cliEject = usePlaygroundCli();
+  const cliName = cliEject?.replace(/^npx\s+shinui\s+add\s+/, "").trim();
   const { copy, hasCopied } = useClipboard();
   const resolvedInspectorTitle = inspectorTitle ?? "Props Inspector";
 
   const handleReset = () => {
     setDirection("ltr");
     setSurface("default");
+    setPreviewTheme("inherit");
+    setViewport("full");
     onReset?.();
   };
+
+  const previewMaxWidth =
+    viewport === "mobile" ? "375px" : viewport === "tablet" ? "768px" : "100%";
 
   const handleCopyLink = async () => {
     const url = getShareUrl?.();
@@ -61,7 +86,7 @@ export function PlaygroundLayout({
     <aside className="flex flex-col max-h-130" aria-label={resolvedInspectorTitle}>
       <div className="px-lg py-md flex flex-wrap items-center justify-between gap-sm">
         <div className="flex items-center gap-sm">
-          <Heading level={2} size="h5">
+          <Heading level={3} size="h5">
             {resolvedInspectorTitle}
           </Heading>
           {propsCount !== undefined && <Badge density="ultra">{propsCount}</Badge>}
@@ -78,7 +103,7 @@ export function PlaygroundLayout({
               title={hasCopied ? "Playground link copied" : "Copy playground link"}
               onClick={handleCopyLink}
             >
-              {hasCopied ? <Check size={12} /> : <Link2 size={12} />}
+              {hasCopied ? <Check size={ICONS.xs} /> : <Link2 size={ICONS.xs} />}
             </Button>
           )}
           {onReset && (
@@ -87,7 +112,7 @@ export function PlaygroundLayout({
               variant="ghost"
               density="ultra"
               onClick={handleReset}
-              leftSlot={<RotateCcw size={12} />}
+              leftSlot={<RotateCcw size={ICONS.xs} />}
             >
               Reset
             </Button>
@@ -95,9 +120,9 @@ export function PlaygroundLayout({
         </div>
       </div>
       <Separator />
-      <span role="status" aria-live="polite" className="sr-only">
+      <VisuallyHidden live="polite">
         {hasCopied ? "Playground link copied to clipboard" : ""}
-      </span>
+      </VisuallyHidden>
 
       <ScrollArea className="min-h-0 flex-1 shin-docs-divider-list">{controls}</ScrollArea>
     </aside>
@@ -118,12 +143,75 @@ export function PlaygroundLayout({
             <section
               className="shin-docs-playground-canvas p-lg lg:p-2xl min-h-50 lg:min-h-0 h-full flex flex-col gap-md"
               data-surface={surface}
+              data-theme={previewTheme === "inherit" ? undefined : previewTheme}
               aria-label="Playground preview"
             >
               <fieldset
-                className="w-full flex items-center justify-end gap-2xs"
+                className="w-full flex flex-wrap items-center justify-end gap-2xs"
                 aria-label="Preview canvas options"
               >
+                <Button
+                  type="button"
+                  variant={viewport === "mobile" ? "soft" : "ghost"}
+                  density="ultra"
+                  iconOnly
+                  aria-pressed={viewport === "mobile"}
+                  aria-label="Mobile preview width (375px)"
+                  title="Mobile (375px)"
+                  onClick={() => setViewport((prev) => (prev === "mobile" ? "full" : "mobile"))}
+                >
+                  <Smartphone size={ICONS.xs} aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  variant={viewport === "tablet" ? "soft" : "ghost"}
+                  density="ultra"
+                  iconOnly
+                  aria-pressed={viewport === "tablet"}
+                  aria-label="Tablet preview width (768px)"
+                  title="Tablet (768px)"
+                  onClick={() => setViewport((prev) => (prev === "tablet" ? "full" : "tablet"))}
+                >
+                  <Tablet size={ICONS.xs} aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  variant={viewport === "full" ? "soft" : "ghost"}
+                  density="ultra"
+                  iconOnly
+                  aria-pressed={viewport === "full"}
+                  aria-label="Full preview width"
+                  title="Full width"
+                  onClick={() => setViewport("full")}
+                >
+                  <Monitor size={ICONS.xs} aria-hidden="true" />
+                </Button>
+                <Button
+                  type="button"
+                  variant={previewTheme !== "inherit" ? "soft" : "ghost"}
+                  density="ultra"
+                  aria-pressed={previewTheme !== "inherit"}
+                  aria-label="Toggle local preview theme"
+                  title="Cycle preview theme (inherit / light / dark)"
+                  onClick={() =>
+                    setPreviewTheme((prev) =>
+                      prev === "inherit" ? "dark" : prev === "dark" ? "light" : "inherit",
+                    )
+                  }
+                  leftSlot={
+                    previewTheme === "dark" ? (
+                      <Moon size={ICONS.xs} aria-hidden="true" />
+                    ) : (
+                      <Sun size={ICONS.xs} aria-hidden="true" />
+                    )
+                  }
+                >
+                  {previewTheme === "inherit"
+                    ? "Theme"
+                    : previewTheme === "dark"
+                      ? "Dark"
+                      : "Light"}
+                </Button>
                 <Button
                   type="button"
                   variant={direction === "rtl" ? "soft" : "ghost"}
@@ -132,7 +220,7 @@ export function PlaygroundLayout({
                   aria-label={`${direction.toUpperCase()} preview direction`}
                   title="Toggle right-to-left preview direction"
                   onClick={() => setDirection((prev) => (prev === "ltr" ? "rtl" : "ltr"))}
-                  leftSlot={<Languages size={12} aria-hidden="true" />}
+                  leftSlot={<Languages size={ICONS.xs} aria-hidden="true" />}
                 >
                   {direction.toUpperCase()}
                 </Button>
@@ -144,18 +232,21 @@ export function PlaygroundLayout({
                   aria-label="Surface preview background"
                   title="Toggle subtle preview background"
                   onClick={() => setSurface((prev) => (prev === "default" ? "subtle" : "default"))}
-                  leftSlot={<Contrast size={12} aria-hidden="true" />}
+                  leftSlot={<Contrast size={ICONS.xs} aria-hidden="true" />}
                 >
                   Surface
                 </Button>
               </fieldset>
 
-              <div
-                dir={direction}
-                className="w-full flex-1 flex flex-col items-center justify-center gap-md"
-              >
-                {preview}
-              </div>
+              <ScrollArea orientation="horizontal" className="w-full flex-1 flex">
+                <div
+                  dir={direction}
+                  className="mx-auto w-full flex-1 flex flex-col items-center justify-center gap-md"
+                  style={{ maxWidth: previewMaxWidth }}
+                >
+                  {preview}
+                </div>
+              </ScrollArea>
             </section>
           }
           second={inspector}
@@ -163,7 +254,41 @@ export function PlaygroundLayout({
       </Card>
 
       {codeSnippet && (
-        <CodeBlock code={codeSnippet} language="tsx" filename={componentName ?? "Component"} />
+        <div className="flex flex-col gap-sm">
+          {cliName && (
+            <div className="flex flex-wrap items-center gap-sm">
+              <ToggleGroup
+                type="single"
+                variant="soft"
+                density="ultra"
+                value={snippetFormat}
+                onValueChange={(next) => {
+                  if (next) setSnippetFormat(next as "package" | "cli");
+                }}
+                aria-label="Snippet format"
+              >
+                <ToggleGroupItem value="package">Package</ToggleGroupItem>
+                <ToggleGroupItem value="cli">CLI</ToggleGroupItem>
+              </ToggleGroup>
+              {snippetFormat === "cli" && (
+                <Text variant="caption">
+                  Adds the component source to your project; imports resolve through shinui.json.
+                </Text>
+              )}
+            </div>
+          )}
+          {snippetFormat === "cli" && cliName ? (
+            <CodeBlock
+              code={`bunx shinui add ${cliName}`}
+              language="bash"
+              variant="terminal"
+              filename="terminal"
+              density="compact"
+            />
+          ) : (
+            <CodeBlock code={codeSnippet} language="tsx" filename={componentName ?? "Component"} />
+          )}
+        </div>
       )}
     </>
   );

@@ -11,7 +11,7 @@ export function List({
   as: Tag = "ul",
   marker,
   orientation = "vertical",
-  density = "default",
+  density,
   tone = "default",
   size = "md",
   role,

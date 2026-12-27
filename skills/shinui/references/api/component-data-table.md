@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/data-table)
 
-High-performance data table featuring multi-column sorting, debounced search filtering, drag column resizing, built-in column visibility, and opt-in row virtualization.
+Data table with multi-column sorting, debounced filtering, column resizing and visibility controls, and optional row virtualization.
 
 ## Installation
 
@@ -30,7 +30,7 @@ import { DataTable } from "@punctul/core/table/data";
 | data * | readonly TData[] | — | Dataset array to render in table rows |
 | columns * | ColumnDef<TData>[] | — | Column definitions with header, accessor key, cell renderer, and sorting options |
 | columnsKey | string \| number | — | Change when an accessor function captures new values (e.g. the field it reads) so sorting/filtering reruns |
-| density | 'compact' \| 'default' \| 'ultra' | 'default' | Cell padding and row height density |
+| density | 'compact' \| 'default' \| 'ultra' | 'compact' | Cell padding and row height density |
 | stickyHeader | boolean | false | Locks the table header row at the top during vertical scrolling |
 | enableSorting | boolean | true | Enables interactive multi-state column sorting (asc, desc, none) |
 | enableFiltering | boolean | false | Enables search filter bar across rows |
@@ -41,7 +41,10 @@ import { DataTable } from "@punctul/core/table/data";
 | defaultSelectedKeys | Set<string \| number> | — | Default selected row keys for uncontrolled selection mode |
 | onSelectionChange | (keys: Set<string \| number>) => void | — | Callback fired when row selection set changes |
 | getRowId | (row: TData, index: number) => string \| number | — | Unique key extractor per row (falls back to row.id ?? row.key ?? index) |
-| pageSize | number | — | Rows per page for client-side pagination |
+| pageSize | number | — | Controlled rows per page for client-side pagination |
+| defaultPageSize | number | smallest pageSizeOptions entry, else 25 | Initial rows per page for uncontrolled pagination; also enables pagination on its own |
+| pageSizeOptions | readonly number[] | — | Rows-per-page choices; renders the built-in selector and enables pagination when pageSize is omitted (uncontrolled page size) |
+| onPageSizeChange | (pageSize: number) => void | — | Fired when the user picks a new page size (the table resets to page 1) |
 | virtualized | boolean | false | Enables DOM virtualization for large datasets (10,000+ rows) |
 | virtualRowHeight | number \| ((row, index) => number) | compact 32 / default 44 / ultra 24 | Fixed row height or a per-row resolver for dynamic heights. Dynamic rows are measured through the shared ResizeObserver and contribute to the virtual total. |
 | virtualHeight | number \| string | 400 | Table scroll container height in pixels when virtualized is enabled |
@@ -50,7 +53,7 @@ import { DataTable } from "@punctul/core/table/data";
 | loading | boolean | false | Shows skeleton rows while the first page of data is loading |
 | filterPlaceholder | string | 'Filter records...' | Placeholder text for the search filter input |
 | filterLabel | string | 'Filter table' | Accessible name for the search filter input |
-| labels | DataTableLabels | — | Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, pageStatus(page,total,count), sortStatus(descriptors), results(count), columns |
+| labels | DataTableLabels | — | Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, rowsPerPage, pageNumber(page), pageStatus(page,total,count), sortStatus(descriptors), results(count), columns, loading |
 | hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange | Set<string> / Set<string> / (hidden: Set<string>) => void | — | Controlled and uncontrolled column visibility state |
 | enableColumnVisibility | boolean | false | Render the built-in Columns popover in the toolbar so users can hide and restore columns |
 | toolbarActions | ReactNode | — | Extra toolbar controls such as an export button; renders the toolbar even when filtering is disabled |
@@ -119,7 +122,7 @@ import { DataTable } from "@punctul/core/table/data";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| density | 'compact' \| 'default' \| 'ultra' | 'default' | Direct density prop on native <table> primitive |
+| density | 'compact' \| 'default' \| 'ultra' | 'compact' | Direct density prop on native <table> primitive |
 | stickyHeader | boolean | false | Applies CSS position: sticky to the table header |
 | fixed | boolean | false | Enforces the fixed table-layout algorithm |
 | containerClassName / containerRef / containerStyle / containerProps | string / RefObject<HTMLDivElement \| null> / CSSProperties / ComponentProps<'div'> | — | Access the scrollable wrapper <div> that enables sticky headers (class, ref, inline style and extra div props) |
@@ -141,7 +144,16 @@ import { DataTable } from "@punctul/core/table/data";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | tone | 'default' \| 'muted' \| 'subtle' | 'default' | Text tone for cell content — use muted for secondary columns and subtle for timestamps/metadata |
+| align | 'start' \| 'center' \| 'end' \| 'left' \| 'right' | — | Logical text alignment on the static Table primitive; left and right map to start and end and mirror in RTL |
+| numeric | boolean | false | Uses tabular figures for numeric columns; pair with end alignment |
 | sticky | 'start' \| 'end' | — | Pins the cell to the start or end edge during horizontal scrolling |
+
+### ColumnDef<TData>
+
+| Property | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| align | 'start' \| 'center' \| 'end' \| 'left' \| 'right' | — | Logical column alignment; left/right are legacy aliases that map to start/end and mirror in RTL |
+| numeric | boolean | false | Uses tabular figures for numeric columns; pair with end alignment |
 
 ### TableHeader | TableBody | TableFooter | TableCaption
 

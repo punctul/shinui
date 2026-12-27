@@ -1,5 +1,6 @@
 "use client";
 
+import { Card, CardContent } from "@punctul/core/card";
 import { Sparkline } from "@punctul/core/sparkline";
 import { Heading, Text } from "@punctul/core/typography";
 import { definePlayground } from "@/components/playground/define-playground";
@@ -81,47 +82,51 @@ export const Playground = definePlayground<SparklinePlaygroundProps>({
   render: (values) => {
     return (
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-md">
-        <div className="bg-surface border border-border rounded-md p-md">
-          <Text variant="caption" className="mb-2xs">
-            Monthly Revenue
-          </Text>
-          <Heading level={4} size="h4" className="mb-sm">
-            $142,500
-          </Heading>
-          <Sparkline
-            fullWidth={values.fullWidth}
-            animate={values.animate}
-            data={seriesA}
-            width={values.width}
-            height={values.height}
-            color={values.color}
-            strokeWidth={values.strokeWidth}
-            curve={values.curve}
-            showArea={values.showArea}
-            showPoints={values.showPoints}
-          />
-        </div>
+        <Card density="compact">
+          <CardContent>
+            <Text variant="caption" className="mb-2xs">
+              Monthly Revenue
+            </Text>
+            <Heading level={4} size="h4" className="mb-sm">
+              $142,500
+            </Heading>
+            <Sparkline
+              fullWidth={values.fullWidth}
+              animate={values.animate}
+              data={seriesA}
+              width={values.width}
+              height={values.height}
+              color={values.color}
+              strokeWidth={values.strokeWidth}
+              curve={values.curve}
+              showArea={values.showArea}
+              showPoints={values.showPoints}
+            />
+          </CardContent>
+        </Card>
 
-        <div className="bg-surface border border-border rounded-md p-md">
-          <Text variant="caption" className="mb-2xs">
-            Error Rate (5xx)
-          </Text>
-          <Heading level={4} size="h4" className="mb-sm">
-            0.04%
-          </Heading>
-          <Sparkline
-            fullWidth={values.fullWidth}
-            animate={values.animate}
-            data={seriesB}
-            width={values.width}
-            height={values.height}
-            color={values.color === "primary" ? "success" : values.color}
-            strokeWidth={values.strokeWidth}
-            curve={values.curve}
-            showArea={values.showArea}
-            showPoints={values.showPoints}
-          />
-        </div>
+        <Card density="compact">
+          <CardContent>
+            <Text variant="caption" className="mb-2xs">
+              Error Rate (5xx)
+            </Text>
+            <Heading level={4} size="h4" className="mb-sm">
+              0.04%
+            </Heading>
+            <Sparkline
+              fullWidth={values.fullWidth}
+              animate={values.animate}
+              data={seriesB}
+              width={values.width}
+              height={values.height}
+              color={values.color === "primary" ? "success" : values.color}
+              strokeWidth={values.strokeWidth}
+              curve={values.curve}
+              showArea={values.showArea}
+              showPoints={values.showPoints}
+            />
+          </CardContent>
+        </Card>
       </div>
     );
   },

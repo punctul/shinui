@@ -10,6 +10,10 @@ export interface ColorSwatch {
 export interface ColorPickerProps
   extends Omit<ComponentProps<"fieldset">, "onChange" | "children"> {
   label?: ReactNode;
+  /** Canonical helper text shown below the label when there is no error. */
+  description?: ReactNode;
+  /** Validation message; sets invalid styling and `aria-invalid` on the fieldset. */
+  error?: ReactNode;
   value?: string | undefined;
   defaultValue?: string | undefined;
   onValueChange?: ((value: string) => void) | undefined;

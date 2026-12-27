@@ -14,8 +14,8 @@ export function FormField({ name, className, children, id: providedId, ...props 
 
   const id = providedId || `${formId}-${name}`;
   const defaultLabelId = `${id}-label`;
-  const errorId = `${id}-error`;
-  const descriptionId = `${id}-description`;
+  const defaultErrorId = `${id}-error`;
+  const defaultDescriptionId = `${id}-description`;
 
   const subscribe = useCallback(
     (listener: () => void) => subscribeField(name, listener),
@@ -28,6 +28,10 @@ export function FormField({ name, className, children, id: providedId, ...props 
 
   const [customLabelId, setCustomLabelId] = useState<string | undefined>(undefined);
   const labelId = customLabelId ?? defaultLabelId;
+  const [customDescriptionId, setDescriptionId] = useState<string | undefined>(undefined);
+  const descriptionId = customDescriptionId ?? defaultDescriptionId;
+  const [customErrorId, setErrorId] = useState<string | undefined>(undefined);
+  const errorId = customErrorId ?? defaultErrorId;
   const [hasLabel, setHasLabel] = useState(false);
   const [hasDescription, setHasDescription] = useState(false);
   const [required, setRequired] = useState(false);
@@ -46,6 +50,8 @@ export function FormField({ name, className, children, id: providedId, ...props 
       setLabelId: setCustomLabelId,
       hasDescription,
       setHasDescription,
+      setDescriptionId,
+      setErrorId,
       required,
       setRequired,
     }),

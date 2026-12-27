@@ -6,7 +6,8 @@ import { type FlipTransitionItem, useFlipTransition } from "@punctul/primitives/
 import { useIsomorphicLayoutEffect } from "@punctul/primitives/performance";
 import { useRef, useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface ListItem {
   id: string;
@@ -89,10 +90,10 @@ function FlipTransitionDemo() {
         </Button>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useFlipTransition</InlineCode> reads the old offsets before state changes,
         inverts the transform, flushes layout, then releases the transition on the next frame.
-      </div>
+      </DemoCaption>
     </>
   );
 }

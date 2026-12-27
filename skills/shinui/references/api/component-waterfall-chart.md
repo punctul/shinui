@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/waterfall-chart)
 
-Zero-bundle React Server Component (0 KB JS) that accumulates signed deltas into floating bars with connectors, showing how each step moves a running total.
+RSC-safe waterfall chart that accumulates signed deltas into floating bars with connectors showing how each step moves a running total.
 
 ## Installation
 
@@ -39,7 +39,7 @@ import { WaterfallChart } from "@punctul/core/waterfall-chart";
 | decreaseColor | ShinColorProp | 'danger' | Bar color for negative deltas |
 | showGrid | boolean | true | Renders horizontal value grid lines |
 | showLabels | boolean | true | Renders category labels under the bars |
-| formatValue | (value: number) => string | — | Locale-independent value formatter for bar titles and the data table (default: en-US grouping) |
+| formatValue | (value: number) => string | — | Formats numeric changes and cumulative totals in bar titles and the accessible data table (default: String(value)) |
 | ariaLabel | string | — | Accessible label for the chart SVG |
 | showDataTable | boolean | false | Renders the accessible data table visibly below the chart |
 

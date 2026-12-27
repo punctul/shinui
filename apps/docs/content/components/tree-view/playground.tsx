@@ -7,7 +7,7 @@ import {
   type TreeSelectionMode,
   TreeView,
 } from "@punctul/core/tree-view";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface TreeViewPlaygroundProps {
@@ -19,6 +19,8 @@ interface TreeViewPlaygroundProps {
   virtualHeight: number;
   rotateToggleIcon: boolean;
   reorderable: boolean;
+  lazyLoad: boolean;
+  simulateError: boolean;
 }
 
 const baseTree: TreeNode[] = [
@@ -30,28 +32,29 @@ const baseTree: TreeNode[] = [
         key: "components",
         label: "components",
         children: [
-          { key: "button", label: "Button.tsx" },
-          { key: "dialog", label: "Modal.tsx" },
-          { key: "tabs", label: "Tabs.tsx" },
+          { key: "button", label: "Button.tsx", hasChildren: false },
+          { key: "dialog", label: "Modal.tsx", hasChildren: false },
+          { key: "tabs", label: "Tabs.tsx", hasChildren: false },
         ],
       },
-      { key: "hooks", label: "hooks" },
-      { key: "index", label: "index.ts" },
+      { key: "hooks", label: "hooks", hasChildren: false },
+      { key: "index", label: "index.ts", hasChildren: false },
     ],
   },
   {
     key: "public",
     label: "public",
-    children: [{ key: "favicon", label: "favicon.ico" }],
+    children: [{ key: "favicon", label: "favicon.ico", hasChildren: false }],
   },
-  { key: "package", label: "package.json" },
+  { key: "package", label: "package.json", hasChildren: false },
 ];
 
-function buildProjectTree(nodeCount: number): TreeNode[] {
+function buildProjectTree(nodeCount: number, lazyLoad: boolean): TreeNode[] {
   const extraCount = Math.max(0, nodeCount - 7);
   const extraFiles = Array.from({ length: extraCount }, (_, index) => ({
     key: `generated-${index}`,
     label: `generated-${String(index + 1).padStart(3, "0")}.tsx`,
+    hasChildren: false,
   }));
 
   return [
@@ -67,6 +70,7 @@ function buildProjectTree(nodeCount: number): TreeNode[] {
       children: [...(baseTree[1]!.children ?? []), ...extraFiles.slice(Math.ceil(extraCount / 2))],
     },
     baseTree[2]!,
+    ...(lazyLoad ? [{ key: "remote", label: "Remote folder", hasChildren: true }] : []),
   ];
 }
 
@@ -128,12 +132,50 @@ function TreeViewPreview({
   virtualHeight,
   rotateToggleIcon,
   reorderable,
+  lazyLoad,
+  simulateError,
 }: TreeViewPlaygroundProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set(["index"]));
-  const generated = useMemo(() => buildProjectTree(nodeCount), [nodeCount]);
-  const [reordered, setReordered] = useState<{ count: number; items: TreeNode[] } | null>(null);
-  const items = reordered?.count === nodeCount ? reordered.items : generated;
+  const generated = useMemo(() => buildProjectTree(nodeCount, lazyLoad), [nodeCount, lazyLoad]);
+  const [reordered, setReordered] = useState<{
+    count: number;
+    lazyLoad: boolean;
+    items: TreeNode[];
+  } | null>(null);
+  const items =
+    reordered?.count === nodeCount && reordered.lazyLoad === lazyLoad ? reordered.items : generated;
   const [lastMove, setLastMove] = useState<string>("none");
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const failedOnceRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
+    };
+  }, []);
+
+  const loadChildren = useCallback(
+    (node: TreeNode): Promise<readonly TreeNode[]> =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          timersRef.current.delete(timer);
+          if (simulateError && !failedOnceRef.current.has(node.key)) {
+            failedOnceRef.current.add(node.key);
+            reject(new Error("Simulated load failure"));
+            return;
+          }
+          const label = String(node.label);
+          resolve([
+            { key: `${node.key}-alpha`, label: `${label} / Alpha`, hasChildren: false },
+            { key: `${node.key}-beta`, label: `${label} / Beta`, hasChildren: true },
+          ]);
+        }, 600);
+        timersRef.current.add(timer);
+      }),
+    [simulateError],
+  );
 
   return (
     <div className="flex flex-col gap-md">
@@ -147,11 +189,16 @@ function TreeViewPreview({
         virtualized={virtualized}
         contentVisibility={contentVisibility}
         rotateToggleIcon={rotateToggleIcon}
+        {...(lazyLoad ? { loadChildren } : {})}
         {...(virtualized ? { rowHeight, virtualHeight } : {})}
         {...(reorderable
           ? {
               onMove: (event: TreeMoveEvent) => {
-                setReordered({ count: nodeCount, items: applyTreeMove(items, event) });
+                setReordered({
+                  count: nodeCount,
+                  lazyLoad,
+                  items: applyTreeMove(items, event),
+                });
                 setLastMove(`${event.dragIds.join(", ")} → ${event.targetId} (${event.position})`);
               },
               renderItem: (node: TreeNode, context) => (
@@ -223,10 +270,20 @@ export const Playground = definePlayground<TreeViewPlaygroundProps>({
       default: false,
       description: "Enable drag-reorder/reparent and Mod+Arrow keyboard moves",
     },
+    lazyLoad: {
+      default: false,
+      description:
+        "Load children on demand for a Remote folder with hasChildren (simulated 600ms delay)",
+    },
+    simulateError: {
+      default: false,
+      description:
+        "When lazy loading is on, fail each node's first load so the error row and Retry button appear",
+    },
   },
   snippet: (values) => `<TreeView
   items={projectTree}
-  selectionMode="${values.selectionMode}"${values.virtualized ? `\n  virtualized\n  rowHeight={${values.rowHeight}}\n  virtualHeight={${values.virtualHeight}}` : ""}${values.contentVisibility ? "\n  contentVisibility" : ""}${values.rotateToggleIcon ? "\n  rotateToggleIcon" : ""}${values.reorderable ? "\n  onMove={handleMove}" : ""}
+  selectionMode="${values.selectionMode}"${values.virtualized ? `\n  virtualized\n  rowHeight={${values.rowHeight}}\n  virtualHeight={${values.virtualHeight}}` : ""}${values.contentVisibility ? "\n  contentVisibility" : ""}${values.rotateToggleIcon ? "\n  rotateToggleIcon" : ""}${values.reorderable ? "\n  onMove={handleMove}" : ""}${values.lazyLoad ? "\n  loadChildren={loadChildren}" : ""}
   defaultExpandedKeys={new Set(["src", "components"])}
   selectedKeys={selectedKeys}
   onSelectedChange={setSelectedKeys}
@@ -241,6 +298,8 @@ export const Playground = definePlayground<TreeViewPlaygroundProps>({
       virtualHeight={values.virtualHeight}
       rotateToggleIcon={values.rotateToggleIcon}
       reorderable={values.reorderable}
+      lazyLoad={values.lazyLoad}
+      simulateError={values.simulateError}
     />
   ),
 });

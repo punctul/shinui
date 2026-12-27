@@ -32,6 +32,23 @@ describe("Menubar (WAI-ARIA menubar)", () => {
     expect(screen.getByRole("menubar").getAttribute("data-variant")).toBe("ghost");
   });
 
+  test("propagates density to the bar and portaled menu content", () => {
+    render(
+      <Menubar density="ultra">
+        <MenubarMenu defaultOpen>
+          <MenubarTrigger>File</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem>New file</MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>,
+    );
+    expect(screen.getByRole("menubar").getAttribute("data-density")).toBe("ultra");
+    expect(document.querySelector(".shin-menubar-content")?.getAttribute("data-density")).toBe(
+      "ultra",
+    );
+  });
+
   test("renders a menubar with menuitem triggers", () => {
     renderMenubar();
     expect(screen.getByRole("menubar")).toBeDefined();
@@ -151,6 +168,88 @@ describe("Menubar (WAI-ARIA menubar)", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 
+  test("skips disabled triggers when switching menus and keeps a roving tab stop", async () => {
+    render(
+      <Menubar>
+        <MenubarMenu>
+          <MenubarTrigger>File</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem>New file</MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+        <MenubarMenu>
+          <MenubarTrigger disabled>Edit</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem>Undo</MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+        <MenubarMenu>
+          <MenubarTrigger>View</MenubarTrigger>
+          <MenubarContent>
+            <MenubarItem>Zoom in</MenubarItem>
+          </MenubarContent>
+        </MenubarMenu>
+      </Menubar>,
+    );
+
+    const file = screen.getByRole("menuitem", { name: "File" });
+    const view = screen.getByRole("menuitem", { name: "View" });
+    fireEvent.keyDown(file, { key: "ArrowDown" });
+    expect(screen.getByRole("menuitem", { name: "New file" })).toBeDefined();
+
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(screen.getByRole("menuitem", { name: "Zoom in" })).toBeDefined();
+    });
+
+    expect(file.tabIndex).toBe(-1);
+    expect(view.tabIndex).toBe(0);
+  });
+
+  test("inverts ArrowLeft/ArrowRight menu switching under RTL", async () => {
+    const root = document.documentElement;
+    root.setAttribute("dir", "rtl");
+    try {
+      render(
+        <Menubar>
+          <MenubarMenu>
+            <MenubarTrigger>File</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem>New file</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+          <MenubarMenu>
+            <MenubarTrigger>Edit</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem>Undo</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+          <MenubarMenu>
+            <MenubarTrigger>View</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem>Zoom in</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>,
+      );
+
+      fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+      expect(screen.getByRole("menuitem", { name: "Undo" })).toBeDefined();
+
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowLeft" });
+      await waitFor(() => {
+        expect(screen.getByRole("menuitem", { name: "Zoom in" })).toBeDefined();
+      });
+
+      fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowRight" });
+      await waitFor(() => {
+        expect(screen.getByRole("menuitem", { name: "Undo" })).toBeDefined();
+      });
+    } finally {
+      root.removeAttribute("dir");
+    }
+  });
+
   test("opening one menu closes any other open menu", async () => {
     renderMenubar();
 
@@ -160,6 +259,53 @@ describe("Menubar (WAI-ARIA menubar)", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
     await waitFor(() => {
       expect(screen.queryByRole("menuitem", { name: "New file" })).toBeNull();
+      expect(screen.getByRole("menuitem", { name: "Undo" })).toBeDefined();
+    });
+  });
+
+  test("inherits wrapper density on portaled menus when density is omitted", () => {
+    render(
+      <div data-density="compact">
+        <Menubar>
+          <MenubarMenu>
+            <MenubarTrigger>File</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem>New file</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+      </div>,
+    );
+    expect(screen.getByRole("menubar").getAttribute("data-density")).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "File" }));
+    const menu = document.querySelector(".shin-menubar-content");
+    expect(menu?.getAttribute("data-density")).toBe("compact");
+    expect(screen.getByRole("menuitem", { name: "New file" }).closest("[data-density]")).toBe(menu);
+  });
+
+  test("reverses ArrowLeft/ArrowRight menu switching inside a scoped dir=rtl wrapper", async () => {
+    render(
+      <div dir="rtl">
+        <Menubar>
+          <MenubarMenu>
+            <MenubarTrigger>File</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem>New file</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+          <MenubarMenu>
+            <MenubarTrigger>Edit</MenubarTrigger>
+            <MenubarContent>
+              <MenubarItem>Undo</MenubarItem>
+            </MenubarContent>
+          </MenubarMenu>
+        </Menubar>
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "File" }));
+    const openMenu = screen.getByRole("menu");
+    fireEvent.keyDown(openMenu, { key: "ArrowLeft" });
+    await waitFor(() => {
       expect(screen.getByRole("menuitem", { name: "Undo" })).toBeDefined();
     });
   });

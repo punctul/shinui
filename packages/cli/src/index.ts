@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { addCommand } from "./commands/add";
 import { diffCommand } from "./commands/diff";
@@ -7,11 +8,13 @@ import { initCommand } from "./commands/init";
 import { listCommand } from "./commands/list";
 import { logger } from "./utils/logger";
 
+const CLI_DIR = dirname(fileURLToPath(import.meta.url));
+
 function readVersion(): string {
   try {
-    const pkg = JSON.parse(
-      readFileSync(join(import.meta.dirname, "..", "package.json"), "utf-8"),
-    ) as { version?: unknown };
+    const pkg = JSON.parse(readFileSync(join(CLI_DIR, "..", "package.json"), "utf-8")) as {
+      version?: unknown;
+    };
     return typeof pkg.version === "string" ? pkg.version : "0.0.0";
   } catch {
     return "0.0.0";
@@ -45,7 +48,7 @@ ${logger.bold("EXAMPLES:")}
   $ npx shinui add use-debounce use-virtual-list
 `;
 
-function runCLI(argv = process.argv.slice(2)): void {
+export function runCLI(argv = process.argv.slice(2)): void {
   try {
     const { values, positionals } = parseArgs({
       args: argv,
@@ -94,9 +97,4 @@ function runCLI(argv = process.argv.slice(2)): void {
     logger.error(err instanceof Error ? err.message : String(err));
     process.exitCode = 1;
   }
-}
-
-// Auto-run if executed directly
-if (import.meta.main) {
-  runCLI();
 }

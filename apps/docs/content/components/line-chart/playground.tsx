@@ -25,6 +25,7 @@ interface LineChartPlaygroundProps {
   brushZoom: boolean;
   strokeWidth: number;
   height: number;
+  valueFormat: "number" | "ms";
 }
 
 const singleSeriesData = [
@@ -83,8 +84,8 @@ const multiSeriesData = [
 
 const seriesDefinitions = [
   { key: "usEast", label: "US-East", color: "chart-1" as const },
-  { key: "euWest", label: "EU-West", color: "chart-2" as const },
-  { key: "apEast", label: "AP-East", color: "chart-3" as const },
+  { key: "euWest", label: "EU-West", color: "chart-2" as const, dash: "6 4" },
+  { key: "apEast", label: "AP-East", color: "chart-3" as const, pattern: 4 as const },
 ];
 
 function LineChartPreview({ values }: { values: LineChartPlaygroundProps }) {
@@ -130,6 +131,7 @@ function LineChartPreview({ values }: { values: LineChartPlaygroundProps }) {
         onBrushChange={values.brushZoom ? setDomain : undefined}
         tooltipValueLabel="Latency (ms)"
         pointLabelPrefix="Time"
+        formatValue={values.valueFormat === "ms" ? (value: number) => `${value} ms` : undefined}
       />
     </>
   );
@@ -209,6 +211,11 @@ export const Playground = definePlayground<LineChartPlaygroundProps>({
       default: 240,
       description: "SVG viewport height in pixels",
     },
+    valueFormat: {
+      options: ["number", "ms"],
+      default: "number",
+      description: "Value formatter used by tooltips, reference labels, and the data table",
+    },
   },
   snippet: (values) => {
     const shared = `  width={560}
@@ -223,7 +230,9 @@ export const Playground = definePlayground<LineChartPlaygroundProps>({
     values.showReferenceBand
       ? '\n  referenceAreas={[{ axis: "y", from: 60, to: 80, label: "Target zone" }]}'
       : ""
-  }${values.brushZoom ? "\n  xDomain={domain ?? undefined}\n  onBrushChange={setDomain}" : ""}
+  }${values.brushZoom ? "\n  xDomain={domain ?? undefined}\n  onBrushChange={setDomain}" : ""}${
+    values.valueFormat === "ms" ? '\n  formatValue={(value) => value + " ms"}' : ""
+  }
   tooltipValueLabel="Latency (ms)"`;
 
     return values.dataset === "multi"

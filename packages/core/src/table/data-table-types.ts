@@ -25,6 +25,10 @@ export interface DataTableLabels {
   tablePagination?: string;
   previousPage?: string;
   nextPage?: string;
+  /** Accessible name for the rows-per-page selector (default: "Rows per page"). */
+  rowsPerPage?: string;
+  /** Accessible label for numbered page buttons (default: `Page ${page}`). */
+  pageNumber?: (page: number) => string;
   /** Page status sentence shown in the pagination live region. */
   pageStatus?: (page: number, totalPages: number, resultCount: number) => string;
   /** Polite announcement when column sorting changes. */
@@ -33,6 +37,8 @@ export interface DataTableLabels {
   results?: (count: number) => string;
   /** Column visibility trigger label (default: "Columns"). */
   columns?: string;
+  /** Polite announcement when loading rows. */
+  loading?: string;
 }
 
 export interface DataTableProps<TData extends Record<string, unknown>> {
@@ -45,7 +51,7 @@ export interface DataTableProps<TData extends Record<string, unknown>> {
    * reads). Column source text alone cannot detect closure changes.
    */
   columnsKey?: string | number;
-  /** Visual row density scale (default: "default") */
+  /** Visual row density scale (default: "compact") */
   density?: TableDensity;
   /** Fix header to top on vertical scroll (default: false) */
   stickyHeader?: boolean;
@@ -65,8 +71,20 @@ export interface DataTableProps<TData extends Record<string, unknown>> {
   onSelectionChange?: (keys: Set<string | number>) => void;
   /** Unique key extractor per row (default uses row.id ?? row.key ?? index) */
   getRowId?: (row: TData, index: number) => string | number;
-  /** Enable row pagination with specific page size */
+  /** Controlled rows per page for client-side pagination */
   pageSize?: number;
+  /**
+   * Initial rows per page for uncontrolled pagination (also enables pagination
+   * on its own). Defaults to the smallest `pageSizeOptions` entry, else 25.
+   */
+  defaultPageSize?: number;
+  /**
+   * Rows-per-page choices. Enables the built-in selector and enables pagination
+   * even when `pageSize` is omitted (page size becomes uncontrolled).
+   */
+  pageSizeOptions?: readonly number[];
+  /** Callback fired when the user picks a new page size */
+  onPageSizeChange?: (pageSize: number) => void;
   /** Controlled sort descriptors */
   sortDescriptors?: SortDescriptor[];
   /** Default sort descriptors for uncontrolled sorting */

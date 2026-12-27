@@ -16,14 +16,20 @@ import {
   useState,
 } from "react";
 import {
+  MenuCheckboxItem,
   MenuCoreProvider,
   MenuItemBase,
   MenuLabelBase,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparatorBase,
+  useMenuContentRef,
+  useMenuCore,
   useMenuRoving,
 } from "../utils/menu-core";
 import { Portal } from "../utils/Portal";
 import { renderTrigger } from "../utils/renderTrigger";
+import { useInheritedDensity } from "../utils/use-inherited-density";
 import { ContextMenuContext, useContextMenuContext } from "./ContextMenuContext";
 import type {
   ContextMenuContentProps,
@@ -48,6 +54,7 @@ export function ContextMenu({
   open: controlledOpen,
   defaultOpen = false,
   onOpenChange,
+  density,
   children,
 }: ContextMenuProps) {
   const [open, setOpen] = useControllableState({
@@ -62,13 +69,13 @@ export function ContextMenu({
   const roving = useMenuRoving(!!open);
   const closeMenu = useCallback(() => {
     setOpen(false);
-    invokerRef.current?.focus();
   }, [setOpen]);
 
   // Bumped whenever the menu is re-invoked so an already-open menu re-anchors
   // to the new pointer position (setOpen(true) alone is a no-op).
   const [positionKey, setPositionKey] = useState(0);
   const bumpPosition = useCallback(() => setPositionKey((key) => key + 1), []);
+  const resolvedDensity = useInheritedDensity(density, invokerRef, !!open);
 
   const contextValue = useMemo(
     () => ({
@@ -79,8 +86,9 @@ export function ContextMenu({
       invokerRef,
       positionKey,
       bumpPosition,
+      density: resolvedDensity,
     }),
-    [open, setOpen, positionKey, bumpPosition],
+    [open, setOpen, positionKey, bumpPosition, resolvedDensity],
   );
 
   return (
@@ -97,15 +105,23 @@ export function ContextMenuTrigger({
   className,
   onContextMenu,
   onKeyDown,
+  ref: forwardedRef,
   children,
   ...props
 }: ContextMenuTriggerProps) {
   const { open, setOpen, referenceRef, invokerRef, bumpPosition } = useContextMenuContext();
+  const menuCore = useMenuCore();
+  const mergedTriggerRef = useMergedRefs<HTMLDivElement>(
+    forwardedRef,
+    invokerRef as typeof forwardedRef,
+    menuCore.triggerRef as typeof forwardedRef,
+  );
 
   // Keyboard activation anchors the menu to the trigger itself;
   // pointer right-click keeps anchoring to the pointer position.
   const openAtElement = (element: HTMLElement) => {
     invokerRef.current = element;
+    menuCore.triggerRef.current = element;
     referenceRef.current = element;
     bumpPosition();
     setOpen(true);
@@ -113,6 +129,7 @@ export function ContextMenuTrigger({
 
   const triggerProps: ContextMenuTriggerRenderProps = {
     ...props,
+    ref: mergedTriggerRef,
     // A bare <div> cannot receive keyboard focus, so the ContextMenu key /
     // Shift+F10 handler would never fire without an explicit tab stop.
     tabIndex: props.tabIndex ?? 0,
@@ -120,6 +137,7 @@ export function ContextMenuTrigger({
     onContextMenu: (event: MouseEvent<HTMLDivElement>) => {
       event.preventDefault();
       invokerRef.current = event.currentTarget;
+      menuCore.triggerRef.current = event.currentTarget;
       referenceRef.current = createPointerReference(event.clientX, event.clientY);
       bumpPosition();
       setOpen(true);
@@ -147,7 +165,7 @@ export function ContextMenuContent({
   children,
   ...props
 }: ContextMenuContentProps) {
-  const { open, setOpen, referenceRef, contentRef, invokerRef, positionKey } =
+  const { open, setOpen, referenceRef, contentRef, invokerRef, positionKey, density } =
     useContextMenuContext();
 
   const { present, surfaceRef, state } = useFloatingOverlay({
@@ -155,6 +173,8 @@ export function ContextMenuContent({
     onOpenChange: setOpen,
     referenceRef,
     contentRef,
+    ignoreRefs: [invokerRef],
+    ignoreSecondaryPointerDown: true,
     // Escape returns focus to the invoking element; pointer dismissal does not steal focus.
     restoreFocusOnEscape: invokerRef,
     focusOut: true,
@@ -164,7 +184,8 @@ export function ContextMenuContent({
     padding: 8,
     updateKey: positionKey,
   });
-  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
+  const menuContentRef = useMenuContentRef<HTMLDivElement>(surfaceRef);
+  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, menuContentRef);
 
   // A fixed-position pointer menu detaches from its click point when the page
   // scrolls. Close only on document-level scrolling (inner list scrolls and
@@ -178,8 +199,8 @@ export function ContextMenuContent({
       }
       setOpen(false);
     };
-    document.addEventListener("scroll", handleScroll, true);
-    return () => document.removeEventListener("scroll", handleScroll, true);
+    document.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", handleScroll, { capture: true });
   }, [open, setOpen]);
 
   if (!present) return null;
@@ -191,6 +212,7 @@ export function ContextMenuContent({
         {...props}
         role="menu"
         data-state={state}
+        data-density={density}
         inert={!open || undefined}
         className={cn(
           "shin-context-menu",
@@ -207,5 +229,8 @@ export function ContextMenuContent({
 }
 
 export const ContextMenuItem = MenuItemBase;
+export const ContextMenuCheckboxItem = MenuCheckboxItem;
+export const ContextMenuRadioGroup = MenuRadioGroup;
+export const ContextMenuRadioItem = MenuRadioItem;
 export const ContextMenuSeparator = MenuSeparatorBase;
 export const ContextMenuLabel = MenuLabelBase;

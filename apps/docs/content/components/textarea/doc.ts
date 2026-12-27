@@ -3,8 +3,7 @@ import type { DocItem } from "../../types";
 export const doc = {
   slug: "textarea",
   title: "Textarea",
-  description:
-    "Multi-line text input with constraint validation and zero-JS auto-resize via CSS field-sizing.",
+  description: "Multi-line text input with constraint validation and CSS field-sizing auto-resize.",
   rsc: true,
   npmImport: 'import { Textarea } from "@punctul/core/textarea";',
   props: [
@@ -51,9 +50,15 @@ export const doc = {
     },
     {
       component: "Textarea",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical guidance text below the textarea when there is no error",
+    },
+    {
+      component: "Textarea",
       name: "helperText",
       type: "ReactNode",
-      description: "Explanatory guidance text below textarea",
+      description: "Deprecated alias for `description`; `description` takes precedence",
     },
   ],
 } satisfies DocItem;

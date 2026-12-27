@@ -1,8 +1,9 @@
 "use client";
 
+import { useRegisterRovingItem } from "@punctul/primitives/a11y";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { getNodeText, mergeRefs } from "@punctul/shared/dom";
+import { getNodeText, isRtlElement, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import {
   type KeyboardEvent,
@@ -45,11 +46,19 @@ import type {
  * Horizontal `role="menubar"` with roving focus between triggers; each menu is
  * an anchored popover sharing the internal menu core with DropdownMenu.
  */
-export function Menubar({ variant = "surface", className, children, ...props }: MenubarProps) {
+export function Menubar({
+  variant = "surface",
+  density,
+  className,
+  children,
+  ...props
+}: MenubarProps) {
   const roving = useMenuRoving(false, "horizontal");
   const menuOrderRef = useRef<string[]>([]);
   const menuSettersRef = useRef<Map<string, (open: boolean) => void>>(new Map());
   const openMenusRef = useRef<Set<string>>(new Set());
+  const disabledMenusRef = useRef<Set<string>>(new Set());
+  const menuTriggerIdsRef = useRef<Map<string, string>>(new Map());
 
   const registerMenu = useCallback((id: string, setOpen: (open: boolean) => void): number => {
     if (!menuSettersRef.current.has(id)) {
@@ -62,7 +71,21 @@ export function Menubar({ variant = "surface", className, children, ...props }: 
   const unregisterMenu = useCallback((id: string) => {
     menuSettersRef.current.delete(id);
     openMenusRef.current.delete(id);
+    disabledMenusRef.current.delete(id);
+    menuTriggerIdsRef.current.delete(id);
     menuOrderRef.current = menuOrderRef.current.filter((menuId) => menuId !== id);
+  }, []);
+
+  const setMenuDisabled = useCallback((id: string, isDisabled: boolean) => {
+    if (isDisabled) {
+      disabledMenusRef.current.add(id);
+    } else {
+      disabledMenusRef.current.delete(id);
+    }
+  }, []);
+
+  const setMenuTriggerId = useCallback((menuId: string, triggerId: string) => {
+    menuTriggerIdsRef.current.set(menuId, triggerId);
   }, []);
 
   const notifyMenuOpen = useCallback((id: string, isOpen: boolean) => {
@@ -73,17 +96,30 @@ export function Menubar({ variant = "surface", className, children, ...props }: 
     }
   }, []);
 
-  const openAdjacent = useCallback((fromId: string, delta: number) => {
-    const order = menuOrderRef.current;
-    const index = order.indexOf(fromId);
-    if (index === -1 || order.length === 0) return;
+  const openAdjacent = useCallback(
+    (fromId: string, delta: number) => {
+      const order = menuOrderRef.current;
+      const index = order.indexOf(fromId);
+      if (index === -1 || order.length === 0) return;
 
-    const nextId = order[(index + delta + order.length) % order.length];
-    if (!nextId || nextId === fromId) return;
-
-    menuSettersRef.current.get(fromId)?.(false);
-    menuSettersRef.current.get(nextId)?.(true);
-  }, []);
+      for (let step = 1; step < order.length; step++) {
+        const nextIndex = (index + delta * step + order.length) % order.length;
+        const nextId = order[nextIndex];
+        if (!nextId || nextId === fromId) continue;
+        if (!menuSettersRef.current.has(nextId)) continue;
+        if (disabledMenusRef.current.has(nextId)) continue;
+        const triggerId = menuTriggerIdsRef.current.get(nextId);
+        if (!triggerId || roving.getItemIndex(triggerId) === -1) continue;
+        // Move focus to the next trigger before closing the old menu so its
+        // focus-restore effect doesn't pull the roving tab stop back.
+        roving.focusItem(triggerId);
+        menuSettersRef.current.get(fromId)?.(false);
+        menuSettersRef.current.get(nextId)?.(true);
+        return;
+      }
+    },
+    [roving],
+  );
 
   // APG: only one menubar menu may be open at a time.
   const closeOthers = useCallback((exceptId: string) => {
@@ -94,6 +130,7 @@ export function Menubar({ variant = "surface", className, children, ...props }: 
 
   const openOnHover = useCallback(
     (targetId: string) => {
+      if (disabledMenusRef.current.has(targetId)) return;
       if (openMenusRef.current.size === 0 || openMenusRef.current.has(targetId)) return;
       closeOthers(targetId);
       menuSettersRef.current.get(targetId)?.(true);
@@ -104,14 +141,28 @@ export function Menubar({ variant = "surface", className, children, ...props }: 
   const contextValue = useMemo(
     () => ({
       roving,
+      density,
       registerMenu,
       unregisterMenu,
       openAdjacent,
       closeOthers,
       notifyMenuOpen,
+      setMenuDisabled,
+      setMenuTriggerId,
       openOnHover,
     }),
-    [roving, registerMenu, unregisterMenu, openAdjacent, closeOthers, notifyMenuOpen, openOnHover],
+    [
+      roving,
+      density,
+      registerMenu,
+      unregisterMenu,
+      openAdjacent,
+      closeOthers,
+      notifyMenuOpen,
+      setMenuDisabled,
+      setMenuTriggerId,
+      openOnHover,
+    ],
   );
 
   return (
@@ -119,6 +170,7 @@ export function Menubar({ variant = "surface", className, children, ...props }: 
       <div
         role="menubar"
         data-variant={variant}
+        data-density={density}
         className={cn("shin-menubar", className)}
         {...props}
       >
@@ -159,7 +211,7 @@ export function MenubarMenu({
   }, [id, open, menubar.notifyMenuOpen]);
 
   return (
-    <Popover open={!!open} onOpenChange={setOpen} placement={placement}>
+    <Popover open={!!open} onOpenChange={setOpen} placement={placement} density={menubar.density}>
       <MenubarMenuContext value={{ id, open: !!open, setOpen }}>
         <MenuCoreProvider
           closeMenu={closeMenu}
@@ -191,14 +243,19 @@ export function MenubarTrigger({
 
   const id = useId();
   const nodeRef = useRef<HTMLButtonElement | null>(null);
-  const { registerItem, unregisterItem, getItemProps } = menubar.roving;
+  const { getItemProps } = menubar.roving;
+  const isDisabled = Boolean(props.disabled);
 
   useEffect(() => {
-    registerItem(id, nodeRef.current, getNodeText(children));
-    return () => {
-      unregisterItem(id);
-    };
-  }, [id, children, registerItem, unregisterItem]);
+    menubar.setMenuDisabled(menu.id, isDisabled);
+    return () => menubar.setMenuDisabled(menu.id, false);
+  }, [menubar.setMenuDisabled, menu.id, isDisabled]);
+
+  useEffect(() => {
+    menubar.setMenuTriggerId(menu.id, id);
+  }, [menubar.setMenuTriggerId, menu.id, id]);
+
+  useRegisterRovingItem(menubar.roving, id, nodeRef, isDisabled, getNodeText(children));
 
   useMenuFocusRestore(open, triggerRef, contentRef);
 
@@ -247,13 +304,6 @@ export function MenubarTrigger({
     },
     onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
       if (
-        event.key === KEYS.ArrowLeft ||
-        event.key === KEYS.ArrowRight ||
-        event.key === KEYS.Home ||
-        event.key === KEYS.End
-      ) {
-        rovingProps?.onKeyDown(event);
-      } else if (
         event.key === KEYS.ArrowDown ||
         event.key === KEYS.ArrowUp ||
         event.key === KEYS.Enter ||
@@ -268,6 +318,8 @@ export function MenubarTrigger({
       } else if (event.key === KEYS.Tab) {
         // APG: Tab closes the open menu and lets focus continue naturally.
         setOpen(false);
+      } else {
+        rovingProps?.onKeyDown(event);
       }
       onKeyDown?.(event);
     },
@@ -291,6 +343,7 @@ export function MenubarContent({
 }: MenubarContentProps) {
   const menu = useMenubarMenuContext();
   const menubar = useMenubarContext();
+  const { triggerRef } = usePopoverContext();
   const mergedRef = useMenuContentRef<HTMLDivElement>(forwardedRef);
 
   return (
@@ -305,7 +358,10 @@ export function MenubarContent({
           menu.setOpen(false);
         } else if (event.key === KEYS.ArrowRight || event.key === KEYS.ArrowLeft) {
           event.preventDefault();
-          menubar.openAdjacent(menu.id, event.key === KEYS.ArrowRight ? 1 : -1);
+          const forward = isRtlElement(triggerRef.current ?? event.currentTarget)
+            ? event.key === KEYS.ArrowLeft
+            : event.key === KEYS.ArrowRight;
+          menubar.openAdjacent(menu.id, forward ? 1 : -1);
         }
         onKeyDown?.(event);
       }}

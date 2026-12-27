@@ -4,20 +4,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@punctul/core/card";
 import { List, ListItem } from "@punctul/core/list";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@punctul/core/table";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Accessibility, Eye, Keyboard, ShieldCheck } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { GuidePager } from "@/components/docs/GuidePager";
 import { OverviewPage } from "@/components/docs/OverviewPage";
 import { MutedCell, StrongCell } from "@/components/docs/TableCellText";
 import type { TocItem } from "@/components/docs/toc-types";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Accessibility — ShinUI",
   description:
     "ShinUI accessibility baseline: native semantics, keyboard paths, focus management, overlay stacking, chart data tables, reduced motion, and testing.",
-};
+  path: "/docs/accessibility",
+});
 
 const A11Y_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -68,13 +70,13 @@ export default function AccessibilityPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Accessibility size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Accessibility size={ICONS.xs} />}>
               WCAG 2.1 AA
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Keyboard size={12} />}>
+            <Badge variant="outline" density="compact" leftSlot={<Keyboard size={ICONS.xs} />}>
               keyboard first
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Eye size={12} />}>
+            <Badge variant="outline" density="compact" leftSlot={<Eye size={ICONS.xs} />}>
               visible focus
             </Badge>
           </>
@@ -152,7 +154,7 @@ export default function AccessibilityPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <ShieldCheck size={16} aria-hidden="true" className="text-success" />
+                  <ShieldCheck size={ICONS.md} aria-hidden="true" className="text-success" />
                   <CardTitle>Focus containment</CardTitle>
                 </div>
               </CardHeader>
@@ -167,7 +169,7 @@ export default function AccessibilityPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Keyboard size={16} aria-hidden="true" className="text-primary" />
+                  <Keyboard size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Overlay stack</CardTitle>
                 </div>
               </CardHeader>

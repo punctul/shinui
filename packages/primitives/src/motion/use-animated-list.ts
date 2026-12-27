@@ -19,11 +19,7 @@ function entriesEqual<T, TElement extends HTMLElement>(
     a.every((entry, index) => {
       const other = b[index];
       return (
-        !!other &&
-        entry.key === other.key &&
-        entry.item === other.item &&
-        entry.open === other.open &&
-        entry.ref === other.ref
+        !!other && entry.key === other.key && entry.open === other.open && entry.ref === other.ref
       );
     })
   );
@@ -57,6 +53,9 @@ export function useAnimatedList<T, TElement extends HTMLElement = HTMLElement>(
   });
   const settlingRef = useRef<Map<string, SettlingEntry>>(new Map());
   const getKeyRef = useRef(getKey);
+  // Latest item per key without triggering state updates when callers pass
+  // fresh objects each render; exiting entries keep their last live item.
+  const lastItemsByKeyRef = useRef<Map<string, T>>(new Map());
 
   useEffect(() => {
     getKeyRef.current = getKey;
@@ -72,19 +71,28 @@ export function useAnimatedList<T, TElement extends HTMLElement = HTMLElement>(
   }, []);
 
   useEffect(() => {
+    const currentByKey = new Map<string, T>();
+    for (const item of items) {
+      const key = getKeyRef.current(item);
+      if (!currentByKey.has(key)) currentByKey.set(key, item);
+    }
+    const prevLastItems = lastItemsByKeyRef.current;
+
     setEntries((prev) => {
       const prevByKey = new Map(prev.map((entry) => [entry.key, entry]));
       const live: AnimatedListEntry<T, TElement>[] = [];
       const liveIndexByKey = new Map<string, number>();
 
-      // Live entries always follow the caller's current order.
+      // Live entries always follow the caller's current order. Existing
+      // entries keep their stored item so fresh object identities never move
+      // state; the live item is derived during render.
       for (const item of items) {
         const key = getKeyRef.current(item);
         if (liveIndexByKey.has(key)) continue;
         liveIndexByKey.set(key, live.length);
         const existing = prevByKey.get(key);
         if (existing?.open) {
-          live.push(existing.item === item ? existing : { ...existing, item });
+          live.push(existing);
         } else {
           live.push({ key, item, open: true, ref: existing?.ref ?? { current: null } });
         }
@@ -116,7 +124,8 @@ export function useAnimatedList<T, TElement extends HTMLElement = HTMLElement>(
         const beforeSlot = prevSurvivingSlot[i]!;
         const insertSlot =
           beforeSlot !== -1 ? beforeSlot + 1 : nextLiveSlot !== -1 ? nextLiveSlot : live.length;
-        buckets[insertSlot]!.push({ ...entry, open: false });
+        const lastItem = prevLastItems.get(entry.key) ?? currentByKey.get(entry.key) ?? entry.item;
+        buckets[insertSlot]!.push({ ...entry, item: lastItem, open: false });
       }
 
       const next: AnimatedListEntry<T, TElement>[] = [];
@@ -132,6 +141,8 @@ export function useAnimatedList<T, TElement extends HTMLElement = HTMLElement>(
 
       return entriesEqual(prev, next) ? prev : next;
     });
+
+    lastItemsByKeyRef.current = currentByKey;
   }, [items]);
 
   useEffect(() => {
@@ -166,5 +177,21 @@ export function useAnimatedList<T, TElement extends HTMLElement = HTMLElement>(
     }
   }, [entries]);
 
-  return entries;
+  const liveItemsByKey = new Map<string, T>();
+  for (const item of items) {
+    const key = getKey(item);
+    if (!liveItemsByKey.has(key)) liveItemsByKey.set(key, item);
+  }
+  let resolved = entries;
+  let resolvedChanged = false;
+  const withLiveItems = entries.map((entry) => {
+    if (!entry.open || !liveItemsByKey.has(entry.key)) return entry;
+    const liveItem = liveItemsByKey.get(entry.key) as T;
+    if (entry.item === liveItem) return entry;
+    resolvedChanged = true;
+    return { ...entry, item: liveItem };
+  });
+  if (resolvedChanged) resolved = withLiveItems;
+
+  return resolved;
 }

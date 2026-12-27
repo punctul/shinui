@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { TreeNode } from "..";
 import { TreeView } from "..";
@@ -43,6 +43,26 @@ describe("flattenTree", () => {
 });
 
 describe("TreeView (WAI-ARIA treeview)", () => {
+  test("applies density to row height and root data attribute", () => {
+    const { container, rerender } = render(
+      <TreeView items={items} density="ultra" aria-label="Files" />,
+    );
+    const tree = container.querySelector<HTMLElement>(".shin-tree-view");
+    expect(tree?.getAttribute("data-density")).toBe("ultra");
+    expect(tree?.style.getPropertyValue("--shin-tree-row-height")).toBe("24px");
+
+    rerender(<TreeView items={items} density="default" aria-label="Files" />);
+    expect(tree?.getAttribute("data-density")).toBe("default");
+    expect(tree?.style.getPropertyValue("--shin-tree-row-height")).toBe("40px");
+  });
+
+  test("uses compact density by default", () => {
+    const { container } = render(<TreeView items={items} aria-label="Files" />);
+    const tree = container.querySelector<HTMLElement>(".shin-tree-view");
+    expect(tree?.getAttribute("data-density")).toBe("compact");
+    expect(tree?.style.getPropertyValue("--shin-tree-row-height")).toBe("32px");
+  });
+
   test("renders collapsed root nodes with tree semantics", () => {
     render(<TreeView items={items} aria-label="Files" />);
 
@@ -296,5 +316,61 @@ describe("TreeView (WAI-ARIA treeview)", () => {
     const root = container.querySelector(".shin-tree-view");
     expect(root?.getAttribute("data-content-visibility")).toBe("true");
     expect((root as HTMLElement)?.style.getPropertyValue("--shin-tree-row-height")).toBe("32px");
+  });
+
+  test("ignores clicks on buttons inside a row but still selects from the row label", () => {
+    const onSelectedChange = mock(() => {});
+    render(
+      <TreeView
+        items={items}
+        selectionMode="single"
+        onSelectedChange={onSelectedChange}
+        renderItem={(node) => (
+          <>
+            <span>{String(node.label)}</span>
+            <button type="button">Edit</button>
+          </>
+        )}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]!);
+    expect(onSelectedChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("treeitem", { name: /src/ }).getAttribute("aria-selected")).toBe(
+      "false",
+    );
+
+    fireEvent.click(screen.getByText("src"));
+    expect(onSelectedChange).toHaveBeenCalled();
+    expect(screen.getByRole("treeitem", { name: /src/ }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+  });
+
+  test("does not toggle a parent row when clicking a button inside it", () => {
+    render(
+      <TreeView
+        items={items}
+        selectionMode="none"
+        renderItem={(node) => (
+          <>
+            <span>{String(node.label)}</span>
+            <button type="button">Edit</button>
+          </>
+        )}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]!);
+    expect(screen.getByRole("treeitem", { name: /src/ }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+    expect(screen.queryByText("components")).toBeNull();
+
+    fireEvent.click(screen.getByText("src"));
+    expect(screen.getByRole("treeitem", { name: /src/ }).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+    expect(screen.getByText("components")).toBeDefined();
   });
 });

@@ -4,7 +4,7 @@ export const doc = {
   slug: "codeblock",
   title: "CodeBlock",
   description:
-    "Ultra-lightweight syntax-highlighted code block powered by an internal micro-lexer (< 1.2 KB) and CSS Counters, with terminal dots and one-click copy.",
+    "Syntax-highlighted code block with an internal micro-lexer, line numbers, terminal dots, and a copy action.",
   rsc: true,
   npmImport:
     'import { CodeBlock } from "@punctul/core/codeblock";\nimport { CopyButton } from "@punctul/core/codeblock/copy";',
@@ -33,7 +33,7 @@ export const doc = {
       component: "CodeBlock",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
-      defaultValue: "'default'",
+      defaultValue: "'compact'",
       description: "Padding and font size density",
     },
     {
@@ -65,9 +65,10 @@ export const doc = {
     },
     {
       component: "CodeBlock",
-      name: "html",
+      name: "trustedHtml",
       type: "string",
-      description: "Pre-highlighted HTML markup used instead of the internal micro-lexer",
+      description:
+        "Pre-highlighted, TRUSTED HTML markup injected via dangerouslySetInnerHTML; never pass raw user input. Used instead of the internal micro-lexer",
     },
     {
       component: "CodeBlock",
@@ -79,7 +80,7 @@ export const doc = {
       component: "CodeBlock",
       name: "copyText",
       type: "string",
-      description: "Plain text copied to the clipboard for `html`-only blocks",
+      description: "Plain text copied to the clipboard for `trustedHtml`-only blocks",
     },
     {
       component: "CopyButton",
@@ -124,16 +125,30 @@ export const doc = {
       description: "Semantic intent token or custom CSS color for the copy button",
     },
     {
+      component: "CopyButton",
+      name: "variant",
+      type: "'solid' | 'soft' | 'outline' | 'ghost'",
+      defaultValue: "'outline'",
+      description: "Visual skin forwarded to the underlying Button",
+    },
+    {
+      component: "CopyButton",
+      name: "density",
+      type: "'compact' | 'default' | 'ultra'",
+      defaultValue: "'ultra'",
+      description: "Control density forwarded to the underlying Button",
+    },
+    {
       component: "highlightCode",
-      name: "code / language",
-      type: "string / string",
+      name: "code",
+      type: "string",
       description:
-        "Runs the internal micro-lexer and returns highlighted HTML (theme via shin-code-* CSS custom properties)",
+        "Runs the internal micro-lexer and returns highlighted HTML lines (theme via shin-code-* CSS custom properties)",
     },
     {
       component: "highlightLine",
-      name: "line / language",
-      type: "string / string",
+      name: "line",
+      type: "string",
       description:
         "Highlights a single line of code; used internally by the full-block highlighter",
     },

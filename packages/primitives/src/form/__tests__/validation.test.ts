@@ -122,6 +122,22 @@ describe("readFormValues", () => {
 
     form.remove();
   });
+
+  test("reads an unchecked radio group as an empty string", () => {
+    const form = document.createElement("form");
+    for (const value of ["free", "pro"]) {
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "plan";
+      radio.value = value;
+      form.append(radio);
+    }
+    document.body.append(form);
+
+    expect(readFormValues(form).plan).toBe("");
+
+    form.remove();
+  });
 });
 
 describe("constraint validation", () => {
@@ -174,6 +190,31 @@ describe("constraint validation", () => {
 
     expect(result.errors.email).toContain("valid email");
     expect(result.firstInvalidName).toBe("email");
+
+    form.remove();
+  });
+
+  test("skips custom validation for disabled fields", () => {
+    const form = document.createElement("form");
+    const input = document.createElement("input");
+    input.name = "email";
+    input.disabled = true;
+    form.append(input);
+    document.body.append(form);
+
+    const result = collectConstraintErrors({
+      fields: [
+        {
+          name: "email",
+          element: input,
+          options: { validate: (value) => (value ? undefined : "Email is required") },
+        },
+      ],
+      form,
+    });
+
+    expect(result.errors.email).toBeUndefined();
+    expect(result.firstInvalidName).toBeUndefined();
 
     form.remove();
   });

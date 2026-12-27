@@ -36,7 +36,7 @@
   /* The hotkey moves focus into the region programmatically, where
      `:focus-visible` never matches — so the ring lives on plain `:focus`. */
   .shin-toaster:focus {
-    outline: 2px solid var(--shin-ring);
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
     outline-offset: var(--shin-space-xs);
     border-radius: var(--shin-radius-md);
   }
@@ -58,10 +58,10 @@
     overflow: hidden;
     padding: var(--shin-space-md) var(--shin-space-lg);
     border-radius: var(--shin-radius-md);
-    background-color: var(--shin-surface);
+    background-color: var(--shin-surface-elevated);
     border: 1px solid var(--shin-border);
     color: var(--shin-fg);
-    box-shadow: var(--shin-shadow-lg);
+    box-shadow: var(--shin-elevation-4);
     animation: shin-toast-slide var(--shin-duration-normal) var(--shin-ease-spring);
     transition:
       transform var(--shin-transition-fast),
@@ -262,6 +262,10 @@
     .shin-toast-progress {
       animation: none;
       transition: none;
+    }
+
+    .shin-toast-progress {
+      display: none;
     }
   }
 

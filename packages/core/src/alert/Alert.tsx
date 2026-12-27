@@ -10,16 +10,20 @@ import type { AlertDescriptionProps, AlertProps, AlertTitleProps } from "./types
 export function Alert({
   className,
   variant = "soft",
-  density = "default",
-  color = "accent",
+  density,
+  color = "info",
   live = false,
   animate = false,
+  startSlot,
+  endSlot,
   leftSlot,
   rightSlot,
   style,
   children,
   ...props
 }: AlertProps) {
+  const leadingSlot = startSlot ?? leftSlot;
+  const trailingSlot = endSlot ?? rightSlot;
   const isUrgent = color === "danger" || color === "warning";
   const role = live ? (isUrgent ? "alert" : "status") : undefined;
 
@@ -35,18 +39,18 @@ export function Alert({
       {...colorProps}
       {...props}
     >
-      {leftSlot && (
-        <span className="shin-slot shin-alert-slot shin-alert-slot-left">{leftSlot}</span>
+      {leadingSlot && (
+        <span className="shin-slot shin-alert-slot shin-alert-slot-left">{leadingSlot}</span>
       )}
       <div className="shin-alert-content">{children}</div>
-      {rightSlot && (
-        <span className="shin-slot shin-alert-slot shin-alert-slot-right">{rightSlot}</span>
+      {trailingSlot && (
+        <span className="shin-slot shin-alert-slot shin-alert-slot-right">{trailingSlot}</span>
       )}
     </div>
   );
 }
 
-export function AlertTitle({ as: Tag = "h5", className, children, ...props }: AlertTitleProps) {
+export function AlertTitle({ as: Tag = "div", className, children, ...props }: AlertTitleProps) {
   return (
     <Tag className={cn("shin-alert-title", className)} {...props}>
       {children}

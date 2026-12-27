@@ -117,9 +117,15 @@ export const doc = {
     },
     {
       component: "NumberField",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical guidance rendered below the input when there is no error",
+    },
+    {
+      component: "NumberField",
       name: "helperText",
       type: "ReactNode",
-      description: "Guidance rendered below the input when there is no error",
+      description: "Deprecated alias for `description`; `description` takes precedence",
     },
     {
       component: "NumberField",

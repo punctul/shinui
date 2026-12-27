@@ -135,4 +135,44 @@ describe("usePresence", () => {
     });
     expect(finished).not.toHaveBeenCalled();
   });
+
+  test("schedules the fallback from long transitions without capping at one second", () => {
+    const node = createAnimatedNode();
+    node.style.transitionDuration = "1.5s";
+    const originalSetTimeout = globalThis.setTimeout;
+    const originalClearTimeout = globalThis.clearTimeout;
+    const delays: Array<number | undefined> = [];
+    const fakeTimer = 12345 as unknown as ReturnType<typeof setTimeout>;
+    globalThis.setTimeout = ((_handler: () => void, timeout?: number) => {
+      delays.push(timeout);
+      return fakeTimer;
+    }) as unknown as typeof setTimeout;
+    globalThis.clearTimeout = (() => {}) as unknown as typeof clearTimeout;
+    const done = mock();
+    let cleanup: (() => void) | undefined;
+    try {
+      cleanup = watchExit(node, done);
+      expect(delays[0]).toBeGreaterThanOrEqual(1520);
+    } finally {
+      cleanup?.();
+      globalThis.setTimeout = originalSetTimeout;
+      globalThis.clearTimeout = originalClearTimeout;
+      node.remove();
+    }
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  test("resolves watchExit immediately when transition and animation durations are zero", async () => {
+    const node = createAnimatedNode();
+    node.style.transitionDuration = "0s";
+    node.style.animationDuration = "0s";
+    const done = mock();
+    watchExit(node, done);
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
+    expect(done).toHaveBeenCalledTimes(1);
+    node.remove();
+  });
 });

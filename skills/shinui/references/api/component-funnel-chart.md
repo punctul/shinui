@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/funnel-chart)
 
-Zero-bundle React Server Component (0 KB JS) generating smooth trapezoidal conversion stages with automated drop-off and retention percentage badges.
+RSC-safe funnel chart with trapezoidal stages and automatic drop-off and retention labels.
 
 ## Installation
 
@@ -31,15 +31,16 @@ import { FunnelChart } from "@punctul/core/funnel-chart";
 | error | ReactNode | — | Error message; renders the shared chart error placeholder |
 | emptyContent | ReactNode | 'No data available' | Custom message for the empty-data placeholder |
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
-| data * | readonly FunnelStage[] | — | Stage progression data array: { label: string; value: number; color?: string } |
+| data * | readonly FunnelStage[] | — | Stage progression data array: { label: string; value: number; color?: string; pattern?: 1 \| 2 \| 3 \| 4 } |
 | width | number | 480 | SVG chart width |
 | height | number | 280 | SVG chart height |
 | gap | number | 4 | Pixel spacing between consecutive funnel tiers |
 | showPercentages | boolean | true | Renders drop-off conversion percentages relative to top stage |
 | color | string | — | Primary theme gradient color |
 | ariaLabel | string | — | Accessible label for the chart SVG |
-| formatValue | (value: number) => string | — | Locale-independent value formatter for stage badges (default: en-US grouping) |
+| formatValue | (value: number) => string | — | Formats numeric values in stage badges, titles, and the accessible data table (default: String(value)) |
 
 ## Source
 

@@ -63,6 +63,10 @@ and CI verifies freshness of all three (`git diff --exit-code`). Never edit them
 
 ## Playgrounds
 
+Use ShinUI components for demo chrome (labels, captions, panels, badges). Raw
+Tailwind utilities are reserved for layout or the element the demo is actually
+testing; do not add docs-local `shin-docs-*` CSS for demo chrome.
+
 Every content module exports a playground built with `definePlayground`:
 
 ```tsx
@@ -80,7 +84,7 @@ export const Playground = definePlayground<MyProps>({
 ```
 
 The control widget is inferred from the default value (`boolean` → switch, `number` → slider,
-`options` → select/segmented control). Use `kind: "slot"` or `kind: "color"` for icon and color
+`options` → select/toggle group). Use `kind: "slot"` or `kind: "color"` for icon and color
 pickers. Add `module` (or `imports`) when the generated snippet needs imports.
 
 Declarative playgrounds mirror non-default values into the URL (`?density=compact`). Shared links
@@ -148,7 +152,7 @@ call sites or owns a client boundary, and no `@punctul/core` component covers th
   `TableOfContents`, `GuidePager`.
 - Navigation/cards: `GuideCard`, `CatalogGrid`, `Eyebrow`.
 - Content tables: `ComparisonTable`, `PropsTable`, `TableCellText`.
-- Content widgets: `FaqAccordion`, `InstallTabs`, `SegmentedControl`.
+- Content widgets: `FaqAccordion`, `InstallTabs`.
 - App shell: `components/layout/*`; playground internals: `components/playground/*`.
 
 Do not add wrappers such as `FeatureCard`, `CardGrid`, `ActionRow`, `SectionHeading`, or a

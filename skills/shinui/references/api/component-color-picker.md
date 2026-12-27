@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/color-picker)
 
-Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. It has no required/error/helper props — validate colors through a Form schema when needed.
+Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. Supports `description` and `error` props wired to the fieldset; it has no required prop — validate colors through a Form schema when needed.
 
 ## Installation
 
@@ -27,6 +27,8 @@ import { ColorPicker } from "@punctul/core/color-picker";
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | label | ReactNode | — | Fieldset legend labelling the swatch group |
+| description | ReactNode | — | Canonical helper text rendered below the label when there is no error |
+| error | ReactNode | — | Validation message rendered below the picker with `role='alert'`; sets `aria-invalid` and invalid styling |
 | value | string | — | Controlled CSS color value (#rgb/#rgba/#rrggbb/#rrggbbaa or rgb()/rgba()); alpha mode emits canonical #rrggbbaa |
 | defaultValue | string | — | Initial color when uncontrolled |
 | onValueChange | (value: string) => void | — | Fires with the next color when a preset or the custom well changes |

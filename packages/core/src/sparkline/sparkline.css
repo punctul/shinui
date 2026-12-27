@@ -3,10 +3,6 @@
    * ShinUI Sparkline Styles
    */
 
-  .shin-chart-series[data-color] {
-    color: var(--shin-c);
-  }
-
   .shin-sparkline {
     display: inline-block;
     vertical-align: middle;

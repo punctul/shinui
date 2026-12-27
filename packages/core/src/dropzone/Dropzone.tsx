@@ -14,6 +14,16 @@ import {
 } from "react";
 import type { DropzoneProps, FileRejection } from "./types";
 
+function formatByteSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${Number(kb.toFixed(kb < 10 ? 1 : 0))} KB`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${Number(mb.toFixed(mb < 10 ? 1 : 0))} MB`;
+  const gb = mb / 1024;
+  return `${Number(gb.toFixed(1))} GB`;
+}
+
 function matchMimeOrExtension(file: File, acceptPattern: string): boolean {
   const patterns = acceptPattern
     .split(",")
@@ -25,6 +35,7 @@ function matchMimeOrExtension(file: File, acceptPattern: string): boolean {
   const fileType = (file.type.split(";")[0] ?? "").trim().toLowerCase();
 
   return patterns.some((p) => {
+    if (p === "*/*") return true;
     if (p.startsWith(".")) {
       return fileName.endsWith(p);
     }
@@ -47,7 +58,7 @@ export function Dropzone({
   maxFiles,
   multiple = true,
   disabled = false,
-  density = "default",
+  density,
   clickToBrowse = true,
   name,
   labels,
@@ -66,6 +77,7 @@ export function Dropzone({
   const [isDragReject, setIsDragReject] = useState(false);
   const [rejectionMessage, setRejectionMessage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dragDepthRef = useRef(0);
 
   const acceptString = Array.isArray(accept) ? accept.join(",") : accept;
 
@@ -75,7 +87,10 @@ export function Dropzone({
 
     // `multiple={false}` behaves as a hard cap of one file, independent of `maxFiles`.
     const rawLimit = multiple ? maxFiles : 1;
-    const limit = rawLimit !== undefined ? Math.max(0, Math.trunc(rawLimit)) : undefined;
+    const limit =
+      rawLimit !== undefined && Number.isFinite(rawLimit)
+        ? Math.max(0, Math.trunc(rawLimit))
+        : undefined;
 
     if (limit !== undefined && files.length > limit) {
       const message =
@@ -108,7 +123,8 @@ export function Dropzone({
         errors.push({
           code: "file-too-large",
           message:
-            labels?.tooLarge?.(file, maxSize) ?? `File size exceeds max limit of ${maxSize} bytes.`,
+            labels?.tooLarge?.(file, maxSize) ??
+            `File size exceeds max limit of ${formatByteSize(maxSize)}.`,
         });
       }
 
@@ -117,7 +133,7 @@ export function Dropzone({
           code: "file-too-small",
           message:
             labels?.tooSmall?.(file, minSize) ??
-            `File size is smaller than min limit of ${minSize} bytes.`,
+            `File size is smaller than min limit of ${formatByteSize(minSize)}.`,
         });
       }
 
@@ -129,7 +145,25 @@ export function Dropzone({
     }
 
     if (accepted.length > 0) {
+      // When `name` is set, keep accepted files attached to the hidden input
+      // so native <form> submission actually transmits them.
+      if (name && inputRef.current && typeof DataTransfer !== "undefined") {
+        try {
+          const transfer = new DataTransfer();
+          for (const file of accepted) transfer.items.add(file);
+          inputRef.current.files = transfer.files;
+        } catch {
+          // If syncing the accepted subset fails, clear the input when any file
+          // was rejected so a rejected file is never submitted natively.
+          if (rejections.length > 0) {
+            inputRef.current.value = "";
+          }
+        }
+      }
       onDrop?.(accepted, event);
+    } else if (name && inputRef.current) {
+      // Do not leave a rejected file selected for native form submission.
+      inputRef.current.value = "";
     }
     if (rejections.length > 0) {
       setRejectionMessage(rejections[0]?.errors[0]?.message ?? "Some files were rejected.");
@@ -160,6 +194,7 @@ export function Dropzone({
     e.preventDefault();
     e.stopPropagation();
     if (disabled) return;
+    dragDepthRef.current += 1;
     setIsDragActive(true);
     setIsDragReject(dragContainsRejectedFiles(e));
   };
@@ -176,8 +211,8 @@ export function Dropzone({
     e.preventDefault();
     e.stopPropagation();
     if (disabled) return;
-    // Ignore dragleave fired while moving over child elements.
-    if (e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return;
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current > 0) return;
     setIsDragActive(false);
     setIsDragReject(false);
   };
@@ -186,6 +221,7 @@ export function Dropzone({
     e.preventDefault();
     e.stopPropagation();
     if (disabled) return;
+    dragDepthRef.current = 0;
     setIsDragActive(false);
     setIsDragReject(false);
 
@@ -199,8 +235,11 @@ export function Dropzone({
     if (e.target.files && e.target.files.length > 0) {
       const files = Array.from(e.target.files);
       validateFiles(files);
-      // Reset input value to allow uploading same file again
-      e.target.value = "";
+      // Only reset input value when no `name` is set; named inputs must retain
+      // their selected files for native `<form>` submission.
+      if (!name) {
+        e.target.value = "";
+      }
     }
   };
 
@@ -231,6 +270,7 @@ export function Dropzone({
   useEffect(() => {
     if (!isDragActive) return;
     const reset = () => {
+      dragDepthRef.current = 0;
       setIsDragActive(false);
       setIsDragReject(false);
     };
@@ -262,7 +302,7 @@ export function Dropzone({
       onDrop={handleDrop}
       {...props}
     >
-      {clickToBrowse && (
+      {(clickToBrowse || Boolean(name)) && (
         <input
           ref={inputRef}
           type="file"
@@ -278,11 +318,6 @@ export function Dropzone({
           onClick={(e) => e.stopPropagation()}
           aria-hidden="true"
         />
-      )}
-      {rejectionMessage && (
-        <div className="shin-dropzone-rejection" role="status">
-          {rejectionMessage}
-        </div>
       )}
       {typeof children === "function" ? (
         children({ isDragActive, isDragReject, disabled })
@@ -316,6 +351,11 @@ export function Dropzone({
               ? (labels?.supported?.(acceptString) ?? `Supported: ${acceptString}`)
               : (labels?.anyFile ?? "Upload any file")}
           </div>
+        </div>
+      )}
+      {rejectionMessage && (
+        <div className="shin-dropzone-rejection" role="alert">
+          {rejectionMessage}
         </div>
       )}
     </div>

@@ -9,6 +9,29 @@ import {
   RECENT_DOCS_STORAGE_KEY,
   RECENT_DOCS_STORAGE_OPTIONS,
 } from "@/lib/recent-docs";
+import { isDocsRoute } from "@/lib/site";
+
+/**
+ * Isolated leaf subscriber so `useLocalStorage` updates never re-render the
+ * docs layout tree beneath `NavPathBridge`.
+ */
+function RecentDocsTracker({ pathname }: { pathname: string }) {
+  const [, setRecent] = useLocalStorage<string[]>(
+    RECENT_DOCS_STORAGE_KEY,
+    [],
+    RECENT_DOCS_STORAGE_OPTIONS,
+  );
+
+  useEffect(() => {
+    if (!isDocsRoute(pathname)) return;
+    setRecent((prev) => {
+      if (prev[0] === pathname) return prev;
+      return [...addRecentDoc(prev, pathname)];
+    });
+  }, [pathname, setRecent]);
+
+  return null;
+}
 
 /**
  * Feeds the router pathname into the shared `NavPathProvider` so every
@@ -17,16 +40,11 @@ import {
  */
 export function NavPathBridge({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [recent, setRecent] = useLocalStorage<string[]>(
-    RECENT_DOCS_STORAGE_KEY,
-    [],
-    RECENT_DOCS_STORAGE_OPTIONS,
+
+  return (
+    <NavPathProvider pathname={pathname}>
+      <RecentDocsTracker pathname={pathname} />
+      {children}
+    </NavPathProvider>
   );
-
-  useEffect(() => {
-    if (!pathname.startsWith("/docs") || recent[0] === pathname) return;
-    setRecent([...addRecentDoc(recent, pathname)]);
-  }, [pathname, recent, setRecent]);
-
-  return <NavPathProvider pathname={pathname}>{children}</NavPathProvider>;
 }

@@ -1,4 +1,5 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
+import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode, RefObject } from "react";
 import type { TriggerRender } from "../utils/render";
 
@@ -8,6 +9,8 @@ export interface PopoverProps {
   onOpenChange?: (open: boolean) => void;
   placement?: Placement;
   strategy?: Strategy;
+  /** Density scope applied to the portaled content and its descendants. */
+  density?: ShinDensity | undefined;
   children: ReactNode;
 }
 
@@ -45,4 +48,5 @@ export interface PopoverContextValue {
   popoverId: string;
   placement: Placement;
   strategy: Strategy;
+  density?: ShinDensity | undefined;
 }

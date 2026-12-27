@@ -5,7 +5,8 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useToggle } from "@punctul/primitives/state";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseTogglePlaygroundProps {
   initialValue: boolean;
@@ -32,10 +33,10 @@ function ToggleDemo({ initialValue }: UseTogglePlaygroundProps) {
         </div>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useToggle</InlineCode> manages boolean state transitions with memoized{" "}
         <InlineCode>toggle</InlineCode> and <InlineCode>set</InlineCode> actions.
-      </div>
+      </DemoCaption>
     </>
   );
 }

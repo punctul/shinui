@@ -31,6 +31,16 @@
       "import": "./dist/index.js",
       "require": "./dist/cjs/index.cjs"
     },
+    "./ansi": {
+      "types": "./dist/ansi/index.d.ts",
+      "import": "./dist/ansi/index.js",
+      "require": "./dist/cjs/ansi/index.cjs"
+    },
+    "./diff": {
+      "types": "./dist/diff/index.d.ts",
+      "import": "./dist/diff/index.js",
+      "require": "./dist/cjs/diff/index.cjs"
+    },
     "./constants": {
       "types": "./dist/constants/index.d.ts",
       "import": "./dist/constants/index.js",

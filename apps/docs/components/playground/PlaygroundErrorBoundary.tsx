@@ -2,6 +2,7 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@punctul/core/alert";
 import { Button } from "@punctul/core/button";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { TriangleAlert } from "lucide-react";
 import { Component, type ReactNode } from "react";
 
@@ -27,7 +28,7 @@ export class PlaygroundErrorBoundary extends Component<
   render() {
     if (this.state.error) {
       return (
-        <Alert color="danger" leftSlot={<TriangleAlert size={16} />} className="mt-lg w-fit">
+        <Alert color="danger" leftSlot={<TriangleAlert size={ICONS.md} />} className="mt-lg w-fit">
           <AlertTitle>Playground failed to render.</AlertTitle>
           <AlertDescription>{this.state.error.message}</AlertDescription>
           <Button

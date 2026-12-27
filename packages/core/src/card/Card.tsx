@@ -18,7 +18,7 @@ import type {
 export function Card({
   as: Component = "div",
   variant = "default",
-  density = "default",
+  density,
   orientation = "vertical",
   interactive,
   className,

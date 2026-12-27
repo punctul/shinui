@@ -18,6 +18,41 @@ describe("useMediaQuery", () => {
     expect(renderToString(<Probe />)).toContain("true");
   });
 
+  test("shares one MediaQueryList per query across hook instances", () => {
+    const originalMatchMedia = window.matchMedia;
+    let created = 0;
+    let added = 0;
+    let removed = 0;
+    window.matchMedia = (query: string) => {
+      created++;
+      return {
+        matches: false,
+        media: query,
+        addEventListener: () => {
+          added++;
+        },
+        removeEventListener: () => {
+          removed++;
+        },
+      } as unknown as MediaQueryList;
+    };
+
+    try {
+      const first = renderHook(() => useMediaQuery("(min-width: 320px)"));
+      const second = renderHook(() => useMediaQuery("(min-width: 320px)"));
+
+      expect(created).toBe(1);
+      expect(added).toBe(1);
+
+      first.unmount();
+      expect(removed).toBe(0);
+      second.unmount();
+      expect(removed).toBe(1);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   test("reacts to media query changes dynamically", () => {
     const originalMatchMedia = window.matchMedia;
     let currentMatches = false;

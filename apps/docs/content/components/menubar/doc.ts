@@ -18,6 +18,12 @@ export const doc = {
         "Bar surface treatment; ghost removes outer padding and chrome for embedding in a toolbar",
     },
     {
+      component: "Menubar",
+      name: "density",
+      type: '"compact" | "default" | "ultra"',
+      description: "Density scope for the bar and its portaled menus",
+    },
+    {
       component: "MenubarMenu",
       name: "placement",
       type: "Placement",
@@ -39,9 +45,33 @@ export const doc = {
     },
     {
       component: "MenubarItem",
-      name: "onSelect / disabled / leftSlot / rightSlot",
-      type: "() => void / boolean / ReactNode / ReactNode",
+      name: "onSelect / disabled",
+      type: "() => void / boolean",
       description: "Menu entry with slot layout and close-on-select",
+    },
+    {
+      component: "MenubarItem",
+      name: "startSlot",
+      type: "ReactNode",
+      description: "Logical inline-start slot; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "MenubarItem",
+      name: "endSlot",
+      type: "ReactNode",
+      description: "Logical inline-end slot; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "MenubarItem",
+      name: "leftSlot",
+      type: "ReactNode",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
+    },
+    {
+      component: "MenubarItem",
+      name: "rightSlot",
+      type: "ReactNode",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
     {
       component: "MenubarItem",

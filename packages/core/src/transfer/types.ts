@@ -7,12 +7,36 @@ export interface TransferItem {
   disabled?: boolean | undefined;
 }
 
+export type TransferSide = "available" | "selected";
+
+export type TransferTitleElement = "h2" | "h3" | "h4" | "h5" | "h6";
+
+export interface TransferItemRenderState {
+  checked: boolean;
+  side: TransferSide;
+  disabled: boolean;
+  density: ShinDensity | undefined;
+  onCheckedChange: (checked: boolean) => void;
+}
+
 export interface TransferProps {
   data: readonly TransferItem[];
+  /** Replaces the default Checkbox row content for each item. */
+  renderItem?: ((item: TransferItem, state: TransferItemRenderState) => ReactNode) | undefined;
+  /** Heading element used for the panel titles (default: "h3"). */
+  titleAs?: TransferTitleElement | undefined;
   value?: readonly string[] | undefined;
   defaultValue?: readonly string[] | undefined;
   onValueChange?: ((value: string[]) => void) | undefined;
   titles?: readonly [ReactNode, ReactNode] | undefined;
+  /** Form field name for native `<form>` submission (array of selected values). */
+  name?: string | undefined;
+  /** Render a search filter input above each panel (default: false). */
+  searchable?: boolean | undefined;
+  /** Placeholder text for panel search inputs. */
+  searchPlaceholder?: string | undefined;
+  /** Marks the transfer control invalid for form validation. */
+  "aria-invalid"?: boolean | "true" | "false" | undefined;
   disabled?: boolean | undefined;
   density?: ShinDensity;
   className?: string | undefined;

@@ -52,4 +52,46 @@ describe("useIntersectionObserver", () => {
     expect(result.current[1]).not.toBeNull();
     expect(result.current[1]?.isIntersecting).toBe(true);
   });
+
+  test("keeps a single observer when given an inline threshold array and reads latest entry", () => {
+    const OriginalIO = globalThis.IntersectionObserver;
+    let constructs = 0;
+    let lastCb: IntersectionObserverCallback | null = null;
+    globalThis.IntersectionObserver = class {
+      constructor(cb: IntersectionObserverCallback) {
+        constructs += 1;
+        lastCb = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+
+    try {
+      const { result, rerender } = renderHook(() =>
+        useIntersectionObserver({ threshold: [0, 0.5, 1] }),
+      );
+      const element = document.createElement("div");
+      act(() => {
+        result.current[0](element);
+      });
+      rerender();
+      rerender();
+      expect(constructs).toBe(1);
+
+      act(() => {
+        lastCb?.(
+          [
+            { isIntersecting: false, intersectionRatio: 0 } as IntersectionObserverEntry,
+            { isIntersecting: true, intersectionRatio: 1 } as IntersectionObserverEntry,
+          ],
+          {} as IntersectionObserver,
+        );
+      });
+      expect(result.current[1]?.intersectionRatio).toBe(1);
+      expect(result.current[1]?.isIntersecting).toBe(true);
+    } finally {
+      globalThis.IntersectionObserver = OriginalIO;
+    }
+  });
 });

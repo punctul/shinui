@@ -4,10 +4,10 @@ export const doc = {
   slug: "typography",
   title: "Typography",
   description:
-    "Zero-bundle React Server Component typography suite supporting native CSS text-wrap: balance, fluid scales, line-clamping, and rich prose containers.",
+    "RSC-safe typography suite with CSS text-wrap: balance, fluid scales, and line clamping.",
   rsc: true,
   npmImport:
-    'import { Heading, Text, Blockquote, InlineCode, Prose, Typography } from "@punctul/core/typography";',
+    'import { Heading, Text, Blockquote, InlineCode, Typography } from "@punctul/core/typography";',
   props: [
     {
       component: "Heading",
@@ -122,13 +122,6 @@ export const doc = {
       name: "cite",
       type: "string",
       description: "Source URL or citation publication",
-    },
-    {
-      component: "Prose",
-      name: "size",
-      type: "'sm' | 'default' | 'lg'",
-      defaultValue: "'default'",
-      description: "Typographic scale for markdown body documents",
     },
     {
       component: "InlineCode",

@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/line-chart)
 
-High-performance SVG line chart featuring Fritsch-Carlson monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.
+SVG line chart with monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.
 
 ## Installation
 
@@ -33,7 +33,7 @@ import { LineChart } from "@punctul/core/line-chart";
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
 | data * | readonly (number \| ChartDataPoint \| Record<string, unknown>)[] | — | Sequential dataset array |
-| series | ChartSeries[] | — | Multi-line series definitions with separate keys and colors |
+| series | ChartSeries[] | — | Multi-line series definitions with separate keys, colors, dash (stroke), and pattern (CVD hatch/dash fallback) |
 | xKey | string | — | Field name representing horizontal X axis |
 | width | number | 480 | SVG chart width |
 | height | number | 240 | SVG chart height |
@@ -48,7 +48,8 @@ import { LineChart } from "@punctul/core/line-chart";
 | showLabels | boolean | true | Show category/timestamp labels along the X axis |
 | xTicksCount | number | 6 | Target maximum number of X-axis tick labels to show |
 | formatTickX | (val: string \| number, index: number) => string \| number | — | Custom formatter for X-axis tick labels |
-| formatTickY | (val: number) => string \| number | — | Custom formatter for Y-axis tick labels |
+| formatTickY | (val: number) => string \| number | — | Custom formatter for Y-axis tick labels (axis only; legacy fallback for tooltip and reference labels when formatValue is omitted) |
+| formatValue | (value: number) => string | — | Formats numeric values in tooltips, labels, and the accessible data table (default: String(value)); axis ticks use formatTickX/formatTickY |
 | legend | boolean \| ChartLegendProps | false | Show chart legend or legend config (auto-enabled when series is provided) |
 | tooltipValueLabel | string | 'Value' | Custom label for the tooltip value item |
 | pointLabelPrefix | string | 'Point' | Custom prefix for point titles when the data label is absent |

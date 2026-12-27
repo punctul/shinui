@@ -20,11 +20,19 @@ export function getSquarifiedTreemap<T extends TreemapItem>(
   items: readonly T[],
   bounds: TreemapRect,
 ): TreemapNode<T>[] {
-  if (items.length === 0 || bounds.width <= 0 || bounds.height <= 0) {
+  if (
+    items.length === 0 ||
+    !Number.isFinite(bounds.width) ||
+    !Number.isFinite(bounds.height) ||
+    bounds.width <= 0 ||
+    bounds.height <= 0
+  ) {
     return [];
   }
 
-  const validItems = items.filter((d) => d.value > 0).toSorted((a, b) => b.value - a.value);
+  const validItems = items
+    .filter((d) => Number.isFinite(d.value) && d.value > 0)
+    .toSorted((a, b) => b.value - a.value);
 
   if (validItems.length === 0) {
     return [];
@@ -37,22 +45,24 @@ export function getSquarifiedTreemap<T extends TreemapItem>(
   const result: TreemapNode<T>[] = [];
   const currentBounds = { ...bounds };
   let row: { item: T; area: number }[] = [];
-  let rowAreas: number[] = [];
   let rowSum = 0;
 
+  // `validItems` is sorted descending, so worst aspect ratio is always at the
+  // largest (first) or smallest (last / candidate) area in the row.
   function worst(sideLength: number, extraArea = 0): number {
     const total = rowSum + extraArea;
     if (sideLength <= 0 || total <= 0) return Infinity;
+    const maxArea = row[0]?.area ?? extraArea;
+    const minArea = extraArea > 0 ? extraArea : (row[row.length - 1]?.area ?? 0);
     const sSq = total * total;
     const sideSq = sideLength * sideLength;
     let maxAspect = 0;
-    const consider = (a: number) => {
-      if (a <= 0) return;
-      const aspect = Math.max((sideSq * a) / sSq, sSq / (sideSq * a));
-      if (aspect > maxAspect) maxAspect = aspect;
-    };
-    for (const a of rowAreas) consider(a);
-    consider(extraArea);
+    if (maxArea > 0) {
+      maxAspect = Math.max(maxAspect, (sideSq * maxArea) / sSq, sSq / (sideSq * maxArea));
+    }
+    if (minArea > 0) {
+      maxAspect = Math.max(maxAspect, (sideSq * minArea) / sSq, sSq / (sideSq * minArea));
+    }
     return maxAspect;
   }
 
@@ -106,12 +116,10 @@ export function getSquarifiedTreemap<T extends TreemapItem>(
 
     if (row.length === 0 || nextWorst <= currentWorst) {
       row.push({ item, area });
-      rowAreas.push(area);
       rowSum += area;
     } else {
       layoutRow(row, rowSum);
       row = [{ item, area }];
-      rowAreas = [area];
       rowSum = area;
     }
   }

@@ -6,8 +6,17 @@
   .shin-gauge-chart-container {
     position: relative;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+  }
+
+  .shin-gauge-chart-stage {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
   }
 
   .shin-gauge-chart-fill {

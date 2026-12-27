@@ -32,6 +32,8 @@ export interface DocItem {
   props: DocPropItem[];
   returns?: DocPropItem[];
   returnType?: string;
+  /** Short usage, behavior, accessibility, or limitation notes rendered under "Usage notes". */
+  notes?: readonly string[];
 }
 
 /**

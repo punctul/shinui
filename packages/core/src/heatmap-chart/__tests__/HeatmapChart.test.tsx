@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { Profiler } from "react";
 import { HeatmapChart } from "..";
 import { HeatmapChartInteractive } from "../interactive";
 
@@ -68,6 +69,39 @@ describe("HeatmapChart Component", () => {
     const tooltip = screen.getByRole("tooltip");
     expect(tooltip.textContent).toContain("Mon, Morning");
     expect(tooltip.textContent).toContain("12");
+  });
+
+  test("renders equal values at full intensity and uses the top color-scale step", () => {
+    const { container } = render(
+      <HeatmapChart
+        data={[
+          { x: "Mon", y: "Morning", value: 5 },
+          { x: "Tue", y: "Morning", value: 5 },
+        ]}
+        xLabels={["Mon", "Tue"]}
+        yLabels={["Morning"]}
+      />,
+    );
+    const cells = container.querySelectorAll(".shin-heatmap-chart-cell");
+    expect(cells.length).toBe(2);
+    for (const cell of cells) {
+      expect(cell.getAttribute("opacity")).toBe("1");
+    }
+
+    const { container: scaled } = render(
+      <HeatmapChart
+        data={[
+          { x: "Mon", y: "Morning", value: 5 },
+          { x: "Tue", y: "Morning", value: 5 },
+        ]}
+        xLabels={["Mon", "Tue"]}
+        yLabels={["Morning"]}
+        colorScale={["a", "b"]}
+      />,
+    );
+    for (const cell of scaled.querySelectorAll(".shin-heatmap-chart-cell")) {
+      expect(cell.getAttribute("data-cell-color")).toBe("b");
+    }
   });
 
   test("preserves stagger timing variable on empty cells with custom colors", () => {
@@ -147,6 +181,48 @@ describe("HeatmapChart Component", () => {
     ).toBe("true");
   });
 
+  test("does not re-render on repeated pointer moves within the same cell", () => {
+    let renders = 0;
+    const { container } = render(
+      <Profiler
+        id="heatmap-interactive"
+        onRender={() => {
+          renders += 1;
+        }}
+      >
+        <HeatmapChartInteractive
+          data={data}
+          xLabels={["Mon", "Tue"]}
+          yLabels={["Morning", "Afternoon"]}
+        />
+      </Profiler>,
+    );
+    const cells = container.querySelectorAll(".shin-heatmap-chart-cell");
+    const first = cells[0] as SVGRectElement;
+    const second = container.querySelector(
+      '[data-cell-x="Mon"][data-cell-y="Afternoon"]',
+    ) as SVGRectElement;
+
+    fireEvent.pointerMove(first);
+    expect(screen.getByRole("tooltip").textContent).toContain("Mon, Morning");
+    const afterFirstMove = renders;
+
+    fireEvent.pointerMove(first);
+    fireEvent.pointerMove(first);
+    expect(renders).toBe(afterFirstMove);
+
+    fireEvent.pointerMove(second);
+    expect(screen.getByRole("tooltip").textContent).toContain("Mon, Afternoon");
+    expect(renders).toBeGreaterThan(afterFirstMove);
+
+    fireEvent.pointerLeave(container.querySelector(".shin-heatmap-chart-interactive")!, {
+      pointerType: "mouse",
+    });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerMove(first);
+    expect(screen.getByRole("tooltip").textContent).toContain("Mon, Morning");
+  });
+
   test("disables inspection and keyboard affordances when tooltip is false", () => {
     const { container } = render(
       <HeatmapChartInteractive
@@ -222,5 +298,44 @@ describe("HeatmapChart Component", () => {
     expect(cellPositive?.getAttribute("data-cell-color")).toBe("primary");
     expect(cellNegative?.getAttribute("data-cell-color")).toBe("primary");
     expect(cellNegative?.getAttribute("data-cell-value")).toBe("-5");
+  });
+
+  test("formats cell titles, legend labels, and data table with top-level formatValue", () => {
+    const { container } = render(
+      <HeatmapChart
+        data={data}
+        xLabels={["Mon", "Tue"]}
+        yLabels={["Morning", "Afternoon"]}
+        formatValue={(value) => `${value} pts`}
+        showDataTable
+      />,
+    );
+    expect(container.querySelector(".shin-heatmap-chart-cell title")?.textContent).toBe(
+      "Mon, Morning: 12 pts",
+    );
+    expect(container.querySelector(".shin-heatmap-chart-legend")?.textContent).toContain("40 pts");
+    const table = container.querySelector(".shin-chart-data-table");
+    expect(table?.textContent).toContain("12 pts");
+    expect(table?.textContent).toContain("40 pts");
+  });
+
+  test("interactive heatmap forwards formatValue to tooltip, cell titles, and data table", () => {
+    const { container } = render(
+      <HeatmapChartInteractive
+        data={data}
+        xLabels={["Mon", "Tue"]}
+        yLabels={["Morning", "Afternoon"]}
+        formatValue={(value) => `${value} pts`}
+        showDataTable
+      />,
+    );
+    const cell = container.querySelectorAll(".shin-heatmap-chart-cell")[1] as SVGRectElement;
+    fireEvent.pointerMove(cell, { clientX: 10, clientY: 10 });
+
+    expect(screen.getByRole("tooltip").textContent).toContain("18 pts");
+    expect(container.querySelector(".shin-heatmap-chart-cell title")?.textContent).toBe(
+      "Mon, Morning: 12 pts",
+    );
+    expect(container.querySelector(".shin-chart-data-table")?.textContent).toContain("40 pts");
   });
 });

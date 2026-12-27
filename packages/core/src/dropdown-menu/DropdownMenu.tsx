@@ -4,20 +4,16 @@ import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
 import { mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import {
-  type ComponentProps,
-  type KeyboardEvent,
-  type MouseEvent,
-  useCallback,
-  useMemo,
-  useRef,
-} from "react";
+import { type KeyboardEvent, type MouseEvent, useCallback, useMemo, useRef } from "react";
 import { Popover, PopoverContent } from "../popover/Popover";
 import { usePopoverContext } from "../popover/PopoverContext";
 import {
+  MenuCheckboxItem,
   MenuCoreProvider,
   MenuItemBase,
   MenuLabelBase,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparatorBase,
   useMenuContentRef,
   useMenuCore,
@@ -37,6 +33,7 @@ export function DropdownMenu({
   defaultOpen = false,
   onOpenChange,
   placement = "bottom-start",
+  density,
   children,
 }: DropdownMenuProps) {
   const [open, setOpen] = useControllableState({
@@ -52,7 +49,7 @@ export function DropdownMenu({
   }, [setOpen]);
 
   return (
-    <Popover open={!!open} onOpenChange={setOpen} placement={placement}>
+    <Popover open={!!open} onOpenChange={setOpen} placement={placement} density={density}>
       <MenuCoreProvider
         closeMenu={closeMenu}
         roving={roving}
@@ -146,15 +143,9 @@ export function DropdownMenuContent({
 }
 
 export const DropdownMenuItem = MenuItemBase;
+export const DropdownMenuCheckboxItem = MenuCheckboxItem;
+export const DropdownMenuRadioGroup = MenuRadioGroup;
+export const DropdownMenuRadioItem = MenuRadioItem;
 
-export function DropdownMenuSeparator({ className, ...props }: ComponentProps<"hr">) {
-  return <MenuSeparatorBase className={className} {...props} />;
-}
-
-export function DropdownMenuLabel({ className, children, ...props }: ComponentProps<"div">) {
-  return (
-    <MenuLabelBase className={className} {...props}>
-      {children}
-    </MenuLabelBase>
-  );
-}
+export const DropdownMenuSeparator = MenuSeparatorBase;
+export const DropdownMenuLabel = MenuLabelBase;

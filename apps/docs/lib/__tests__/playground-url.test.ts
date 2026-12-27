@@ -72,6 +72,16 @@ describe("playground URL state", () => {
   test("snaps numeric values to the control step", () => {
     const decoded = decodePlaygroundValues(schema, defaults, "?size=33");
     expect(decoded.size).toBe(32);
+
+    const fractionalSchema: Record<string, PropControlConfig> = {
+      threshold: { type: "number", defaultValue: 0, min: 0, max: 1, step: 0.1 },
+    };
+    const decodedFractional = decodePlaygroundValues(
+      fractionalSchema,
+      { threshold: 0 },
+      "?threshold=0.3",
+    );
+    expect(decodedFractional.threshold).toBe(0.3);
   });
 
   test("detects and builds playground URLs", () => {
@@ -88,5 +98,36 @@ describe("playground URL state", () => {
     expect(url.pathname).toBe("/docs/components/button");
     expect(url.searchParams.get("size")).toBe("40");
     expect(url.searchParams.get("variant")).toBeNull();
+  });
+
+  test("validates omitted color and slot options against default allowlists", () => {
+    const openSchema: Record<string, PropControlConfig> = {
+      color: { type: "color", defaultValue: "default" },
+      icon: { type: "slot", defaultValue: "none" },
+    };
+    const openDefaults = { color: "default", icon: "none" };
+
+    expect(decodePlaygroundValues(openSchema, openDefaults, "?color=primary&icon=rocket")).toEqual({
+      color: "primary",
+      icon: "rocket",
+    });
+
+    expect(
+      decodePlaygroundValues(openSchema, openDefaults, "?color=evil-css&icon=__proto__"),
+    ).toEqual({ color: "default", icon: "none" });
+  });
+
+  test("accepts every preset icon for a slot without explicit options", () => {
+    const openSchema: Record<string, PropControlConfig> = {
+      slot: { type: "slot", defaultValue: "none" },
+    };
+    const openDefaults = { slot: "none" };
+
+    expect(decodePlaygroundValues(openSchema, openDefaults, "?slot=heart")).toEqual({
+      slot: "heart",
+    });
+    expect(decodePlaygroundValues(openSchema, openDefaults, "?slot=nope")).toEqual({
+      slot: "none",
+    });
   });
 });

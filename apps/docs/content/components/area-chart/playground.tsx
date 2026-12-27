@@ -25,6 +25,7 @@ interface AreaChartPlaygroundProps {
   showReferenceBand: boolean;
   brushZoom: boolean;
   strokeWidth: number;
+  valueFormat: "number" | "ms";
 }
 
 const trafficData = [
@@ -134,6 +135,7 @@ function AreaChartPreview({ values }: { values: AreaChartPlaygroundProps }) {
         onBrushChange={values.brushZoom ? setDomain : undefined}
         tooltipValueLabel="Bandwidth (TB)"
         pointLabelPrefix="Month"
+        formatValue={values.valueFormat === "ms" ? (value: number) => `${value} ms` : undefined}
       />
     </>
   );
@@ -220,6 +222,11 @@ export const Playground = definePlayground<AreaChartPlaygroundProps>({
       default: 2,
       description: "Outline stroke thickness in pixels",
     },
+    valueFormat: {
+      options: ["number", "ms"],
+      default: "number",
+      description: "Value formatter used by tooltips, reference labels, and the data table",
+    },
   },
   snippet: (values) => {
     const shared = `  width={540}
@@ -231,7 +238,9 @@ export const Playground = definePlayground<AreaChartPlaygroundProps>({
     values.showReferenceBand
       ? '\n  referenceAreas={[{ axis: "y", from: 120, to: 160, label: "Target zone" }]}'
       : ""
-  }${values.brushZoom ? "\n  xDomain={domain ?? undefined}\n  onBrushChange={setDomain}" : ""}
+  }${values.brushZoom ? "\n  xDomain={domain ?? undefined}\n  onBrushChange={setDomain}" : ""}${
+    values.valueFormat === "ms" ? '\n  formatValue={(value) => value + " ms"}' : ""
+  }
   tooltipValueLabel="Bandwidth (TB)"`;
 
     return values.dataset === "multi"

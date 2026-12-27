@@ -4,7 +4,14 @@ import { clamp, getLinearScale } from "@punctul/shared/math";
 import type { ShinColorProp } from "@punctul/tokens";
 import { useMemo } from "react";
 import { clampChartPadding, getSampledIndices, toFiniteNumber } from "../chart/chart-utils";
-import { type ChartPadding, DEFAULT_SERIES_COLORS } from "../chart/types";
+import {
+  type ChartMarkerShape,
+  type ChartPadding,
+  type ChartPattern,
+  DEFAULT_SERIES_COLORS,
+} from "../chart/types";
+
+export type ScatterMarkerShape = ChartMarkerShape;
 
 export interface ScatterPoint {
   x: number;
@@ -15,12 +22,18 @@ export interface ScatterPoint {
   series?: string;
   /** Per-point color; takes precedence over the series/default color. */
   color?: ShinColorProp;
+  /** Per-point marker shape; takes precedence over series/default shape. */
+  shape?: ScatterMarkerShape;
 }
 
 export interface ScatterSeries {
   key: string;
   label: string;
   color?: ShinColorProp;
+  /** Marker shape for this series (default: "circle"). */
+  shape?: ScatterMarkerShape;
+  /** CVD hatch overlay for this series' markers (1-4). */
+  pattern?: ChartPattern;
 }
 
 export type ScatterBubbleScale = "area" | "radius";
@@ -49,6 +62,7 @@ interface UseScatterChartLayoutOptions {
   maxBubbleRadius: number;
   bubbleScale: ScatterBubbleScale;
   accessibleData: boolean;
+  formatValue?: ((value: number) => string) | undefined;
 }
 
 const MAX_TABLE_ROWS = 200;
@@ -64,6 +78,7 @@ export function useScatterChartLayout({
   maxBubbleRadius,
   bubbleScale,
   accessibleData,
+  formatValue,
 }: UseScatterChartLayoutOptions) {
   const { pad, scaleX, scaleY, gridTicksX, gridTicksY, minZ, maxZ, hasZ } = useMemo(() => {
     const pad = clampChartPadding(
@@ -131,6 +146,28 @@ export function useScatterChartLayout({
     () => new Map(resolvedSeries.map((entry) => [entry.key, entry.color])),
     [resolvedSeries],
   );
+  const seriesIndexMap = useMemo(
+    () => new Map(resolvedSeries.map((entry, index) => [entry.key, index])),
+    [resolvedSeries],
+  );
+  const seriesShapeMap = useMemo(
+    () =>
+      new Map(
+        resolvedSeries.flatMap((entry) =>
+          entry.shape === undefined ? [] : ([[entry.key, entry.shape]] as const),
+        ),
+      ),
+    [resolvedSeries],
+  );
+  const seriesPatternMap = useMemo(
+    () =>
+      new Map(
+        resolvedSeries.flatMap((entry) =>
+          entry.pattern === undefined ? [] : ([[entry.key, entry.pattern]] as const),
+        ),
+      ),
+    [resolvedSeries],
+  );
 
   const plotLimit = Math.max(1, Math.floor(maxPoints));
   const plotData = useMemo(() => {
@@ -169,13 +206,18 @@ export function useScatterChartLayout({
       data.length > MAX_TABLE_ROWS
         ? getSampledIndices(data.length, MAX_TABLE_ROWS)
         : data.map((_, idx) => idx);
+    const formatCell = (value: number) => (formatValue ? formatValue(value) : value);
     return indices.map((index) => {
       const d = data[index]!;
       return hasZ
-        ? [toFiniteNumber(d.x), toFiniteNumber(d.y), toFiniteNumber(d.z)]
-        : [toFiniteNumber(d.x), toFiniteNumber(d.y)];
+        ? [
+            formatCell(toFiniteNumber(d.x)),
+            formatCell(toFiniteNumber(d.y)),
+            formatCell(toFiniteNumber(d.z)),
+          ]
+        : [formatCell(toFiniteNumber(d.x)), formatCell(toFiniteNumber(d.y))];
     });
-  }, [accessibleData, data, hasZ]);
+  }, [accessibleData, data, hasZ, formatValue]);
 
   return {
     pad,
@@ -188,6 +230,9 @@ export function useScatterChartLayout({
     hasZ,
     resolvedSeries,
     seriesColorMap,
+    seriesIndexMap,
+    seriesShapeMap,
+    seriesPatternMap,
     plotData,
     projected,
     radii,

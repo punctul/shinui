@@ -13,6 +13,21 @@ describe("<Calendar /> Component", () => {
     expect(screen.getAllByRole("columnheader").length).toBe(7);
   });
 
+  it("omits data-density by default and emits it when passed explicitly", () => {
+    const { container, rerender } = render(<Calendar defaultMonth={new Date(2025, 5, 1)} />);
+    expect(container.querySelector(".shin-calendar")?.getAttribute("data-density")).toBeNull();
+
+    rerender(<Calendar defaultMonth={new Date(2025, 5, 1)} density="compact" />);
+    expect(container.querySelector(".shin-calendar")?.getAttribute("data-density")).toBe("compact");
+  });
+
+  it("renders when month is explicitly undefined", () => {
+    render(<Calendar month={undefined} defaultMonth={new Date(2025, 5, 1)} />);
+
+    expect(screen.getByText(/June 2025/i)).toBeDefined();
+    expect(screen.getAllByRole("columnheader").length).toBe(7);
+  });
+
   it("navigates previous and next months", () => {
     const fixedDate = new Date(2025, 5, 1); // June 2025
 
@@ -270,6 +285,66 @@ describe("<Calendar /> Component", () => {
 });
 
 describe("Calendar caption layouts", () => {
+  it("keeps roving focus on the visible month for a controlled selected value", () => {
+    render(<Calendar selected={new Date(2025, 5, 15)} />);
+
+    fireEvent.click(screen.getByLabelText("Next Month"));
+    fireEvent.click(screen.getByLabelText("Next Month"));
+
+    const august15 = screen.getByRole("gridcell", { name: /August 15, 2025/ });
+    expect(august15.getAttribute("tabindex")).toBe("0");
+
+    fireEvent.focus(august15);
+    fireEvent.keyDown(august15, { key: "PageDown" });
+    expect(screen.getByText(/September 2025/)).toBeDefined();
+    expect(
+      screen.getByRole("gridcell", { name: /September 15, 2025/ }).getAttribute("tabindex"),
+    ).toBe("0");
+  });
+
+  it("keeps focus on the header pagination button across level-grid pages", () => {
+    render(
+      <Calendar
+        captionLayout="level"
+        defaultMonth={new Date(2025, 5, 1)}
+        today={new Date(2025, 5, 15)}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "June 2025" }));
+    fireEvent.click(screen.getByRole("button", { name: "2025" }));
+    expect(document.activeElement).toBe(screen.getByRole("gridcell", { name: "2025" }));
+
+    const nextPage = screen.getByRole("button", { name: "Next 12 years" });
+    nextPage.focus();
+    fireEvent.click(nextPage);
+    expect(screen.getByRole("grid", { name: /2028/ })).toBeDefined();
+    expect(document.activeElement).toBe(nextPage);
+
+    fireEvent.click(nextPage);
+    expect(screen.getByRole("grid", { name: /2040/ })).toBeDefined();
+    expect(document.activeElement).toBe(nextPage);
+  });
+
+  it("keeps year-grid focus while paging the level from the keyboard", () => {
+    render(
+      <Calendar
+        captionLayout="level"
+        defaultMonth={new Date(2025, 5, 1)}
+        today={new Date(2025, 5, 15)}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "June 2025" }));
+    fireEvent.click(screen.getByRole("button", { name: "2025" }));
+    const selected = screen.getByRole("gridcell", { name: "2025" });
+    expect(document.activeElement).toBe(selected);
+
+    fireEvent.keyDown(selected, { key: "PageDown" });
+    expect(screen.getByRole("grid", { name: /2028/ })).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByRole("gridcell", { name: "2037" }));
+  });
+
   it("drills from the day grid to the month and year levels", () => {
     render(
       <Calendar
@@ -479,5 +554,19 @@ describe("Calendar deterministic today", () => {
 
     rerender(<Calendar mode="range" selected={{ from: undefined, to: undefined }} />);
     expect(screen.getByText(new RegExp(currentYear))).toBeDefined();
+  });
+
+  it("disables previous and next navigation buttons at minDate and maxDate boundaries", () => {
+    render(
+      <Calendar
+        defaultMonth={new Date(2025, 5, 1)}
+        today={new Date(2025, 5, 15)}
+        minDate={new Date(2025, 5, 1)}
+        maxDate={new Date(2025, 5, 30)}
+      />,
+    );
+
+    expect((screen.getByLabelText("Previous Month") as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByLabelText("Next Month") as HTMLButtonElement).disabled).toBe(true);
   });
 });

@@ -20,7 +20,7 @@ export interface CalendarYearOptionItem {
 }
 
 interface CalendarHeaderProps {
-  density: ShinDensity;
+  density: ShinDensity | undefined;
   captionLayout: CalendarCaptionLayout;
   view: CalendarView;
   currentMonth: Date;
@@ -37,6 +37,8 @@ interface CalendarHeaderProps {
   yearLabel: string;
   previousLabel?: string | undefined;
   nextLabel?: string | undefined;
+  previousDisabled?: boolean | undefined;
+  nextDisabled?: boolean | undefined;
   onStep: (direction: 1 | -1) => void;
   onSelectMonth: (month: number) => void;
   onSelectYear: (year: number) => void;
@@ -65,6 +67,8 @@ export function CalendarHeader({
   yearLabel,
   previousLabel,
   nextLabel,
+  previousDisabled = false,
+  nextDisabled = false,
   onStep,
   onSelectMonth,
   onSelectYear,
@@ -111,6 +115,7 @@ export function CalendarHeader({
         variant="ghost"
         density={density}
         iconOnly
+        disabled={previousDisabled}
         aria-label={resolvedPreviousLabel}
         onClick={() => onStep(-1)}
       >
@@ -196,6 +201,7 @@ export function CalendarHeader({
         variant="ghost"
         density={density}
         iconOnly
+        disabled={nextDisabled}
         aria-label={resolvedNextLabel}
         onClick={() => onStep(1)}
       >

@@ -180,6 +180,33 @@ describe("<Dropzone /> Component", () => {
     expect(() => fireEvent.keyDown(zone, { key: "Enter" })).not.toThrow();
   });
 
+  it("submits dropped files through the hidden input when name is set in drop-only mode", () => {
+    const globalWithDataTransfer = globalThis as { DataTransfer?: typeof DataTransfer };
+    const originalDataTransfer = globalWithDataTransfer.DataTransfer;
+    globalWithDataTransfer.DataTransfer = (
+      window as unknown as { DataTransfer: typeof DataTransfer }
+    ).DataTransfer;
+    try {
+      const { container } = render(<Dropzone clickToBrowse={false} name="uploads" />);
+      const zone = container.querySelector(".shin-dropzone") as HTMLDivElement;
+      const input = container.querySelector<HTMLInputElement>('input[type="file"][name="uploads"]');
+      expect(zone.getAttribute("role")).toBeNull();
+      expect(input).not.toBeNull();
+
+      const WindowFile = (window as unknown as { File: typeof File }).File;
+      const file = new WindowFile(["data"], "report.pdf", { type: "application/pdf" });
+      fireEvent.drop(zone, { dataTransfer: { files: [file] } });
+      expect(input?.files?.length).toBe(1);
+      expect(input?.files?.[0]?.name).toBe("report.pdf");
+    } finally {
+      if (originalDataTransfer === undefined) {
+        delete globalWithDataTransfer.DataTransfer;
+      } else {
+        globalWithDataTransfer.DataTransfer = originalDataTransfer;
+      }
+    }
+  });
+
   it("passes the drop event to onDrop so callers can read pointer coordinates", () => {
     const handleDrop = mock();
     const file = new File(["dummy"], "test.png", { type: "image/png" });
@@ -211,5 +238,59 @@ describe("<Dropzone /> Component", () => {
       dataTransfer: { files: [new File(["x"], "notes.txt", { type: "text/plain" })] },
     });
     expect(screen.getByText("Sai định dạng: notes.txt")).toBeDefined();
+  });
+
+  it("tracks nested dragenter/dragleave depth without clearing active state prematurely", () => {
+    const { container } = render(<Dropzone />);
+    const zone = container.querySelector(".shin-dropzone") as HTMLDivElement;
+
+    fireEvent.dragEnter(zone);
+    fireEvent.dragEnter(zone);
+    expect(zone.getAttribute("data-state")).toBe("active");
+    fireEvent.dragLeave(zone);
+    expect(zone.getAttribute("data-state")).toBe("active");
+    fireEvent.dragLeave(zone);
+    expect(zone.getAttribute("data-state")).toBeNull();
+  });
+
+  it("accepts any file with accept='*/*' and ignores non-finite maxFiles", () => {
+    const handleDrop = mock();
+    const { container } = render(
+      <Dropzone accept="*/*" maxFiles={Number.NaN} onDrop={handleDrop} />,
+    );
+    const zone = container.querySelector(".shin-dropzone") as HTMLDivElement;
+    const files = [
+      new File(["a"], "doc.pdf", { type: "application/pdf" }),
+      new File(["b"], "pic.png", { type: "image/png" }),
+    ];
+
+    fireEvent.drop(zone, { dataTransfer: { files } });
+    expect(handleDrop).toHaveBeenCalledTimes(1);
+    const accepted = (handleDrop.mock.calls[0] as unknown as [File[]])[0];
+    expect(accepted).toHaveLength(2);
+  });
+
+  it("clears the native input when partial rejection fails to sync DataTransfer", () => {
+    const globalWithDT = globalThis as { DataTransfer?: typeof DataTransfer };
+    const origDT = globalWithDT.DataTransfer;
+    globalWithDT.DataTransfer = class {
+      constructor() {
+        throw new Error("blocked");
+      }
+    } as unknown as typeof DataTransfer;
+
+    try {
+      const { container } = render(<Dropzone accept="image/*" name="files" />);
+      const input = container.querySelector<HTMLInputElement>('input[type="file"][name="files"]')!;
+      const zone = container.querySelector(".shin-dropzone") as HTMLDivElement;
+      const good = new File(["img"], "ok.png", { type: "image/png" });
+      const bad = new File(["txt"], "no.txt", { type: "text/plain" });
+
+      fireEvent.drop(zone, { dataTransfer: { files: [good, bad] } });
+      expect(input.value).toBe("");
+    } finally {
+      if (origDT === undefined) delete globalWithDT.DataTransfer;
+      else globalWithDT.DataTransfer = origDT;
+    }
   });
 });

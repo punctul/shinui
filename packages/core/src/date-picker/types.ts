@@ -4,7 +4,7 @@ import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { CalendarCaptionLayout, CalendarDensity, DateRange } from "../calendar/types";
 import type { TriggerRender } from "../utils/render";
 
-export type DatePickerMode = "single" | "range" | "multiple";
+export type DatePickerMode = "single" | "range";
 
 export interface DatePickerTriggerRenderProps extends ComponentPropsWithRef<"button"> {
   "data-state": "open" | "closed";
@@ -16,11 +16,32 @@ export interface DatePickerProps extends Omit<ComponentProps<"div">, "onSelect" 
   mode?: "single" | undefined;
   /** Accessible name for the default trigger (required when no visible label is present). */
   "aria-label"?: string | undefined;
+  /** Visible field label rendered above the trigger. */
+  label?: ReactNode | undefined;
+  /** Canonical helper text shown below the trigger when there is no error. */
+  description?: ReactNode | undefined;
+  /** Validation error shown below the trigger; takes precedence over description. */
+  error?: ReactNode | undefined;
   value?: Date | undefined;
   defaultValue?: Date | undefined;
   onValueChange?: ((date: Date | undefined) => void) | undefined;
   placeholder?: string | undefined;
   formatDate?: ((date: Date, locale?: string, calendar?: string) => string) | undefined;
+  /**
+   * Render a text input instead of the trigger button so a date can be typed.
+   * Single mode only (default: false). `render` and `children` trigger overrides
+   * are ignored while editable.
+   */
+  editable?: boolean | undefined;
+  /** Formats the editable input value (default: local `YYYY-MM-DD`). */
+  formatInput?: ((date: Date) => string) | undefined;
+  /**
+   * Parses editable input text into a Date; return `null` for invalid input
+   * (default: strict local `YYYY-MM-DD` with calendar round-trip validation).
+   */
+  parseInput?: ((text: string) => Date | null) | undefined;
+  /** Accessible label for the calendar toggle button in editable mode (default: "Open calendar"). */
+  openCalendarLabel?: string | undefined;
   minDate?: Date | undefined;
   maxDate?: Date | undefined;
   disabled?: boolean | ((date: Date) => boolean) | undefined;
@@ -57,6 +78,12 @@ export interface RangeDatePickerProps
   mode: "range";
   /** Accessible name for the default trigger (required when no visible label is present). */
   "aria-label"?: string | undefined;
+  /** Visible field label rendered above the trigger. */
+  label?: ReactNode | undefined;
+  /** Canonical helper text shown below the trigger when there is no error. */
+  description?: ReactNode | undefined;
+  /** Validation error shown below the trigger; takes precedence over description. */
+  error?: ReactNode | undefined;
   value?: DateRange | undefined;
   defaultValue?: DateRange | undefined;
   onValueChange?: ((range: DateRange | undefined) => void) | undefined;

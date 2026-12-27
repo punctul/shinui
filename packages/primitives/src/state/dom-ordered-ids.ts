@@ -8,9 +8,9 @@ function isSameOrder(a: readonly string[], b: readonly string[]): boolean {
 
 interface DomOrderedIds {
   order: string[];
-  orderRef: { current: string[] };
   nodesRef: { current: Map<string, HTMLElement | null> };
   register: (id: string, node?: HTMLElement | null) => void;
+  registerNode: (id: string, node: HTMLElement | null) => void;
   unregister: (id: string) => void;
 }
 
@@ -21,8 +21,6 @@ interface DomOrderedIds {
  */
 export function useDomOrderedIds(): DomOrderedIds {
   const [order, setOrder] = useState<string[]>([]);
-  const orderRef = useRef(order);
-  orderRef.current = order;
   const nodesRef = useRef<Map<string, HTMLElement | null>>(new Map());
 
   const activeIdsRef = useRef<Map<string, number>>(new Map());
@@ -64,6 +62,18 @@ export function useDomOrderedIds(): DomOrderedIds {
     [scheduleCommit],
   );
 
+  const registerNode = useCallback(
+    (id: string, node: HTMLElement | null) => {
+      if (node) {
+        nodesRef.current.set(id, node);
+      } else {
+        nodesRef.current.delete(id);
+      }
+      if (activeIdsRef.current.has(id)) scheduleCommit();
+    },
+    [scheduleCommit],
+  );
+
   const unregister = useCallback(
     (id: string) => {
       nodesRef.current.delete(id);
@@ -73,5 +83,5 @@ export function useDomOrderedIds(): DomOrderedIds {
     [scheduleCommit],
   );
 
-  return { order, orderRef, nodesRef, register, unregister };
+  return { order, nodesRef, register, registerNode, unregister };
 }

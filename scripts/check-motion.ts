@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { SHIN_DURATIONS, SHIN_EASINGS, SHIN_MOTIONS } from "../packages/tokens/src/index";
+import { escapeRegExp, scanCssBlocks, splitTopLevel } from "./lib/css";
 import { walkFiles } from "./lib/files";
 
 /**
@@ -55,85 +56,15 @@ function parseMotionCss(text: string): MotionBlock {
     pendingAllow: false,
   };
   let current = root;
-  let buffer = "";
-  let tokenLine = 1;
-  let line = 1;
-  let index = 0;
 
-  const flushDeclaration = () => {
-    const raw = collapse(buffer);
-    buffer = "";
-    const colon = raw.indexOf(":");
-    if (colon === -1) return;
-    const property = raw.slice(0, colon).trim();
-    const value = raw.slice(colon + 1).trim();
-    if (!property || !value) return;
-    current.declarations.push({
-      property,
-      value,
-      line: tokenLine,
-      allow: current.pendingAllow,
-    });
-    current.pendingAllow = false;
-  };
-
-  while (index < text.length) {
-    const char = text[index] ?? "";
-
-    if (char === "/" && text[index + 1] === "*") {
-      index += 2;
-      let comment = "";
-      while (index < text.length && !(text[index] === "*" && text[index + 1] === "/")) {
-        if (text[index] === "\n") line++;
-        comment += text[index] ?? "";
-        index++;
-      }
-      index += 2;
+  scanCssBlocks(text, {
+    onComment(comment) {
       if (comment.includes(ALLOW_MARKER)) current.pendingAllow = true;
-      continue;
-    }
-
-    if (char === '"' || char === "'") {
-      if (buffer.length === 0) tokenLine = line;
-      const quote = char;
-      buffer += char;
-      index++;
-      while (index < text.length && text[index] !== quote) {
-        const inner = text[index] ?? "";
-        if (inner === "\\") {
-          buffer += inner;
-          index++;
-          if (index < text.length) {
-            if (text[index] === "\n") line++;
-            buffer += text[index] ?? "";
-            index++;
-          }
-          continue;
-        }
-        if (inner === "\n") line++;
-        buffer += inner;
-        index++;
-      }
-      if (index < text.length) {
-        buffer += text[index] ?? "";
-        index++;
-      }
-      continue;
-    }
-
-    if (char === "\n") {
-      line++;
-      if (buffer.length > 0) buffer += " ";
-      index++;
-      continue;
-    }
-
-    if (char === "{") {
-      const prelude = collapse(buffer);
-      buffer = "";
+    },
+    onOpenBlock({ prelude, line }) {
       const child: MotionBlock = {
         prelude,
-        line: tokenLine,
+        line,
         declarations: [],
         children: [],
         parent: current,
@@ -141,35 +72,21 @@ function parseMotionCss(text: string): MotionBlock {
       };
       current.children.push(child);
       current = child;
-      index++;
-      continue;
-    }
-
-    if (char === "}") {
-      if (buffer.trim().length > 0) flushDeclaration();
-      buffer = "";
+    },
+    onCloseBlock() {
       current = current.parent ?? root;
-      index++;
-      continue;
-    }
+    },
+    onDeclaration({ property, value, line }) {
+      current.declarations.push({
+        property,
+        value,
+        line,
+        allow: current.pendingAllow,
+      });
+      current.pendingAllow = false;
+    },
+  });
 
-    if (char === ";") {
-      flushDeclaration();
-      index++;
-      continue;
-    }
-
-    if (buffer.length === 0 && /\s/.test(char)) {
-      index++;
-      continue;
-    }
-
-    if (buffer.length === 0) tokenLine = line;
-    buffer += char;
-    index++;
-  }
-
-  if (buffer.trim().length > 0) flushDeclaration();
   return root;
 }
 
@@ -230,24 +147,6 @@ const MOTION_TOKEN_REF = /var\(\s*(--shin-(?:duration|ease|transition|motion)-[a
 const PURE_TOKEN_VAR = /var\(\s*--shin-[a-z0-9-]+\s*\)/g;
 const INFINITE_ITERATION = "var(--shin-animation-iteration, infinite)";
 
-function splitTopLevel(value: string): string[] {
-  const parts: string[] = [];
-  let depth = 0;
-  let current = "";
-  for (const char of value) {
-    if (char === "(") depth++;
-    if (char === ")") depth = Math.max(0, depth - 1);
-    if (char === "," && depth === 0) {
-      parts.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-  parts.push(current);
-  return parts;
-}
-
 interface TransitionSegment {
   property: string;
   allowDiscrete: boolean;
@@ -274,10 +173,6 @@ function transitionSegments(property: string, value: string): TransitionSegment[
     });
   }
   return segments;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 export interface MotionAnalysis {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useControllableState } from "@punctul/primitives/state";
+import { useSelection } from "@punctul/primitives/state";
 import { type ChangeEvent, useCallback, useMemo } from "react";
 import type { SelectionMode } from "./table-types";
 
@@ -15,8 +15,9 @@ interface UseTableSelectionOptions<TData> {
 }
 
 /**
- * Row selection state and handlers for `useDataTable`.
- * Selection is page-scoped: "select all" only covers the rows it receives.
+ * Row selection state and handlers for `useDataTable`, backed by the shared
+ * `useSelection` hook. Selection is page-scoped: "select all" covers only the
+ * rows it receives.
  */
 export function useTableSelection<TData>({
   selectionMode,
@@ -27,79 +28,37 @@ export function useTableSelection<TData>({
   rowIndexBase,
   extractRowId,
 }: UseTableSelectionOptions<TData>) {
-  const [selectedKeys, setSelectedKeys] = useControllableState<Set<string | number>>({
-    value: controlledSelectedKeys,
-    defaultValue: defaultSelectedKeys ?? new Set(),
-    onChange: onSelectionChange,
+  const rowKeys = useMemo(
+    () =>
+      selectionMode === "none"
+        ? undefined
+        : rows.map((row, idx) => extractRowId(row, idx + rowIndexBase)),
+    [selectionMode, rows, extractRowId, rowIndexBase],
+  );
+
+  const selection = useSelection<string | number>({
+    mode: selectionMode === "single" ? "single" : "multiple",
+    selected: controlledSelectedKeys,
+    defaultSelected: defaultSelectedKeys,
+    onSelectionChange,
+    items: rowKeys,
   });
 
-  const handleSelectRow = useCallback(
-    (rowId: string | number) => {
-      setSelectedKeys((prev) => {
-        const next = new Set(prev);
-        if (selectionMode === "single") {
-          next.clear();
-          next.add(rowId);
-        } else {
-          if (next.has(rowId)) {
-            next.delete(rowId);
-          } else {
-            next.add(rowId);
-          }
-        }
-        return next;
-      });
-    },
-    [selectionMode, setSelectedKeys],
-  );
-
+  const { toggleAll } = selection;
   const handleSelectAll = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      const checked = e.target.checked;
-      setSelectedKeys((prev) => {
-        const next = new Set(prev);
-        for (let idx = 0; idx < rows.length; idx++) {
-          const rowKey = extractRowId(rows[idx]!, idx + rowIndexBase);
-          if (checked) {
-            next.add(rowKey);
-          } else {
-            next.delete(rowKey);
-          }
-        }
-        return next;
-      });
+    (event: ChangeEvent<HTMLInputElement>) => {
+      toggleAll(event.target.checked);
     },
-    [rows, extractRowId, rowIndexBase, setSelectedKeys],
+    [toggleAll],
   );
-
-  const isSelected = useCallback(
-    (rowId: string | number) => {
-      return selectedKeys.has(rowId);
-    },
-    [selectedKeys],
-  );
-
-  const isAllSelected = useMemo(() => {
-    // Fast negative: a full selection needs at least one key per row.
-    if (selectedKeys.size < rows.length) return false;
-    return (
-      rows.length > 0 &&
-      rows.every((row, idx) => selectedKeys.has(extractRowId(row, idx + rowIndexBase)))
-    );
-  }, [rows, selectedKeys, extractRowId, rowIndexBase]);
-
-  const isSomeSelected = useMemo(() => {
-    if (isAllSelected || selectedKeys.size === 0) return false;
-    return rows.some((row, idx) => selectedKeys.has(extractRowId(row, idx + rowIndexBase)));
-  }, [isAllSelected, rows, selectedKeys, extractRowId, rowIndexBase]);
 
   return {
-    selectedKeys,
-    setSelectedKeys,
-    handleSelectRow,
+    selectedKeys: selection.selected,
+    setSelectedKeys: selection.setSelected,
+    handleSelectRow: selection.toggle,
     handleSelectAll,
-    isSelected,
-    isAllSelected,
-    isSomeSelected,
+    isSelected: selection.isSelected,
+    isAllSelected: selection.isAllSelected,
+    isSomeSelected: selection.isSomeSelected,
   };
 }

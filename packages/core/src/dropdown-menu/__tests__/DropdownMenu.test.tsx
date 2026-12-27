@@ -41,6 +41,68 @@ describe("DropdownMenu", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
+  test("propagates density to the portaled menu content", () => {
+    render(
+      <DropdownMenu density="compact" defaultOpen>
+        <DropdownMenuTrigger>Density</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Item</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    expect(document.querySelector(".shin-dropdown-menu")?.getAttribute("data-density")).toBe(
+      "compact",
+    );
+  });
+
+  test("inherits wrapper density into menu content and items when prop is omitted", () => {
+    render(
+      <div data-density="compact">
+        <DropdownMenu>
+          <DropdownMenuTrigger>Scoped</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Scoped item</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Scoped" }));
+    const menu = document.querySelector(".shin-dropdown-menu");
+    expect(menu?.getAttribute("data-density")).toBe("compact");
+    expect(screen.getByRole("menuitem", { name: "Scoped item" }).closest("[data-density]")).toBe(
+      menu,
+    );
+  });
+
+  test("omits inherited density outside a wrapper and lets explicit density win", () => {
+    const { unmount } = render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>Plain</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Plain item</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Plain" }));
+    expect(document.querySelector(".shin-dropdown-menu")?.getAttribute("data-density")).toBeNull();
+    unmount();
+
+    render(
+      <div data-density="compact">
+        <DropdownMenu density="ultra">
+          <DropdownMenuTrigger>Override</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>Override item</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Override" }));
+    expect(document.querySelector(".shin-dropdown-menu")?.getAttribute("data-density")).toBe(
+      "ultra",
+    );
+  });
+
   test("does not trigger onSelect for disabled items", () => {
     const handleSelect = mock();
     render(
@@ -80,6 +142,32 @@ describe("DropdownMenu", () => {
 
     expect(screen.getByTestId("item-icon")).toBeDefined();
     expect(screen.getByTestId("item-shortcut")).toBeDefined();
+    const item = screen.getByRole("menuitem");
+    expect(item.querySelector(".shin-menu-item-slot-left")).not.toBeNull();
+    expect(item.querySelector(".shin-menu-item-slot-right")).not.toBeNull();
+  });
+
+  test("supports startSlot/endSlot on DropdownMenuItem with precedence over leftSlot/rightSlot", () => {
+    render(
+      <DropdownMenu defaultOpen={true}>
+        <DropdownMenuTrigger>Trigger</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem
+            startSlot={<span data-testid="menu-start">S</span>}
+            endSlot={<span data-testid="menu-end">E</span>}
+            leftSlot={<span data-testid="menu-legacy-left">L</span>}
+            rightSlot={<span data-testid="menu-legacy-right">R</span>}
+          >
+            Settings
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+
+    expect(screen.getByTestId("menu-start")).toBeDefined();
+    expect(screen.getByTestId("menu-end")).toBeDefined();
+    expect(screen.queryByTestId("menu-legacy-left")).toBeNull();
+    expect(screen.queryByTestId("menu-legacy-right")).toBeNull();
     const item = screen.getByRole("menuitem");
     expect(item.querySelector(".shin-menu-item-slot-left")).not.toBeNull();
     expect(item.querySelector(".shin-menu-item-slot-right")).not.toBeNull();

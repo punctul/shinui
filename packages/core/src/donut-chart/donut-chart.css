@@ -6,13 +6,22 @@
   .shin-donut-chart-container {
     position: relative;
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--shin-space-md);
   }
 
-  .shin-donut-chart-container[data-legend-position="top"],
-  .shin-donut-chart-container[data-legend-position="bottom"] {
+  .shin-donut-chart-stage {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shin-space-md);
+    max-inline-size: 100%;
+  }
+
+  .shin-donut-chart-container[data-legend-position="top"] .shin-donut-chart-stage,
+  .shin-donut-chart-container[data-legend-position="bottom"] .shin-donut-chart-stage {
     flex-direction: column;
   }
 
@@ -50,6 +59,12 @@
 
   .shin-donut-chart-circle[data-segmented="true"] {
     stroke-linecap: butt;
+  }
+
+  .shin-donut-chart-pattern {
+    fill: none;
+    stroke: var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink));
+    pointer-events: none;
   }
 
   .shin-donut-chart-circle[data-color] {

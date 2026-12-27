@@ -32,7 +32,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       {
         question: "Which browsers are supported?",
         answer:
-          "Modern evergreen browsers, with the Popover API baseline (2024) as the practical floor. Native <dialog>, <details name>, and CSS @starting-style are used progressively.",
+          "Modern evergreen browsers. Native <dialog> and <details name> are used for top-layer dialogs and disclosure, with CSS @starting-style used progressively.",
       },
     ],
   },
@@ -69,7 +69,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       {
         question: "How do I customize colors?",
         answer:
-          "Override the semantic tokens in @punctul/tokens (for example --shin-primary, --shin-surface, and --shin-chart-1) rather than component class names. See the Theming & Tokens guide.",
+          "Override the semantic tokens in @punctul/tokens (for example --shin-primary, --shin-surface, and --shin-chart-1) rather than component class names. See the Theming & tokens guide.",
       },
       {
         question: "Does dark mode require JavaScript?",

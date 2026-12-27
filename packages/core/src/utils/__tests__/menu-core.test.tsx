@@ -1,6 +1,6 @@
-import { describe, expect, mock, test } from "bun:test";
-import { act, render } from "@testing-library/react";
-import { MenuCoreProvider, MenuItemBase, useMenuRoving } from "../menu-core";
+import { describe, expect, mock, spyOn, test } from "bun:test";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MenuCheckboxItem, MenuCoreProvider, MenuItemBase, useMenuRoving } from "../menu-core";
 
 function TestMenu({
   closeMenu = mock(),
@@ -63,4 +63,57 @@ describe("menu-core", () => {
     expect(getByTestId("second").getAttribute("data-highlighted")).toBe("true");
     expect(getByTestId("second").getAttribute("tabindex")).toBe("0");
   });
+
+  test("MenuCheckboxItem emits onCheckedChange for default-checked items", () => {
+    const onChange = mock();
+    render(<TestCheckboxMenu defaultChecked onCheckedChange={onChange} />);
+    const item = screen.getByRole("menuitemcheckbox");
+    expect(item.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(item);
+    expect(onChange).toHaveBeenCalledWith(false);
+    expect(item.getAttribute("aria-checked")).toBe("false");
+  });
+
+  test("MenuCheckboxItem handles controlled indeterminate and boolean states", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const onChange = mock();
+      const { rerender } = render(
+        <TestCheckboxMenu checked="indeterminate" onCheckedChange={onChange} />,
+      );
+      const item = screen.getByRole("menuitemcheckbox");
+      expect(item.getAttribute("aria-checked")).toBe("mixed");
+
+      fireEvent.click(item);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenLastCalledWith(true);
+
+      // The parent keeps it indeterminate, so a second click must still emit true.
+      fireEvent.click(item);
+      expect(onChange).toHaveBeenCalledTimes(2);
+      expect(onChange).toHaveBeenLastCalledWith(true);
+
+      rerender(<TestCheckboxMenu checked={false} onCheckedChange={onChange} />);
+      expect(item.getAttribute("aria-checked")).toBe("false");
+      rerender(<TestCheckboxMenu checked="indeterminate" onCheckedChange={onChange} />);
+      expect(item.getAttribute("aria-checked")).toBe("mixed");
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
 });
+
+function TestCheckboxMenu(props: {
+  checked?: boolean | "indeterminate";
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+}) {
+  const roving = useMenuRoving(true);
+  return (
+    <MenuCoreProvider closeMenu={mock()} roving={roving}>
+      <MenuCheckboxItem {...props}>Option</MenuCheckboxItem>
+    </MenuCoreProvider>
+  );
+}

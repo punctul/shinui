@@ -7,11 +7,17 @@ export interface ChartDataPoint {
   [key: string]: unknown;
 }
 
+export type ChartPattern = 1 | 2 | 3 | 4;
+
 export interface ChartSeries {
   key: string;
   label: string;
   color?: ShinColorProp | undefined;
   active?: boolean | undefined;
+  /** Optional stroke dash pattern for line/area series (e.g. "6 4"). */
+  dash?: string | undefined;
+  /** Optional CVD overlay texture (hatch on fills, dash fallback on strokes). */
+  pattern?: ChartPattern | undefined;
 }
 
 export interface ChartPadding {
@@ -57,12 +63,24 @@ export interface ChartLegendItem {
   color: ShinColorProp;
   active?: boolean | undefined;
   value?: string | number | undefined;
+  /** Optional CVD hatch overlay for the indicator (1-4; pairs with `indicator="rect"`). */
+  pattern?: ChartPattern | undefined;
+  /** Optional dash pattern for line indicators (e.g. "6 4"). */
+  dash?: string | undefined;
+  /** Optional marker shape for dot indicators (default: "circle"). */
+  shape?: ChartMarkerShape | undefined;
 }
 
 export interface ChartTooltipItem {
   label: string;
   value: number | string;
   color?: ShinColorProp | undefined;
+  /** Optional CVD hatch overlay for the item swatch (1-4). */
+  pattern?: ChartPattern | undefined;
+  /** Optional dashed line swatch (e.g. "6 4"); overrides the round swatch. */
+  dash?: string | undefined;
+  /** Optional marker shape for the item swatch (default: "circle"). */
+  shape?: ChartMarkerShape | undefined;
 }
 
 export interface ChartTooltipData {
@@ -82,3 +100,5 @@ export const DEFAULT_SERIES_COLORS = [
   "chart-7",
   "chart-8",
 ] as const;
+
+export type ChartMarkerShape = "circle" | "square" | "diamond";

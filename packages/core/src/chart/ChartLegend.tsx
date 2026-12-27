@@ -54,11 +54,37 @@ export function ChartLegend({
         const content = (
           <>
             <span
-              className="shin-chart-legend-indicator"
+              className={cn(
+                "shin-chart-legend-indicator",
+                item.pattern !== undefined && "shin-chart-pattern",
+              )}
               data-indicator={indicator}
+              data-pattern={item.pattern}
+              data-shape={item.shape}
+              data-dash={indicator === "line" && item.dash ? "true" : undefined}
               {...getColorProps(item.color)}
               aria-hidden="true"
-            />
+            >
+              {indicator === "line" && item.dash ? (
+                <svg
+                  className="shin-chart-legend-dash"
+                  width="14"
+                  height="4"
+                  viewBox="0 0 14 4"
+                  aria-hidden="true"
+                >
+                  <line
+                    x1="0"
+                    y1="2"
+                    x2="14"
+                    y2="2"
+                    stroke="var(--shin-c)"
+                    strokeWidth="2.5"
+                    strokeDasharray={item.dash}
+                  />
+                </svg>
+              ) : null}
+            </span>
             <span className="shin-chart-legend-label">{item.label}</span>
             {item.value !== undefined && (
               <span className="shin-chart-legend-value">{item.value}</span>

@@ -67,4 +67,74 @@ describe("Switch (Native checkbox with role='switch')", () => {
     expect(label.getAttribute("data-color")).toBe("custom");
     expect(label.style.getPropertyValue("--shin-c")).toBe("#f59e0b");
   });
+
+  test("keeps the single label DOM when description and error are absent", () => {
+    const { container } = render(<Switch label="Plain" className="custom-switch" />);
+    expect(container.querySelector(".shin-switch-field")).toBeNull();
+    expect(container.querySelector(".shin-switch.custom-switch")).not.toBeNull();
+    expect(screen.getByRole("switch").hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  test("wires description below the switch via aria-describedby", () => {
+    const { container } = render(
+      <Switch
+        id="alerts"
+        label="Alerts"
+        description="Sent to workspace admins."
+        className="custom-switch"
+      />,
+    );
+    const switchEl = screen.getByRole("switch", { name: "Alerts" });
+    const description = screen.getByText("Sent to workspace admins.");
+    expect(switchEl.getAttribute("aria-describedby")).toBe(description.id);
+    expect(switchEl.id).toBe("alerts");
+    expect(description.id).toBe("alerts-helper");
+    expect(switchEl.getAttribute("aria-invalid")).toBeNull();
+    expect(switchEl.hasAttribute("description")).toBe(false);
+
+    const wrapper = container.querySelector(".shin-switch-field");
+    expect(wrapper?.classList.contains("custom-switch")).toBe(true);
+    expect(wrapper?.querySelector(".shin-switch")).not.toBeNull();
+  });
+
+  test("renders error with role=alert, hides description, and sets invalid state", () => {
+    const { container, rerender } = render(
+      <Switch label="Alerts" description="Sent to workspace admins." />,
+    );
+    const switchEl = screen.getByRole("switch", { name: "Alerts" });
+
+    rerender(
+      <Switch label="Alerts" description="Sent to workspace admins." error="Must be enabled" />,
+    );
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Must be enabled");
+    expect(switchEl.getAttribute("aria-describedby")).toBe(error.id);
+    expect(switchEl.getAttribute("aria-invalid")).toBe("true");
+    expect(switchEl.hasAttribute("error")).toBe(false);
+    expect(screen.queryByText("Sent to workspace admins.")).toBeNull();
+    expect(container.querySelector(".shin-switch-field")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+    expect(container.querySelector(".shin-switch")?.getAttribute("data-invalid")).toBe("true");
+  });
+
+  test("blocks changes when readOnly and restores defaultChecked on form reset", () => {
+    const onChange = mock();
+    const { container } = render(
+      <form>
+        <Switch label="RO" readOnly defaultChecked onCheckedChange={onChange} />
+        <Switch label="Resettable" defaultChecked />
+      </form>,
+    );
+    const ro = screen.getByRole("switch", { name: "RO" }) as HTMLInputElement;
+    fireEvent.click(ro);
+    expect(ro.checked).toBe(true);
+    expect(onChange).not.toHaveBeenCalled();
+
+    const resettable = screen.getByRole("switch", { name: "Resettable" }) as HTMLInputElement;
+    fireEvent.click(resettable);
+    expect(resettable.checked).toBe(false);
+    fireEvent.reset(container.querySelector("form")!);
+    expect(resettable.checked).toBe(true);
+  });
 });

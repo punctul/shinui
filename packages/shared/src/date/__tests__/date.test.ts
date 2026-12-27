@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
   createCalendarSystem,
+  formatDateInput,
   formatDateTimeInput,
   formatMonthYear,
   formatTimeInput,
@@ -149,6 +150,9 @@ describe("@punctul/shared/date", () => {
     expect(getLocaleWeekInfo("vi-VN").firstDay).toBe(1);
     expect(resolveCalendarId("fa-IR", "auto")).toBe("persian");
     expect(resolveCalendarId("en-US")).toBe("gregory");
+    expect(resolveCalendarId("default", "auto")).toBe(
+      resolveCalendarId(new Intl.DateTimeFormat().resolvedOptions().locale, "auto"),
+    );
   });
 
   it("supports solar calendars without Temporal", () => {
@@ -164,6 +168,21 @@ describe("@punctul/shared/date", () => {
     // May 2019 is Reiwa 1; January 1 of 2019 was still Heisei 31.
     expect(japanese?.formatYear(new Date(2019, 4, 1), "en-US")).toContain("Reiwa");
     expect(japanese?.formatYear(new Date(2019, 4, 1), "en-US")).not.toContain("Heisei");
+  });
+
+  it("labels Japanese transition years with every era they span", () => {
+    const japanese = createCalendarSystem("japanese");
+    expect(japanese).not.toBeNull();
+    expect(japanese?.formatYear(new Date(2019, 0, 1), "en-US")).toContain("Heisei");
+    expect(japanese?.formatYear(new Date(2019, 4, 1), "en-US")).toContain("Reiwa");
+
+    const transitionLabel = japanese?.formatYearValue(2019, "en-US") ?? "";
+    expect(transitionLabel).toContain("Heisei");
+    expect(transitionLabel).toContain("Reiwa");
+
+    const stableLabel = japanese?.formatYearValue(2020, "en-US") ?? "";
+    expect(stableLabel).toContain("Reiwa");
+    expect(stableLabel).not.toContain("–");
   });
 
   it("supports leap months in lunisolar calendars", () => {
@@ -186,5 +205,28 @@ describe("@punctul/shared/date", () => {
     expect(currentMonthDays).toHaveLength(30);
     expect(currentMonthDays[0]?.date.getMonth()).toBe(11);
     expect(currentMonthDays[0]?.date.getDate()).toBe(22);
+  });
+
+  it("handles prototype IDs, two-digit years, month-end/leap clamping, and roc", () => {
+    expect(createCalendarSystem("toString")).toBeNull();
+    expect(createCalendarSystem("constructor")).toBeNull();
+
+    const greg = createCalendarSystem("gregory")!;
+    expect(greg.getDaysInMonth(0, 2)).toBe(29);
+    const year50 = greg.toDate({ year: 50, month: 1, day: 15 });
+    expect(greg.addMonths(year50, 1).getFullYear()).toBe(50);
+    expect(formatDateInput(year50)).toBe("0050-01-15");
+
+    const grid50 = getCalendarGrid(50, 0, 1);
+    expect(grid50.find((d) => d.isCurrentMonth)?.date.getFullYear()).toBe(50);
+
+    const jan31 = greg.toDate({ year: 2026, month: 1, day: 31 });
+    expect(greg.getDate(greg.addMonths(jan31, 1))).toEqual({ year: 2026, month: 2, day: 28 });
+
+    const feb29 = greg.toDate({ year: 2024, month: 2, day: 29 });
+    expect(greg.getDate(greg.addYears(feb29, 1))).toEqual({ year: 2025, month: 2, day: 28 });
+
+    const roc = createCalendarSystem("roc")!;
+    expect(roc.getDate(new Date(2026, 0, 1)).year).toBe(115);
   });
 });

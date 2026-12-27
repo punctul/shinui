@@ -11,6 +11,9 @@ interface RadioGroupPlaygroundProps {
   variant: "default" | "soft" | "outline";
   disabled: boolean;
   value: "light" | "dark" | "system";
+  label: string;
+  description: string;
+  error: string;
 }
 
 export const Playground = definePlayground<RadioGroupPlaygroundProps>({
@@ -41,15 +44,32 @@ export const Playground = definePlayground<RadioGroupPlaygroundProps>({
       options: ["light", "dark", "system"],
       default: "system",
     },
+    label: {
+      default: "Theme",
+    },
+    description: {
+      default: "Choose how the interface looks.",
+    },
+    error: {
+      default: "",
+      description: "Validation message; hides the description and sets aria-invalid",
+    },
   },
   snippet: (values) => {
-    const description = (text: string) =>
+    const itemDescription = (text: string) =>
       values.variant === "default" ? ` description="${text}"` : "";
+    const groupDescription = values.error
+      ? `\n  error="${values.error}"`
+      : values.description
+        ? `\n  description="${values.description}"`
+        : "";
 
-    return `<RadioGroup variant="${values.variant}" density="${values.density}" orientation="${values.orientation}" color="${values.color}" defaultValue="${values.value}">\n  <RadioGroupItem value="light" label="Light theme"${description("Crisp light background with OKLCH tokens")} />\n  <RadioGroupItem value="dark" label="Dark theme"${description("Deep dark background with high contrast")} />\n  <RadioGroupItem value="system" label="System preference"${description("Automatically syncs with OS theme")} />\n</RadioGroup>`;
+    return `<RadioGroup variant="${values.variant}" density="${values.density}" orientation="${values.orientation}" color="${values.color}" defaultValue="${values.value}"${
+      values.label ? `\n  label="${values.label}"` : ""
+    }${groupDescription}>\n  <RadioGroupItem value="light" label="Light theme"${itemDescription("Crisp light background with OKLCH tokens")} />\n  <RadioGroupItem value="dark" label="Dark theme"${itemDescription("Deep dark background with high contrast")} />\n  <RadioGroupItem value="system" label="System preference"${itemDescription("Automatically syncs with OS theme")} />\n</RadioGroup>`;
   },
   render: (values) => {
-    const description = (text: string) => (values.variant === "default" ? text : undefined);
+    const itemDescription = (text: string) => (values.variant === "default" ? text : undefined);
 
     return (
       <RadioGroup
@@ -60,21 +80,24 @@ export const Playground = definePlayground<RadioGroupPlaygroundProps>({
         orientation={values.orientation}
         disabled={values.disabled}
         defaultValue={values.value}
+        label={values.label || undefined}
+        description={values.description || undefined}
+        error={values.error || undefined}
       >
         <RadioGroupItem
           value="light"
           label="Light theme"
-          description={description("Crisp light background with OKLCH tokens")}
+          description={itemDescription("Crisp light background with OKLCH tokens")}
         />
         <RadioGroupItem
           value="dark"
           label="Dark theme"
-          description={description("Deep dark background with high contrast")}
+          description={itemDescription("Deep dark background with high contrast")}
         />
         <RadioGroupItem
           value="system"
           label="System preference"
-          description={description("Automatically syncs with OS theme")}
+          description={itemDescription("Automatically syncs with OS theme")}
         />
       </RadioGroup>
     );

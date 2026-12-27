@@ -3,8 +3,8 @@ import { Button } from "@punctul/core/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@punctul/core/card";
 import { List, ListItem } from "@punctul/core/list";
 import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Scale } from "lucide-react";
-import type { Metadata } from "next";
 import { ComparisonTable } from "@/components/docs/ComparisonTable";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
@@ -12,12 +12,14 @@ import { GuidePager } from "@/components/docs/GuidePager";
 import { OverviewPage } from "@/components/docs/OverviewPage";
 import type { TocItem } from "@/components/docs/toc-types";
 import { COMPARISON_ROWS, FIT_CARDS } from "@/content/comparison";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Comparison — ShinUI",
   description:
     "An honest comparison of ShinUI with client-first component suites and separate data UI stacks, including when not to use ShinUI.",
-};
+  path: "/docs/comparison",
+});
 
 const COMPARISON_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -44,7 +46,7 @@ export default function ComparisonPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Scale size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Scale size={ICONS.xs} />}>
               decision guide
             </Badge>
             <Badge variant="outline" density="compact">

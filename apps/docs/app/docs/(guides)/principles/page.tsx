@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@punctul/core/card";
 import { CodeBlock } from "@punctul/core/codeblock";
 import { List, ListItem } from "@punctul/core/list";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Check, Globe, Package, Server, ShieldCheck, X } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { GuidePager } from "@/components/docs/GuidePager";
@@ -13,17 +13,19 @@ import { OverviewPage } from "@/components/docs/OverviewPage";
 import type { TocItem } from "@/components/docs/toc-types";
 import { SITE_STATS } from "@/content/site-stats";
 import { INSTALL_PACKAGES } from "@/content/snippets";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Design Principles — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "Design principles — ShinUI",
   description:
-    "The four constraints behind ShinUI: server by default, Web Platform first, performance data UI, and open distribution.",
-};
+    "The four principles behind ShinUI: server by default, Web platform first, performance data UI, and open distribution.",
+  path: "/docs/principles",
+});
 
 const PRINCIPLES_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
   { id: "server", label: "Server by default" },
-  { id: "platform", label: "Web Platform first" },
+  { id: "platform", label: "Web platform first" },
   { id: "data-ui", label: "Performance data UI" },
   { id: "distribution", label: "Open distribution" },
   { id: "non-goals", label: "Non-goals" },
@@ -50,19 +52,19 @@ export default function PrinciplesPage() {
     <DocsPageShell toc={PRINCIPLES_TOC}>
       <OverviewPage
         eyebrow="Foundations"
-        title="Design Principles"
-        breadcrumb="Design Principles"
+        title="Design principles"
+        breadcrumb="Design principles"
         breadcrumbHref="/docs"
         description={
           <>
-            ShinUI is opinionated on purpose. These four constraints decide what enters the library,
+            ShinUI is opinionated on purpose. These four principles decide what enters the library,
             how a component is divided, and which dependencies are allowed.
           </>
         }
         badges={
           <>
             <Badge variant="soft" density="compact">
-              4 constraints
+              4 principles
             </Badge>
             <Badge variant="outline" density="compact">
               zero UI-library runtime
@@ -89,7 +91,7 @@ export default function PrinciplesPage() {
                 <Card density="compact">
                   <CardHeader>
                     <div className="flex items-center gap-2xs">
-                      <Check size={16} aria-hidden="true" className="text-success" />
+                      <Check size={ICONS.md} aria-hidden="true" className="text-success" />
                       <CardTitle>We do</CardTitle>
                     </div>
                   </CardHeader>
@@ -102,7 +104,7 @@ export default function PrinciplesPage() {
                 <Card density="compact">
                   <CardHeader>
                     <div className="flex items-center gap-2xs">
-                      <X size={16} aria-hidden="true" className="text-danger" />
+                      <X size={ICONS.md} aria-hidden="true" className="text-danger" />
                       <CardTitle>We never</CardTitle>
                     </div>
                   </CardHeader>
@@ -121,7 +123,7 @@ export default function PrinciplesPage() {
 
         <DocSection
           id="platform"
-          title="2. Web Platform first"
+          title="2. Web platform first"
           description="Use the browser before writing JavaScript, and keep the JavaScript that remains small."
         >
           <div className="grid grid-cols-1 gap-lg lg:grid-cols-2">
@@ -129,17 +131,11 @@ export default function PrinciplesPage() {
               <Text>
                 Native elements already provide focus management, keyboard behavior, top-layer
                 rendering, and form semantics. ShinUI wraps those behaviors instead of rebuilding
-                them in a portal or a custom state machine.
+                them in a custom state machine.
               </Text>
               <div className="flex flex-wrap gap-xs">
                 {/* shinui-dogfood: allow this list documents the native <dialog> primitive */}
-                {[
-                  "<dialog>",
-                  "Popover API",
-                  "<details name>",
-                  "HTML5 constraints",
-                  "role=switch",
-                ].map((item) => (
+                {["<dialog>", "<details name>", "HTML5 constraints", "role=switch"].map((item) => (
                   <Badge key={item} variant="outline" density="compact">
                     {item}
                   </Badge>
@@ -161,7 +157,7 @@ export default function PrinciplesPage() {
 
         <DocSection
           id="data-ui"
-          title="3. Performance Data UI"
+          title="3. Performance data UI"
           description="Data-dense screens are the design target, not an afterthought."
         >
           <div className="grid grid-cols-1 gap-lg md:grid-cols-3">
@@ -214,7 +210,7 @@ export default function PrinciplesPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Package size={16} aria-hidden="true" className="text-primary" />
+                  <Package size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Package subpaths</CardTitle>
                 </div>
               </CardHeader>
@@ -228,7 +224,7 @@ export default function PrinciplesPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Globe size={16} aria-hidden="true" className="text-accent" />
+                  <Globe size={ICONS.md} aria-hidden="true" className="text-accent" />
                   <CardTitle>CLI ejection</CardTitle>
                 </div>
               </CardHeader>
@@ -274,7 +270,7 @@ export default function PrinciplesPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Server size={16} aria-hidden="true" className="text-primary" />
+                  <Server size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Boundary questions</CardTitle>
                 </div>
               </CardHeader>
@@ -289,7 +285,7 @@ export default function PrinciplesPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <ShieldCheck size={16} aria-hidden="true" className="text-success" />
+                  <ShieldCheck size={ICONS.md} aria-hidden="true" className="text-success" />
                   <CardTitle>Dependency questions</CardTitle>
                 </div>
               </CardHeader>

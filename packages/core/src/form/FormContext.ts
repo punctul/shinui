@@ -57,6 +57,8 @@ export interface FormFieldContextValue {
   /** Whether a `<FormDescription>` is rendered (avoids dangling `aria-describedby`). */
   hasDescription: boolean;
   setHasDescription: (value: boolean) => void;
+  setDescriptionId: (value: string | undefined) => void;
+  setErrorId: (value: string | undefined) => void;
   /** Whether the field is marked required (propagates `aria-required`). */
   required: boolean;
   setRequired: (value: boolean) => void;

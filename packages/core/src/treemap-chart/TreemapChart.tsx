@@ -1,16 +1,24 @@
 import { getSquarifiedTreemap } from "@punctul/shared/math";
-import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, CSSProperties, Ref } from "react";
 import { ChartDataTable } from "../chart/ChartDataTable";
+import { ChartRectPatternOverlay } from "../chart/ChartPattern";
 import { renderChartState } from "../chart/ChartState";
-import { toFiniteNumber, truncateSvgLabel } from "../chart/chart-utils";
-import { type ChartFitProps, type ChartStateProps, DEFAULT_SERIES_COLORS } from "../chart/types";
+import { ChartSurface } from "../chart/ChartSurface";
+import { defaultFormatValue, toFiniteNumber, truncateSvgLabel } from "../chart/chart-utils";
+import {
+  type ChartFitProps,
+  type ChartPattern,
+  type ChartStateProps,
+  DEFAULT_SERIES_COLORS,
+} from "../chart/types";
 
 export interface TreemapDataItem {
   label: string;
   value: number;
   color?: ShinColorProp | undefined;
+  /** Optional CVD hatch overlay for the cell (1-4). */
+  pattern?: ChartPattern | undefined;
   [key: string]: unknown;
 }
 
@@ -27,7 +35,7 @@ export interface TreemapChartProps extends ComponentProps<"svg">, ChartFitProps,
   borderRadius?: number;
   /** Primary fallback color token or CSS variable/color */
   color?: ShinColorProp | undefined;
-  /** Locale-independent value formatter (default: en-US grouping). */
+  /** Value formatter for cell titles, labels, and the accessible data table (default: String(value)). */
   formatValue?: ((value: number) => string) | undefined;
   /** Render labels inside partitions (default: true) */
   showLabels?: boolean;
@@ -37,6 +45,8 @@ export interface TreemapChartProps extends ComponentProps<"svg">, ChartFitProps,
   animate?: boolean;
   /** Render a visually hidden data table mirroring the chart data (default: true) */
   accessibleData?: boolean;
+  /** Render the accessible data table visibly below the chart (default: false) */
+  showDataTable?: boolean;
   /** Forwarded ref for the underlying SVG element */
   ref?: Ref<SVGSVGElement>;
 }
@@ -48,11 +58,12 @@ export function TreemapChart({
   gap = 3,
   borderRadius = 4,
   color,
-  formatValue = (value) => value.toLocaleString("en-US"),
+  formatValue = defaultFormatValue,
   showLabels = true,
   ariaLabel,
   animate = true,
   accessibleData = true,
+  showDataTable = false,
   fullWidth = false,
   loading = false,
   error,
@@ -88,11 +99,23 @@ export function TreemapChart({
   const tableRows = safeData.filter((item) => item.value > 0);
 
   return (
-    <div
-      className={cn("shin-chart-container", "shin-treemap-chart-container", className)}
-      style={fullWidth ? undefined : { maxWidth: width }}
-      data-animate={animate ? "true" : undefined}
-      data-fit={fullWidth ? "full" : undefined}
+    <ChartSurface
+      width={width}
+      fullWidth={fullWidth}
+      animate={animate}
+      className={
+        className ? `shin-treemap-chart-container ${className}` : "shin-treemap-chart-container"
+      }
+      footer={
+        accessibleData ? (
+          <ChartDataTable
+            visible={showDataTable}
+            columns={["Category", "Value"]}
+            rows={tableRows.map((item) => [item.label, formatValue(item.value)])}
+            caption={ariaLabel ?? "Treemap chart"}
+          />
+        ) : undefined
+      }
     >
       <svg
         {...props}
@@ -131,8 +154,19 @@ export function TreemapChart({
                 opacity={0.88}
                 className="shin-treemap-chart-cell"
               >
-                <title>{`${node.label}: ${node.value}`}</title>
+                <title>{`${node.label}: ${formatValue(node.value)}`}</title>
               </rect>
+
+              {node.pattern !== undefined && (
+                <ChartRectPatternOverlay
+                  x={node.x}
+                  y={node.y}
+                  width={cellW}
+                  height={cellH}
+                  pattern={node.pattern}
+                  opacity={0.88}
+                />
+              )}
 
               {showLabels && canFitLabel && (
                 <text x={node.x + 8} y={node.y + 18} className="shin-treemap-chart-label">
@@ -149,14 +183,6 @@ export function TreemapChart({
           );
         })}
       </svg>
-
-      {accessibleData && (
-        <ChartDataTable
-          columns={["Category", "Value"]}
-          rows={tableRows.map((item) => [item.label, item.value])}
-          caption={ariaLabel ?? "Treemap chart"}
-        />
-      )}
-    </div>
+    </ChartSurface>
   );
 }

@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/tooltip)
 
-Lightweight floating tooltip with smart screen-collision detection, configurable delay, and ARIA tooltip role.
+Floating tooltip with screen-collision detection, configurable delay, and the ARIA tooltip role.
 
 ## Installation
 

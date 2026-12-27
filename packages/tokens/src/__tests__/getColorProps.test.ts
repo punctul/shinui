@@ -44,6 +44,12 @@ describe("@punctul/tokens - getColorProps & Intent Channel", () => {
     }
   });
 
+  test("ignores prototype property names in resolveColor/getColorProps", () => {
+    const props = getColorProps("toString");
+    expect(props["data-color"]).toBe("custom");
+    expect(props.style).toEqual({ "--shin-c": "toString" });
+  });
+
   test("merges custom color with existing user style", () => {
     const userStyle = { opacity: 0.8, fontSize: "14px" };
     const props = getColorProps("#f59e0b", userStyle);

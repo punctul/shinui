@@ -1,7 +1,9 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import type { RefObject } from "react";
 import type { ColumnDef } from "../table-types";
 import { useDataTable } from "../use-data-table";
+import { useTableFiltering } from "../use-table-filtering";
 
 interface UserRecord extends Record<string, unknown> {
   id: number;
@@ -81,6 +83,34 @@ describe("useDataTable Headless Logic Hook", () => {
     expect(result.current.rows.map((row) => row.id)).toEqual([1, 2]);
   });
 
+  test("reuses visibleColumns for inline column arrays with the same shape", () => {
+    const { result, rerender } = renderHook(
+      ({ id, tick }: { id: string; tick: number }) => {
+        void tick;
+        return useDataTable({
+          data: testUsers,
+          columns: [{ id, header: "Name", accessorKey: "name" }],
+        });
+      },
+      { initialProps: { id: "name", tick: 0 } },
+    );
+
+    const first = result.current.columnVisibility.visibleColumns;
+    rerender({ id: "name", tick: 1 });
+    expect(result.current.columnVisibility.visibleColumns).toBe(first);
+
+    rerender({ id: "title", tick: 2 });
+    const renamed = result.current.columnVisibility.visibleColumns;
+    expect(renamed).not.toBe(first);
+    expect(renamed.map((column) => column.id)).toEqual(["title"]);
+
+    act(() => {
+      result.current.columnVisibility.toggleColumn("title");
+    });
+    expect(result.current.columnVisibility.visibleColumns).not.toBe(renamed);
+    expect(result.current.columnVisibility.visibleColumns).toHaveLength(0);
+  });
+
   test("handles single and multi-column sorting", () => {
     const { result } = renderHook(() =>
       useDataTable({
@@ -141,6 +171,93 @@ describe("useDataTable Headless Logic Hook", () => {
     await waitFor(() => expect(result.current.rows.length).toBe(2), { timeout: 2000 });
     expect(result.current.totalRows).toBe(2);
     expect(result.current.rows.map((r) => r.name)).toEqual(["Alice", "David"]);
+  });
+
+  test("handles sorting with missing values regardless of direction", () => {
+    const rows = [
+      { id: 1, name: null as unknown as string, age: 3 },
+      { id: 2, name: "b", age: 1 },
+      { id: 3, name: "a", age: 2 },
+    ];
+    const { result } = renderHook(() =>
+      useDataTable({
+        data: rows,
+        columns: [
+          { id: "name", header: "Name", accessorKey: "name" },
+          { id: "age", header: "Age", accessorKey: "age" },
+        ],
+        defaultSortDescriptors: [{ columnId: "name", direction: "desc" }],
+      }),
+    );
+
+    expect(result.current.rows.map((row) => row.id)).toEqual([2, 3, 1]);
+  });
+
+  test("calls sort accessors once per row instead of once per comparison", () => {
+    const rows = Array.from({ length: 50 }, (_, index) => ({
+      id: index,
+      value: (index * 17) % 50,
+    }));
+    let calls = 0;
+    const { result } = renderHook(() =>
+      useDataTable({
+        data: rows,
+        columns: [
+          {
+            id: "value",
+            header: "Value",
+            accessorFn: (row) => {
+              calls++;
+              return row.value;
+            },
+          },
+        ],
+        defaultSortDescriptors: [{ columnId: "value", direction: "asc" }],
+      }),
+    );
+
+    expect(result.current.rows.map((row) => row.value)).toEqual(
+      rows.map((row) => row.value).toSorted((a, b) => a - b),
+    );
+    expect(calls).toBe(rows.length);
+  });
+
+  test("reuses memoized lowercase cell text across filter changes", async () => {
+    const rows = Array.from({ length: 10 }, (_, index) => ({
+      id: index,
+      name: index % 2 === 0 ? `Alpha ${index}` : `Beta ${index}`,
+    }));
+    let calls = 0;
+    const filterColumns: ColumnDef<(typeof rows)[number]>[] = [
+      {
+        id: "name",
+        header: "Name",
+        accessorFn: (row) => {
+          calls++;
+          return row.name;
+        },
+      },
+    ];
+    const { result } = renderHook(() =>
+      useDataTable({
+        data: rows,
+        columns: filterColumns,
+        enableFiltering: true,
+        filterDebounceMs: 0,
+      }),
+    );
+
+    // Lazy index skips building lowercase cell text while the query is empty.
+    expect(calls).toBe(0);
+    act(() => {
+      result.current.filtering.setFilterText("Alpha");
+    });
+    await waitFor(() => expect(result.current.totalRows).toBe(5), { timeout: 2000 });
+    act(() => {
+      result.current.filtering.setFilterText("Beta");
+    });
+    await waitFor(() => expect(result.current.totalRows).toBe(5), { timeout: 2000 });
+    expect(calls).toBe(rows.length);
   });
 
   test("handles single and multiple row selection", () => {
@@ -307,6 +424,85 @@ describe("useDataTable Headless Logic Hook", () => {
       } as unknown as React.PointerEvent<HTMLDivElement>);
     });
     expect(result.current.columnResizing.columnWidths.get("id")).toBe(200);
+  });
+
+  test("a click on the resize handle without dragging does not commit a width", () => {
+    const onColumnWidthsChange = mock((_widths: Map<string, number>) => {});
+    const { result } = renderHook(() =>
+      useDataTable({
+        data: testUsers,
+        columns,
+        onColumnWidthsChange,
+      }),
+    );
+
+    const head = document.createElement("th");
+    head.getBoundingClientRect = () =>
+      ({
+        width: 120,
+        height: 32,
+        left: 0,
+        top: 0,
+        right: 120,
+        bottom: 32,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const handle = document.createElement("div");
+    handle.setPointerCapture = () => {};
+    handle.releasePointerCapture = () => {};
+    handle.hasPointerCapture = () => true;
+    head.append(handle);
+    document.body.append(head);
+
+    try {
+      // `role` declares no width, so startWidth comes from the measured header.
+      const pointerDown = (clientX: number) =>
+        result.current.columnResizing.handleResizePointerDown(
+          {
+            clientX,
+            pointerId: 1,
+            button: 0,
+            preventDefault: () => {},
+            stopPropagation: () => {},
+            currentTarget: handle,
+          } as unknown as React.PointerEvent<HTMLDivElement>,
+          "role",
+          150,
+        );
+
+      act(() => {
+        pointerDown(100);
+        result.current.columnResizing.handleResizePointerUp({
+          pointerId: 1,
+          currentTarget: handle,
+        } as unknown as React.PointerEvent<HTMLDivElement>);
+      });
+
+      expect(onColumnWidthsChange).not.toHaveBeenCalled();
+      expect(result.current.columnResizing.columnWidths.has("role")).toBe(false);
+      expect(head.style.width).toBe("");
+
+      // A real drag still commits the measured width plus the delta.
+      act(() => {
+        pointerDown(100);
+        result.current.columnResizing.handleResizePointerMove({
+          clientX: 140,
+          pointerId: 1,
+          currentTarget: handle,
+        } as unknown as React.PointerEvent<HTMLDivElement>);
+        result.current.columnResizing.handleResizePointerUp({
+          pointerId: 1,
+          currentTarget: handle,
+        } as unknown as React.PointerEvent<HTMLDivElement>);
+      });
+
+      expect(result.current.columnResizing.columnWidths.get("role")).toBe(160);
+      expect(onColumnWidthsChange).toHaveBeenCalledTimes(1);
+    } finally {
+      head.remove();
+    }
   });
 
   test("resizes a column with the keyboard (Arrow / Home / End)", () => {
@@ -666,6 +862,53 @@ describe("useDataTable Headless Logic Hook", () => {
     });
 
     expect(result.current.columnResizing.columnWidths.get("id")).toBe(120);
+  });
+
+  test("releases the lowercase text index when the filter query clears", async () => {
+    interface FilterRow extends Record<string, unknown> {
+      id: number;
+      name: string;
+    }
+    const filterRows: FilterRow[] = [
+      { id: 1, name: "Alice" },
+      { id: 2, name: "Bob" },
+    ];
+    const filterColumns: ColumnDef<FilterRow>[] = [
+      { id: "name", header: "Name", accessorKey: "name" },
+    ];
+    const columnsRef: RefObject<ColumnDef<FilterRow>[]> = { current: filterColumns };
+    const hiddenColumns = new Set<string>();
+    const getCellValue = mock((row: FilterRow) => row.name);
+
+    const { result } = renderHook(() =>
+      useTableFiltering({
+        data: filterRows,
+        columnsRef,
+        columnsSignature: "name",
+        hiddenColumns,
+        getCellValue,
+        enableFiltering: true,
+        filterDebounceMs: 0,
+        filterText: undefined,
+        onFilterChange: undefined,
+      }),
+    );
+
+    act(() => {
+      result.current.setFilterText("ali");
+    });
+    await waitFor(() => expect(getCellValue).toHaveBeenCalledTimes(2));
+
+    act(() => {
+      result.current.setFilterText("");
+    });
+    await waitFor(() => expect(result.current.debouncedFilter).toBe(""));
+
+    act(() => {
+      result.current.setFilterText("bob");
+    });
+    await waitFor(() => expect(result.current.filteredData).toHaveLength(1));
+    expect(getCellValue).toHaveBeenCalledTimes(4);
   });
 
   test("skips the filter pipeline when enableFiltering is false", async () => {

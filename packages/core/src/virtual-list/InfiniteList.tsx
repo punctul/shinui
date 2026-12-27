@@ -63,7 +63,7 @@ export function InfiniteList<T>({
   style,
   overscan,
   horizontal,
-  density = "default",
+  density = "compact",
   initialScrollOffset,
   emptyContent,
   label = "Scrollable list",
@@ -142,7 +142,8 @@ export function InfiniteList<T>({
   useEffect(() => {
     if (!containerElement) return;
 
-    const threshold = Number.parseFloat(rootMargin) || 200;
+    const parsedThreshold = Number.parseFloat(rootMargin);
+    const threshold = Number.isFinite(parsedThreshold) ? parsedThreshold : 200;
     const handleScroll = () => {
       const remaining = horizontal
         ? containerElement.scrollWidth - containerElement.scrollLeft - containerElement.clientWidth

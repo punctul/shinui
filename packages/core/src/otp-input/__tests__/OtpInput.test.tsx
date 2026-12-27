@@ -94,4 +94,88 @@ describe("OtpInput", () => {
     expect(root?.getAttribute("data-disabled")).toBe("true");
     expect(root?.getAttribute("data-invalid")).toBe("true");
   });
+
+  it("tracks selectionStart for mid-code overwrite when editing an earlier box", () => {
+    render(<OtpInput label="Code" defaultValue="1234" length={4} />);
+    const input = screen.getByLabelText("Code") as HTMLInputElement;
+    fireEvent.focus(input);
+    input.setSelectionRange(1, 2);
+    fireEvent.select(input);
+    fireEvent.change(input, { target: { value: "1934" } });
+    expect(input.value).toBe("1934");
+  });
+
+  it("replaces a full code when pasting a complete code", () => {
+    render(<OtpInput label="Code" defaultValue="123456" length={6} />);
+    const input = screen.getByLabelText("Code") as HTMLInputElement;
+    fireEvent.paste(input, { clipboardData: { getData: () => "654321" } });
+    expect(input.value).toBe("654321");
+  });
+
+  it("inserts pasted digits into an empty code and strips separators", () => {
+    render(<OtpInput label="Code" length={6} />);
+    const input = screen.getByLabelText("Code") as HTMLInputElement;
+
+    fireEvent.paste(input, { clipboardData: { getData: () => "12" } });
+    expect(input.value).toBe("12");
+
+    fireEvent.change(input, { target: { value: "" } });
+    fireEvent.paste(input, { clipboardData: { getData: () => "123-456" } });
+    expect(input.value).toBe("123456");
+  });
+
+  it("inserts pasted digits at the caret position", () => {
+    render(<OtpInput label="Code" defaultValue="1234" length={6} />);
+    const input = screen.getByLabelText("Code") as HTMLInputElement;
+    fireEvent.focus(input);
+    input.setSelectionRange(2, 2);
+    fireEvent.paste(input, { clipboardData: { getData: () => "9" } });
+    expect(input.value).toBe("12934");
+  });
+
+  it("wires description and keeps helperText as an alias with error precedence", () => {
+    const { rerender } = render(
+      <OtpInput label="Code" description="Six digits" helperText="Legacy hint" length={6} />,
+    );
+    const input = screen.getByLabelText("Code");
+    const description = screen.getByText("Six digits");
+    expect(input.getAttribute("aria-describedby")).toContain(description.id);
+    expect(screen.queryByText("Legacy hint")).toBeNull();
+
+    rerender(<OtpInput label="Code" helperText="Legacy hint" length={6} />);
+    expect(input.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
+
+    rerender(<OtpInput label="Code" description="Six digits" error="Invalid code" length={6} />);
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Invalid code");
+    expect(input.getAttribute("aria-describedby")).toBe(error.id);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.queryByText("Six digits")).toBeNull();
+  });
+
+  it("blocks paste when readOnly and restores defaultValue on form reset", () => {
+    const onValueChange = mock();
+    const { container } = render(
+      <form>
+        <OtpInput
+          label="ReadOnly Code"
+          readOnly
+          defaultValue="1234"
+          length={4}
+          onValueChange={onValueChange}
+        />
+        <OtpInput label="Editable Code" defaultValue="5678" length={4} />
+      </form>,
+    );
+    const ro = screen.getByLabelText("ReadOnly Code") as HTMLInputElement;
+    fireEvent.paste(ro, { clipboardData: { getData: () => "9999" } });
+    expect(ro.value).toBe("1234");
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    const editable = screen.getByLabelText("Editable Code") as HTMLInputElement;
+    fireEvent.change(editable, { target: { value: "0000" } });
+    expect(editable.value).toBe("0000");
+    fireEvent.reset(container.querySelector("form")!);
+    expect(editable.value).toBe("5678");
+  });
 });

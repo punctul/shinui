@@ -9,12 +9,14 @@ import { chartCommonControls } from "../../common-controls";
 interface TreemapChartPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   color: string;
   gap: number;
   borderRadius: number;
   showLabels: boolean;
   height: number;
+  valueFormat: "number" | "kilobytes";
 }
 
 const bundleAssets = [
@@ -30,6 +32,10 @@ export const Playground = definePlayground<TreemapChartPlaygroundProps>({
   component: "TreemapChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     color: {
       kind: "color",
       default: "default",
@@ -61,6 +67,11 @@ export const Playground = definePlayground<TreemapChartPlaygroundProps>({
       default: 260,
       description: "SVG viewport height in pixels",
     },
+    valueFormat: {
+      options: ["number", "kilobytes"],
+      default: "number",
+      description: "Value formatter used by tile titles, labels, and the data table",
+    },
   },
   snippet: (values) => {
     const colorAttr =
@@ -70,7 +81,7 @@ export const Playground = definePlayground<TreemapChartPlaygroundProps>({
   width={560}
   height={${values.height}}${colorAttr}
   gap={${values.gap}}
-  borderRadius={${values.borderRadius}}${values.showLabels ? "" : "\n  showLabels={false}"}
+  borderRadius={${values.borderRadius}}${values.showLabels ? "" : "\n  showLabels={false}"}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "kilobytes" ? '\n  formatValue={(value) => value + " KB"}' : ""}
 />`;
   },
   render: (values) => (
@@ -87,6 +98,7 @@ export const Playground = definePlayground<TreemapChartPlaygroundProps>({
       <TreemapChart
         fullWidth={values.fullWidth}
         accessibleData={values.accessibleData}
+        showDataTable={values.showDataTable}
         animate={values.animate}
         data={bundleAssets}
         color={values.color === "default" ? undefined : (values.color as ShinColorProp)}
@@ -95,6 +107,9 @@ export const Playground = definePlayground<TreemapChartPlaygroundProps>({
         gap={values.gap}
         borderRadius={values.borderRadius}
         showLabels={values.showLabels}
+        formatValue={
+          values.valueFormat === "kilobytes" ? (value: number) => `${value} KB` : undefined
+        }
       />
     </>
   ),

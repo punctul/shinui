@@ -1,4 +1,5 @@
 import { KEYS } from "@punctul/shared/constants";
+import { isRtlElement } from "@punctul/shared/dom";
 import { clamp } from "@punctul/shared/math";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -37,7 +38,7 @@ export interface UseRovingFocusReturn {
 }
 
 export type RovingKeyMove =
-  | { type: "delta"; delta: number }
+  | { type: "delta"; delta: number; gridVertical?: boolean }
   | { type: "home" }
   | { type: "end" }
   | { type: "row-home" }
@@ -63,8 +64,8 @@ export function getRovingKeyMove(
     const stride = columns && columns > 0 ? columns : 1;
     if (key === KEYS.ArrowLeft) return { type: "delta", delta: -1 };
     if (key === KEYS.ArrowRight) return { type: "delta", delta: 1 };
-    if (key === KEYS.ArrowUp) return { type: "delta", delta: -stride };
-    if (key === KEYS.ArrowDown) return { type: "delta", delta: stride };
+    if (key === KEYS.ArrowUp) return { type: "delta", delta: -stride, gridVertical: true };
+    if (key === KEYS.ArrowDown) return { type: "delta", delta: stride, gridVertical: true };
     if (key === KEYS.Home) return { type: "row-home" };
     if (key === KEYS.End) return { type: "row-end" };
     return null;
@@ -96,6 +97,10 @@ export function useRovingFocus({
   focusMode = "dom",
 }: UseRovingFocusOptions): UseRovingFocusReturn {
   const [focusedIndex, setFocusedState] = useState<number>(defaultFocusedIndex);
+  const focusedIndexRef = useRef(focusedIndex);
+  focusedIndexRef.current = focusedIndex;
+  const onFocusedIndexChangeRef = useRef(onFocusedIndexChange);
+  onFocusedIndexChangeRef.current = onFocusedIndexChange;
   const elementsRef = useRef<Map<number, HTMLElement>>(new Map());
 
   const normalizeIndex = useCallback(
@@ -114,6 +119,9 @@ export function useRovingFocus({
       if (itemCount <= 0) return;
 
       const nextIndex = normalizeIndex(index);
+      // Update the ref synchronously so a following DOM `.focus()` in
+      // `focusIndex` does not double-fire through the item's `onFocus`.
+      focusedIndexRef.current = nextIndex;
       setFocusedState(nextIndex);
       onFocusedIndexChange?.(nextIndex);
     },
@@ -134,12 +142,30 @@ export function useRovingFocus({
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent, index: number) => {
-      const move = getRovingKeyMove(event.key, { orientation, columns });
+      let key = event.key;
+      if (
+        (orientation === "horizontal" || orientation === "both" || orientation === "grid") &&
+        isRtlElement(event.currentTarget)
+      ) {
+        if (key === KEYS.ArrowLeft) key = KEYS.ArrowRight;
+        else if (key === KEYS.ArrowRight) key = KEYS.ArrowLeft;
+      }
+      const move = getRovingKeyMove(key, { orientation, columns });
       if (!move || itemCount <= 0) return;
 
       let targetIndex: number | null = null;
       if (move.type === "delta") {
-        targetIndex = index + move.delta;
+        const next = index + move.delta;
+        if (move.gridVertical) {
+          // Grid vertical moves must stay in the same column: do nothing when
+          // the target falls outside the list (partial last row) instead of
+          // wrapping/clamping into another column.
+          event.preventDefault();
+          if (next < 0 || next >= itemCount) return;
+          focusIndex(next);
+          return;
+        }
+        targetIndex = next;
       } else if (move.type === "home") {
         targetIndex = 0;
       } else if (move.type === "end") {
@@ -160,77 +186,48 @@ export function useRovingFocus({
     [orientation, columns, itemCount, focusIndex],
   );
 
-  const focusedIndexRef = useRef(focusedIndex);
-  focusedIndexRef.current = focusedIndex;
   const handleKeyDownRef = useRef(handleKeyDown);
   handleKeyDownRef.current = handleKeyDown;
-  const onFocusedIndexChangeRef = useRef(onFocusedIndexChange);
-  onFocusedIndexChangeRef.current = onFocusedIndexChange;
 
-  // Stable per-index props (ref/handlers never change identity), so merged refs
-  // and event handlers do not churn on every focus move.
-  const stablePropsRef = useRef(
-    new Map<
-      number,
-      {
-        ref: (node: HTMLElement | null) => void;
-        onKeyDown: (event: React.KeyboardEvent) => void;
-        onFocus: () => void;
-      }
-    >(),
-  );
-
-  const getStableProps = useCallback((index: number) => {
-    let entry = stablePropsRef.current.get(index);
-    if (!entry) {
-      entry = {
-        ref: (node: HTMLElement | null) => {
-          if (node) {
-            elementsRef.current.set(index, node);
-          } else {
-            elementsRef.current.delete(index);
-          }
-        },
-        onKeyDown: (event: React.KeyboardEvent) => handleKeyDownRef.current(event, index),
-        onFocus: () => {
-          if (index !== focusedIndexRef.current) {
-            setFocusedState(index);
-            onFocusedIndexChangeRef.current?.(index);
-          }
-        },
-      };
-      stablePropsRef.current.set(index, entry);
-    }
-    return entry;
-  }, []);
-
+  // Build props directly from refs; no per-index cache so long virtualized
+  // sessions cannot retain closures for every index ever rendered.
   const getItemProps = useCallback(
-    (index: number) => {
-      const stable = getStableProps(index);
-      return {
-        tabIndex: index === focusedIndex ? 0 : -1,
-        ref: stable.ref,
-        onKeyDown: stable.onKeyDown,
-        onFocus: stable.onFocus,
-      };
-    },
-    [focusedIndex, getStableProps],
+    (index: number) => ({
+      tabIndex: index === focusedIndex ? 0 : -1,
+      ref: (node: HTMLElement | null) => {
+        if (node) {
+          elementsRef.current.set(index, node);
+        } else {
+          elementsRef.current.delete(index);
+        }
+      },
+      onKeyDown: (event: React.KeyboardEvent) => handleKeyDownRef.current(event, index),
+      onFocus: () => {
+        if (index !== focusedIndexRef.current) {
+          focusedIndexRef.current = index;
+          setFocusedState(index);
+          onFocusedIndexChangeRef.current?.(index);
+        }
+      },
+    }),
+    [focusedIndex],
   );
 
-  // Drop cached props/elements for indices that no longer exist so a shrinking
-  // list (or a virtualized window) cannot leak entries, and keep the roving tab
-  // stop in range (otherwise no item would get `tabIndex=0`).
+  // Drop cached elements for indices that no longer exist so a shrinking list
+  // cannot leak entries, and keep the roving tab stop in range (otherwise no
+  // item would get `tabIndex=0`).
   useEffect(() => {
-    for (const key of stablePropsRef.current.keys()) {
-      if (key >= itemCount) stablePropsRef.current.delete(key);
-    }
     for (const key of elementsRef.current.keys()) {
       if (key >= itemCount) elementsRef.current.delete(key);
     }
     if (itemCount > 0) {
-      setFocusedState((prev) =>
-        prev >= itemCount || prev < 0 ? clamp(prev, 0, itemCount - 1) : prev,
-      );
+      const prev = focusedIndexRef.current;
+      if (prev >= itemCount || prev < 0) {
+        const clamped = clamp(prev, 0, itemCount - 1);
+        focusedIndexRef.current = clamped;
+        setFocusedState(clamped);
+        onFocusedIndexChangeRef.current?.(clamped);
+      }
     }
   }, [itemCount]);
 

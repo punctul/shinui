@@ -39,6 +39,12 @@ export const doc = {
     },
     {
       component: "Modal",
+      name: "density",
+      type: '"compact" | "default" | "ultra"',
+      description: "Density scope for dialog content and controls",
+    },
+    {
+      component: "Modal",
       name: "dragToDismiss",
       type: "boolean",
       defaultValue: "false",
@@ -77,6 +83,13 @@ export const doc = {
       type: "boolean",
       defaultValue: "true",
       description: "Dismiss when the backdrop is clicked",
+    },
+    {
+      component: "ModalContent",
+      name: "initialFocus",
+      type: "RefObject<HTMLElement | null>",
+      description:
+        "Optional element focused when the modal opens instead of the first focusable node",
     },
     {
       component: "ModalHeader",

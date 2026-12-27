@@ -4,7 +4,7 @@
 
 > Headless utility hook · [Live documentation](/docs/hooks/use-local-storage)
 
-Type-safe reactive localStorage hook with Zero Hydration Mismatch guarantee and automatic cross-tab synchronization.
+Type-safe reactive localStorage hook with SSR-safe hydration and automatic cross-tab synchronization.
 
 ## Installation
 

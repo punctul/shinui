@@ -8,6 +8,7 @@ import { chartCommonControls } from "../../common-controls";
 interface RadarChartPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   levels: "3" | "4" | "5" | "6";
   fillOpacity: number;
@@ -16,6 +17,8 @@ interface RadarChartPlaygroundProps {
   max: number;
   size: number;
   color: "accent" | "primary" | "success";
+  pattern: "none" | "1" | "2" | "3" | "4";
+  valueFormat: "number" | "percent";
 }
 
 const webVitalsData = [
@@ -31,6 +34,10 @@ export const Playground = definePlayground<RadarChartPlaygroundProps>({
   component: "RadarChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     levels: {
       options: ["3", "4", "5", "6"],
       default: "4",
@@ -71,6 +78,16 @@ export const Playground = definePlayground<RadarChartPlaygroundProps>({
       default: "accent",
       description: "Polygon stroke and fill color",
     },
+    pattern: {
+      options: ["none", "1", "2", "3", "4"],
+      default: "1",
+      description: "CVD hatch overlay clipped to the polygon (1-4)",
+    },
+    valueFormat: {
+      options: ["number", "percent"],
+      default: "number",
+      description: "Value formatter used by the accessible data table",
+    },
   },
   snippet: (values) => `<RadarChart${values.fullWidth ? "\n  fullWidth" : ""}
   data={webVitalsData}
@@ -78,7 +95,7 @@ export const Playground = definePlayground<RadarChartPlaygroundProps>({
   max={${values.max}}
   levels={${values.levels}}
   color="${values.color}"
-  fillOpacity={${values.fillOpacity}}${values.showLabels ? "" : "\n  showLabels={false}"}${values.showDots ? "" : "\n  showDots={false}"}
+  fillOpacity={${values.fillOpacity}}${values.pattern === "none" ? "" : `\n  pattern={${values.pattern}}`}${values.showLabels ? "" : "\n  showLabels={false}"}${values.showDots ? "" : "\n  showDots={false}"}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "percent" ? '\n  formatValue={(value) => value + "%"}' : ""}
 />`,
   render: (values) => (
     <div className="flex flex-col items-center">
@@ -92,15 +109,18 @@ export const Playground = definePlayground<RadarChartPlaygroundProps>({
       <RadarChart
         fullWidth={values.fullWidth}
         accessibleData={values.accessibleData}
+        showDataTable={values.showDataTable}
         animate={values.animate}
         data={webVitalsData}
         size={values.size}
         max={values.max}
         levels={Number(values.levels)}
         color={values.color}
+        pattern={values.pattern === "none" ? undefined : (Number(values.pattern) as 1 | 2 | 3 | 4)}
         fillOpacity={values.fillOpacity}
         showLabels={values.showLabels}
         showDots={values.showDots}
+        formatValue={values.valueFormat === "percent" ? (value: number) => `${value}%` : undefined}
       />
     </div>
   ),

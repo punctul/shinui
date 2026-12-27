@@ -39,5 +39,6 @@ describe("DescriptionList", () => {
     );
 
     expect(document.querySelector("dl")?.getAttribute("data-divided")).toBeNull();
+    expect(document.querySelector("dl")?.getAttribute("data-density")).toBe("compact");
   });
 });

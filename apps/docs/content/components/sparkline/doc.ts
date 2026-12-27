@@ -3,8 +3,7 @@ import type { DocItem } from "../../types";
 export const doc = {
   slug: "sparkline",
   title: "Sparkline",
-  description:
-    "Ultra-compact React Server Component for inline metric trends, KPI cards, and data table cells with zero JavaScript runtime.",
+  description: "RSC-safe sparkline for inline metric trends, KPI cards, and data table cells.",
   rsc: true,
   npmImport: 'import { Sparkline } from "@punctul/core/sparkline";',
   props: [

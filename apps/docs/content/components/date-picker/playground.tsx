@@ -18,6 +18,10 @@ interface DatePickerPlaygroundProps {
   strategy: "absolute" | "fixed";
   closeOnSelect: boolean;
   dateBounds: "none" | "past30" | "next30";
+  label: string;
+  description: string;
+  hasError: boolean;
+  editable: boolean;
 }
 
 export const Playground = definePlayground<DatePickerPlaygroundProps>({
@@ -83,6 +87,22 @@ export const Playground = definePlayground<DatePickerPlaygroundProps>({
       default: "none",
       description: "Selectable range preset",
     },
+    label: {
+      default: "",
+      description: "Visible field label rendered above the trigger",
+    },
+    description: {
+      default: "Choose the date for your meeting.",
+      description: "Helper text shown below the trigger when there is no error",
+    },
+    hasError: {
+      default: false,
+      description: "Show an error message and invalid styling",
+    },
+    editable: {
+      default: false,
+      description: "Single mode only: type dates directly into a text input",
+    },
   },
   snippet: (values) => `<DatePicker
   mode="${values.mode}"
@@ -94,9 +114,8 @@ export const Playground = definePlayground<DatePickerPlaygroundProps>({
   showTodayButton={${values.showTodayButton}}
   placement="${values.placement}"
   strategy="${values.strategy}"
-  closeOnSelect={${values.closeOnSelect}}
-  placeholder="${values.placeholder}"${values.dateBounds === "past30" ? "\n  minDate={thirtyDaysAgo}" : ""}${values.dateBounds === "next30" ? "\n  maxDate={thirtyDaysFromNow}" : ""}${values.disabled ? "\n  disabled" : ""}
-  aria-label="Target date picker"
+  closeOnSelect={${values.closeOnSelect}}${values.mode === "single" && values.editable ? "\n  editable" : ""}
+  placeholder="${values.placeholder}"${values.label ? `\n  label="${values.label}"` : ""}${values.description ? `\n  description="${values.description}"` : ""}${values.hasError ? '\n  error="Please choose a valid date."' : ""}${values.dateBounds === "past30" ? "\n  minDate={thirtyDaysAgo}" : ""}${values.dateBounds === "next30" ? "\n  maxDate={thirtyDaysFromNow}" : ""}${values.disabled ? "\n  disabled" : ""}${values.label ? "" : '\n  aria-label="Target date picker"'}
 />`,
   render: (values) => {
     const now = Date.now();
@@ -106,24 +125,33 @@ export const Playground = definePlayground<DatePickerPlaygroundProps>({
         : values.dateBounds === "next30"
           ? { maxDate: new Date(now + 30 * 24 * 60 * 60 * 1000) }
           : {};
+    const sharedProps = {
+      density: values.density,
+      variant: values.variant,
+      disabled: values.disabled,
+      placeholder: values.placeholder,
+      locale: values.locale,
+      calendar: values.calendar,
+      captionLayout: values.captionLayout,
+      showTodayButton: values.showTodayButton,
+      placement: values.placement,
+      strategy: values.strategy,
+      ...bounds,
+      label: values.label || undefined,
+      description: values.description || undefined,
+      error: values.hasError ? "Please choose a valid date." : undefined,
+      "aria-label": values.label ? undefined : "Target date picker",
+    };
 
-    return (
+    return values.mode === "single" ? (
       <DatePicker
-        mode={values.mode}
-        density={values.density}
-        variant={values.variant}
-        disabled={values.disabled}
-        placeholder={values.placeholder}
-        locale={values.locale}
-        calendar={values.calendar}
-        captionLayout={values.captionLayout}
-        showTodayButton={values.showTodayButton}
-        placement={values.placement}
-        strategy={values.strategy}
+        mode="single"
+        editable={values.editable}
         closeOnSelect={values.closeOnSelect}
-        {...bounds}
-        aria-label="Target date picker"
+        {...sharedProps}
       />
+    ) : (
+      <DatePicker mode="range" {...sharedProps} />
     );
   },
 });

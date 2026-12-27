@@ -11,6 +11,9 @@
 
   .shin-heatmap-chart-cell {
     fill: currentColor;
+    /* Cell outline keeps low ramp steps visible against any canvas. */
+    stroke: var(--shin-chart-cell-outline);
+    stroke-width: 1px;
     /* Opacity is data-driven; hover must not overwrite the value encoding. */
     transition:
       fill var(--shin-duration-fast) var(--shin-ease-smooth),
@@ -59,7 +62,7 @@
     width: 6rem;
     height: 0.5rem;
     border-radius: var(--shin-radius-full);
-    border: 1px solid var(--shin-border-subtle);
+    border: 1px solid var(--shin-chart-cell-outline);
     background-color: var(--shin-surface-secondary);
   }
 

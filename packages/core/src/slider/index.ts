@@ -1,2 +1,3 @@
+export { RangeSlider } from "./RangeSlider";
 export { Slider } from "./Slider";
-export type { SliderDensity, SliderProps } from "./types";
+export type { RangeSliderProps, SliderDensity, SliderProps } from "./types";

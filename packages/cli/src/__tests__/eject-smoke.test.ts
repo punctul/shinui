@@ -13,7 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { type EjectResult, ejectItems } from "../commands/add";
-import { getRegistryItem, listRegistryItems } from "../registry/registry";
+import { getRegistryItem, listRegistryItems, resolveDependencies } from "../registry/registry";
 
 /** Same specifier scan build-registry.ts and normalize.ts operate on. */
 const MODULE_SPECIFIER_RE = /(\bfrom\s+|(?:^|[\s;}])import\s+)(["'])([^"']+)\2/g;
@@ -103,24 +103,37 @@ describe("ejection smoke", () => {
 
     const useForm = readFileSync(join(fixture, "hooks/shinui/use-form.ts"), "utf-8");
     expect(useForm).toContain('from "./use-form-types"');
-    expect(useForm).toContain('from "./use-form-constraint-validation"');
+    expect(useForm).toContain('from "./use-form-collect-form-errors"');
     expect(useForm).toContain('from "./use-form-standard-schema"');
+
+    const collectFormErrors = readFileSync(
+      join(fixture, "hooks/shinui/use-form-collect-form-errors.ts"),
+      "utf-8",
+    );
+    expect(collectFormErrors).toContain('from "./use-form-constraint-validation"');
   });
 
-  test("keeps colliding flattened file names distinct across hook items", () => {
-    // two items bundle a use-roving-focus module: the item itself plus the
-    // use-roving-registry module graph (menu-core now ejects as a lib util and
-    // imports the registry through the hook export map instead).
+  test("deduplicates cross-hook registry dependencies instead of copying duplicates", () => {
     expect(existsSync(join(fixture, "hooks/shinui/use-roving-focus.ts"))).toBe(true);
     expect(existsSync(join(fixture, "hooks/shinui/use-roving-registry-use-roving-focus.ts"))).toBe(
-      true,
+      false,
     );
 
     const menuCore = readFileSync(join(fixture, "lib/menu-core.tsx"), "utf-8");
     expect(menuCore).toContain('from "@/hooks/shinui/use-roving-registry"');
 
     const roving = readFileSync(join(fixture, "hooks/shinui/use-roving-registry.ts"), "utf-8");
-    expect(roving).toContain('from "./use-roving-registry-use-roving-focus"');
+    expect(roving).toContain('from "./use-roving-focus"');
+    expect(getRegistryItem("use-roving-registry")?.registryDependencies).toContain(
+      "use-roving-focus",
+    );
+
+    // modal and toast must depend on standalone prefers-reduced-motion, not use-form
+    for (const overlay of ["modal", "toast"]) {
+      const deps = resolveDependencies([overlay]).map((item) => item.name);
+      expect(deps).toContain("prefers-reduced-motion");
+      expect(deps).not.toContain("use-form");
+    }
 
     // the registry never maps two files of one item to the same name
     for (const item of result.items) {

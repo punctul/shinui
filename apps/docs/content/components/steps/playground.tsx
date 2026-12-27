@@ -20,6 +20,7 @@ interface StepsPlaygroundProps {
   titleAs: StepHeadingLevel;
   showDescription: boolean;
   showContent: boolean;
+  customMarker: boolean;
 }
 
 interface DemoStep {
@@ -101,6 +102,11 @@ export const Playground = definePlayground<StepsPlaygroundProps>({
       default: true,
       description: "Show nested child content (code blocks) inside each step",
     },
+    customMarker: {
+      demo: true,
+      default: false,
+      description: "Replace the first step marker with a custom glyph",
+    },
   },
   snippet: (values) => {
     const states = STEP_STATES[values.progress];
@@ -113,7 +119,9 @@ export const Playground = definePlayground<StepsPlaygroundProps>({
       const descAttr = values.showDescription
         ? ` description=${JSON.stringify(step.description)}`
         : "";
-      const attrs = `title=${JSON.stringify(step.title)}${titleAsAttr}${stateAttr}${loadingAttr}${descAttr}`;
+      const markerAttr =
+        values.customMarker && index === 0 ? ' marker={<span aria-hidden="true">★</span>}' : "";
+      const attrs = `title=${JSON.stringify(step.title)}${titleAsAttr}${stateAttr}${loadingAttr}${descAttr}${markerAttr}`;
 
       if (!values.showContent) {
         return `  <Step ${attrs} />`;
@@ -138,6 +146,9 @@ export const Playground = definePlayground<StepsPlaygroundProps>({
             state={states[index]}
             loading={values.loading && index === loadingTargetIndex}
             description={values.showDescription ? step.description : undefined}
+            {...(values.customMarker && index === 0
+              ? { marker: <span aria-hidden="true">★</span> }
+              : {})}
           >
             {values.showContent && (
               <CodeBlock

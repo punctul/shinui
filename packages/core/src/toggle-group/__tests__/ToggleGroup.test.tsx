@@ -228,6 +228,34 @@ describe("ToggleGroup (Segmented Toggles)", () => {
     }
   });
 
+  it("moves DOM focus with arrow keys after registration", () => {
+    renderGroup();
+    const [compact, fallback] = screen.getAllByRole("button");
+    compact!.focus();
+    fireEvent.keyDown(compact!, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(fallback!);
+  });
+
+  it("navigates horizontally with arrow keys under RTL", () => {
+    render(
+      <div dir="rtl">
+        <ToggleGroup aria-label="Density">
+          <ToggleGroupItem value="compact">Compact</ToggleGroupItem>
+          <ToggleGroupItem value="default">Default</ToggleGroupItem>
+          <ToggleGroupItem value="ultra">Ultra</ToggleGroupItem>
+        </ToggleGroup>
+      </div>,
+    );
+    const [compact, fallback] = screen.getAllByRole("button");
+
+    compact!.focus();
+    fireEvent.keyDown(compact!, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(fallback!);
+
+    fireEvent.keyDown(fallback!, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(compact!);
+  });
+
   it("supports group-level density, color, and disabled props", () => {
     render(
       <ToggleGroup aria-label="Filters" density="compact" color="accent" disabled>

@@ -8,9 +8,12 @@ export type NativeSelectDensity = ShinDensity;
 
 export interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"> {
   variant?: NativeSelectVariant;
-  density?: NativeSelectDensity;
+  density?: NativeSelectDensity | undefined;
   label?: ReactNode;
+  /** Canonical helper text shown below the field when there is no error. */
+  description?: ReactNode;
   error?: ReactNode;
+  /** @deprecated Use `description` instead. `description` takes precedence when both are set. */
   helperText?: ReactNode;
   placeholder?: string;
   hideChevron?: boolean;
@@ -40,6 +43,26 @@ export interface SelectProps
   variant?: ShinFieldVariant;
   disabled?: boolean;
   required?: boolean | undefined;
+  /** Visible field label rendered above the trigger. */
+  label?: ReactNode;
+  /** Canonical helper text shown below the trigger when there is no error. */
+  description?: ReactNode;
+  /** Validation error shown below the trigger; takes precedence over description. */
+  error?: ReactNode;
+  /** @deprecated Use `description` instead. `description` takes precedence when both are set. */
+  helperText?: ReactNode;
+  /** Shows a clear button next to the trigger when a value is selected (default: false). */
+  clearable?: boolean;
+  /** Accessible label for the clear button (default: "Clear selection"). */
+  clearLabel?: string;
+  /** Shows a loading status row inside the dropdown instead of items (default: false). */
+  loading?: boolean;
+  /** Content rendered in the loading state (default: "Loading…"). */
+  loadingContent?: ReactNode;
+  /** Content rendered in the dropdown as an error status instead of items. */
+  errorContent?: ReactNode;
+  /** Content rendered when the dropdown has no children/items. */
+  emptyContent?: ReactNode;
   /** Form field name. Renders a hidden input so the value participates in FormData. */
   name?: string | undefined;
   placement?: Placement;
@@ -56,7 +79,7 @@ export interface SelectProps
 export interface SelectTriggerRenderProps extends ComponentPropsWithRef<"button"> {
   role: "combobox";
   "data-state": "open" | "closed";
-  "data-density": SelectDensity;
+  "data-density"?: SelectDensity | undefined;
   "data-variant": ShinFieldVariant;
   "data-disabled"?: "true" | undefined;
   "data-invalid"?: "true" | undefined;
@@ -90,7 +113,13 @@ export interface SelectItemProps extends Omit<ComponentProps<"div">, "value"> {
    */
   label?: string;
   disabled?: boolean;
+  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  startSlot?: ReactNode;
+  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  endSlot?: ReactNode;
+  /** @deprecated Use `startSlot` instead. */
   leftSlot?: ReactNode;
+  /** @deprecated Use `endSlot` instead. */
   rightSlot?: ReactNode;
   children?: ReactNode;
 }

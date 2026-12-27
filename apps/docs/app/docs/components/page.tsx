@@ -1,7 +1,7 @@
 import { Badge } from "@punctul/core/badge";
 import { Button } from "@punctul/core/button";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, Boxes } from "lucide-react";
-import type { Metadata } from "next";
 import type { CatalogItem } from "@/components/docs/CatalogGrid";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { type CatalogGroupData, FilterableCatalog } from "@/components/docs/FilterableCatalog";
@@ -10,12 +10,14 @@ import type { TocItem } from "@/components/docs/toc-types";
 import { getComponentDoc } from "@/content/docs";
 import { NAV_GROUPS } from "@/content/nav";
 import { SITE_STATS } from "@/content/site-stats";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Component Catalog — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "Component catalog — ShinUI",
   description:
     "Browse every ShinUI component by domain: performance data UI, charts, forms, layout surfaces, and overlays.",
-};
+  path: "/docs/components",
+});
 
 const COMPONENTS_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -48,7 +50,7 @@ export default function ComponentsCatalogPage() {
     <DocsPageShell toc={COMPONENTS_TOC}>
       <OverviewPage
         eyebrow="Explore"
-        title="Component Catalog"
+        title="Component catalog"
         breadcrumb="Components"
         description={
           <>
@@ -59,7 +61,7 @@ export default function ComponentsCatalogPage() {
         }
         actions={
           <>
-            <Button href="/docs/hooks" variant="outline" rightSlot={<ArrowRight size={16} />}>
+            <Button href="/docs/hooks" variant="outline" rightSlot={<ArrowRight size={ICONS.md} />}>
               Browse hooks
             </Button>
             <Button href="/docs/benchmarks" variant="ghost">
@@ -69,7 +71,7 @@ export default function ComponentsCatalogPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Boxes size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Boxes size={ICONS.xs} />}>
               {SITE_STATS.componentCount} components
             </Badge>
             <Badge variant="outline" density="compact">

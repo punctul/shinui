@@ -23,7 +23,7 @@ import type { ToggleGroupItemProps, ToggleGroupProps, ToggleGroupVariant } from 
 type ToggleGroupContextValue = {
   type: "single" | "multiple";
   variant: ToggleGroupVariant;
-  density: ShinDensity;
+  density: ShinDensity | undefined;
   color: ShinColorProp | undefined;
   disabled: boolean;
   values: ReadonlySet<string>;
@@ -57,7 +57,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
     onValueChange,
     orientation = "horizontal",
     variant = "soft",
-    density = "default",
+    density,
     indicator = "none",
     color,
     disabled = false,
@@ -85,7 +85,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
   const { containerRef: indicatorContainerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>(
     {
       enabled: sliding,
-      updateKey: `${String(rawValue)}:${orientation}:${variant}:${density}`,
+      updateKey: `${String(rawValue)}:${orientation}:${variant}:${density ?? "inherit"}`,
       resolveTarget: (group) => group.querySelector<HTMLElement>('[aria-pressed="true"]'),
     },
   );
@@ -189,8 +189,7 @@ export function ToggleGroupItem({
   const mergedRef = useMergedRefs<HTMLButtonElement>(forwardedRef, setItemRef);
 
   // Register only enabled items so keyboard navigation cannot land on a
-  // disabled toggle. The roving-focus ref is attached in the same effect:
-  // when it first becomes available, the stable merged ref cannot re-run.
+  // disabled toggle.
   useEffect(() => {
     if (disabled) {
       unregisterItem(itemId);
@@ -200,13 +199,25 @@ export function ToggleGroupItem({
     if (!node) return;
 
     registerItem(itemId, node, label);
-    rovingRef?.(node);
 
     return () => {
-      rovingRef?.(null);
       unregisterItem(itemId);
     };
-  }, [disabled, itemId, label, registerItem, unregisterItem, rovingRef]);
+  }, [disabled, itemId, label, registerItem, unregisterItem]);
+
+  // `rovingRef` is undefined on the first render (the item is not in the
+  // registry yet) and changes when the registry index changes. Attach it in a
+  // separate effect so the node reaches `useRovingFocus` without re-registering
+  // the item on every focus move.
+  useEffect(() => {
+    if (disabled) return;
+    const node = nodeRef.current;
+    if (!node) return;
+    rovingRef?.(node);
+    return () => {
+      rovingRef?.(null);
+    };
+  }, [disabled, rovingRef]);
 
   const handleKeyDown = composeEventHandlers(onKeyDown, rovingProps?.onKeyDown);
   const handleFocus = (event: FocusEvent<HTMLButtonElement>) => {

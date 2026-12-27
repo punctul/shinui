@@ -33,7 +33,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@punctul/core/tabs";
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Tab button size and padding scale |
 | orientation | 'horizontal' \| 'vertical' | 'horizontal' | Tabs layout axis and roving arrow key navigation |
 | activationMode | 'automatic' \| 'manual' | 'automatic' | Whether focusing a tab via arrow keys activates its panel immediately ('automatic') or requires pressing Enter/Space ('manual') |
-| color | ShinColorProp | 'primary' | Semantic intent token (primary, accent, success, etc.) or custom CSS color for active tab indicator (0 KB inline styles for tokens) |
+| color | ShinColorProp | 'primary' | Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the active tab indicator. |
 
 ### TabsList
 
@@ -48,8 +48,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@punctul/core/tabs";
 | value * | string | — | Unique value key identifying this tab |
 | color | ShinColorProp | — | Optional custom color override for this specific tab trigger |
 | disabled | boolean | false | Disables tab selection |
-| leftSlot | ReactNode | — | Leading slot before the tab label |
-| rightSlot | ReactNode | — | Trailing slot after the tab label |
+| startSlot | ReactNode | — | Logical inline-start slot before the tab label; preferred over the deprecated `leftSlot` alias |
+| endSlot | ReactNode | — | Logical inline-end slot after the tab label; preferred over the deprecated `rightSlot` alias |
+| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
+| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
 
 ### TabsContent
 

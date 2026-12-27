@@ -45,6 +45,28 @@ describe("useColorMode", () => {
     expect(window.localStorage.getItem("shinui-color-mode")).toBe("dark");
   });
 
+  test("updates in memory when localStorage is unavailable", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    });
+    try {
+      const { result } = renderHook(() => useColorMode());
+      expect(result.current.mode).toBe("system");
+
+      act(() => {
+        result.current.setMode("dark");
+      });
+      expect(result.current.mode).toBe("dark");
+      expect(result.current.resolvedMode).toBe("dark");
+    } finally {
+      if (descriptor) Object.defineProperty(window, "localStorage", descriptor);
+    }
+  });
+
   test("honors a custom storage key and default mode", () => {
     const { result } = renderHook(() =>
       useColorMode({ storageKey: "shinui-theme", defaultMode: "light" }),

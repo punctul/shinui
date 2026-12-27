@@ -108,16 +108,12 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
   switch: () => import("../../content/components/switch/playground").then((m) => m.Playground),
   tabs: () => import("../../content/components/tabs/playground").then((m) => m.Playground),
   textarea: () => import("../../content/components/textarea/playground").then((m) => m.Playground),
-  "time-picker": () =>
-    import("../../content/components/time-picker/playground").then((m) => m.Playground),
   timeline: () => import("../../content/components/timeline/playground").then((m) => m.Playground),
   toast: () => import("../../content/components/toast/playground").then((m) => m.Playground),
   "toggle-group": () =>
     import("../../content/components/toggle-group/playground").then((m) => m.Playground),
   tooltip: () => import("../../content/components/tooltip/playground").then((m) => m.Playground),
   transfer: () => import("../../content/components/transfer/playground").then((m) => m.Playground),
-  "tree-select": () =>
-    import("../../content/components/tree-select/playground").then((m) => m.Playground),
   "tree-view": () =>
     import("../../content/components/tree-view/playground").then((m) => m.Playground),
   "treemap-chart": () =>
@@ -158,6 +154,8 @@ const HOOK_PLAYGROUNDS: Record<HookSlug, () => Promise<ComponentType>> = {
   "use-floating-overlay": () =>
     import("../../content/hooks/use-floating-overlay/playground").then((m) => m.Playground),
   "use-form": () => import("../../content/hooks/use-form/playground").then((m) => m.Playground),
+  "use-form-reset": () =>
+    import("../../content/hooks/use-form-reset/playground").then((m) => m.Playground),
   "use-hotkey": () => import("../../content/hooks/use-hotkey/playground").then((m) => m.Playground),
   "use-hover": () => import("../../content/hooks/use-hover/playground").then((m) => m.Playground),
   "use-intersection-observer": () =>
@@ -191,8 +189,12 @@ const HOOK_PLAYGROUNDS: Record<HookSlug, () => Promise<ComponentType>> = {
   "use-scroll": () => import("../../content/hooks/use-scroll/playground").then((m) => m.Playground),
   "use-scroll-spy": () =>
     import("../../content/hooks/use-scroll-spy/playground").then((m) => m.Playground),
+  "use-selection": () =>
+    import("../../content/hooks/use-selection/playground").then((m) => m.Playground),
   "use-sliding-indicator": () =>
     import("../../content/hooks/use-sliding-indicator/playground").then((m) => m.Playground),
+  "use-stick-to-bottom": () =>
+    import("../../content/hooks/use-stick-to-bottom/playground").then((m) => m.Playground),
   "use-toggle": () => import("../../content/hooks/use-toggle/playground").then((m) => m.Playground),
   "use-virtual-list": () =>
     import("../../content/hooks/use-virtual-list/playground").then((m) => m.Playground),
@@ -203,9 +205,9 @@ export async function loadPlayground(
   kind: "component" | "hook",
   slug: string,
 ): Promise<ComponentType | undefined> {
-  const loader =
-    kind === "component"
-      ? COMPONENT_PLAYGROUNDS[slug as ComponentSlug]
-      : HOOK_PLAYGROUNDS[slug as HookSlug];
+  const map: Record<string, () => Promise<ComponentType>> =
+    kind === "component" ? COMPONENT_PLAYGROUNDS : HOOK_PLAYGROUNDS;
+  if (!Object.hasOwn(map, slug)) return undefined;
+  const loader = map[slug];
   return loader ? await loader() : undefined;
 }

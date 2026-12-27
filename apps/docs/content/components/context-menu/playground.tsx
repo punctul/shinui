@@ -8,6 +8,7 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@punctul/core/context-menu";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Copy, Edit3, Trash2 } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -37,12 +38,12 @@ export const Playground = definePlayground<ContextMenuPlaygroundProps>({
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuLabel>Context Actions</ContextMenuLabel>
-          <ContextMenuItem leftSlot={<Copy size={14} />}>Duplicate</ContextMenuItem>
-          <ContextMenuItem disabled={values.disabledItem} leftSlot={<Edit3 size={14} />}>
+          <ContextMenuItem leftSlot={<Copy size={ICONS.sm} />}>Duplicate</ContextMenuItem>
+          <ContextMenuItem disabled={values.disabledItem} leftSlot={<Edit3 size={ICONS.sm} />}>
             Rename…
           </ContextMenuItem>
           <ContextMenuSeparator />
-          <ContextMenuItem leftSlot={<Trash2 size={14} />}>Delete</ContextMenuItem>
+          <ContextMenuItem leftSlot={<Trash2 size={ICONS.sm} />}>Delete</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     );

@@ -3,6 +3,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@punctul/core/tabs";
 import { Text } from "@punctul/core/typography";
 import type { ShinColorProp } from "@punctul/tokens";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { CreditCard, KeyRound, User } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
@@ -78,15 +79,15 @@ export const Playground = definePlayground<TabsPlaygroundProps>({
     >
       <TabsList>
         <TabsTrigger value="account">
-          {values.showIcons && <User size={14} aria-hidden="true" />}
+          {values.showIcons && <User size={ICONS.sm} aria-hidden="true" />}
           <span>Account</span>
         </TabsTrigger>
         <TabsTrigger value="password">
-          {values.showIcons && <KeyRound size={14} aria-hidden="true" />}
+          {values.showIcons && <KeyRound size={ICONS.sm} aria-hidden="true" />}
           <span>Password</span>
         </TabsTrigger>
         <TabsTrigger value="billing">
-          {values.showIcons && <CreditCard size={14} aria-hidden="true" />}
+          {values.showIcons && <CreditCard size={ICONS.sm} aria-hidden="true" />}
           <span>Billing</span>
         </TabsTrigger>
       </TabsList>

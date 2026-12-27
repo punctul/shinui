@@ -1,8 +1,11 @@
 "use client";
 
-import { SegmentedControl } from "../../docs/SegmentedControl";
+import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
 import { getPresetIcon } from "../PlaygroundControls";
+import { PRESET_ICON_NAMES } from "../preset-icons";
 import { SelectControl } from "./select-control";
+
+const DEFAULT_SLOT_OPTIONS: readonly string[] = ["none", ...PRESET_ICON_NAMES];
 
 interface SlotControlProps {
   options?: readonly string[] | string[] | undefined;
@@ -13,7 +16,7 @@ interface SlotControlProps {
 }
 
 export function SlotControl({
-  options = ["none", "rocket", "star", "arrow", "plus", "sparkles"],
+  options = DEFAULT_SLOT_OPTIONS,
   value,
   onChange,
   className,
@@ -21,24 +24,31 @@ export function SlotControl({
 }: SlotControlProps) {
   if (options.length <= 6) {
     return (
-      <SegmentedControl
-        options={options.map((option) => ({
-          value: option,
-          label:
-            option === "none" ? (
+      <ToggleGroup
+        type="single"
+        variant="soft"
+        indicator="sliding"
+        density="compact"
+        value={value}
+        onValueChange={(next) => {
+          if (next) onChange(next);
+        }}
+        {...(ariaLabel !== undefined ? { "aria-label": ariaLabel } : {})}
+        className={className}
+      >
+        {options.map((option) => (
+          <ToggleGroupItem key={option} value={option}>
+            {option === "none" ? (
               option
             ) : (
               <>
                 {getPresetIcon(option)}
                 <span className="shin-sr-text">{option}</span>
               </>
-            ),
-        }))}
-        value={value}
-        onChange={onChange}
-        className={className}
-        ariaLabel={ariaLabel}
-      />
+            )}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
     );
   }
 

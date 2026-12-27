@@ -54,7 +54,7 @@ export const doc = {
       type: "ShinColorProp",
       defaultValue: "'primary'",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color for checked/indeterminate state (0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the checked or indeterminate state.",
     },
     {
       component: "Checkbox",

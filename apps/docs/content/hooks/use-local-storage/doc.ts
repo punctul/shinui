@@ -4,7 +4,7 @@ export const doc = {
   slug: "use-local-storage",
   title: "useLocalStorage",
   description:
-    "Type-safe reactive localStorage hook with Zero Hydration Mismatch guarantee and automatic cross-tab synchronization.",
+    "Type-safe reactive localStorage hook with SSR-safe hydration and automatic cross-tab synchronization.",
   rsc: false,
   npmImport: 'import { useLocalStorage } from "@punctul/primitives/sensors";',
   returnType: "[T, (value: T | ((prev: T) => T)) => void, () => void]",

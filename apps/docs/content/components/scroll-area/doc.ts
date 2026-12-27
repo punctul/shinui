@@ -4,7 +4,7 @@ export const doc = {
   slug: "scroll-area",
   title: "ScrollArea",
   description:
-    "Zero-JS scrollable viewport with token-themed native scrollbars, contained overscroll, a stable gutter and keyboard access (WCAG 2.1.1).",
+    "Scrollable viewport with token-themed native scrollbars, contained overscroll, a stable gutter, keyboard access (WCAG 2.1.1), scroll-driven edge shadows on vertical axes, and scroll-driven inline edge fades for horizontal and two-axis overflow.",
   rsc: true,
   npmImport: 'import { ScrollArea } from "@punctul/core/scroll-area";',
   props: [

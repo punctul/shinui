@@ -40,16 +40,19 @@ Release notes and the authoritative change history live in each package's `CHANG
 | Upstream primitives | `ColorPicker`, `VisuallyHidden`, `useFilePicker`, `Dropzone` click-to-browse/labels, `Toaster.closeLabel` | [`packages/core/CHANGELOG.md`](../packages/core/CHANGELOG.md), [`packages/primitives/CHANGELOG.md`](../packages/primitives/CHANGELOG.md) |
 | `v0.2.0` Data UI expansion | Timeline, NumberField, OtpInput, Transfer, TreeSelect, Sankey, Waterfall and Box Plot charts, Card slots, CLI registry, docs pages, and consumer Agent Skill | [`packages/core/CHANGELOG.md`](../packages/core/CHANGELOG.md) · [`skills/shinui`](../skills/shinui/SKILL.md) |
 | `v0.3.0` Variant & contract harmonization | Unified `soft`/`outline`/`ghost` variants, `ShinFieldVariant` (`default`/`filled`/`flush`), `Menubar` surface variants, orthogonal `Text` props, nested `[data-theme="light"]`/`[data-theme="dark"]` subtrees, Calendar RTL/i18n labels, static `@punctul/core/modal/slots`, `check:contrast` and `check:motion` gates | [`packages/core/CHANGELOG.md`](../packages/core/CHANGELOG.md) · [`packages/primitives/CHANGELOG.md`](../packages/primitives/CHANGELOG.md) |
+| SaaS, DevTools & ecosystem additions | `RangeSlider`, `useStickToBottom`/`useSelection`, ANSI/diff helpers, `AlertDialog` static slots, `SegmentedControl`/`TimePicker`/`TreeSelect` removal, OKLCH Theme Studio, DTCG export, Agent Skill eval suite | [Expansion Plan](./expansion-plan.md) |
 
 ---
 
 ## 3. Now
 
-- Stabilize `v0.3.x`: triage regressions, keep the e2e/a11y/performance suites green.
+- Stabilize the expanded API surface: triage regressions, keep the e2e/a11y/performance suites
+  green, and add production dogfooding for new controls and docs surfaces.
 - Keep documentation and generated inventories in sync (`check:docs`, registry freshness).
-- Keep the consumer Agent Skill references fresh with `bun run build:skill` / `check:skill`; see
-  [Agent Skill](./agent-skill.md).
-- Finish the internal docs standardization described in this repository's docs plan.
+- Keep the consumer Agent Skill references fresh with `bun run build:skill` / `check:skill`
+  (including `check:skill:eval`); see [Agent Skill](./agent-skill.md).
+- Keep internal document metadata (`Last reviewed`, `Applies to`, index tables) in sync with the
+  files they describe.
 
 ---
 
@@ -57,17 +60,32 @@ Release notes and the authoritative change history live in each package's `CHANG
 
 These were evaluated during the hardening effort and remain reasonable follow-ups:
 
-1. **Shared cartesian chart shell.** Line and Area now share the internal
-   `LineChartBase` engine. Next, evaluate the same approach for Bar, Scatter, and
-   Candlestick without regressing runtime performance.
-2. **Chart interaction reuse.** Revisit `ChartGrid`/`useChartInteraction` reuse for Scatter
-   and Candlestick once a 2D closest-point strategy is available.
-3. **Listbox consolidation & `AlertDialog` static slots.** Evaluate deferred listbox internal
-   consolidation from the [Codebase Audit](./reports/2026-11-29-codebase-audit.md) and confirm
-   `AlertDialog` leverages static slot subpaths following `@punctul/core/modal/slots`.
-4. **Prioritized expansion backlog.** See [Expansion Plan](./expansion-plan.md) for the
-   post-`v0.3` evaluation of SaaS core gaps, DevTools/observability components, SDK-agnostic AI
-   UI, selective primitives, and ecosystem multipliers.
+1. **Chart interaction reuse.** Scatter and Candlestick only need `ChartGrid`/`useChartInteraction`
+   reuse once a 2D closest-point strategy is required; Bar already shares both. Deferred until a
+   concrete interaction need appears.
+2. **Listbox consolidation.** Deferred listbox internal consolidation from the
+   [Codebase Audit](./reports/2026-11-29-codebase-audit.md); timebox as a follow-up now that the
+   Track A P0 components have landed.
+3. **Scroll-Driven Animation polish.** Apply the `ScrollProgress` `animation-timeline: scroll()`
+   pattern to `ScrollArea` edge shadows and `DataTable` sticky-header elevation.
+4. **Post-expansion hardening.** Add targeted Playwright a11y/interaction coverage for
+   `RangeSlider`, Theme Studio, and the new hooks.
+
+**Evaluated and closed:**
+
+- **Shared cartesian chart shell for Bar/Scatter/Candlestick.** Shared chrome already lives in
+  `ChartSurface`, `useCartesianChrome`, `ChartGrid`, `CartesianAxes`, and `useChartLayout`; Bar
+  and Scatter reuse it, and Candlestick's OHLC geometry is too different to force through
+  `LineChartBase`. No further unification planned.
+- **`AlertDialog` static slots.** `@punctul/core/alert-dialog/slots` now exports server-safe
+  `AlertDialogHeader` and `AlertDialogFooter`, mirroring `@punctul/core/modal/slots`.
+- **`Collapsible`.** Closed — `Accordion type="single"` covers single-panel disclosure natively.
+- **`Banner`, `SplitButton`, `TimePicker`, `TreeSelect`, `ReasoningPanel`.** Removed as thin
+  presets — compose `Alert`, `Button` + `DropdownMenu`, `Input type="time"`,
+  `NativeSelect`/`TreeView`, and native `<details>`/`Accordion` instead.
+- **Track D ecosystem items.** OKLCH Theme Studio, W3C DTCG export, and Agent Skill evaluation
+  suite are delivered; Track A–C component work remains tracked in the
+  [Expansion Plan](./expansion-plan.md).
 
 ---
 
@@ -76,10 +94,11 @@ These were evaluated during the hardening effort and remain reasonable follow-up
 - Stabilize public APIs toward a `v1.0.0` release.
 - Execute phased expansion tracks tracked in [Expansion Plan](./expansion-plan.md) only when they
   fit the dependency and bundle policy in [Architecture](./architecture.md).
-- Add ADRs for decisions that are expensive to reverse (Track C AI UI packaging, distribution
-  model, styling engine, data UI boundaries).
-- Agent Skill follow-ups: evaluation suite, well-known discovery, MCP retrieval, and a slim
-  machine-readable catalog. Tracked in [Agent Skill](./agent-skill.md) §6.
+- Add ADRs for decisions that are expensive to reverse (distribution model, styling engine, data
+  UI boundaries, and AI UI packaging).
+- Agent Skill follow-ups: well-known discovery, MCP retrieval, and a slim machine-readable
+  catalog (the evaluation suite is implemented and runs in `check:docs`). Tracked in
+  [Agent Skill](./agent-skill.md) §6.
 
 ---
 

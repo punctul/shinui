@@ -87,8 +87,8 @@
 
   /* Focus Ring */
   .shin-checkbox-input:focus-visible + .shin-checkbox-box {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   /* Icon */
@@ -137,7 +137,9 @@
   }
 
   .shin-checkbox-label {
+    font-size: var(--shin-text-md);
     font-weight: var(--shin-weight-medium);
+    line-height: var(--shin-leading-normal);
     color: var(--shin-fg);
   }
 
@@ -157,17 +159,14 @@
     }
   }
 
-  .shin-checkbox-container[data-density="default"] .shin-checkbox-label {
-    font-size: var(--shin-text-md);
-    line-height: var(--shin-leading-normal);
-  }
-
-  .shin-checkbox-container[data-density="compact"] .shin-checkbox-label {
+  .shin-checkbox-container[data-density="compact"] .shin-checkbox-label,
+  [data-density="compact"] .shin-checkbox-container:not([data-density]) .shin-checkbox-label {
     font-size: var(--shin-text-base);
     line-height: var(--shin-leading-normal);
   }
 
-  .shin-checkbox-container[data-density="ultra"] .shin-checkbox-label {
+  .shin-checkbox-container[data-density="ultra"] .shin-checkbox-label,
+  [data-density="ultra"] .shin-checkbox-container:not([data-density]) .shin-checkbox-label {
     font-size: var(--shin-text-sm);
     line-height: var(--shin-leading-compact);
   }

@@ -5,8 +5,8 @@ import { CodeBlock } from "@punctul/core/codeblock";
 import { List, ListItem } from "@punctul/core/list";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@punctul/core/table";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Boxes, Layers, ShieldCheck, Terminal } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { GuidePager } from "@/components/docs/GuidePager";
@@ -14,12 +14,14 @@ import { OverviewPage } from "@/components/docs/OverviewPage";
 import { MutedCell } from "@/components/docs/TableCellText";
 import type { TocItem } from "@/components/docs/toc-types";
 import { STYLES_IMPORT } from "@/content/snippets";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Architecture — ShinUI",
   description:
     "ShinUI package boundaries, RSC/client entrypoint split, dependency policy, data UI engines, styling pipeline, and distribution model.",
-};
+  path: "/docs/architecture",
+});
 
 const ARCHITECTURE_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -119,10 +121,10 @@ export default function ArchitecturePage() {
         actions={
           <>
             <Badge variant="soft" density="compact">
-              RSC first
+              RSC-safe
             </Badge>
             <Badge variant="outline" density="compact">
-              1 external positioning dependency
+              @floating-ui/dom positioning
             </Badge>
           </>
         }
@@ -227,7 +229,7 @@ export default function ArchitecturePage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <ShieldCheck size={16} aria-hidden="true" className="text-success" />
+                  <ShieldCheck size={ICONS.md} aria-hidden="true" className="text-success" />
                   <CardTitle>Allowed runtime dependencies</CardTitle>
                 </div>
               </CardHeader>
@@ -248,7 +250,7 @@ export default function ArchitecturePage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Boxes size={16} aria-hidden="true" className="text-danger" />
+                  <Boxes size={ICONS.md} aria-hidden="true" className="text-danger" />
                   <CardTitle>Explicitly excluded</CardTitle>
                 </div>
               </CardHeader>
@@ -317,7 +319,7 @@ export default function ArchitecturePage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Layers size={16} aria-hidden="true" className="text-primary" />
+                  <Layers size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Three layers</CardTitle>
                 </div>
               </CardHeader>
@@ -346,7 +348,7 @@ export default function ArchitecturePage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Boxes size={16} aria-hidden="true" className="text-primary" />
+                  <Boxes size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Package subpaths</CardTitle>
                 </div>
               </CardHeader>
@@ -360,7 +362,7 @@ export default function ArchitecturePage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Terminal size={16} aria-hidden="true" className="text-accent" />
+                  <Terminal size={ICONS.md} aria-hidden="true" className="text-accent" />
                   <CardTitle>Source ejection</CardTitle>
                 </div>
               </CardHeader>

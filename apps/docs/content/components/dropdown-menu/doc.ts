@@ -36,6 +36,12 @@ export const doc = {
       description: "Floating placement alignment relative to trigger",
     },
     {
+      component: "DropdownMenu",
+      name: "density",
+      type: '"compact" | "default" | "ultra"',
+      description: "Density scope for portaled menu items and labels",
+    },
+    {
       component: "DropdownMenuTrigger",
       name: "render",
       type: "ReactElement | (props) => ReactElement",
@@ -70,15 +76,29 @@ export const doc = {
     },
     {
       component: "DropdownMenuItem",
+      name: "startSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-start icon or shortcut decorator; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "DropdownMenuItem",
+      name: "endSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-end accelerator text (e.g. ⌘K) or badge; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "DropdownMenuItem",
       name: "leftSlot",
       type: "ReactNode",
-      description: "Leading icon or shortcut decorator",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
     },
     {
       component: "DropdownMenuItem",
       name: "rightSlot",
       type: "ReactNode",
-      description: "Trailing accelerator text (e.g. ⌘K) or badge",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
     {
       component: "DropdownMenuItem",
@@ -89,15 +109,35 @@ export const doc = {
     },
     {
       component: "DropdownMenuSeparator",
-      name: "className",
-      type: "string",
-      description: "CSS class override appended to the rendered <hr> divider",
+      name: "…native props",
+      type: "ComponentProps<'hr'>",
+      description: "Native divider attributes forwarded to the rendered <hr> element",
     },
     {
       component: "DropdownMenuLabel",
       name: "children",
       type: "ReactNode",
       description: "Non-interactive section heading label",
+    },
+    {
+      component: "DropdownMenuCheckboxItem",
+      name: "checked / defaultChecked / onCheckedChange",
+      type: "boolean | 'indeterminate' / boolean / (checked: boolean) => void",
+      description:
+        "Checkable menuitemcheckbox entry with indeterminate support; stays open on select by default",
+    },
+    {
+      component: "DropdownMenuRadioGroup",
+      name: "value / defaultValue / onValueChange",
+      type: "string / string / (value: string) => void",
+      description: "Groups DropdownMenuRadioItem entries for mutually exclusive selection",
+    },
+    {
+      component: "DropdownMenuRadioItem",
+      name: "value",
+      type: "string",
+      required: true,
+      description: "Choice value rendered as role=menuitemradio inside DropdownMenuRadioGroup",
     },
   ],
 } satisfies DocItem;

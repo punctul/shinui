@@ -4,7 +4,7 @@ export const doc = {
   slug: "empty-state",
   title: "EmptyState",
   description:
-    "Clean, professional zero-state placeholder for empty lists, search queries, and zero-record data tables.",
+    "Empty-state placeholder for empty lists, search queries, and zero-record data tables.",
   rsc: true,
   npmImport: 'import { EmptyState } from "@punctul/core/empty-state";',
   props: [

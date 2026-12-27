@@ -99,6 +99,7 @@ function getTemporal(): TemporalGlobal | null {
   return candidate as TemporalGlobal;
 }
 
+const FORMATTER_CACHE_LIMIT = 200;
 const formatterCache = new Map<string, Intl.DateTimeFormat>();
 
 /**
@@ -113,6 +114,10 @@ export function getCachedDateTimeFormat(
   const key = `${locale}|${JSON.stringify(options)}`;
   let formatter = formatterCache.get(key);
   if (!formatter) {
+    if (formatterCache.size >= FORMATTER_CACHE_LIMIT) {
+      const oldest = formatterCache.keys().next().value;
+      if (oldest !== undefined) formatterCache.delete(oldest);
+    }
     formatter = new Intl.DateTimeFormat(locale, options);
     formatterCache.set(key, formatter);
   }
@@ -184,7 +189,7 @@ class SolarCalendarSystem implements CalendarSystem {
   }
 
   getDaysInMonth(year: number, month: number): number {
-    return new Date(year - this.yearOffset, month, 0).getDate();
+    return localDate(year - this.yearOffset, month + 1, 0).getDate();
   }
 
   getMonthsInYear(): number {
@@ -198,7 +203,7 @@ class SolarCalendarSystem implements CalendarSystem {
 
   addMonths(date: Date, amount: number): Date {
     const parts = this.getDate(date);
-    const shifted = new Date(parts.year - this.yearOffset, parts.month - 1 + amount, 1);
+    const shifted = localDate(parts.year - this.yearOffset, parts.month + amount, 1);
     const year = shifted.getFullYear() + this.yearOffset;
     const month = shifted.getMonth() + 1;
     const day = Math.min(parts.day, this.getDaysInMonth(year, month));
@@ -258,9 +263,7 @@ class SolarCalendarSystem implements CalendarSystem {
     }).format(date);
   }
 
-  formatYear(date: Date, locale: string, format: CalendarYearFormat = "numeric"): string {
-    // Format the actual date: Japanese era years start mid-year, so formatting
-    // January 1 of the same Gregorian year would report the previous era.
+  private formatYearDate(date: Date, locale: string, format: CalendarYearFormat): string {
     return getCachedDateTimeFormat(locale, {
       calendar: this.intlCalendar,
       year: format,
@@ -268,12 +271,23 @@ class SolarCalendarSystem implements CalendarSystem {
     }).format(date);
   }
 
+  formatYear(date: Date, locale: string, format: CalendarYearFormat = "numeric"): string {
+    // Format the actual date: Japanese era years start mid-year, so formatting
+    // January 1 of the same Gregorian year would report the previous era.
+    return this.formatYearDate(date, locale, format);
+  }
+
   formatYearValue(year: number, locale: string, format: CalendarYearFormat = "numeric"): string {
-    return getCachedDateTimeFormat(locale, {
-      calendar: this.intlCalendar,
-      year: format,
-      ...(this.intlCalendar === "japanese" ? { era: "short" as const } : {}),
-    }).format(this.toDate({ year, month: 1, day: 1 }));
+    const start = this.toDate({ year, month: 1, day: 1 });
+    if (this.intlCalendar !== "japanese") {
+      return this.formatYearDate(start, locale, format);
+    }
+    // A Gregorian year can span two Japanese eras; show both so the year label
+    // agrees with month headers for every month of a transition year.
+    const end = this.toDate({ year, month: 12, day: 31 });
+    const startLabel = this.formatYearDate(start, locale, format);
+    const endLabel = this.formatYearDate(end, locale, format);
+    return startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`;
   }
 
   formatFullDate(date: Date, locale: string): string {
@@ -386,21 +400,20 @@ class TemporalCalendarSystem implements CalendarSystem {
     }).format(date);
   }
 
-  formatYear(date: Date, locale: string, format: CalendarYearFormat = "numeric"): string {
-    // Format the actual date: era years can start mid-year (see the solar version).
+  private formatYearDate(date: Date, locale: string, format: CalendarYearFormat): string {
     return getCachedDateTimeFormat(locale, {
       calendar: this.id,
       year: format,
-      ...(this.id === "japanese" ? { era: "short" as const } : {}),
     }).format(date);
   }
 
+  formatYear(date: Date, locale: string, format: CalendarYearFormat = "numeric"): string {
+    // Format the actual date: era years can start mid-year (see the solar version).
+    return this.formatYearDate(date, locale, format);
+  }
+
   formatYearValue(year: number, locale: string, format: CalendarYearFormat = "numeric"): string {
-    return getCachedDateTimeFormat(locale, {
-      calendar: this.id,
-      year: format,
-      ...(this.id === "japanese" ? { era: "short" as const } : {}),
-    }).format(this.toDate({ year, month: 1, day: 1 }));
+    return this.formatYearDate(this.toDate({ year, month: 1, day: 1 }), locale, format);
   }
 
   formatFullDate(date: Date, locale: string): string {
@@ -422,7 +435,9 @@ export const GREGORIAN_CALENDAR_SYSTEM: CalendarSystem = new SolarCalendarSystem
 export function createCalendarSystem(id: string): CalendarSystem | null {
   const normalized = id === "iso8601" ? "gregory" : id;
   if (normalized === "gregory") return GREGORIAN_CALENDAR_SYSTEM;
-  const solar = SOLAR_CALENDARS[normalized];
+  const solar = Object.hasOwn(SOLAR_CALENDARS, normalized)
+    ? SOLAR_CALENDARS[normalized]
+    : undefined;
   if (solar) {
     return new SolarCalendarSystem(normalized, solar.calendar, solar.yearOffset);
   }
@@ -454,8 +469,10 @@ export function resolveCalendarId(locale: string, calendar?: string): string {
   if (calendar && calendar !== "auto") return calendar;
   if (calendar !== "auto") return "gregory";
 
+  const tag = locale === "default" ? new Intl.DateTimeFormat().resolvedOptions().locale : locale;
+
   try {
-    const localeInfo = new Intl.Locale(locale) as Intl.Locale & {
+    const localeInfo = new Intl.Locale(tag) as Intl.Locale & {
       getCalendars?: () => string[];
     };
     const calendars = localeInfo.getCalendars?.();
@@ -465,7 +482,7 @@ export function resolveCalendarId(locale: string, calendar?: string): string {
   }
 
   try {
-    return new Intl.DateTimeFormat(locale).resolvedOptions().calendar;
+    return new Intl.DateTimeFormat(tag).resolvedOptions().calendar;
   } catch {
     return "gregory";
   }
@@ -512,8 +529,8 @@ export function getCalendarGrid(
   firstDayOfWeek: CalendarWeekStart = 1,
   today?: Date | undefined,
 ): CalendarDay[] {
-  const firstOfMonth = new Date(year, month, 1);
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstOfMonth = localDate(year, month + 1, 1);
+  const daysInMonth = localDate(year, month + 2, 0).getDate();
   return buildGrid(firstOfMonth, daysInMonth, firstDayOfWeek, today, (date) => ({
     dayNumber: date.getDate(),
     isCurrentMonth: date.getFullYear() === year && date.getMonth() === month,

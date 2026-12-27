@@ -31,7 +31,7 @@ import { useVirtualList } from "@punctul/primitives/performance";
 | horizontal | boolean | false | Enable horizontal scrolling layout |
 | initialScrollOffset | number | 0 | Initial scroll position in pixels |
 | defaultViewportSize | number | 400 | Fallback viewport dimension used during SSR |
-| resetKey | unknown | — | Changing key (e.g. filtered/sorted dataset reference) that invalidates cached dynamic measurements |
+| resetKey | unknown | — | Changing key that clears cached dynamic measurements when the size formula or item-to-row mapping changes (e.g. sort/filter or a new itemHeight function) |
 
 ## Return value
 

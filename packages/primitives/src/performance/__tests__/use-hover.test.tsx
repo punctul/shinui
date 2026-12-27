@@ -65,4 +65,24 @@ describe("useHover", () => {
     });
     expect(result.current[1]).toBe(false);
   });
+
+  test("resets isHovered to false when the node detaches while hovered", () => {
+    const { result } = renderHook(() => useHover<HTMLDivElement>());
+    const element = document.createElement("div");
+
+    let cleanup: (() => void) | undefined;
+    act(() => {
+      const resultCleanup = result.current[0](element);
+      cleanup = typeof resultCleanup === "function" ? resultCleanup : undefined;
+    });
+    act(() => {
+      element.dispatchEvent(new Event("pointerenter"));
+    });
+    expect(result.current[1]).toBe(true);
+
+    act(() => {
+      cleanup?.();
+    });
+    expect(result.current[1]).toBe(false);
+  });
 });

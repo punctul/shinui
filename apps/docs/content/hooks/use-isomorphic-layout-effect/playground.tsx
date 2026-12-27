@@ -4,8 +4,10 @@ import { Badge } from "@punctul/core/badge";
 import { InlineCode } from "@punctul/core/typography";
 import { useIsomorphicLayoutEffect } from "@punctul/primitives/performance";
 import { useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 function IsomorphicLayoutEffectDemo() {
   const [measured, setMeasured] = useState(false);
@@ -17,17 +19,17 @@ function IsomorphicLayoutEffectDemo() {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Layout Effect</span>
+        <Eyebrow>Layout Effect</Eyebrow>
         <Badge variant="soft" color={measured ? "success" : "accent"}>
           {measured ? "● LAYOUT EFFECT RAN" : "○ WAITING FOR CLIENT"}
         </Badge>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         On the client this runs as <InlineCode>useLayoutEffect</InlineCode> before paint; during
         server rendering it falls back to <InlineCode>useEffect</InlineCode> so React does not warn
         about layout effects on the server.
-      </div>
+      </DemoCaption>
     </>
   );
 }

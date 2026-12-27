@@ -5,10 +5,11 @@ import { Sparkline } from "@punctul/core/sparkline";
 import { Stat } from "@punctul/core/stat";
 import { StatusIndicator } from "@punctul/core/status-indicator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@punctul/core/table";
-import { Heading, Text } from "@punctul/core/typography";
+import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Boxes, Database, Gauge, Layers } from "lucide-react";
 import { Eyebrow } from "@/components/docs/Eyebrow";
-import { CodeCell, MutedCell, StrongCell } from "@/components/docs/TableCellText";
+import { MutedCell, StrongCell } from "@/components/docs/TableCellText";
 
 const NAV_ITEMS = ["Overview", "Pipelines", "Data table", "Charts", "Settings"] as const;
 
@@ -38,11 +39,11 @@ export function HeroPreview() {
             </Text>
           </div>
           <div className="flex flex-wrap items-center gap-xs">
-            <Badge variant="soft" density="compact" leftSlot={<Layers size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Layers size={ICONS.xs} />}>
               RSC
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Gauge size={12} />}>
-              0 KB client JS
+            <Badge variant="outline" density="compact" leftSlot={<Gauge size={ICONS.xs} />}>
+              0 KB component JS
             </Badge>
           </div>
         </div>
@@ -68,13 +69,13 @@ export function HeroPreview() {
             </List>
             <div className="shin-docs-preview-panel">
               <div className="flex items-center gap-xs">
-                <Database size={14} aria-hidden="true" className="text-primary" />
+                <Database size={ICONS.sm} aria-hidden="true" className="text-primary" />
                 <Text as="span" variant="caption" color="neutral">
-                  <strong>Live data</strong>
+                  <strong>Demo data</strong>
                 </Text>
               </div>
               <Text as="p" variant="caption" className="mt-2xs">
-                100,000 rows ready
+                100,000-row sample
               </Text>
             </div>
           </aside>
@@ -109,9 +110,9 @@ export function HeroPreview() {
                   <div className="flex items-start justify-between gap-sm">
                     <div>
                       <Eyebrow>Throughput</Eyebrow>
-                      <Heading level={3} size="h4">
+                      <Text as="p" variant="semibold">
                         84,214
-                      </Heading>
+                      </Text>
                     </div>
                     <Badge variant="soft" density="compact" color="success">
                       healthy
@@ -132,7 +133,7 @@ export function HeroPreview() {
                 <CardContent>
                   <div className="flex items-center justify-between gap-sm">
                     <div className="flex items-center gap-xs">
-                      <Boxes size={16} aria-hidden="true" className="text-primary" />
+                      <Boxes size={ICONS.md} aria-hidden="true" className="text-primary" />
                       <Text as="p" variant="caption" color="neutral">
                         <strong>Error budget</strong>
                       </Text>
@@ -174,7 +175,7 @@ export function HeroPreview() {
                     <TableRow key={row.service}>
                       <StrongCell>{row.service}</StrongCell>
                       <MutedCell className="hidden sm:table-cell">{row.region}</MutedCell>
-                      <CodeCell>{row.latency}</CodeCell>
+                      <TableCell className="shin-numeric">{row.latency}</TableCell>
                       <TableCell>
                         <Badge
                           variant="soft"
@@ -192,10 +193,6 @@ export function HeroPreview() {
           </div>
         </div>
       </Card>
-      <Text as="p" variant="caption" className="mt-sm text-center">
-        The frame above is built entirely from ShinUI server components. The live data demo below is
-        the only custom data island on this page.
-      </Text>
     </section>
   );
 }

@@ -30,6 +30,16 @@ describe("<DatePicker /> Component", () => {
     );
   });
 
+  it("omits data-density by default and emits it when passed explicitly", () => {
+    const { container, rerender } = render(<DatePicker placeholder="Pick a date..." />);
+    expect(container.querySelector(".shin-date-picker")?.getAttribute("data-density")).toBeNull();
+
+    rerender(<DatePicker placeholder="Pick a date..." density="compact" />);
+    expect(container.querySelector(".shin-date-picker")?.getAttribute("data-density")).toBe(
+      "compact",
+    );
+  });
+
   it("moves focus into the calendar without scrolling the page on open", () => {
     const focusSpy = spyOn(window.HTMLElement.prototype, "focus");
     try {
@@ -256,5 +266,170 @@ describe("DatePicker controlled clearing", () => {
     expect(rangeRoot?.hasAttribute("mode")).toBe(false);
     expect(rangeRoot?.hasAttribute("formatRange")).toBe(false);
     expect(rangeRoot?.hasAttribute("formatrange")).toBe(false);
+  });
+
+  it("restores the defaultValue on native form reset", () => {
+    render(
+      <form data-testid="date-form">
+        <DatePicker name="start" defaultValue={new Date(2025, 5, 15)} />
+      </form>,
+    );
+
+    const form = screen.getByTestId("date-form");
+    const hidden = () => form.querySelector<HTMLInputElement>('input[type="hidden"][name="start"]');
+    expect(hidden()?.value).toBe("2025-06-15");
+
+    fireEvent.click(screen.getByRole("button", { name: /Jun 15, 2025/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /June 20, 2025/ }));
+    expect(hidden()?.value).toBe("2025-06-20");
+
+    fireEvent.reset(form);
+    expect(hidden()?.value).toBe("2025-06-15");
+  });
+});
+
+describe("DatePicker field contract", () => {
+  it("renders label, description, and required wiring on DatePicker", () => {
+    const { container } = render(
+      <DatePicker label="Meeting date" description="Choose a weekday." required />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Meeting date" });
+    const label = screen.getByText("Meeting date");
+    const description = screen.getByText("Choose a weekday.");
+    expect(label.tagName).toBe("LABEL");
+    expect(label.getAttribute("for")).toBe(trigger.id);
+    expect(trigger.getAttribute("aria-labelledby")).toContain(label.id);
+    expect(trigger.getAttribute("aria-describedby")).toContain(description.id);
+    expect(trigger.getAttribute("aria-required")).toBe("true");
+    expect(trigger.getAttribute("aria-invalid")).toBeNull();
+    expect(container.querySelector(".shin-date-picker-field")).not.toBeNull();
+  });
+
+  it("renders error with precedence over description and marks the trigger invalid", () => {
+    const { container } = render(
+      <DatePicker label="Meeting date" description="Choose a weekday." error="Date is required" />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Meeting date" });
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Date is required");
+    expect(screen.queryByText("Choose a weekday.")).toBeNull();
+    expect(trigger.getAttribute("aria-describedby")).toBe(error.id);
+    expect(trigger.getAttribute("aria-invalid")).toBe("true");
+    expect(trigger.getAttribute("data-invalid")).toBe("true");
+    expect(container.querySelector(".shin-date-picker")?.getAttribute("data-invalid")).toBe("true");
+    expect(container.querySelector(".shin-date-picker-field")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+  });
+
+  it("supports label, description, and error on RangeDatePicker", () => {
+    const { container, rerender } = render(
+      <RangeDatePicker label="Trip dates" description="Pick a start and end date." />,
+    );
+    const trigger = screen.getByRole("button", { name: "Trip dates" });
+    expect(trigger.getAttribute("aria-describedby")).toContain(
+      screen.getByText("Pick a start and end date.").id,
+    );
+
+    rerender(
+      <RangeDatePicker
+        label="Trip dates"
+        description="Pick a start and end date."
+        error="Invalid range"
+      />,
+    );
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Invalid range");
+    expect(screen.queryByText("Pick a start and end date.")).toBeNull();
+    expect(trigger.getAttribute("aria-invalid")).toBe("true");
+    expect(container.querySelector(".shin-date-picker-field")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+  });
+
+  it("keeps aria-label and clear-button labels working without field props", () => {
+    render(
+      <DatePicker
+        aria-label="Meeting date"
+        placeholder="Pick a date..."
+        defaultValue={new Date(2025, 5, 1)}
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: /Meeting date: Jun 1, 2025/ });
+    expect(trigger.getAttribute("aria-describedby")).toBeNull();
+    expect(screen.getByRole("button", { name: "Clear date" })).toBeDefined();
+  });
+
+  it("inherits wrapper density on the portaled calendar popup when omitted", () => {
+    const { unmount } = render(
+      <div data-density="compact">
+        <DatePicker placeholder="Scoped date..." />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Scoped date/i }));
+    expect(document.querySelector(".shin-date-picker-content")?.getAttribute("data-density")).toBe(
+      "compact",
+    );
+    expect(screen.getByRole("grid").closest("[data-density]")).toBe(
+      document.querySelector(".shin-date-picker-content"),
+    );
+    unmount();
+
+    const outside = render(<DatePicker placeholder="Plain date..." />);
+    fireEvent.click(screen.getByRole("button", { name: /Plain date/i }));
+    expect(
+      document.querySelector(".shin-date-picker-content")?.getAttribute("data-density"),
+    ).toBeNull();
+    outside.unmount();
+
+    render(
+      <div data-density="compact">
+        <RangeDatePicker density="ultra" aria-label="Scoped range" />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Scoped range/i }));
+    expect(document.querySelector(".shin-date-picker-content")?.getAttribute("data-density")).toBe(
+      "ultra",
+    );
+  });
+
+  it("preserves form reset and density inheritance when a caller passes ref", () => {
+    const externalRef = { current: null as HTMLDivElement | null };
+    const { container } = render(
+      <div data-density="compact">
+        <form>
+          <DatePicker ref={externalRef} placeholder="With ref" name="date" />
+        </form>
+      </div>,
+    );
+    expect(externalRef.current).toBe(container.querySelector(".shin-date-picker"));
+
+    fireEvent.click(screen.getByRole("button", { name: /With ref/i }));
+    expect(document.querySelector(".shin-date-picker-content")?.getAttribute("data-density")).toBe(
+      "compact",
+    );
+    fireEvent.reset(container.querySelector("form")!);
+  });
+
+  it("clears invalid editable draft on form reset even when controlled", () => {
+    const { container } = render(
+      <form>
+        <DatePicker
+          editable
+          value={new Date(2026, 0, 15)}
+          onValueChange={() => {}}
+          aria-label="Controlled editable date"
+        />
+      </form>,
+    );
+    const input = screen.getByRole("textbox", { name: "Controlled editable date" });
+    fireEvent.change(input, { target: { value: "not-a-date" } });
+    fireEvent.blur(input);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+
+    fireEvent.reset(container.querySelector("form")!);
+    expect(input.getAttribute("aria-invalid")).not.toBe("true");
   });
 });

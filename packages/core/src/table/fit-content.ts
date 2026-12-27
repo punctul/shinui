@@ -95,7 +95,7 @@ export function measureColumnFitWidth(
   const rows = table.rows;
   for (let i = 0; i < rows.length; i++) {
     const cell = rows[i]?.cells[index];
-    if (!cell) continue;
+    if (!cell || cell.colSpan > 1) continue;
     const text = cellText(cell).trim();
     if (!text) continue;
     const style = document.defaultView?.getComputedStyle(cell);

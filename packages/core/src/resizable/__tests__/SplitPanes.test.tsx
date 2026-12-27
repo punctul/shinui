@@ -118,6 +118,8 @@ describe("SplitPanes (Two-Pane Resizable Split)", () => {
     );
     const panes = container.querySelector(".shin-split-panes") as HTMLElement;
     const handle = screen.getByRole("separator", { name: "Resize" });
+    panes.getBoundingClientRect = () =>
+      ({ width: 800, height: 400, top: 0, left: 0, right: 800, bottom: 400 }) as DOMRect;
 
     fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 100 });
     fireEvent.pointerMove(handle, { pointerId: 1, clientX: 120 });
@@ -184,6 +186,36 @@ describe("SplitPanes (Two-Pane Resizable Split)", () => {
     // Without onSizeChange the parent owns the value; keyboard resize cannot mutate it.
     fireEvent.keyDown(handle, { key: "ArrowLeft" });
     expect(handle.getAttribute("aria-valuenow")).toBe("300");
+  });
+
+  it("tracks pointerId and ignores overlapping or stray pointers", () => {
+    render(
+      <SplitPanes
+        defaultSize={300}
+        maxSize={1000}
+        handleLabel="Resize"
+        first={<div>first</div>}
+        second={<div>second</div>}
+      />,
+    );
+    const panes = screen
+      .getByRole("separator", { name: "Resize" })
+      .closest(".shin-split-panes") as HTMLElement;
+    const handle = screen.getByRole("separator", { name: "Resize" });
+
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 100 });
+    expect(panes.getAttribute("data-dragging")).toBe("true");
+
+    fireEvent.pointerDown(handle, { pointerId: 2, button: 0, clientX: 0 });
+    fireEvent.pointerMove(handle, { pointerId: 2, clientX: 400 });
+    fireEvent.pointerUp(handle, { pointerId: 2, clientX: 400 });
+    expect(panes.getAttribute("data-dragging")).toBe("true");
+    expect(handle.getAttribute("aria-valuenow")).toBe("300");
+
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 140 });
+    fireEvent.pointerUp(handle, { pointerId: 1, clientX: 140 });
+    expect(panes.getAttribute("data-dragging")).toBeNull();
+    expect(handle.getAttribute("aria-valuenow")).toBe("340");
   });
 
   it("ignores non-primary pointer buttons", () => {

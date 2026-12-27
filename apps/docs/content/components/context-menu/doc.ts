@@ -16,6 +16,12 @@ export const doc = {
       description: "Controlled and uncontrolled open state",
     },
     {
+      component: "ContextMenu",
+      name: "density",
+      type: '"compact" | "default" | "ultra"',
+      description: "Density scope for portaled menu items and labels",
+    },
+    {
       component: "ContextMenuTrigger",
       name: "render",
       type: "ReactElement | (props) => ReactElement",
@@ -24,16 +30,40 @@ export const doc = {
     },
     {
       component: "ContextMenuContent",
-      name: "-",
+      name: "…native props",
       type: "ComponentProps<'div'>",
       description:
         "Positioned at the pointer (or focused element) with flip/shift collision handling",
     },
     {
       component: "ContextMenuItem",
-      name: "onSelect / disabled / leftSlot / rightSlot",
-      type: "() => void / boolean / ReactNode / ReactNode",
+      name: "onSelect / disabled",
+      type: "() => void / boolean",
       description: "Menu entry with slot layout and close-on-select",
+    },
+    {
+      component: "ContextMenuItem",
+      name: "startSlot",
+      type: "ReactNode",
+      description: "Logical inline-start slot; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "ContextMenuItem",
+      name: "endSlot",
+      type: "ReactNode",
+      description: "Logical inline-end slot; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "ContextMenuItem",
+      name: "leftSlot",
+      type: "ReactNode",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
+    },
+    {
+      component: "ContextMenuItem",
+      name: "rightSlot",
+      type: "ReactNode",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
     {
       component: "ContextMenuItem",
@@ -47,6 +77,26 @@ export const doc = {
       name: "children",
       type: "ReactNode",
       description: 'Non-interactive group label exposed with role="presentation"',
+    },
+    {
+      component: "ContextMenuCheckboxItem",
+      name: "checked / defaultChecked / onCheckedChange",
+      type: "boolean | 'indeterminate' / boolean / (checked: boolean) => void",
+      description:
+        "Checkable menuitemcheckbox entry with indeterminate support; stays open on select by default",
+    },
+    {
+      component: "ContextMenuRadioGroup",
+      name: "value / defaultValue / onValueChange",
+      type: "string / string / (value: string) => void",
+      description: "Groups ContextMenuRadioItem entries for mutually exclusive selection",
+    },
+    {
+      component: "ContextMenuRadioItem",
+      name: "value",
+      type: "string",
+      required: true,
+      description: "Choice value rendered as role=menuitemradio inside ContextMenuRadioGroup",
     },
   ],
 } satisfies DocItem;

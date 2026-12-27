@@ -3,15 +3,20 @@
    * ShinUI RadarChart Styles
    */
 
-  .shin-chart-series[data-color] {
-    color: var(--shin-c);
+  .shin-radar-chart-container {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
 
-  .shin-radar-chart-container {
+  .shin-radar-chart-stage {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
   }
 
   .shin-radar-chart-grid {

@@ -98,4 +98,15 @@ describe("Stat Component (Performance Data UI)", () => {
 
     expect(container.querySelector(".shin-sr-text")?.textContent).toBe("Decrease");
   });
+
+  it("replaces the default trend arrow when a custom icon is provided", () => {
+    const { container } = render(
+      <Stat>
+        <Stat.Trend trend="up" value="+1%" icon={<span data-testid="custom-trend-icon">↑</span>} />
+      </Stat>,
+    );
+
+    expect(screen.getByTestId("custom-trend-icon")).toBeDefined();
+    expect(container.querySelector("svg.shin-trend-icon")).toBeNull();
+  });
 });

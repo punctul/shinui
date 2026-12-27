@@ -17,12 +17,12 @@ interface OverviewNavGroup {
  * guide pager. Keep labels short. The groups mirror the documentation learning
  * path:
  *
- * start → foundations → explore → project.
+ * start → foundations → recipes → explore → project.
  */
 export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
   {
     id: "start",
-    title: "Start Here",
+    title: "Start here",
     items: [
       {
         href: "/docs",
@@ -31,7 +31,7 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
       },
       {
         href: "/docs/getting-started",
-        label: "Getting Started",
+        label: "Getting started",
         description: "Install packages or eject source, then render your first component.",
       },
       {
@@ -47,8 +47,25 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
     items: [
       {
         href: "/docs/principles",
-        label: "Design Principles",
-        description: "The four constraints behind every ShinUI API decision.",
+        label: "Design principles",
+        description: "The four principles behind every ShinUI API decision.",
+      },
+      {
+        href: "/docs/foundations",
+        label: "Design foundations",
+        description:
+          "Visual specimens for color, typography, spacing, radius, elevation, density, charts, and motion.",
+      },
+      {
+        href: "/docs/states",
+        label: "Component states",
+        description:
+          "States, field anatomy, validation, async feedback, and density behavior across the library.",
+      },
+      {
+        href: "/docs/composition",
+        label: "Composition & slots",
+        description: "Children, subcomponents, slots, and render callbacks for customization.",
       },
       {
         href: "/docs/performance",
@@ -57,7 +74,7 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
       },
       {
         href: "/docs/theming",
-        label: "Theming & Tokens",
+        label: "Theming & tokens",
         description: "OKLCH tokens, density, dark mode, and the Tailwind bridge.",
       },
       {
@@ -68,27 +85,64 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
     ],
   },
   {
+    id: "recipes",
+    title: "Recipes",
+    items: [
+      {
+        href: "/docs/recipes",
+        label: "Recipes",
+        description:
+          "Complete compositions that combine ShinUI components into real data-dense screens.",
+      },
+      {
+        href: "/docs/recipes/dashboard",
+        label: "Data dashboard",
+        description: "Stats, a chart, and a selectable DataTable with search and filters.",
+      },
+      {
+        href: "/docs/recipes/settings-form",
+        label: "Settings form",
+        description: "A validated settings form with inline errors and a save state.",
+      },
+      {
+        href: "/docs/recipes/observability",
+        label: "Observability console",
+        description: "A virtualized log console with level filters and live counts.",
+      },
+      {
+        href: "/docs/recipes/upload",
+        label: "File upload",
+        description: "A dropzone queue with progress, retries, rejection feedback, and cleanup.",
+      },
+    ],
+  },
+  {
     id: "explore",
     title: "Explore",
     items: [
       {
         href: "/docs/components",
-        label: "Component Catalog",
-        description: "Every component grouped by domain, with RSC metadata.",
+        label: "Component catalog",
+        description: "Every component grouped by domain, with RSC-safety metadata.",
       },
       {
         href: "/docs/hooks",
-        label: "Hook Catalog",
+        label: "Hook catalog",
         description: "Headless hooks grouped by state, a11y, performance, and more.",
       },
       {
         href: "/docs/benchmarks",
-        label: "Live Benchmarks (100k)",
+        label: "Live benchmarks (100k)",
         description: "Stress-test the virtual list, data table, and chart engine.",
       },
       {
+        href: "/docs/theme-studio",
+        label: "Theme studio",
+        description: "Tune brand hue, chroma, radius, and density and export tokens.css.",
+      },
+      {
         href: "/docs/motion",
-        label: "Motion System",
+        label: "Motion system",
         description: "Token-driven animation, exit timing, and reduced motion.",
       },
     ],
@@ -99,7 +153,7 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
     items: [
       {
         href: "/docs/cli",
-        label: "CLI & Distribution",
+        label: "CLI & distribution",
         description: "Subpath packages, source ejection, shinui.json, and updates.",
       },
       {
@@ -111,6 +165,12 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
         href: "/docs/roadmap",
         label: "Roadmap",
         description: "Release status, shipped milestones, and candidate next work.",
+      },
+      {
+        href: "/docs/changelog",
+        label: "Changelog",
+        description:
+          "Release history and highlights across @punctul/core, primitives, tokens, shared, and the CLI.",
       },
       {
         href: "/docs/faq",
@@ -155,9 +215,13 @@ const FOOTER_GROUP_DEFINITIONS = [
     title: "Guides",
     hrefs: [
       "/docs/principles",
+      "/docs/foundations",
+      "/docs/states",
+      "/docs/composition",
       "/docs/performance",
       "/docs/theming",
       "/docs/accessibility",
+      "/docs/recipes",
       "/docs/cli",
       "/docs/faq",
     ],
@@ -165,7 +229,7 @@ const FOOTER_GROUP_DEFINITIONS = [
   {
     id: "project",
     title: "Project",
-    hrefs: ["/docs/comparison", "/docs/roadmap", "/docs/motion"],
+    hrefs: ["/docs/comparison", "/docs/roadmap", "/docs/changelog", "/docs/motion"],
   },
 ] as const;
 
@@ -179,7 +243,11 @@ export const FOOTER_GROUPS: readonly FooterNavGroup[] = FOOTER_GROUP_DEFINITIONS
 
 /** Learning-path pages (catalog, benchmarks, and motion have their own flow). */
 const GUIDE_GROUPS: readonly OverviewNavGroup[] = OVERVIEW_GROUPS.filter(
-  (group) => group.id === "start" || group.id === "foundations" || group.id === "project",
+  (group) =>
+    group.id === "start" ||
+    group.id === "foundations" ||
+    group.id === "recipes" ||
+    group.id === "project",
 );
 
 export const GUIDE_NAV: readonly OverviewNavItem[] = GUIDE_GROUPS.flatMap((group) => group.items);
@@ -206,7 +274,7 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: "perf",
-    title: "Performance Data UI",
+    title: "Performance data UI",
     description:
       "Lists, grids, and tables optimized for large datasets. Each entry links to its live playground.",
     badge: "none",
@@ -214,9 +282,9 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "charts",
-    title: "Charts & Data Visualization",
+    title: "Charts & data visualization",
     description:
-      "Every chart family plus the shared engine. Zero-dependency, token-themed SVG and Canvas.",
+      "Every chart family plus the shared engine. In-house, token-themed SVG and Canvas.",
     badge: "rsc",
     showCount: true,
     slugs: [
@@ -241,7 +309,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "form",
-    title: "Form & Controls",
+    title: "Form & controls",
     description: "Native controls, validation, date/time input, and the form pipeline.",
     badge: "rsc",
     slugs: [
@@ -263,15 +331,13 @@ export const NAV_GROUPS: NavGroup[] = [
       "slider",
       "switch",
       "textarea",
-      "time-picker",
       "toggle-group",
       "transfer",
-      "tree-select",
     ],
   },
   {
     id: "layout",
-    title: "Layout & Surface",
+    title: "Layout & surface",
     description: "Surfaces, typography, status, feedback, and structural primitives.",
     badge: "rsc",
     slugs: [
@@ -301,7 +367,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "overlay",
-    title: "Navigation & Overlays",
+    title: "Navigation & overlays",
     description: "Navigation, menus, modals, and transient surfaces.",
     badge: "none",
     slugs: [
@@ -339,13 +405,13 @@ export interface HookGroup {
 export const HOOK_GROUPS: HookGroup[] = [
   {
     id: "state",
-    title: "State & Data",
+    title: "State & data",
     description: "Controlled/uncontrolled state, toggles, and item collections.",
-    slugs: ["use-controllable-state", "use-item-collection", "use-toggle"],
+    slugs: ["use-controllable-state", "use-item-collection", "use-selection", "use-toggle"],
   },
   {
     id: "a11y",
-    title: "Accessibility & Interaction",
+    title: "Accessibility & interaction",
     description: "Focus management, roving navigation, dismissal, hotkeys, and clipboard access.",
     slugs: [
       "use-clipboard",
@@ -357,7 +423,7 @@ export const HOOK_GROUPS: HookGroup[] = [
   },
   {
     id: "performance",
-    title: "Performance & Measurement",
+    title: "Performance & measurement",
     description: "Virtualization, measurement, observers, and render helpers.",
     slugs: [
       "use-debounce",
@@ -367,12 +433,13 @@ export const HOOK_GROUPS: HookGroup[] = [
       "use-measure",
       "use-merged-refs",
       "use-sliding-indicator",
+      "use-stick-to-bottom",
       "use-virtual-list",
     ],
   },
   {
     id: "sensors",
-    title: "Sensors & Browser State",
+    title: "Sensors & browser state",
     description: "SSR-safe subscriptions for media queries, storage, scroll, and preferences.",
     slugs: [
       "use-color-mode",
@@ -386,19 +453,19 @@ export const HOOK_GROUPS: HookGroup[] = [
   },
   {
     id: "overlay",
-    title: "Overlays & Dialogs",
+    title: "Overlays & dialogs",
     description: "Positioning, light dismiss, modal metadata, and native dialog synchronization.",
     slugs: ["use-floating", "use-floating-overlay", "use-modal-meta", "use-native-dialog"],
   },
   {
     id: "form",
-    title: "Forms & Validation",
+    title: "Forms & validation",
     description: "Form state, HTML5 constraint validation, and Standard Schema integration.",
-    slugs: ["use-file-picker", "use-form"],
+    slugs: ["use-file-picker", "use-form", "use-form-reset"],
   },
   {
     id: "motion",
-    title: "Motion & Presence",
+    title: "Motion & presence",
     description: "Presence, FLIP transitions, animated lists, and numeric tweens.",
     slugs: ["use-animated-list", "use-animated-number", "use-flip-transition", "use-presence"],
   },

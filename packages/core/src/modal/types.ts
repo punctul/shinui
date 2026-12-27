@@ -1,4 +1,5 @@
-import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
+import type { ShinDensity } from "@punctul/tokens";
+import type { ComponentProps, ComponentPropsWithRef, ReactNode, RefObject } from "react";
 import type { TriggerRender } from "../utils/render";
 
 export type ModalVariant = "dialog" | "drawer";
@@ -11,6 +12,8 @@ interface ModalBaseProps {
   onOpenChange?: (open: boolean) => void;
   /** Surface size preset: dialog max-width or drawer thickness (default: "md"). */
   size?: ModalSize;
+  /** Density scope for the dialog content and controls. */
+  density?: ShinDensity | undefined;
   /**
    * Explicit content id override. Use when a trigger rendered outside the
    * modal tree needs a stable `aria-controls` target. Falls back to a
@@ -57,6 +60,8 @@ export interface ModalTriggerProps extends Omit<ComponentProps<"button">, "child
 
 export interface ModalContentProps extends ComponentProps<"dialog"> {
   closeOnBackdropClick?: boolean;
+  /** Optional element focused when the modal opens. */
+  initialFocus?: RefObject<HTMLElement | null>;
 }
 
 export type ModalHeaderProps = ComponentProps<"div">;
@@ -85,6 +90,7 @@ export interface ModalContextValue {
   variant: ModalVariant;
   side: ModalSide;
   size: ModalSize;
+  density?: ShinDensity | undefined;
   dragToDismiss: boolean;
   /** Tracks whether Title/Description are actually rendered so no dangling IDREF is emitted. */
   hasTitle: boolean;

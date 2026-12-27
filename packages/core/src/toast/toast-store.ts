@@ -97,11 +97,12 @@ class ToastStore {
 
   /** Caps the live toast count; trims the oldest overflow immediately. */
   private applyLimit(limit: number): void {
-    if (limit === this.limit) return;
-    this.limit = limit;
-    if (this.toasts.length > limit) {
-      const removed = this.toasts.slice(limit);
-      this.toasts = this.toasts.slice(0, limit);
+    const safeLimit = Number.isFinite(limit) ? Math.max(0, Math.trunc(limit)) : DEFAULT_LIMIT;
+    if (safeLimit === this.limit) return;
+    this.limit = safeLimit;
+    if (this.toasts.length > safeLimit) {
+      const removed = this.toasts.slice(safeLimit);
+      this.toasts = this.toasts.slice(0, safeLimit);
       this.notify();
       for (const item of removed) {
         item.onDismiss?.(item.id);
@@ -111,27 +112,41 @@ class ToastStore {
 
   add(title: ReactNode, options: ToastOptions = {}): string {
     const id = options.id || `shin-toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    // Never accumulate toast closures in the module singleton during SSR.
+    if (typeof window === "undefined") return id;
     const newToast: ToastItem = {
       ...options,
       id,
       title,
       variant: normalizeVariant(options.variant),
       createdAt: Date.now(),
+      revision: 0,
       duration: options.duration ?? DEFAULT_DURATION,
       dismissible: options.dismissible ?? true,
     };
 
     // Re-using an id replaces the existing card and moves it to the front.
+    // Detach the replaced card and run its dismiss callback before the new
+    // toast is live, so a callback calling `toast.dismiss(id)` cannot remove
+    // the replacement that shares its id.
     const replaced = this.toasts.find((t) => t.id === id);
-    const next = [newToast, ...this.toasts.filter((t) => t.id !== id)];
-    const overflow = next.slice(this.limit);
-    this.toasts = next.slice(0, this.limit);
-    this.notify();
+    if (replaced) {
+      this.toasts = this.toasts.filter((t) => t.id !== id);
+    }
+    try {
+      replaced?.onDismiss?.(replaced.id);
+    } finally {
+      // Re-read after callbacks: they may have added or dismissed other toasts.
+      const current = this.toasts.filter((t) => t.id !== id);
+      const next = [newToast, ...current];
+      const overflow = next.slice(this.limit);
+      this.toasts = next.slice(0, this.limit);
+      this.notify();
 
-    // Callbacks for replaced/trimmed cards must still fire (previously dropped).
-    replaced?.onDismiss?.(replaced.id);
-    for (const item of overflow) {
-      item.onDismiss?.(item.id);
+      // Trimmed cards must still fire their dismissal callback.
+      for (const item of overflow) {
+        item.onDismiss?.(item.id);
+      }
     }
 
     return id;
@@ -143,7 +158,7 @@ class ToastStore {
     this.toasts = this.toasts.map((current) => {
       if (current.id !== id) return current;
       found = true;
-      const next: ToastItem = { ...current, ...patch };
+      const next: ToastItem = { ...current, ...patch, revision: current.revision + 1 };
       next.variant = normalizeVariant(patch.variant ?? current.variant);
       if (patch.duration !== undefined) next.createdAt = Date.now();
       return next;

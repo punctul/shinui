@@ -4,9 +4,9 @@ export const doc = {
   slug: "slider",
   title: "Slider",
   description:
-    "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling. Invalid state follows aria-invalid; compose FormField + FormMessage for description/error text.",
+    "Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling. Built-in `description` and `error` props wire `aria-describedby`, `aria-invalid`, and `role='alert'` errors.",
   rsc: false,
-  npmImport: 'import { Slider } from "@punctul/core/slider";',
+  npmImport: 'import { Slider, RangeSlider } from "@punctul/core/slider";',
   props: [
     {
       component: "Slider",
@@ -61,13 +61,26 @@ export const doc = {
       type: "ShinColorProp",
       defaultValue: "'primary'",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color for track progress fill and thumb (0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color for the progress fill and thumb.",
     },
     {
       component: "Slider",
       name: "label",
       type: "ReactNode",
       description: "Field label text",
+    },
+    {
+      component: "Slider",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text rendered below the slider when there is no error",
+    },
+    {
+      component: "Slider",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation message rendered below the slider with `role='alert'`; sets `aria-invalid` and invalid styling",
     },
     {
       component: "Slider",
@@ -89,5 +102,121 @@ export const doc = {
       type: "(val: number) => string",
       description: "Custom formatter function for displayed value",
     },
+    {
+      component: "RangeSlider",
+      name: "value / defaultValue",
+      type: "[number, number] / [number, number]",
+      description: "Controlled and uncontrolled [low, high] pair",
+    },
+    {
+      component: "RangeSlider",
+      name: "onValueChange",
+      type: "(value: [number, number]) => void",
+      description: "Called whenever either thumb moves",
+    },
+    {
+      component: "RangeSlider",
+      name: "minGap",
+      type: "number",
+      defaultValue: "0",
+      description: "Minimum distance kept between the two thumbs",
+    },
+    {
+      component: "RangeSlider",
+      name: "min",
+      type: "number",
+      defaultValue: "0",
+      description: "Minimum lower bound value",
+    },
+    {
+      component: "RangeSlider",
+      name: "max",
+      type: "number",
+      defaultValue: "100",
+      description: "Maximum upper bound value",
+    },
+    {
+      component: "RangeSlider",
+      name: "step",
+      type: "number",
+      defaultValue: "1",
+      description: "Granular increment/decrement step size",
+    },
+    {
+      component: "RangeSlider",
+      name: "label",
+      type: "ReactNode",
+      description: "Field label associated with the lower thumb",
+    },
+    {
+      component: "RangeSlider",
+      name: "description",
+      type: "ReactNode",
+      description:
+        "Canonical helper text rendered below the range and wired to both inputs via `aria-describedby`",
+    },
+    {
+      component: "RangeSlider",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation message rendered below the range with `role='alert'`; sets `aria-invalid` on both inputs",
+    },
+    {
+      component: "RangeSlider",
+      name: "showValue",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Renders the formatted low – high readout",
+    },
+    {
+      component: "RangeSlider",
+      name: "showValueTooltip",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Floating formatted value badges above each thumb while hovered or focused",
+    },
+    {
+      component: "RangeSlider",
+      name: "formatValue",
+      type: "(val: number) => string",
+      description: "Custom formatter for displayed and aria-valuetext values",
+    },
+    {
+      component: "RangeSlider",
+      name: "color",
+      type: "ShinColorProp",
+      description: "Intent color token or custom CSS color for the fill and thumbs",
+    },
+    {
+      component: "RangeSlider",
+      name: "density",
+      type: "'compact' | 'default' | 'ultra'",
+      defaultValue: "'default'",
+      description: "Track thickness and thumb size scale",
+    },
+    {
+      component: "RangeSlider",
+      name: "minLabel / maxLabel",
+      type: "string",
+      defaultValue: '"Minimum value" / "Maximum value"',
+      description: "Accessible labels for the two range inputs",
+    },
+    {
+      component: "RangeSlider",
+      name: "disabled",
+      type: "boolean",
+      defaultValue: "false",
+      description: "Disables both range inputs",
+    },
+    {
+      component: "RangeSlider",
+      name: "id",
+      type: "string",
+      description: "Explicit id for the lower-thumb input (upper thumb appends -max)",
+    },
+  ],
+  notes: [
+    "RangeSlider extends the slider subpath with two native range inputs, minGap enforcement, track-click positioning, and RTL-aware fill. Pass name to submit both thumbs.",
   ],
 } satisfies DocItem;

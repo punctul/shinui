@@ -61,9 +61,15 @@ export const doc = {
     },
     {
       component: "OtpInput",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical guidance rendered below the slots when there is no error",
+    },
+    {
+      component: "OtpInput",
       name: "helperText",
       type: "ReactNode",
-      description: "Guidance rendered below the slots when there is no error",
+      description: "Deprecated alias for `description`; `description` takes precedence",
     },
     {
       component: "OtpInput",

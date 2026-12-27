@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { render, screen } from "@testing-library/react";
-import { Blockquote, Heading, InlineCode, Prose, Text, Typography } from "../index";
+import { Blockquote, Heading, InlineCode, Text, Typography } from "../index";
 
 describe("Typography (RSC Typographic Primitives)", () => {
   it("renders Heading with semantic tag and balance classes", () => {
@@ -117,18 +117,6 @@ describe("Typography (RSC Typographic Primitives)", () => {
     expect(screen.getByTestId("alias-code").className).toContain("shin-inline-code");
     expect(screen.getByTestId("alias-inline-code").tagName).toBe("CODE");
     expect(screen.getByTestId("alias-inline-code").className).toContain("shin-inline-code");
-  });
-
-  it("renders Prose container for rich markdown content", () => {
-    render(
-      <Prose size="lg" data-testid="prose-test">
-        <p>Article paragraph content</p>
-      </Prose>,
-    );
-
-    const prose = screen.getByTestId("prose-test");
-    expect(prose.className).toContain("shin-prose");
-    expect(prose.getAttribute("data-size")).toBe("lg");
   });
 
   it("supports Compound Typography namespace API", () => {

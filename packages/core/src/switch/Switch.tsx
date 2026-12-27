@@ -1,14 +1,21 @@
 "use client";
 
+import { useFormReset } from "@punctul/primitives/form";
+import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp, type ShinDensity } from "@punctul/tokens";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useRef } from "react";
+import { FieldError, FieldHelper, useField } from "../utils/field";
 
 export interface SwitchProps extends Omit<ComponentProps<"input">, "type" | "role" | "size"> {
   density?: ShinDensity;
   onCheckedChange?: (checked: boolean) => void;
   label?: ReactNode;
+  /** Canonical helper text shown below the switch when there is no error. */
+  description?: ReactNode;
+  /** Validation message; sets invalid styling and `aria-invalid` on the input. */
+  error?: ReactNode;
   color?: ShinColorProp | undefined;
 }
 
@@ -22,45 +29,90 @@ export interface SwitchProps extends Omit<ComponentProps<"input">, "type" | "rol
  */
 export function Switch({
   className,
-  density = "default",
+  density,
   checked,
   defaultChecked,
   disabled,
+  readOnly,
   onCheckedChange,
   onChange,
+  onClick,
   label,
-  id,
+  description,
+  error,
+  id: providedId,
   color,
   style,
   "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
+  ref,
   ...props
 }: SwitchProps) {
+  const {
+    fieldId: inputId,
+    errorId,
+    helperId,
+    isInvalid,
+    getDescribedBy,
+  } = useField({
+    id: providedId,
+    prefix: "switch",
+    error,
+    helperText: description,
+    ariaInvalid,
+    ariaDescribedBy,
+  });
   const colorProps = getColorProps(color, style);
-  const isInvalid = ariaInvalid === true || ariaInvalid === "true";
+  const isControlled = checked !== undefined;
+  const hasFieldText = Boolean(description || error);
 
   const [isChecked, setChecked] = useControllableState<boolean>({
     value: checked,
     defaultValue: defaultChecked ?? false,
   });
 
-  return (
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs<HTMLInputElement>(ref, inputRef);
+
+  useFormReset(
+    inputRef,
+    () => {
+      if (!isControlled) setChecked(defaultChecked ?? false);
+    },
+    !isControlled,
+  );
+
+  const control = (
     <label
-      className={cn("shin-switch", className)}
+      className={hasFieldText ? "shin-switch" : cn("shin-switch", className)}
       data-density={density}
       data-disabled={disabled ? "true" : undefined}
+      data-readonly={readOnly ? "true" : undefined}
       data-invalid={isInvalid ? "true" : undefined}
       {...colorProps}
     >
       <input
-        id={id}
+        ref={mergedRef}
+        id={inputId}
         type="checkbox"
         role="switch"
         className="shin-switch-input"
         checked={isChecked}
         disabled={disabled}
+        readOnly={readOnly}
         aria-checked={isChecked}
+        aria-readonly={readOnly ? "true" : undefined}
         aria-invalid={isInvalid ? "true" : undefined}
+        aria-describedby={getDescribedBy()}
+        onClick={(e) => {
+          if (readOnly) {
+            e.preventDefault();
+            return;
+          }
+          onClick?.(e);
+        }}
         onChange={(e) => {
+          if (readOnly) return;
           setChecked(e.target.checked);
           onChange?.(e);
           onCheckedChange?.(e.target.checked);
@@ -72,5 +124,21 @@ export function Switch({
       </span>
       {label && <span className="shin-switch-label">{label}</span>}
     </label>
+  );
+
+  if (!hasFieldText) return control;
+
+  return (
+    <div
+      className={cn("shin-switch-field", className)}
+      data-invalid={isInvalid ? "true" : undefined}
+    >
+      {control}
+      {error ? (
+        <FieldError id={errorId}>{error}</FieldError>
+      ) : (
+        <FieldHelper id={helperId}>{description}</FieldHelper>
+      )}
+    </div>
   );
 }

@@ -2,13 +2,16 @@ import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from "react";
+import { Fragment } from "react";
 import { ChartDataTable } from "../chart/ChartDataTable";
 import { ChartLegend } from "../chart/ChartLegend";
+import { CHART_PATTERN_ARC_DASH, chartArcPaths } from "../chart/ChartPattern";
 import { renderChartState } from "../chart/ChartState";
 import { toFiniteNumber } from "../chart/chart-utils";
 import {
   type ChartFitProps,
   type ChartLegendItem,
+  type ChartPattern,
   type ChartStateProps,
   DEFAULT_SERIES_COLORS,
 } from "../chart/types";
@@ -17,6 +20,8 @@ export interface DonutSegment {
   label: string;
   value: number;
   color?: ShinColorProp;
+  /** Optional CVD overlay texture for the segment ring (1-4). */
+  pattern?: ChartPattern | undefined;
 }
 
 export type DonutLegendPosition = "top" | "bottom" | "left" | "right";
@@ -38,6 +43,11 @@ export interface DonutChartProps extends ComponentProps<"svg">, ChartFitProps, C
   /** Optional custom content rendered in donut center (e.g. metric number) */
   centerContent?: ReactNode;
   /**
+   * Value formatter for raw numeric values in the accessible data table
+   * (default: String(value)). Legend percentages stay derived from the ratios.
+   */
+  formatValue?: ((value: number) => string) | undefined;
+  /**
    * Render a visual legend. Defaults to true when `segments` is provided,
    * false for a single progress ring.
    */
@@ -50,6 +60,8 @@ export interface DonutChartProps extends ComponentProps<"svg">, ChartFitProps, C
   animate?: boolean;
   /** Render a visually hidden data table mirroring the chart data (default: true) */
   accessibleData?: boolean;
+  /** Render the accessible data table visibly below the chart (default: false) */
+  showDataTable?: boolean;
   /** Accessible label for the chart SVG (default: "Donut chart") */
   ariaLabel?: string;
   /** Forwarded ref for the underlying SVG element */
@@ -64,11 +76,13 @@ export function DonutChart({
   strokeWidth = 14,
   color = "primary",
   centerContent,
+  formatValue,
   showLegend,
   legendPosition = "bottom",
   legendIndicator = "dot",
   animate = true,
   accessibleData = true,
+  showDataTable = false,
   fullWidth = false,
   ariaLabel,
   loading = false,
@@ -96,7 +110,8 @@ export function DonutChart({
   const safeValue = toFiniteNumber(value);
 
   // Single progress calculation
-  const singleRatio = clamp(safeValue / (toFiniteNumber(total, 100) || 1), 0, 1);
+  const singleTotal = toFiniteNumber(total, 100);
+  const singleRatio = singleTotal > 0 ? clamp(safeValue / singleTotal, 0, 1) : 0;
   const singleOffset = circumference * (1 - singleRatio);
 
   // Multi-segments calculation (an empty array falls back to the single value).
@@ -109,6 +124,7 @@ export function DonutChart({
 
         return segments!.map((s, index) => {
           const ratio = Math.max(0, toFiniteNumber(s.value)) / segTotal;
+          const startRatio = cumulativePercent;
           const strokeDasharray = `${circumference * ratio} ${circumference * (1 - ratio)}`;
           const strokeDashoffset = -circumference * cumulativePercent;
           cumulativePercent += ratio;
@@ -118,6 +134,7 @@ export function DonutChart({
           return {
             ...s,
             ratio,
+            startRatio,
             strokeDasharray,
             strokeDashoffset,
             color: segColor,
@@ -126,13 +143,17 @@ export function DonutChart({
       })()
     : null;
 
+  const format = (value: number) => (formatValue ? formatValue(value) : value);
   const dataTable = accessibleData
     ? computedSegments
       ? {
           columns: ["Segment", "Value"],
-          rows: computedSegments.map((segment) => [segment.label, toFiniteNumber(segment.value)]),
+          rows: computedSegments.map((segment) => [
+            segment.label,
+            format(toFiniteNumber(segment.value)),
+          ]),
         }
-      : { columns: ["Metric", "Value"], rows: [["Value", safeValue]] }
+      : { columns: ["Metric", "Value"], rows: [["Value", format(safeValue)]] }
     : null;
 
   const accessibleLabel = ariaLabel ?? "Donut chart";
@@ -143,6 +164,7 @@ export function DonutChart({
         label: segment.label,
         color: segment.color,
         value: `${Math.round(segment.ratio * 100)}%`,
+        pattern: segment.pattern,
       }))
     : [
         {
@@ -170,82 +192,102 @@ export function DonutChart({
       data-fit={fullWidth ? "full" : undefined}
       data-legend-position={legendVisible ? legendPosition : undefined}
     >
-      {legendVisible && (legendPosition === "top" || legendPosition === "left") && legend}
+      <div className="shin-donut-chart-stage">
+        {legendVisible && (legendPosition === "top" || legendPosition === "left") && legend}
 
-      <div
-        className="shin-donut-chart-ring"
-        style={fullWidth ? undefined : { width: size, height: size }}
-      >
-        <svg
-          viewBox={`0 0 ${size} ${size}`}
-          width={size}
-          height={size}
-          role="img"
-          aria-label={accessibleLabel}
-          ref={ref}
-          {...props}
+        <div
+          className="shin-donut-chart-ring"
+          style={fullWidth ? undefined : { width: size, height: size }}
         >
-          {/* Background track circle */}
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            strokeWidth={strokeWidth}
-            className="shin-donut-chart-circle-bg shin-arc-track"
-          />
+          <svg
+            viewBox={`0 0 ${size} ${size}`}
+            width={size}
+            height={size}
+            role="img"
+            aria-label={accessibleLabel}
+            ref={ref}
+            {...props}
+          >
+            {/* Background track circle */}
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              strokeWidth={strokeWidth}
+              className="shin-donut-chart-circle-bg shin-arc-track"
+            />
 
-          {computedSegments
-            ? /* Multi-segment rings */
-              computedSegments.map((seg, i) => {
-                return (
+            {computedSegments
+              ? /* Multi-segment rings */
+                computedSegments.map((seg, i) => {
+                  const patternPaths =
+                    seg.pattern !== undefined
+                      ? chartArcPaths(size / 2, size / 2, radius, seg.startRatio, seg.ratio)
+                      : [];
+                  return (
+                    <Fragment key={seg.label ? `${seg.label}-${i}` : `segment-${i}`}>
+                      <circle
+                        cx={size / 2}
+                        cy={size / 2}
+                        r={radius}
+                        strokeWidth={strokeWidth}
+                        strokeDasharray={seg.strokeDasharray}
+                        strokeDashoffset={seg.strokeDashoffset}
+                        data-segmented="true"
+                        className="shin-donut-chart-circle"
+                        {...getColorProps(seg.color, {
+                          "--shin-stagger": String(Math.min(i, 12)),
+                        } as CSSProperties)}
+                      />
+                      {seg.pattern !== undefined &&
+                        patternPaths.map((d, pathIndex) => (
+                          <path
+                            key={`pattern-${pathIndex}`}
+                            d={d}
+                            className="shin-donut-chart-pattern"
+                            strokeWidth={strokeWidth}
+                            strokeDasharray={CHART_PATTERN_ARC_DASH[seg.pattern as ChartPattern]}
+                            strokeLinecap={seg.pattern === 4 ? "round" : "butt"}
+                            {...getColorProps(seg.color)}
+                          />
+                        ))}
+                    </Fragment>
+                  );
+                })
+              : /* Single progress ring */
+                singleRatio > 0.001 && (
                   <circle
-                    key={seg.label ? `${seg.label}-${i}` : `segment-${i}`}
                     cx={size / 2}
                     cy={size / 2}
                     r={radius}
                     strokeWidth={strokeWidth}
-                    strokeDasharray={seg.strokeDasharray}
-                    strokeDashoffset={seg.strokeDashoffset}
-                    data-segmented="true"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={singleOffset}
+                    data-ring="value"
                     className="shin-donut-chart-circle"
-                    {...getColorProps(seg.color, {
-                      "--shin-stagger": String(Math.min(i, 12)),
+                    {...getColorProps(color, {
+                      "--shin-chart-fill-from": String(circumference),
                     } as CSSProperties)}
                   />
-                );
-              })
-            : /* Single progress ring */
-              singleRatio > 0.001 && (
-                <circle
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={radius}
-                  strokeWidth={strokeWidth}
-                  strokeDasharray={circumference}
-                  strokeDashoffset={singleOffset}
-                  data-ring="value"
-                  className="shin-donut-chart-circle"
-                  {...getColorProps(color, {
-                    "--shin-chart-fill-from": String(circumference),
-                  } as CSSProperties)}
-                />
-              )}
-        </svg>
+                )}
+          </svg>
 
-        {centerContent && (
-          <div
-            className="shin-donut-chart-content"
-            style={{ width: fullWidth ? "100%" : size - strokeWidth * 2 }}
-          >
-            {centerContent}
-          </div>
-        )}
+          {centerContent && (
+            <div
+              className="shin-donut-chart-content"
+              style={{ width: fullWidth ? "100%" : size - strokeWidth * 2 }}
+            >
+              {centerContent}
+            </div>
+          )}
+        </div>
+
+        {legendVisible && (legendPosition === "bottom" || legendPosition === "right") && legend}
       </div>
-
-      {legendVisible && (legendPosition === "bottom" || legendPosition === "right") && legend}
 
       {dataTable && (
         <ChartDataTable
+          visible={showDataTable}
           columns={dataTable.columns}
           rows={dataTable.rows}
           caption={accessibleLabel}

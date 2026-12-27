@@ -10,7 +10,7 @@ import {
 import type { ShinColorProp } from "@punctul/tokens";
 import { useMemo } from "react";
 import { normalizeData, toFiniteNumber } from "./chart-utils";
-import type { ChartDataPoint, ChartPadding, ChartSeries } from "./types";
+import type { ChartDataPoint, ChartPadding, ChartPattern, ChartSeries } from "./types";
 import { DEFAULT_SERIES_COLORS } from "./types";
 
 export interface SeriesPathResult {
@@ -18,6 +18,8 @@ export interface SeriesPathResult {
   label: string;
   color: ShinColorProp;
   active: boolean;
+  pattern?: ChartPattern | undefined;
+  dash?: string | undefined;
   points: [number, number][];
   linePath: string;
 }
@@ -128,6 +130,8 @@ function computeChartLayout(
         label: s.label,
         color: sColor,
         active: true,
+        pattern: s.pattern,
+        dash: s.dash,
         points: sPoints,
         linePath: sLinePath,
       });

@@ -2,10 +2,18 @@
 
 import type { DateRange } from "@punctul/core/calendar";
 import { Calendar } from "@punctul/core/calendar";
+import { useFormReset } from "@punctul/primitives/form";
 import { useMounted } from "@punctul/primitives/sensors";
 import { useControllableState } from "@punctul/primitives/state";
-import { formatDateInput, getCachedDateTimeFormat } from "@punctul/shared/date";
-import { useMemo } from "react";
+import { KEYS } from "@punctul/shared/constants";
+import {
+  formatDateInput,
+  getCachedDateTimeFormat,
+  isDateAfter,
+  isDateBefore,
+  isSameDay,
+} from "@punctul/shared/date";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { resolveCalendar } from "../calendar/resolve-calendar";
 import { renderHasOwnChildren } from "../utils/render";
 import {
@@ -40,6 +48,21 @@ function defaultFormatRange(range: DateRange, locale = "default", calendar?: str
   return "";
 }
 
+function defaultParseInput(text: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(0, 0, 0, 0);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return null;
+  }
+  return date;
+}
+
 /**
  * Shared single/range picker implementation: one shell for trigger, clear
  * control, hidden form inputs, and the calendar popup.
@@ -48,10 +71,14 @@ function DatePickerBase(props: AnyDatePickerProps) {
   const singleProps = props.mode === "range" ? undefined : props;
   const rangeProps = props.mode === "range" ? props : undefined;
   const isRange = rangeProps !== undefined;
+  const isEditable = !isRange && Boolean(singleProps?.editable);
+  const formatInput = singleProps?.formatInput ?? formatDateInput;
+  const parseInput = singleProps?.parseInput ?? defaultParseInput;
+  const openCalendarLabel = singleProps?.openCalendarLabel ?? "Open calendar";
   const isValueControlled = Object.hasOwn(props, "value");
   const isOpenControlled = Object.hasOwn(props, "open");
   const {
-    density = "default",
+    density,
     variant = "default",
     locale = "default",
     placeholder = isRange ? "Select date range..." : "Select date...",
@@ -75,6 +102,9 @@ function DatePickerBase(props: AnyDatePickerProps) {
     children,
     id,
     required,
+    label,
+    description,
+    error,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     "aria-invalid": ariaInvalid,
@@ -85,16 +115,25 @@ function DatePickerBase(props: AnyDatePickerProps) {
     formatDate: _formatDate,
     formatRange: _formatRange,
     closeOnSelect: _closeOnSelect,
+    editable: _editable,
+    formatInput: _formatInput,
+    parseInput: _parseInput,
+    openCalendarLabel: _openCalendarLabel,
     ...restProps
   } = props as AnyDatePickerProps & {
     formatDate?: unknown;
     formatRange?: unknown;
     closeOnSelect?: unknown;
+    editable?: unknown;
+    formatInput?: unknown;
+    parseInput?: unknown;
+    openCalendarLabel?: unknown;
   };
   const formatDate = singleProps?.formatDate ?? defaultFormatDate;
   const formatRange = rangeProps?.formatRange ?? defaultFormatRange;
   const closeOnSelect = singleProps?.closeOnSelect ?? true;
 
+  const editableControlRef = useRef<HTMLDivElement | null>(null);
   const { open, setOpen, triggerRef, contentId, present, surfaceRef, state } = useDatePickerPopup({
     open: controlledOpen,
     isControlled: isOpenControlled,
@@ -102,6 +141,8 @@ function DatePickerBase(props: AnyDatePickerProps) {
     onOpenChange,
     placement,
     strategy,
+    ignoreRefs: isEditable ? [editableControlRef] : undefined,
+    anchorRef: isEditable ? editableControlRef : undefined,
   });
   useCalendarAutoFocus(open, contentId);
   // Keep the popup mounted while its exit transition plays.
@@ -121,6 +162,34 @@ function DatePickerBase(props: AnyDatePickerProps) {
     defaultValue: defaultValue as DatePickerSelection,
     onChange: handleValueChange,
   });
+  const [draftState, setDraftState] = useState<
+    | {
+        text: string;
+        baseTime: number | undefined;
+        baseValue: DatePickerSelection;
+        invalid: boolean;
+      }
+    | undefined
+  >(undefined);
+  useEffect(() => {
+    if (!isEditable || !open) return;
+    const handleEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === KEYS.Escape) setDraftState(undefined);
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isEditable, open]);
+  const resetAnchorRef = useRef<HTMLDivElement | null>(null);
+  useFormReset(
+    resetAnchorRef,
+    () => {
+      if (!isValueControlled) setSelection(defaultValue as DatePickerSelection);
+      setDraftState(undefined);
+    },
+    !isValueControlled || isEditable,
+  );
   const mounted = useMounted();
   const formatCalendar = useMemo(
     () => resolveCalendar(locale, calendar).formatId,
@@ -133,17 +202,105 @@ function DatePickerBase(props: AnyDatePickerProps) {
   const selectedDate = isRange ? undefined : (selection as Date | undefined);
   const selectedRange = isRange ? (selection as DateRange | undefined) : undefined;
 
+  const isValidDate = (d: Date | undefined): d is Date =>
+    d instanceof Date && !Number.isNaN(d.getTime());
+  const validSelectedDate = isValidDate(selectedDate) ? selectedDate : undefined;
+  const committedInputTime = validSelectedDate?.getTime();
+  const activeDraft =
+    draftState &&
+    draftState.baseTime === committedInputTime &&
+    draftState.baseValue === (controlledValue as DatePickerSelection)
+      ? draftState.text
+      : undefined;
+  const activeInputInvalid = activeDraft !== undefined && draftState?.invalid === true;
+  const formattedInputValue =
+    isEditable && mounted && validSelectedDate ? formatInput(validSelectedDate) : "";
+  const inputValue = activeDraft ?? formattedInputValue;
+  const validRange =
+    selectedRange && isValidDate(selectedRange.from)
+      ? {
+          from: selectedRange.from,
+          ...(isValidDate(selectedRange.to) ? { to: selectedRange.to } : {}),
+        }
+      : undefined;
   const displayText = !mounted
     ? ""
     : isRange
-      ? selectedRange
-        ? formatRange(selectedRange, locale, formatCalendar)
+      ? validRange
+        ? formatRange(validRange, locale, formatCalendar)
         : ""
-      : selectedDate
-        ? formatDate(selectedDate, locale, formatCalendar)
+      : validSelectedDate
+        ? formatDate(validSelectedDate, locale, formatCalendar)
         : "";
   const showClear =
-    !children && !isDisabled && Boolean(isRange ? selectedRange?.from : selectedDate);
+    !children && !isDisabled && Boolean(isRange ? validRange?.from : validSelectedDate);
+  const isParsedDateAllowed = (date: Date): boolean => {
+    if (isDisabled) return false;
+    if (minDate && isDateBefore(date, minDate) && !isSameDay(date, minDate)) return false;
+    if (maxDate && isDateAfter(date, maxDate) && !isSameDay(date, maxDate)) return false;
+    if (dateDisabledFunc?.(date)) return false;
+    return true;
+  };
+  const commitDraft = () => {
+    const draft = activeDraft;
+    if (!isEditable || draft === undefined) return;
+    if (draft === "") {
+      setSelection(undefined);
+      setDraftState(undefined);
+      return;
+    }
+    const parsed = parseInput(draft);
+    if (
+      !(parsed instanceof Date) ||
+      Number.isNaN(parsed.getTime()) ||
+      !isParsedDateAllowed(parsed)
+    ) {
+      setDraftState((prev) => (prev ? { ...prev, invalid: true } : prev));
+      return;
+    }
+    setSelection(parsed);
+    setDraftState(undefined);
+  };
+  const handleEditableKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!isEditable) return;
+    if (event.key === KEYS.Enter) {
+      event.preventDefault();
+      commitDraft();
+      if (open) setOpen(false);
+      return;
+    }
+    if (event.key === KEYS.Escape) {
+      if (activeDraft === undefined && !activeInputInvalid && !open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setDraftState(undefined);
+      if (open) setOpen(false);
+      return;
+    }
+    if (!isDisabled && !open && (event.key === KEYS.ArrowDown || event.key === KEYS.ArrowUp)) {
+      event.preventDefault();
+      setOpen(true);
+    }
+  };
+  const handleEditableBlur = () => {
+    if (!isEditable) return;
+    commitDraft();
+  };
+  const handleEditableChange = (value: string) => {
+    setDraftState((prev) =>
+      prev &&
+      prev.baseTime === committedInputTime &&
+      prev.baseValue === (controlledValue as DatePickerSelection)
+        ? { ...prev, text: value }
+        : {
+            text: value,
+            baseTime: committedInputTime,
+            baseValue: controlledValue as DatePickerSelection,
+            invalid: false,
+          },
+    );
+  };
+  const effectiveInvalid = isInvalid || activeInputInvalid;
   const calendarProps = {
     density,
     locale,
@@ -158,22 +315,31 @@ function DatePickerBase(props: AnyDatePickerProps) {
   return (
     <DatePickerFieldShell
       {...restProps}
+      rootRef={resetAnchorRef}
       density={density}
       variant={variant}
       className={className}
-      isInvalid={isInvalid}
+      isInvalid={effectiveInvalid}
       showClear={showClear}
       clearLabel={isRange ? "Clear date range" : "Clear date"}
       onClear={() => {
         setSelection(undefined);
+        setDraftState(undefined);
         triggerRef.current?.focus();
       }}
       render={render}
       triggerId={id}
       required={required}
-      ariaLabel={ariaLabel && !children ? `${ariaLabel}: ${displayText || placeholder}` : ariaLabel}
+      label={label}
+      description={description}
+      error={error}
+      ariaLabel={
+        ariaLabel && !children && !isEditable
+          ? `${ariaLabel}: ${displayText || placeholder}`
+          : ariaLabel
+      }
       ariaLabelledBy={ariaLabelledBy}
-      ariaInvalid={ariaInvalid}
+      ariaInvalid={activeInputInvalid ? "true" : ariaInvalid}
       ariaDescribedBy={ariaDescribedBy}
       ariaRequired={ariaRequired}
       ariaErrormessage={ariaErrormessage}
@@ -185,6 +351,19 @@ function DatePickerBase(props: AnyDatePickerProps) {
       }}
       triggerRef={triggerRef}
       contentId={contentId}
+      editable={
+        isEditable
+          ? {
+              value: inputValue,
+              placeholder,
+              openCalendarLabel,
+              onChange: handleEditableChange,
+              onKeyDown: handleEditableKeyDown,
+              onBlur: handleEditableBlur,
+              controlRef: editableControlRef,
+            }
+          : undefined
+      }
       triggerContent={
         children ??
         (renderHasOwnChildren(render) ? undefined : (
@@ -199,13 +378,13 @@ function DatePickerBase(props: AnyDatePickerProps) {
                 type="hidden"
                 name={name}
                 disabled={isDisabled || undefined}
-                value={selectedRange?.from ? formatDateInput(selectedRange.from) : ""}
+                value={validRange?.from ? formatDateInput(validRange.from) : ""}
               />
               <input
                 type="hidden"
                 name={`${name}-end`}
                 disabled={isDisabled || undefined}
-                value={selectedRange?.to ? formatDateInput(selectedRange.to) : ""}
+                value={validRange?.to ? formatDateInput(validRange.to) : ""}
               />
             </>
           ) : (
@@ -213,7 +392,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
               type="hidden"
               name={name}
               disabled={isDisabled || undefined}
-              value={selectedDate ? formatDateInput(selectedDate) : ""}
+              value={validSelectedDate ? formatDateInput(validSelectedDate) : ""}
             />
           )
         ) : null
@@ -243,6 +422,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
           selected={selectedDate}
           onSelect={(date) => {
             setSelection(date);
+            setDraftState(undefined);
             if (closeOnSelect) {
               setOpen(false);
               triggerRef.current?.focus();

@@ -1,5 +1,6 @@
 "use client";
 
+import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   buildPlaygroundUrl,
@@ -7,7 +8,6 @@ import {
   encodePlaygroundSearch,
   hasPlaygroundParams,
 } from "@/lib/playground-url";
-import { SegmentedControl, stringOptions } from "../docs/SegmentedControl";
 import { ColorControl } from "./controls/color-control";
 import { InputControl } from "./controls/input-control";
 import { SelectControl } from "./controls/select-control";
@@ -45,7 +45,7 @@ function generateJsxSnippet<T extends object>(
     }
 
     if (config.type === "boolean") {
-      if (val === true) {
+      if (val === true && config.defaultValue !== true) {
         propsList.push(key);
       } else if (val === false && config.defaultValue === true) {
         propsList.push(`${key}={false}`);
@@ -159,8 +159,11 @@ export function AutoPlayground<T extends object>({
     setValues((prev) => ({ ...prev, [key]: val }));
   }, []);
 
+  const [resetKey, setResetKey] = useState(0);
+
   const handleReset = () => {
     setValues(initialValues);
+    setResetKey((prev) => prev + 1);
   };
 
   const recordValues = values as Record<string, unknown>;
@@ -194,15 +197,32 @@ export function AutoPlayground<T extends object>({
           const val = record[key];
 
           return (
-            <PropControlRow key={key} name={key} config={config}>
+            <PropControlRow
+              key={key}
+              name={key}
+              config={config}
+              isDefault={Object.is(val, config.defaultValue)}
+              onReset={() => handlePropChange(key as keyof T, config.defaultValue)}
+            >
               {config.type === "select" &&
                 (config.options.length <= 4 ? (
-                  <SegmentedControl
-                    options={stringOptions(config.options)}
+                  <ToggleGroup
+                    type="single"
+                    variant="soft"
+                    indicator="sliding"
+                    density="compact"
                     value={String(val)}
-                    onChange={(next: string) => handlePropChange(key as keyof T, next)}
-                    ariaLabel={key}
-                  />
+                    onValueChange={(next) => {
+                      if (next) handlePropChange(key as keyof T, next);
+                    }}
+                    aria-label={key}
+                  >
+                    {config.options.map((option) => (
+                      <ToggleGroupItem key={option} value={option}>
+                        {option}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
                 ) : (
                   <SelectControl
                     options={config.options}
@@ -279,7 +299,7 @@ export function AutoPlayground<T extends object>({
       componentName={componentName}
       inspectorTitle={inspectorTitle}
       propsCount={schemaEntries.length}
-      preview={<PlaygroundErrorBoundary>{preview}</PlaygroundErrorBoundary>}
+      preview={<PlaygroundErrorBoundary key={resetKey}>{preview}</PlaygroundErrorBoundary>}
       controls={controls}
       codeSnippet={codeSnippet}
       onReset={handleReset}

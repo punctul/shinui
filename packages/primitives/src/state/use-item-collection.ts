@@ -8,6 +8,11 @@ export interface UseItemCollectionReturn<T> {
   orderedIds: string[];
   /** Register or update an item; returns an unregister cleanup. */
   registerItem: (id: string, item: T, node?: HTMLElement | null) => () => void;
+  /**
+   * Attach or replace an item's node without changing its first-seen order;
+   * document order is recomputed when the node changes.
+   */
+  registerNode: (id: string, node: HTMLElement | null) => void;
   /** Remove an item by id. */
   unregisterItem: (id: string) => void;
   /** O(1) metadata lookup. */
@@ -26,7 +31,7 @@ export function useItemCollection<T>(): UseItemCollectionReturn<T> {
   const [items, setItems] = useState<Map<string, T>>(() => new Map());
   const itemsRef = useRef<Map<string, T>>(new Map());
   const commitQueuedRef = useRef(false);
-  const { order, register, unregister } = useDomOrderedIds();
+  const { order, register, registerNode, unregister } = useDomOrderedIds();
 
   const scheduleItemsCommit = useCallback(() => {
     if (commitQueuedRef.current) return;
@@ -72,5 +77,5 @@ export function useItemCollection<T>(): UseItemCollectionReturn<T> {
 
   const getItem = useCallback((id: string) => items.get(id), [items]);
 
-  return { items, orderedIds: order, registerItem, unregisterItem, getItem };
+  return { items, orderedIds: order, registerItem, registerNode, unregisterItem, getItem };
 }

@@ -7,7 +7,7 @@
     background-color: var(--shin-surface);
     border: 1px solid var(--shin-border);
     border-radius: var(--shin-radius-lg);
-    box-shadow: var(--shin-shadow-sm);
+    box-shadow: var(--shin-elevation-1);
     font-family: inherit;
     color: var(--shin-fg);
     user-select: none;
@@ -284,19 +284,23 @@
   }
 
   /* Densities: sizing lives in the token tiers; only typography is local. */
-  .shin-calendar[data-density="compact"] .shin-calendar-day {
+  .shin-calendar[data-density="compact"] .shin-calendar-day,
+  [data-density="compact"] .shin-calendar:not([data-density]) .shin-calendar-day {
     font-size: var(--shin-text-base);
   }
 
-  .shin-calendar[data-density="compact"] .shin-calendar-level-cell {
+  .shin-calendar[data-density="compact"] .shin-calendar-level-cell,
+  [data-density="compact"] .shin-calendar:not([data-density]) .shin-calendar-level-cell {
     font-size: var(--shin-text-sm);
   }
 
-  .shin-calendar[data-density="ultra"] .shin-calendar-day {
+  .shin-calendar[data-density="ultra"] .shin-calendar-day,
+  [data-density="ultra"] .shin-calendar:not([data-density]) .shin-calendar-day {
     font-size: var(--shin-text-sm);
   }
 
-  .shin-calendar[data-density="ultra"] .shin-calendar-level-cell {
+  .shin-calendar[data-density="ultra"] .shin-calendar-level-cell,
+  [data-density="ultra"] .shin-calendar:not([data-density]) .shin-calendar-level-cell {
     padding: var(--shin-space-3xs);
     font-size: var(--shin-text-xs);
   }

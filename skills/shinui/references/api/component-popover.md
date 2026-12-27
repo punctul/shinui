@@ -31,6 +31,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@punctul/core/popover";
 | onOpenChange | (open: boolean) => void | — | Event handler fired when open status changes |
 | placement | Placement | 'bottom' | Floating position relative to trigger (top, bottom, left, right, -start, -end) |
 | strategy | 'absolute' \| 'fixed' | 'absolute' | CSS positioning strategy (@floating-ui/dom) |
+| density | "compact" \| "default" \| "ultra" | — | Density scope applied to portaled popover content and descendants |
 
 ### PopoverTrigger
 

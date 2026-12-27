@@ -103,4 +103,23 @@ describe("Pagination Component", () => {
     expect(item.getAttribute("data-color")).toBe("custom");
     expect(item.style.getPropertyValue("--shin-c")).toBe("#ef4444");
   });
+
+  it("lets Prev/Next render custom children instead of the default label and icon", () => {
+    render(
+      <Pagination>
+        <Pagination.Content>
+          <Pagination.Prev label="Back">
+            <span data-testid="custom-prev">First</span>
+          </Pagination.Prev>
+          <Pagination.Next>
+            <span data-testid="custom-next">Last</span>
+          </Pagination.Next>
+        </Pagination.Content>
+      </Pagination>,
+    );
+
+    expect(screen.getByTestId("custom-prev").textContent).toBe("First");
+    expect(screen.getByTestId("custom-next").textContent).toBe("Last");
+    expect(screen.queryByText("Back")).toBeNull();
+  });
 });

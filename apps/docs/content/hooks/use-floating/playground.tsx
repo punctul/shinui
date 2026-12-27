@@ -5,8 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useFloating } from "@punctul/primitives/overlay";
 import { useRef, useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 type DemoPlacement = "top" | "bottom" | "left" | "right" | "top-start" | "bottom-end";
 
@@ -34,7 +36,7 @@ function FloatingDemo({ placement, offset, strategy, autoOpen }: UseFloatingPlay
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Anchored Overlay Positioning</span>
+        <Eyebrow>Anchored Overlay Positioning</Eyebrow>
         <div className="flex items-center gap-xs">
           <Badge variant={open ? "solid" : "soft"}>Status: {open ? "Anchored" : "Hidden"}</Badge>
           <Badge variant="outline">Placement: {placement}</Badge>
@@ -70,11 +72,11 @@ function FloatingDemo({ placement, offset, strategy, autoOpen }: UseFloatingPlay
         </Button>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useFloating</InlineCode> utilizes <InlineCode>@floating-ui/dom</InlineCode> with
         GPU transform calculation, viewport collision detection (flip/shift), and{" "}
         <InlineCode>autoUpdate</InlineCode>.
-      </div>
+      </DemoCaption>
     </>
   );
 }

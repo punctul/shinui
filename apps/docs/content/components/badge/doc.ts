@@ -19,7 +19,7 @@ export const doc = {
     colorProp({
       component: "Badge",
       description:
-        "Semantic intent token (primary, secondary, accent, success, warning, danger, neutral) or custom CSS color. Tokens render as data-color with 0 KB inline styles and automatic contrast.",
+        "Semantic intent token (primary, secondary, accent, success, warning, danger, neutral) or a custom CSS color.",
     }),
     densityProp({ component: "Badge" }),
     {
@@ -45,15 +45,29 @@ export const doc = {
     },
     {
       component: "Badge",
+      name: "startSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-start status icon or indicator; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "Badge",
+      name: "endSlot",
+      type: "ReactNode",
+      description:
+        "Logical inline-end icon or close button; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "Badge",
       name: "leftSlot",
       type: "ReactNode",
-      description: "Leading status icon or indicator",
+      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
     },
     {
       component: "Badge",
       name: "rightSlot",
       type: "ReactNode",
-      description: "Trailing icon or close button",
+      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
     },
   ],
 } satisfies DocItem;

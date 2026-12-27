@@ -2,7 +2,9 @@ export { describedBy } from "./aria";
 export {
   attachListenerWhenReady,
   observeWhenReady,
+  resolveEventTarget,
 } from "./attach";
+export { isRtlElement } from "./direction";
 export { isBrowser } from "./environment";
 export {
   type ComposeEventHandlersOptions,

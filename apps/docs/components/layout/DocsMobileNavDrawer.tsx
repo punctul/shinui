@@ -3,13 +3,22 @@
 import { Button } from "@punctul/core/button";
 import { Modal, ModalClose, ModalContent, ModalHeader, ModalTitle } from "@punctul/core/modal";
 import { ScrollArea } from "@punctul/core/scroll-area";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { X } from "lucide-react";
+import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 import { useMobileNav } from "./MobileNavProvider";
 import { SidebarActiveScroller } from "./SidebarActiveScroller";
 
+// The docs nav tree (registry) is loaded on demand on first open so it stays
+// out of the initial page bundle.
+const DocsMobileNav = dynamic(() => import("./DocsMobileNav").then((mod) => mod.DocsMobileNav), {
+  ssr: false,
+});
+
 interface DocsMobileNavDrawerProps {
-  children: ReactNode;
+  /** Optional custom nav content for non-docs drawers (e.g. site navigation). */
+  children?: ReactNode | undefined;
   /** Drawer id referenced by the navbar trigger. */
   id?: string | undefined;
   /** Heading shown above the navigation tree. */
@@ -45,7 +54,7 @@ export function DocsMobileNavDrawer({
       open={open}
       onOpenChange={setOpen}
     >
-      <ModalContent className="shin-docs-mobile-nav">
+      <ModalContent>
         {open && (
           <>
             <ModalHeader className="flex-row justify-between items-center gap-sm">
@@ -61,12 +70,12 @@ export function DocsMobileNavDrawer({
                   />
                 }
               >
-                <X size={18} />
+                <X size={ICONS.lg} />
               </ModalClose>
             </ModalHeader>
             <ScrollArea className="min-h-0 flex-1">
-              <SidebarActiveScroller />
-              {children}
+              <SidebarActiveScroller open={open} />
+              {children ?? <DocsMobileNav />}
             </ScrollArea>
           </>
         )}

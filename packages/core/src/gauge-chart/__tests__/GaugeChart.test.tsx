@@ -84,4 +84,24 @@ describe("GaugeChart Component", () => {
     expect(ticks[0]?.getAttribute("data-color")).toBe("success");
     expect(ticks[1]?.getAttribute("data-color")).toBe("custom");
   });
+
+  test("formats gauge values, bounds, thresholds, and aria label with formatValue", () => {
+    const { container } = render(
+      <GaugeChart
+        value={78}
+        min={0}
+        max={100}
+        thresholds={[{ value: 60, color: "success" }]}
+        formatValue={(value) => `${value} pts`}
+        showDataTable
+      />,
+    );
+    const svg = container.querySelector("svg");
+    expect(svg?.getAttribute("aria-label")).toBe("Gauge value: 78 pts of 100 pts");
+    const table = container.querySelector(".shin-chart-data-table");
+    expect(table?.textContent).toContain("78 pts");
+    expect(table?.textContent).toContain("0 pts");
+    expect(table?.textContent).toContain("100 pts");
+    expect(table?.textContent).toContain("60 pts");
+  });
 });

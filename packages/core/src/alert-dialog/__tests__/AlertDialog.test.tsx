@@ -1,4 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
   AlertDialog,
@@ -11,6 +13,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "..";
+import {
+  AlertDialogFooter as AlertDialogFooterSlot,
+  AlertDialogHeader as AlertDialogHeaderSlot,
+} from "../slots";
 
 function renderAlertDialog() {
   return render(
@@ -92,5 +98,32 @@ describe("AlertDialog (Native <dialog> Confirmation)", () => {
     expect(action.getAttribute("data-color")).toBe("danger");
     fireEvent.click(action);
     expect(dialog.open).toBe(false);
+  });
+});
+
+describe("AlertDialog static slots", () => {
+  test("render header and footer without the client shell", () => {
+    render(
+      <AlertDialogHeaderSlot className="custom-header">
+        <h2>Title</h2>
+      </AlertDialogHeaderSlot>,
+    );
+    render(<AlertDialogFooterSlot data-testid="footer">Actions</AlertDialogFooterSlot>);
+
+    const header = screen.getByText("Title").parentElement;
+    expect(header?.className).toContain("shin-modal-header");
+    expect(header?.className).toContain("custom-header");
+    const footer = screen.getByTestId("footer");
+    expect(footer.className).toContain("shin-modal-footer");
+  });
+
+  test("slots entrypoint stays server-safe", () => {
+    const source = readFileSync(resolve(import.meta.dirname, "../slots/index.ts"), "utf-8");
+    const slotSource = readFileSync(
+      resolve(import.meta.dirname, "../AlertDialogSlots.tsx"),
+      "utf-8",
+    );
+    expect(source).not.toMatch(/use client/);
+    expect(slotSource).not.toMatch(/use client/);
   });
 });

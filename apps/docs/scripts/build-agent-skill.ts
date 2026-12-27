@@ -4,6 +4,11 @@ import { walkFiles } from "../../../scripts/lib/files";
 import { getCliEject } from "../content/cli";
 import { HOOK_GROUPS, NAV_GROUPS } from "../content/nav";
 import type { DocItem } from "../content/types";
+import {
+  extractRelativeMarkdownLinks,
+  summary,
+  validateSkillFrontmatterSource,
+} from "../lib/agent-skill";
 import { docToMarkdown } from "../lib/doc-markdown";
 
 /**
@@ -48,12 +53,6 @@ async function loadDoc(kind: "components" | "hooks", slug: string): Promise<DocI
   const module = (await import(`../content/${kind}/${slug}/doc.ts`)) as DocModule;
   assert(module.doc, `content/${kind}/${slug}/doc.ts does not export a doc`);
   return module.doc;
-}
-
-function summary(text: string): string {
-  const oneLine = text.replace(/\s+/g, " ").trim();
-  const firstSentence = oneLine.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim() ?? oneLine;
-  return firstSentence.length > 180 ? `${firstSentence.slice(0, 177)}…` : firstSentence;
 }
 
 function generatedHeader(source: string): string {
@@ -112,57 +111,50 @@ function groupDocs(
   return grouped;
 }
 
-function readFrontmatterField(source: string, field: string): string | undefined {
-  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source)?.[1];
-  if (!frontmatter) return undefined;
-  const line = new RegExp(`^${field}:\\s*(.+)$`, "m").exec(frontmatter)?.[1]?.trim();
-  return line?.replace(/^["']|["']$/g, "");
-}
-
-function validateSkillFile(): void {
+function validateSkillFrontmatter(): void {
   const skillFile = join(SKILL_DIR, "SKILL.md");
   assert(existsSync(skillFile), "skills/shinui/SKILL.md is missing");
 
   const source = readFileSync(skillFile, "utf8");
-  const name = readFrontmatterField(source, "name");
-  const description = readFrontmatterField(source, "description");
+  const [firstError] = validateSkillFrontmatterSource(source);
+  if (firstError !== undefined) throw new Error(firstError);
+}
 
-  assert(name === "shinui", `SKILL.md name must be "shinui" (found: ${name ?? "missing"})`);
-  assert(description, "SKILL.md is missing the required description");
-  assert(
-    description.length <= 1024,
-    `SKILL.md description is ${description.length} characters; the Agent Skills limit is 1024`,
-  );
-  assert(
-    source.split("\n").length <= 500,
-    "SKILL.md must stay under 500 lines; move details into references/",
-  );
-
+function validateSkillLinks(): void {
   for (const file of walkFiles(SKILL_DIR, { extensions: [".md"] })) {
     const markdown = readFileSync(file, "utf8");
-    for (const match of markdown.matchAll(/\]\(([^)\s]+)\)/g)) {
-      const href = match[1];
-      if (!href || /^(https?:|mailto:|#|\/)/.test(href)) continue;
-      const pathPart = href.split("#")[0];
-      if (!pathPart) continue;
+    for (const { href, path } of extractRelativeMarkdownLinks(markdown)) {
       assert(
-        existsSync(resolve(dirname(file), pathPart)),
+        existsSync(resolve(dirname(file), path)),
         `${relative(SKILL_DIR, file)} links to missing file: ${href}`,
       );
     }
   }
 }
 
+function validateSkillFile(): void {
+  validateSkillFrontmatter();
+  validateSkillLinks();
+}
+
+const componentSlugs = listSlugs(COMPONENTS_DIR);
+const hookSlugs = listSlugs(HOOKS_DIR);
+
+const [loadedComponents, loadedHooks] = await Promise.all([
+  Promise.all(
+    componentSlugs.map(async (slug) => ({ slug, doc: await loadDoc("components", slug) })),
+  ),
+  Promise.all(hookSlugs.map(async (slug) => ({ slug, doc: await loadDoc("hooks", slug) }))),
+]);
+
 const componentDocs = new Map<string, DocItem>();
-for (const slug of listSlugs(COMPONENTS_DIR)) {
-  const doc = await loadDoc("components", slug);
+for (const { slug, doc } of loadedComponents) {
   assert(doc.slug === slug, `content/components/${slug}/doc.ts declares slug "${doc.slug}"`);
   componentDocs.set(slug, doc);
 }
 
 const hookDocs = new Map<string, DocItem>();
-for (const slug of listSlugs(HOOKS_DIR)) {
-  const doc = await loadDoc("hooks", slug);
+for (const { slug, doc } of loadedHooks) {
   assert(doc.slug === slug, `content/hooks/${slug}/doc.ts declares slug "${doc.slug}"`);
   hookDocs.set(slug, doc);
 }
@@ -218,6 +210,7 @@ if (CHECK) {
 
   console.log(`check:skill — ${expected.size} generated references are current.`);
 } else {
+  validateSkillFrontmatter();
   rmSync(API_DIR, { recursive: true, force: true });
   mkdirSync(API_DIR, { recursive: true });
 
@@ -225,6 +218,6 @@ if (CHECK) {
     writeFileSync(join(API_DIR, file), content, "utf8");
   }
 
-  validateSkillFile();
+  validateSkillLinks();
   console.log(`build:skill — wrote ${expected.size} generated references to ${API_DIR}`);
 }

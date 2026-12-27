@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { ScrollArea } from "..";
 
@@ -36,5 +38,34 @@ describe("ScrollArea (Server Component)", () => {
     );
     area = screen.getByTestId("scroll-area");
     expect(area.getAttribute("data-orientation")).toBe("both");
+  });
+
+  test("stays transparent instead of painting surface-colored edge gradients", () => {
+    const css = readFileSync(resolve(import.meta.dirname, "../scroll-area.css"), "utf8");
+    expect(css).not.toContain("background-image");
+    expect(css).not.toMatch(/background(?:-image)?:[^;]*gradient/);
+    expect(css).not.toContain("radial-gradient");
+    expect(css).not.toContain("--shin-scroll-area-bg");
+    expect(css).toContain("box-shadow");
+    expect(css).toContain("animation-timeline: scroll(nearest block)");
+    expect(css).toContain("@supports (animation-timeline: scroll())");
+    expect(css).toMatch(
+      /pointer: fine[\s\S]*data-orientation="horizontal"[\s\S]*scrollbar-color: var\(--shin-border-hover\) transparent/,
+    );
+  });
+
+  test("adds scroll-driven inline fade affordance for horizontal and both axes", () => {
+    const css = readFileSync(resolve(import.meta.dirname, "../scroll-area.css"), "utf8");
+    expect(css).toContain("@property --shin-scroll-fade-start");
+    expect(css).toContain("@property --shin-scroll-fade-end");
+    expect(css).toContain("mask-image: linear-gradient(");
+    expect(css).toContain("--shin-scroll-fade-start");
+    expect(css).toContain("--shin-scroll-fade-end");
+    expect(css).toContain("animation-timeline: scroll(self inline), scroll(self inline)");
+    expect(css).toContain("@keyframes shin-scroll-fade-start-in");
+    expect(css).toContain("@keyframes shin-scroll-fade-end-out");
+    expect(css).toMatch(
+      /prefers-reduced-motion: reduce[\s\S]*data-orientation="horizontal"[\s\S]*mask-image: none/,
+    );
   });
 });

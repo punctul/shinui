@@ -10,7 +10,7 @@ describe("Button (Server Component)", () => {
     expect(btn).toBeDefined();
     expect(btn.className).toContain("shin-button");
     expect(btn.getAttribute("data-variant")).toBe("solid");
-    expect(btn.getAttribute("data-density")).toBe("default");
+    expect(btn.getAttribute("data-density")).toBeNull();
   });
 
   test("renders as an anchor <a> when href is provided", () => {
@@ -89,6 +89,39 @@ describe("Button (Server Component)", () => {
     expect(link.querySelector(".shin-button-slot-right")).not.toBeNull();
     expect(screen.getByTestId("link-left")).toBeDefined();
     expect(screen.getByTestId("link-right")).toBeDefined();
+  });
+
+  test("supports logical startSlot/endSlot aliases and prefers them over leftSlot/rightSlot", () => {
+    const { rerender } = render(
+      <Button
+        startSlot={<span data-testid="start-slot">S</span>}
+        endSlot={<span data-testid="end-slot">E</span>}
+      >
+        Logical Slots
+      </Button>,
+    );
+
+    const btn = screen.getByRole("button", { name: /Logical Slots/ });
+    expect(btn.querySelector(".shin-button-slot-left")).not.toBeNull();
+    expect(btn.querySelector(".shin-button-slot-right")).not.toBeNull();
+    expect(screen.getByTestId("start-slot")).toBeDefined();
+    expect(screen.getByTestId("end-slot")).toBeDefined();
+
+    rerender(
+      <Button
+        startSlot={<span data-testid="start-slot">S</span>}
+        endSlot={<span data-testid="end-slot">E</span>}
+        leftSlot={<span data-testid="legacy-start">L</span>}
+        rightSlot={<span data-testid="legacy-end">R</span>}
+      >
+        Logical Slots
+      </Button>,
+    );
+
+    expect(screen.getByTestId("start-slot")).toBeDefined();
+    expect(screen.getByTestId("end-slot")).toBeDefined();
+    expect(screen.queryByTestId("legacy-start")).toBeNull();
+    expect(screen.queryByTestId("legacy-end")).toBeNull();
   });
 
   test("renders iconOnly button with square aspect-ratio attribute and accessible aria-label", () => {
@@ -202,6 +235,38 @@ describe("ButtonInteractive (Client Component)", () => {
     expect(screen.queryByTestId("refresh-icon")).toBeNull();
     const spinner = screen.getByRole("button").querySelector(".shin-button-spinner");
     expect(spinner).not.toBeNull();
+  });
+
+  test("honors startSlot/endSlot aliases and swaps startSlot for the loading spinner", () => {
+    const { rerender } = render(
+      <ButtonInteractive
+        startSlot={<span data-testid="start-icon">⚡</span>}
+        endSlot={<span data-testid="end-icon">➡️</span>}
+        leftSlot={<span data-testid="legacy-start">L</span>}
+        rightSlot={<span data-testid="legacy-end">R</span>}
+      >
+        Action
+      </ButtonInteractive>,
+    );
+
+    expect(screen.getByTestId("start-icon")).toBeDefined();
+    expect(screen.getByTestId("end-icon")).toBeDefined();
+    expect(screen.queryByTestId("legacy-start")).toBeNull();
+    expect(screen.queryByTestId("legacy-end")).toBeNull();
+
+    rerender(
+      <ButtonInteractive
+        loading
+        startSlot={<span data-testid="start-icon">⚡</span>}
+        endSlot={<span data-testid="end-icon">➡️</span>}
+      >
+        Action
+      </ButtonInteractive>,
+    );
+
+    expect(screen.queryByTestId("start-icon")).toBeNull();
+    expect(screen.getByTestId("end-icon")).toBeDefined();
+    expect(screen.getByRole("button").querySelector(".shin-button-spinner")).not.toBeNull();
   });
 
   test("triggers ripple effect on click", () => {

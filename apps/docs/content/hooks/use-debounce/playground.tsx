@@ -1,10 +1,12 @@
 "use client";
 
 import { Input } from "@punctul/core/input";
+import { Separator } from "@punctul/core/separator";
+import { Text } from "@punctul/core/typography";
 import { useDebounce } from "@punctul/primitives/performance";
 import { useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_PANEL_CLASS, DEMO_PANEL_FOOTER_CLASS } from "../demo-styles";
+import { DemoPanel } from "../demo-ui";
 
 interface UseDebouncePlaygroundProps {
   delay: number;
@@ -27,24 +29,44 @@ function DebounceDemo({ delay, placeholder }: UseDebouncePlaygroundProps) {
         label={`Type something (${delay}ms debounce delay):`}
       />
 
-      <div className={DEMO_PANEL_CLASS}>
+      <DemoPanel>
         <div className="flex items-center justify-between">
-          <span className="text-foreground-muted">Immediate (Raw):</span>
-          <strong className="font-mono text-foreground truncate">{text || "(empty)"}</strong>
+          <Text as="span" variant="caption" color="muted">
+            Immediate (Raw):
+          </Text>
+          <Text
+            as="span"
+            variant="caption"
+            color="default"
+            weight="semibold"
+            truncate
+            className="font-mono"
+          >
+            {text || "(empty)"}
+          </Text>
         </div>
 
-        <div className={DEMO_PANEL_FOOTER_CLASS}>
-          <span className="text-foreground-muted flex items-center gap-xs">
+        <Separator />
+
+        <div className="flex items-center justify-between">
+          <Text as="span" variant="caption" color="muted" className="flex items-center gap-xs">
             Debounced Value:
             {isPending && (
-              <span className="inline-block w-2 h-2 rounded-full bg-warning animate-pulse" />
+              <span className="inline-block size-2 rounded-full bg-warning animate-pulse" />
             )}
-          </span>
-          <strong className="font-mono text-primary truncate">
+          </Text>
+          <Text
+            as="span"
+            variant="caption"
+            color="primary"
+            weight="semibold"
+            truncate
+            className="font-mono"
+          >
             {debouncedText || "(waiting for input...)"}
-          </strong>
+          </Text>
         </div>
-      </div>
+      </DemoPanel>
     </>
   );
 }

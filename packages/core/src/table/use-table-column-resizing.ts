@@ -2,6 +2,7 @@
 
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
+import { isRtlElement } from "@punctul/shared/dom";
 import { clamp } from "@punctul/shared/math";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
@@ -147,6 +148,13 @@ export function useTableColumnResizing<TData>({
     /** Pending preview frame (null when no write is scheduled). */
     frame: number | null;
     detach: (() => void) | null;
+    /** Sticky siblings whose inline inset shifts while the preview width changes. */
+    shiftedSticky: {
+      element: HTMLElement;
+      property: "insetInlineStart" | "insetInlineEnd";
+      base: number;
+      original: string;
+    }[];
   }
   const activeResizeRef = useRef<ActiveResizeState | null>(null);
   const [resizingColumnId, setResizingColumnId] = useState<string | null>(null);
@@ -168,15 +176,7 @@ export function useTableColumnResizing<TData>({
    * RTL flips the resize edge: the handle sits on the inline-end (the visually
    * left side in `dir="rtl"`), so a drag toward the left widens the column.
    */
-  const isRtl = useCallback((element: HTMLElement | null): boolean => {
-    const view = element?.ownerDocument?.defaultView;
-    if (!view) return false;
-    try {
-      return view.getComputedStyle(element).direction === "rtl";
-    } catch {
-      return false;
-    }
-  }, []);
+  const isRtl = useCallback((element: HTMLElement | null): boolean => isRtlElement(element), []);
 
   const getResizeBounds = useCallback(
     (columnId: string): { min: number; max: number } => {
@@ -197,13 +197,22 @@ export function useTableColumnResizing<TData>({
     [setColumnWidths],
   );
 
-  const applyPreviewWidth = useCallback((target: HTMLElement | null, width: number) => {
-    const rounded = String(Math.round(width));
-    target?.setAttribute?.("aria-valuenow", rounded);
-    const head = target?.closest?.("th");
-    if (!head) return;
-    head.style.width = `${width}px`;
-  }, []);
+  const applyPreviewWidth = useCallback(
+    (active: ActiveResizeState, target: HTMLElement | null, width: number) => {
+      const rounded = String(Math.round(width));
+      target?.setAttribute?.("aria-valuenow", rounded);
+      const head = target?.closest?.("th");
+      if (!head) return;
+      head.style.width = `${width}px`;
+      // Shift downstream sticky columns by the same delta so their committed
+      // insets do not overlap the resized column until pointerup commits.
+      const delta = width - active.startWidth;
+      for (const sticky of active.shiftedSticky) {
+        sticky.element.style[sticky.property] = `${Math.round(sticky.base + delta)}px`;
+      }
+    },
+    [],
+  );
 
   const moveResize = useCallback(
     (clientX: number, target: HTMLElement | null) => {
@@ -221,7 +230,7 @@ export function useTableColumnResizing<TData>({
       active.frame = requestAnimationFrame(() => {
         active.frame = null;
         if (activeResizeRef.current !== active) return; // drag settled first
-        applyPreviewWidth(target, active.lastWidth);
+        applyPreviewWidth(active, target, active.lastWidth);
       });
     },
     [getResizeBounds, applyPreviewWidth],
@@ -238,6 +247,9 @@ export function useTableColumnResizing<TData>({
         active.frame = null;
       }
       active.detach?.();
+      for (const sticky of active.shiftedSticky) {
+        sticky.element.style[sticky.property] = sticky.original;
+      }
 
       const pointerId = active.pointerId;
       if (target && pointerId !== undefined && target.hasPointerCapture?.(pointerId)) {
@@ -257,12 +269,14 @@ export function useTableColumnResizing<TData>({
         }
         return;
       }
-      if (isControlledWidths || Math.round(active.lastWidth) === Math.round(active.startWidth)) {
+      const unchanged = Math.round(active.lastWidth) === Math.round(active.startWidth);
+      if (isControlledWidths || unchanged) {
         const head = target?.closest?.("th");
         if (head) {
           head.style.width = active.startStyleWidth;
         }
       }
+      if (unchanged) return;
       commitColumnWidth(active.columnId, active.lastWidth);
     },
     [commitColumnWidth, isControlledWidths],
@@ -293,6 +307,33 @@ export function useTableColumnResizing<TData>({
       const hasInlineWidth = Boolean(head?.style.width);
       const startWidth = !hasInlineWidth && measuredWidth > 0 ? measuredWidth : currentWidth;
 
+      const stickyProperty: "insetInlineStart" | "insetInlineEnd" | null = head?.style
+        .insetInlineStart
+        ? "insetInlineStart"
+        : head?.style.insetInlineEnd
+          ? "insetInlineEnd"
+          : null;
+      const shiftedSticky: ActiveResizeState["shiftedSticky"] = [];
+      if (head && stickyProperty) {
+        const baseOffset = Number.parseFloat(head.style[stickyProperty]);
+        const table = head.closest("table");
+        if (table && Number.isFinite(baseOffset)) {
+          for (const cell of table.querySelectorAll<HTMLElement>("th, td")) {
+            const original = cell.style[stickyProperty];
+            if (!original) continue;
+            const offset = Number.parseFloat(original);
+            if (Number.isFinite(offset) && offset > baseOffset) {
+              shiftedSticky.push({
+                element: cell,
+                property: stickyProperty,
+                base: offset,
+                original,
+              });
+            }
+          }
+        }
+      }
+
       let captured = false;
       try {
         target?.setPointerCapture?.(e.pointerId);
@@ -311,14 +352,28 @@ export function useTableColumnResizing<TData>({
         pointerId: e.pointerId,
         frame: null,
         detach: null,
+        shiftedSticky,
       };
 
       // Fallback when pointer capture is unavailable (older engines / non-DOM
       // targets): keep tracking the drag on the window so it can't get stuck.
       if (!captured && typeof window !== "undefined") {
-        const onMove = (ev: PointerEvent) => moveResize(ev.clientX, target);
-        const onUp = () => finishResize(target, false);
-        const onCancel = () => finishResize(target, true);
+        const isSamePointer = (ev: PointerEvent) =>
+          active.pointerId === undefined ||
+          ev.pointerId === undefined ||
+          ev.pointerId === active.pointerId;
+        const onMove = (ev: PointerEvent) => {
+          if (!isSamePointer(ev)) return;
+          moveResize(ev.clientX, target);
+        };
+        const onUp = (ev: PointerEvent) => {
+          if (!isSamePointer(ev)) return;
+          finishResize(target, false);
+        };
+        const onCancel = (ev: PointerEvent) => {
+          if (!isSamePointer(ev)) return;
+          finishResize(target, true);
+        };
         const detach = () => {
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
@@ -393,11 +448,16 @@ export function useTableColumnResizing<TData>({
       // ArrowRight narrows (the edge moves right), ArrowLeft widens.
       const step = e.shiftKey ? RESIZE_KEYBOARD_STEP_LARGE : RESIZE_KEYBOARD_STEP;
       const direction = isRtl(e.currentTarget ?? null) ? -1 : 1;
+      // Mirror pointerdown: an undeclared-width column starts from its rendered
+      // header width rather than the shared fallback.
+      const head = e.currentTarget?.closest?.("th") ?? null;
+      const measured = head?.getBoundingClientRect?.().width ?? 0;
+      const baseWidth = !head?.style.width && measured > 0 ? measured : currentWidth;
       let next: number | null = null;
       if (e.key === KEYS.ArrowRight) {
-        next = currentWidth + step * direction;
+        next = baseWidth + step * direction;
       } else if (e.key === KEYS.ArrowLeft) {
-        next = currentWidth - step * direction;
+        next = baseWidth - step * direction;
       } else if (e.key === KEYS.Home) {
         next = min;
       } else if (e.key === KEYS.End) {

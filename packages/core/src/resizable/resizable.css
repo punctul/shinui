@@ -35,6 +35,7 @@
 
   .shin-split-handle {
     position: relative;
+    z-index: var(--shin-z-raised);
     flex-shrink: 0;
     display: block;
     background-color: var(--shin-border);
@@ -136,8 +137,8 @@
   }
 
   .shin-split-handle:focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 1px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(var(--shin-focus-width) / 2);
   }
 
   /* Touch: widen the invisible grab buffer to 44px, still centered on the hairline. */

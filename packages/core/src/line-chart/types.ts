@@ -39,8 +39,15 @@ export interface LineChartProps extends ComponentProps<"svg">, ChartFitProps, Ch
   xTicksCount?: number | undefined;
   /** Custom formatter for X-axis tick labels */
   formatTickX?: ((val: string | number, index: number) => string | number) | undefined;
-  /** Custom formatter for Y-axis tick labels */
+  /** Custom formatter for Y-axis tick labels (axis only) */
   formatTickY?: ((val: number) => string | number) | undefined;
+  /**
+   * Value formatter for tooltips, reference labels, and the accessible data
+   * table (default: String(value)). Tooltips and reference labels fall back to
+   * `formatTickY` when omitted; axis ticks keep using `formatTickY` and
+   * data-table cells only use `formatValue`.
+   */
+  formatValue?: ((value: number) => string) | undefined;
   /** Show chart legend or detailed legend config (default: false, or auto when series is provided) */
   legend?: boolean | ChartLegendProps | undefined;
   /** Enable hover tracking crosshair & tooltip (default: true) */

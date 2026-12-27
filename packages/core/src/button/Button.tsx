@@ -20,13 +20,19 @@ const BUTTON_ONLY_PROPS = [
 
 export interface ButtonProps extends ComponentProps<"button"> {
   variant?: ButtonVariant;
-  density?: ShinDensity;
+  density?: ShinDensity | undefined;
   color?: ShinColorProp | undefined;
   href?: string | undefined;
   /** Anchor-only props, forwarded when `href` is set (renders an `<a>`). */
   target?: string | undefined;
   rel?: string | undefined;
+  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  startSlot?: ReactNode;
+  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  endSlot?: ReactNode;
+  /** @deprecated Use `startSlot` instead. */
   leftSlot?: ReactNode;
+  /** @deprecated Use `endSlot` instead. */
   rightSlot?: ReactNode;
   /**
    * When true, renders button as an equal width:height square aspect ratio (1:1)
@@ -44,9 +50,11 @@ export interface ButtonProps extends ComponentProps<"button"> {
 export function Button({
   className,
   variant = "solid",
-  density = "default",
+  density,
   color,
   href,
+  startSlot,
+  endSlot,
   leftSlot,
   rightSlot,
   iconOnly = false,
@@ -56,15 +64,17 @@ export function Button({
 }: ButtonProps) {
   const colorProps = getColorProps(color, style);
   const classes = cn("shin-button", className);
+  const leadingSlot = startSlot ?? leftSlot;
+  const trailingSlot = endSlot ?? rightSlot;
 
   const content = (
     <>
-      {leftSlot && (
-        <span className="shin-slot shin-button-slot shin-button-slot-left">{leftSlot}</span>
+      {leadingSlot && (
+        <span className="shin-slot shin-button-slot shin-button-slot-left">{leadingSlot}</span>
       )}
       {children}
-      {rightSlot && (
-        <span className="shin-slot shin-button-slot shin-button-slot-right">{rightSlot}</span>
+      {trailingSlot && (
+        <span className="shin-slot shin-button-slot shin-button-slot-right">{trailingSlot}</span>
       )}
     </>
   );
@@ -76,6 +86,9 @@ export function Button({
     const anchorProps = { ...props } as Record<string, unknown>;
     for (const key of BUTTON_ONLY_PROPS) {
       delete anchorProps[key];
+    }
+    if (disabled) {
+      delete anchorProps.onClick;
     }
 
     return (

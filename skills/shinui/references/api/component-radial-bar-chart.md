@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/radial-bar-chart)
 
-Zero-bundle React Server Component (0 KB JS) rendering concentric circular progress arcs inspired by Apple Health Activity rings with smooth CSS transitions.
+RSC-safe concentric circular progress arcs with CSS transitions.
 
 ## Installation
 
@@ -31,14 +31,16 @@ import { RadialBarChart } from "@punctul/core/radial-bar-chart";
 | error | ReactNode | — | Error message; renders the shared chart error placeholder |
 | emptyContent | ReactNode | 'No data available' | Custom message for the empty-data placeholder |
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
-| data * | readonly RadialBarItem[] | — | Concentric circular progress series: { label: string; value: number; max?: number; color?: string } |
+| data * | readonly RadialBarItem[] | — | Concentric circular progress series: { label: string; value: number; max?: number; color?: string; pattern?: 1 \| 2 \| 3 \| 4 } |
 | size | number | 200 | SVG chart width and height |
 | strokeWidth | number | 12 | Thickness of each concentric bar track |
 | gap | number | 4 | Spacing between adjacent concentric rings |
 | showLegend | boolean | false | Displays the series legend with percentage badges |
 | legendPosition | 'top' \| 'bottom' \| 'left' \| 'right' | 'bottom' | Placement of the legend relative to the rings |
 | legendIndicator | 'dot' \| 'line' \| 'rect' | 'dot' | Legend marker shape |
+| formatValue | (value: number) => string | — | Formats raw numeric values in the accessible data table (default: String(value)); legend percentages stay derived |
 | ariaLabel | string | — | Accessible label for the chart SVG |
 
 ## Source

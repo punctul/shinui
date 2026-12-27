@@ -11,23 +11,33 @@
   /* ========================================================================
      1. LIGHT THEME (OKLCH Color Space)
      ======================================================================== */
-  --shin-bg: oklch(0.99 0 0);
+  --shin-bg: oklch(0.972 0.006 260);
   --shin-surface: oklch(1 0 0);
-  --shin-surface-secondary: oklch(0.97 0.005 260);
+  --shin-surface-secondary: oklch(0.96 0.006 260);
+  --shin-surface-elevated: oklch(1 0 0);
   --shin-overlay: oklch(1 0 0 / 0.95);
+  --shin-surface-hover: color-mix(in oklch, var(--shin-fg) 4%, var(--shin-surface));
+  --shin-surface-selected: color-mix(in oklch, var(--shin-primary) 10%, var(--shin-surface));
 
-  /* Elevation & Layering */
-  --shin-shadow-xs: 0 1px 1px oklch(0 0 0 / 0.05);
-  --shin-shadow-sm: 0 1px 3px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08);
-  --shin-shadow-soft: 0 4px 20px -2px oklch(0 0 0 / 0.05), 0 2px 6px -1px oklch(0 0 0 / 0.03);
-  --shin-shadow-md: 0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
-  --shin-shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.12), 0 4px 6px -4px oklch(0 0 0 / 0.12);
-  --shin-shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.15), 0 8px 10px -6px oklch(0 0 0 / 0.1);
+  /* Elevation & Layering (semantic ramp; legacy shadow names alias it) */
+  --shin-elevation-1: 0 1px 2px oklch(0.2 0.02 260 / 0.06), 0 1px 1px oklch(0.2 0.02 260 / 0.04);
+  --shin-elevation-2:
+    0 2px 6px -1px oklch(0.2 0.02 260 / 0.08), 0 1px 2px oklch(0.2 0.02 260 / 0.05);
+  --shin-elevation-3:
+    0 10px 20px -6px oklch(0.2 0.02 260 / 0.12), 0 2px 6px -1px oklch(0.2 0.02 260 / 0.07);
+  --shin-elevation-4:
+    0 24px 40px -12px oklch(0.2 0.02 260 / 0.18), 0 6px 12px -4px oklch(0.2 0.02 260 / 0.1);
+  --shin-shadow-xs: var(--shin-elevation-1);
+  --shin-shadow-sm: var(--shin-elevation-1);
+  --shin-shadow-soft: var(--shin-elevation-2);
+  --shin-shadow-md: var(--shin-elevation-2);
+  --shin-shadow-lg: var(--shin-elevation-3);
+  --shin-shadow-xl: var(--shin-elevation-4);
   --shin-backdrop: oklch(0 0 0 / 0.5);
 
   --shin-fg: oklch(0.15 0.01 260);
   --shin-fg-muted: oklch(0.45 0.015 260);
-  --shin-fg-subtle: oklch(0.54 0.01 260);
+  --shin-fg-subtle: oklch(0.53 0.01 260);
 
   --shin-border: oklch(0.9 0.005 260);
   --shin-border-subtle: oklch(0.94 0.003 260);
@@ -35,42 +45,95 @@
   /* Interactive control boundary: >= 3:1 against bg/surface/surface-secondary. */
   --shin-border-control: oklch(0.63 0.008 260);
   --shin-kbd-edge: oklch(0.72 0.01 260);
-  --shin-ring: oklch(0.55 0.22 260);
+  --shin-ring: oklch(0.45 0.2 262);
 
   /* Intent Roles & Paired Foregrounds */
-  --shin-primary: oklch(0.2 0.02 260);
+  --shin-primary: oklch(0.52 0.2 262);
   --shin-primary-fg: oklch(0.99 0 0);
 
   --shin-secondary: oklch(0.94 0.01 260);
   --shin-secondary-fg: oklch(0.2 0.02 260);
 
-  --shin-accent: oklch(0.55 0.22 260);
+  --shin-accent: oklch(0.52 0.22 322);
   --shin-accent-fg: oklch(0.99 0 0);
 
   --shin-success: oklch(0.62 0.19 145);
   --shin-success-fg: oklch(0.15 0.02 145);
+  --shin-success-text: oklch(0.48 0.15 150);
 
   --shin-warning: oklch(0.75 0.18 75);
   --shin-warning-fg: oklch(0.15 0.02 75);
   --shin-warning-text: color-mix(in oklch, var(--shin-warning) 58%, var(--shin-fg));
+  --shin-warning-mark: oklch(0.6 0.16 80);
 
   --shin-danger: oklch(0.58 0.23 25);
   --shin-danger-fg: oklch(0.99 0 0);
+  --shin-danger-text: oklch(0.52 0.21 25);
+
+  --shin-info: oklch(0.51 0.13 225);
+  --shin-info-fg: oklch(0.99 0 0);
+
+  /* Inverse ink for tooltips and top-layer chips */
+  --shin-inverse-surface: oklch(0.22 0.012 260);
+  --shin-inverse-fg: oklch(0.98 0 0);
+
+  /* Text selection */
+  --shin-selection-bg: color-mix(in oklch, var(--shin-primary) 22%, var(--shin-surface));
+  --shin-selection-fg: var(--shin-fg);
+  /* Re-declared per theme so nested [data-theme] subtrees and high-contrast
+     overrides of --shin-ring resolve their own focus color. */
+  --shin-focus-color: var(--shin-ring);
 
   /* Performance Data UI & Metric Tokens */
   --shin-trend-up: var(--shin-success);
   --shin-trend-down: var(--shin-danger);
 
-  /* Data Visualization Palette (8 categorical colors; pair with labels/patterns
-     in multi-series charts because hue alone is not CVD-safe) */
-  --shin-chart-1: oklch(0.55 0.22 260); /* Blue */
-  --shin-chart-2: oklch(0.62 0.19 145); /* Emerald */
-  --shin-chart-3: oklch(0.55 0.24 300); /* Purple */
-  --shin-chart-4: oklch(0.64 0.19 45); /* Orange */
-  --shin-chart-5: oklch(0.58 0.23 25); /* Red */
-  --shin-chart-6: oklch(0.57 0.15 210); /* Cyan */
-  --shin-chart-7: oklch(0.63 0.15 80); /* Amber */
-  --shin-chart-8: oklch(0.4 0.15 280); /* Indigo */
+  /* Data Visualization Palette — categorical (CVD-checked, independent of
+     intent semantics; pair multi-series charts with labels/legends/patterns) */
+  --shin-chart-1: oklch(0.42 0.145 256); /* Blue */
+  --shin-chart-2: oklch(0.63 0.14 70); /* Amber */
+  --shin-chart-3: oklch(0.42 0.16 347); /* Crimson */
+  --shin-chart-4: oklch(0.62 0.11 239); /* Cyan */
+  --shin-chart-5: oklch(0.42 0.09 77); /* Bronze */
+  --shin-chart-6: oklch(0.64 0.18 357); /* Rose */
+  --shin-chart-7: oklch(0.545 0.175 293); /* Violet */
+  --shin-chart-8: oklch(0.53 0.11 23); /* Clay */
+
+  /* Sequential ramp (low -> high): low steps stay visible on the canvas. */
+  --shin-chart-seq-1: oklch(0.83 0.06 245);
+  --shin-chart-seq-2: oklch(0.73 0.09 245);
+  --shin-chart-seq-3: oklch(0.62 0.115 245);
+  --shin-chart-seq-4: oklch(0.51 0.14 245);
+  --shin-chart-seq-5: oklch(0.38 0.16 245);
+
+  /* Diverging ramp (1 strong negative -> 3 neutral -> 5 strong positive) */
+  --shin-chart-div-1: oklch(0.44 0.15 250);
+  --shin-chart-div-2: oklch(0.62 0.1 240);
+  --shin-chart-div-3: oklch(0.9 0.005 260);
+  --shin-chart-div-4: oklch(0.64 0.12 60);
+  --shin-chart-div-5: oklch(0.5 0.16 45);
+  --shin-chart-cell-outline: oklch(0.7 0.012 260);
+
+  /* CVD hatch overlays for categorical fills */
+  --shin-chart-pattern-ink: oklch(0 0 0 / 0.22);
+  --shin-chart-pattern-1: repeating-linear-gradient(
+    45deg,
+    var(--shin-chart-pattern-ink) 0 2px,
+    transparent 2px 7px
+  );
+  --shin-chart-pattern-2: repeating-linear-gradient(
+    -45deg,
+    var(--shin-chart-pattern-ink) 0 2px,
+    transparent 2px 7px
+  );
+  --shin-chart-pattern-3:
+    repeating-linear-gradient(45deg, var(--shin-chart-pattern-ink) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(-45deg, var(--shin-chart-pattern-ink) 0 1.5px, transparent 1.5px 8px);
+  --shin-chart-pattern-4: radial-gradient(
+    circle,
+    var(--shin-chart-pattern-ink) 1.25px,
+    transparent 1.75px
+  );
 
   /* Syntax Highlighting */
   --shin-syntax-keyword: oklch(0.55 0.24 300);
@@ -81,8 +144,10 @@
   --shin-syntax-literal: oklch(0.5 0.15 210);
 
   /* Derived interactive states (re-declared inside each theme block so nested
-     [data-theme] subtrees resolve their own mixes). */
-  --shin-primary-hover: color-mix(in oklch, var(--shin-primary) 88%, var(--shin-primary-fg));
+     [data-theme] subtrees resolve their own mixes). Colored primary hovers
+     away from its foreground (darkens in light, lightens in dark). */
+  --shin-primary-hover: oklch(0.47 0.19 262);
+  --shin-primary-active: oklch(0.42 0.17 262);
   --shin-primary-subtle: color-mix(in oklch, var(--shin-primary) 12%, transparent);
   --shin-secondary-hover: color-mix(in oklch, var(--shin-secondary) 88%, var(--shin-secondary-fg));
 }
@@ -95,6 +160,7 @@
   --shin-radius-sm: 0.25rem;
   --shin-radius-md: 0.5rem;
   --shin-radius-lg: 0.75rem;
+  --shin-radius-xl: 1rem;
   --shin-radius-full: 9999px;
 
   /* Spacing Scale (t-shirt, rem grid: 2/4/6/8/12/16/24/32/48px) */
@@ -116,12 +182,25 @@
   --shin-container-content: 56.25rem; /* 900px */
   --shin-container-copy: 48rem; /* 768px */
   --shin-container-lead: 42rem; /* 672px */
+  --shin-container-reading: 38rem; /* 608px long-form measure */
   --shin-container-label: 9rem; /* 144px */
 
   /* Layout chrome */
   --shin-navbar-height: 3.75rem; /* 60px */
   --shin-touch-target: 2.75rem; /* 44px coarse-pointer target */
   --shin-disabled-opacity: 0.5;
+
+  /* Focus ring contract (shared by every interactive outline; color follows
+     --shin-ring per theme block) */
+  --shin-focus-width: 2px;
+  --shin-focus-offset: 2px;
+
+  /* Icon sizes (static; pair with SHIN_ICON_SIZES in JS) */
+  --shin-icon-xs: 0.75rem; /* 12px */
+  --shin-icon-sm: 0.875rem; /* 14px */
+  --shin-icon-md: 1rem; /* 16px */
+  --shin-icon-lg: 1.25rem; /* 20px */
+  --shin-icon-xl: 1.5rem; /* 24px */
 
   /* Typography Scale */
   --shin-text-2xs: 0.625rem; /* 10px */
@@ -137,14 +216,21 @@
   --shin-text-5xl: 1.875rem; /* 30px */
   --shin-text-6xl: 2.25rem; /* 36px */
   --shin-text-7xl: 2.5rem; /* 40px */
+  --shin-text-8xl: 3rem; /* 48px */
   --shin-text-9xl: 3.75rem; /* 60px */
   --shin-text-display: 4rem; /* 64px, fluid display max */
+  /* Role aliases: prefer these over raw steps for new consumer code */
+  --shin-text-body: var(--shin-text-lg);
+  --shin-text-label: var(--shin-text-md);
+  --shin-text-caption: var(--shin-text-sm);
 
   /* Font Families */
   --shin-font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
   --shin-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Brand/heading slot: override to plug in a display face without touching components. */
+  --shin-font-display: var(--shin-font-sans);
 
   --shin-leading-none: 1;
   --shin-leading-tight: 1.1;
@@ -210,7 +296,8 @@
   --shin-motion-exit: var(--shin-duration-fast) var(--shin-ease-out);
   --shin-motion-hover: var(--shin-duration-fast) var(--shin-ease-smooth);
   --shin-motion-expand: var(--shin-duration-normal) var(--shin-ease-smooth);
-  --shin-backdrop-blur: blur(12px);
+  --shin-backdrop-blur-radius: 12px;
+  --shin-backdrop-blur: blur(var(--shin-backdrop-blur-radius));
 
   /* Semantic Spacing & Default Density (scale: default) */
   --shin-control-height: 2.5rem;
@@ -218,7 +305,7 @@
   --shin-control-gap: var(--shin-space-sm);
   --shin-control-font-size: 0.875rem;
   --shin-table-cell-padding-y: var(--shin-space-md);
-  --shin-table-cell-height: 44px;
+  --shin-table-cell-height: 2.75rem;
   --shin-form-gap: 1.25rem;
   --shin-surface-padding: var(--shin-space-lg);
   --shin-panel-padding: var(--shin-space-xl);
@@ -257,16 +344,27 @@
   --shin-bg: oklch(0.12 0.01 260);
   --shin-surface: oklch(0.18 0.012 260);
   --shin-surface-secondary: oklch(0.23 0.015 260);
-  --shin-overlay: oklch(0.21 0.015 260 / 0.95);
+  --shin-surface-elevated: oklch(0.235 0.014 260);
+  --shin-overlay: oklch(0.235 0.014 260 / 0.95);
+  --shin-surface-hover: color-mix(in oklch, var(--shin-fg) 6%, var(--shin-surface));
+  --shin-surface-selected: color-mix(in oklch, var(--shin-primary) 16%, var(--shin-surface));
 
-  /* Elevation needs more contrast against the near-black canvas; the light
-     theme's black-on-white alphas disappear on dark surfaces. */
-  --shin-shadow-xs: 0 1px 1px oklch(0 0 0 / 0.35);
-  --shin-shadow-sm: 0 1px 3px oklch(0 0 0 / 0.45), 0 1px 2px -1px oklch(0 0 0 / 0.4);
-  --shin-shadow-soft: 0 4px 20px -2px oklch(0 0 0 / 0.4), 0 2px 6px -1px oklch(0 0 0 / 0.3);
-  --shin-shadow-md: 0 10px 15px -3px oklch(0 0 0 / 0.5), 0 4px 6px -4px oklch(0 0 0 / 0.45);
-  --shin-shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.55), 0 4px 6px -4px oklch(0 0 0 / 0.45);
-  --shin-shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.6), 0 8px 10px -6px oklch(0 0 0 / 0.45);
+  /* Elevation needs more contrast against the near-black canvas; each step pairs
+     a top inset highlight with stronger black shadows. */
+  --shin-elevation-1: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 1px 2px oklch(0 0 0 / 0.35);
+  --shin-elevation-2: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 2px 8px -1px oklch(0 0 0 / 0.45);
+  --shin-elevation-3:
+    inset 0 1px 0 oklch(1 0 0 / 0.07), 0 12px 24px -8px oklch(0 0 0 / 0.55),
+    0 2px 6px -2px oklch(0 0 0 / 0.4);
+  --shin-elevation-4:
+    inset 0 1px 0 oklch(1 0 0 / 0.08), 0 24px 48px -12px oklch(0 0 0 / 0.65),
+    0 8px 16px -6px oklch(0 0 0 / 0.5);
+  --shin-shadow-xs: var(--shin-elevation-1);
+  --shin-shadow-sm: var(--shin-elevation-1);
+  --shin-shadow-soft: var(--shin-elevation-2);
+  --shin-shadow-md: var(--shin-elevation-2);
+  --shin-shadow-lg: var(--shin-elevation-3);
+  --shin-shadow-xl: var(--shin-elevation-4);
   --shin-backdrop: oklch(0 0 0 / 0.65);
 
   --shin-fg: oklch(0.96 0.005 260);
@@ -278,43 +376,94 @@
   --shin-border-hover: oklch(0.65 0.012 260);
   --shin-border-control: oklch(0.55 0.01 260);
   --shin-kbd-edge: oklch(0.45 0.01 260);
-  --shin-ring: oklch(0.65 0.2 260);
+  --shin-ring: oklch(0.74 0.17 261);
 
-  --shin-primary: oklch(0.96 0.005 260);
+  --shin-primary: oklch(0.68 0.185 261);
   --shin-primary-fg: oklch(0.12 0.01 260);
 
   --shin-secondary: oklch(0.25 0.015 260);
   --shin-secondary-fg: oklch(0.96 0.005 260);
 
-  --shin-accent: oklch(0.65 0.2 260);
+  --shin-accent: oklch(0.68 0.18 322);
   --shin-accent-fg: oklch(0.12 0.01 260);
 
   --shin-success: oklch(0.68 0.18 145);
   --shin-success-fg: oklch(0.12 0.01 260);
+  --shin-success-text: var(--shin-success);
 
   --shin-warning: oklch(0.78 0.17 75);
   --shin-warning-fg: oklch(0.12 0.01 260);
   --shin-warning-text: var(--shin-warning);
+  --shin-warning-mark: var(--shin-warning);
 
   --shin-danger: oklch(0.65 0.22 25);
   --shin-danger-fg: oklch(0.12 0.01 260);
+  --shin-danger-text: var(--shin-danger);
+
+  --shin-info: oklch(0.72 0.12 225);
+  --shin-info-fg: oklch(0.12 0.01 260);
+
+  --shin-inverse-surface: oklch(0.92 0.008 260);
+  --shin-inverse-fg: oklch(0.16 0.01 260);
+
+  --shin-selection-bg: color-mix(in oklch, var(--shin-primary) 22%, var(--shin-surface));
+  --shin-selection-fg: var(--shin-fg);
+  --shin-focus-color: var(--shin-ring);
 
   /* Metric aliases and derived states are re-declared inside dark subtrees so
      nested `.dark` / `[data-theme="dark"]` regions never inherit light values. */
   --shin-trend-up: var(--shin-success);
   --shin-trend-down: var(--shin-danger);
-  --shin-primary-hover: color-mix(in oklch, var(--shin-primary) 88%, var(--shin-primary-fg));
+  --shin-primary-hover: oklch(0.74 0.17 261);
+  --shin-primary-active: oklch(0.8 0.14 261);
   --shin-primary-subtle: color-mix(in oklch, var(--shin-primary) 12%, transparent);
   --shin-secondary-hover: color-mix(in oklch, var(--shin-secondary) 88%, var(--shin-secondary-fg));
 
-  --shin-chart-1: oklch(0.65 0.2 260);
-  --shin-chart-2: oklch(0.68 0.18 145);
-  --shin-chart-3: oklch(0.65 0.22 300);
-  --shin-chart-4: oklch(0.72 0.18 45);
-  --shin-chart-5: oklch(0.65 0.22 25);
-  --shin-chart-6: oklch(0.7 0.15 210);
-  --shin-chart-7: oklch(0.78 0.17 75);
-  --shin-chart-8: oklch(0.55 0.18 280);
+  /* Categorical palette (CVD-checked, independent of intent semantics) */
+  --shin-chart-1: oklch(0.7 0.12 246); /* Blue */
+  --shin-chart-2: oklch(0.79 0.165 74); /* Amber */
+  --shin-chart-3: oklch(0.6 0.185 16); /* Crimson */
+  --shin-chart-4: oklch(0.81 0.11 192); /* Cyan */
+  --shin-chart-5: oklch(0.675 0.13 94); /* Bronze */
+  --shin-chart-6: oklch(0.7 0.125 348); /* Rose */
+  --shin-chart-7: oklch(0.64 0.185 291); /* Violet */
+  --shin-chart-8: oklch(0.86 0.13 130); /* Lime */
+
+  /* Sequential ramp (low -> high) */
+  --shin-chart-seq-1: oklch(0.36 0.065 245);
+  --shin-chart-seq-2: oklch(0.46 0.095 245);
+  --shin-chart-seq-3: oklch(0.58 0.12 245);
+  --shin-chart-seq-4: oklch(0.74 0.13 245);
+  --shin-chart-seq-5: oklch(0.9 0.09 245);
+
+  /* Diverging ramp (1 strong negative -> 3 neutral -> 5 strong positive) */
+  --shin-chart-div-1: oklch(0.76 0.12 250);
+  --shin-chart-div-2: oklch(0.52 0.1 245);
+  --shin-chart-div-3: oklch(0.32 0.01 260);
+  --shin-chart-div-4: oklch(0.6 0.12 60);
+  --shin-chart-div-5: oklch(0.84 0.14 65);
+  --shin-chart-cell-outline: oklch(0.44 0.012 260);
+
+  /* CVD hatch overlays for categorical fills */
+  --shin-chart-pattern-ink: oklch(1 0 0 / 0.28);
+  --shin-chart-pattern-1: repeating-linear-gradient(
+    45deg,
+    var(--shin-chart-pattern-ink) 0 2px,
+    transparent 2px 7px
+  );
+  --shin-chart-pattern-2: repeating-linear-gradient(
+    -45deg,
+    var(--shin-chart-pattern-ink) 0 2px,
+    transparent 2px 7px
+  );
+  --shin-chart-pattern-3:
+    repeating-linear-gradient(45deg, var(--shin-chart-pattern-ink) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(-45deg, var(--shin-chart-pattern-ink) 0 1.5px, transparent 1.5px 8px);
+  --shin-chart-pattern-4: radial-gradient(
+    circle,
+    var(--shin-chart-pattern-ink) 1.25px,
+    transparent 1.75px
+  );
 
   --shin-syntax-keyword: oklch(0.76 0.2 300);
   --shin-syntax-string: oklch(0.78 0.18 145);
@@ -412,7 +561,7 @@
   --shin-list-item-font-size: var(--shin-text-sm);
   --shin-chip-padding-x: var(--shin-space-2xs);
   --shin-chip-height: 1rem;
-  --shin-chip-font-size: 0.625rem;
+  --shin-chip-font-size: 0.6875rem;
   --shin-chip-dot-size: 0.25rem;
   --shin-tab-height: 1.5rem;
   --shin-tab-padding-x: var(--shin-space-sm);
@@ -453,16 +602,23 @@
   /* Hover moves away from the pair foreground so text contrast never drops. */
   --shin-c-opposite: oklch(from var(--shin-c-fg) calc(1 - l) 0 0);
   --shin-c-hover: color-mix(in oklch, var(--shin-c) 88%, var(--shin-c-opposite));
+  /* Pressed state deepens slightly further along the same direction. */
+  --shin-c-active: color-mix(in oklch, var(--shin-c) 80%, var(--shin-c-opposite));
   --shin-c-outline: color-mix(in oklch, var(--shin-c) 30%, transparent);
   --shin-c-tint: color-mix(in oklch, var(--shin-c) 12%, transparent);
   /* Readable ink for text/icons on light tints or transparent surfaces. */
   --shin-c-ink: color-mix(in oklch, var(--shin-c) 62%, var(--shin-fg));
+  /* Adaptive hatch ink: white on dark fills, black on light fills (0.58 pivot). */
+  --shin-chart-pattern-ink-adaptive: oklch(
+    from var(--shin-c) clamp(0, (0.58 - l) * 1000, 1) 0 0 / 0.45
+  );
 }
 
 :where([data-color="primary"]) {
   --shin-c: var(--shin-primary);
   --shin-c-fg: var(--shin-primary-fg);
   --shin-c-hover: var(--shin-primary-hover);
+  --shin-c-active: var(--shin-primary-active);
 }
 
 :where([data-color="secondary"]) {
@@ -475,6 +631,11 @@
 :where([data-color="accent"]) {
   --shin-c: var(--shin-accent);
   --shin-c-fg: var(--shin-accent-fg);
+}
+
+:where([data-color="info"]) {
+  --shin-c: var(--shin-info);
+  --shin-c-fg: var(--shin-info-fg);
 }
 
 :where([data-color="success"]) {
@@ -533,20 +694,11 @@
   --shin-c: var(--shin-chart-8);
 }
 
-/* Auto-contrast for custom colors (approximate lightness heuristic; requires
-   relative color syntax support). Chart colors with a light mid-tone need an
-   explicit dark foreground so solid fills keep >= 4.5:1 text contrast. */
+/* Auto-contrast for custom colors and categorical chart colors (approximate
+   lightness heuristic; requires relative color syntax support). L < 0.58 gets
+   white ink, L >= 0.58 gets black ink — every shipped chart color clears 4.5:1. */
 :where([data-color="custom"], [data-color^="chart-"]) {
-  --shin-c-fg: oklch(from var(--shin-c) clamp(0, (0.62 - l) * 1000, 1) 0 0);
-}
-
-:where(
-  [data-color="chart-2"],
-  [data-color="chart-4"],
-  [data-color="chart-6"],
-  [data-color="chart-7"]
-) {
-  --shin-c-fg: oklch(0.12 0.01 260);
+  --shin-c-fg: oklch(from var(--shin-c) clamp(0, (0.58 - l) * 1000, 1) 0 0);
 }
 
 /* Coarse pointers need 44px calendar targets regardless of density. */
@@ -569,7 +721,7 @@
     --shin-border-subtle: oklch(0.82 0.008 260);
     --shin-border-hover: oklch(0.35 0.01 260);
     --shin-border-control: oklch(0.45 0.01 260);
-    --shin-ring: oklch(0.45 0.22 260);
+    --shin-ring: oklch(0.42 0.2 262);
   }
 
   .dark,
@@ -580,7 +732,7 @@
     --shin-border-subtle: oklch(0.4 0.01 260);
     --shin-border-hover: oklch(0.82 0.01 260);
     --shin-border-control: oklch(0.72 0.01 260);
-    --shin-ring: oklch(0.75 0.2 260);
+    --shin-ring: oklch(0.8 0.17 261);
   }
 }
 

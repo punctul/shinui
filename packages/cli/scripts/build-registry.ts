@@ -1,5 +1,10 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative, resolve, sep } from "node:path";
+import {
+  buildHookExportMap,
+  CORE_UTILS_MANIFEST,
+  findCoreUtilByFileName,
+} from "../src/utils/core-utils-manifest";
 
 const CLI_DIR = resolve(import.meta.dirname, "..");
 const REPO_ROOT = resolve(CLI_DIR, "../..");
@@ -117,7 +122,10 @@ registry.cn = {
 
 // 2. Add Tokens CSS & TypeScript helpers
 const tokensCss = readFileSync(resolve(TOKENS_SRC, "tokens.css"), "utf-8");
-const tokensTs = readFileSync(resolve(TOKENS_SRC, "index.ts"), "utf-8");
+const tokensTs = readFileSync(resolve(TOKENS_SRC, "index.ts"), "utf-8").replace(
+  /^export \* from "\.\/dtcg";\r?\n/m,
+  "",
+);
 registry.tokens = {
   name: "tokens",
   type: "util",
@@ -241,107 +249,49 @@ registry.date = {
   ],
 };
 
-// 7. Add Utility: slot (clone-free element merging engine for the render prop)
-const slotContent = readFileSync(resolve(CORE_SRC, "utils/Slot.tsx"), "utf-8");
-registry.slot = {
-  name: "slot",
+// 6b. Add Utilities: ansi and diff (pure shared parsers)
+registry.ansi = {
+  name: "ansi",
   type: "util",
-  description: "Clone-free element merging engine for the render prop",
-  dependencies: [],
-  registryDependencies: ["cn", "dom"],
-  files: [{ name: "slot.tsx", content: slotContent }],
-};
-
-// 8. Add Utility: render (types-only render prop helpers)
-const renderContent = readFileSync(resolve(CORE_SRC, "utils/render.ts"), "utf-8");
-registry.render = {
-  name: "render",
-  type: "util",
-  description: "Types-only render prop helpers for trigger composition",
-  dependencies: [],
-  registryDependencies: [],
-  files: [{ name: "render.ts", content: renderContent }],
-};
-
-// 8b. Add Utility: portal (SSR-safe portal for floating overlay content)
-const portalContent = readFileSync(resolve(CORE_SRC, "utils/Portal.tsx"), "utf-8");
-const portalContextContent = readFileSync(resolve(CORE_SRC, "utils/portal-context.ts"), "utf-8");
-registry.portal = {
-  name: "portal",
-  type: "util",
-  description: "SSR-safe portal that escapes ancestor overflow and stacking contexts",
+  description: "Pure ANSI SGR escape sequence parser",
   dependencies: [],
   registryDependencies: [],
   files: [
-    { name: "portal.tsx", content: portalContent },
-    { name: "portal-context.ts", content: portalContextContent },
+    { name: "ansi.ts", content: readFileSync(resolve(SHARED_SRC, "ansi/index.ts"), "utf-8") },
+  ],
+};
+registry.diff = {
+  name: "diff",
+  type: "util",
+  description: "Pure line-level LCS diff",
+  dependencies: [],
+  registryDependencies: [],
+  files: [
+    { name: "diff.ts", content: readFileSync(resolve(SHARED_SRC, "diff/index.ts"), "utf-8") },
   ],
 };
 
-// 8c. Add Utility: render-trigger (shared render-prop dispatch for triggers)
-const renderTriggerContent = readFileSync(resolve(CORE_SRC, "utils/renderTrigger.tsx"), "utf-8");
-registry["render-trigger"] = {
-  name: "render-trigger",
-  type: "util",
-  description: "Shared render-prop dispatch for trigger/close components",
-  dependencies: [],
-  registryDependencies: ["cn", "slot", "render"],
-  files: [{ name: "render-trigger.tsx", content: renderTriggerContent }],
-};
-
-// 8c-2. Add Utility: render-button-trigger (Button-backed trigger/close dispatch)
-const renderButtonTriggerContent = readFileSync(
-  resolve(CORE_SRC, "utils/renderButtonTrigger.tsx"),
-  "utf-8",
-);
-registry["render-button-trigger"] = {
-  name: "render-button-trigger",
-  type: "util",
-  description: "Button-backed render-prop dispatch for trigger/close components",
-  dependencies: [],
-  registryDependencies: ["button", "slot", "render"],
-  files: [{ name: "render-button-trigger.tsx", content: renderButtonTriggerContent }],
-};
-
-// 8d. Add Utility: menu-core (shared menu item engine for menu surfaces)
-const menuCoreContent = readFileSync(resolve(CORE_SRC, "utils/menu-core.tsx"), "utf-8");
-const menuCoreCss = readFileSync(resolve(CORE_SRC, "utils/menu.css"), "utf-8");
-registry["menu-core"] = {
-  name: "menu-core",
-  type: "util",
-  description: "Shared roving-focus menu item engine for DropdownMenu, Menubar and ContextMenu",
-  dependencies: [],
-  registryDependencies: ["cn", "dom"],
-  files: [{ name: "menu-core.tsx", content: menuCoreContent }],
-};
-
-// 8e. Add Utility: use-delayed-close (shared hover grace-period timer)
-const useDelayedCloseContent = readFileSync(
-  resolve(CORE_SRC, "utils/use-delayed-close.ts"),
-  "utf-8",
-);
-registry["use-delayed-close"] = {
-  name: "use-delayed-close",
-  type: "util",
-  description: "Shared grace-period close timer for hover-driven floating surfaces",
-  dependencies: [],
-  registryDependencies: [],
-  files: [{ name: "use-delayed-close.ts", content: useDelayedCloseContent }],
-};
-
-// 8f. Add Utility: use-hover-surface (shared hover + focus preview controller)
-const useHoverSurfaceContent = readFileSync(
-  resolve(CORE_SRC, "utils/use-hover-surface.ts"),
-  "utf-8",
-);
-registry["use-hover-surface"] = {
-  name: "use-hover-surface",
-  type: "util",
-  description: "Shared hover/focus surface controller for Tooltip and HoverCard",
-  dependencies: [],
-  registryDependencies: ["use-delayed-close"],
-  files: [{ name: "use-hover-surface.ts", content: useHoverSurfaceContent }],
-};
+// 7. Register internal helper utilities from packages/core/src/utils (single manifest)
+const inlineCssByUtil = new Map<string, string>();
+for (const entry of CORE_UTILS_MANIFEST) {
+  registry[entry.name] = {
+    name: entry.name,
+    type: "util",
+    description: entry.description,
+    dependencies: [],
+    registryDependencies: [...entry.registryDependencies],
+    files: entry.files.map((file) => ({
+      name: file.targetFile,
+      content: readFileSync(resolve(CORE_SRC, "utils", file.sourceFile), "utf-8"),
+    })),
+  };
+  if (entry.inlineCss) {
+    inlineCssByUtil.set(
+      entry.name,
+      readFileSync(resolve(CORE_SRC, "utils", entry.inlineCss), "utf-8"),
+    );
+  }
+}
 
 // 9. Scan Components in packages/core/src
 const componentDirs = readdirSync(CORE_SRC)
@@ -410,13 +360,24 @@ for (const comp of componentDirs) {
   if (hasSpecifier("@punctul/shared/dom")) {
     regDeps.push("dom");
   }
-  if (hasSpecifier("@punctul/shared/math") || allSpecifiers.includes("@punctul/shared")) {
+  if (allSpecifiers.includes("@punctul/shared")) {
+    throw new Error(
+      `Component "${comp}" imports from root "@punctul/shared" barrel; use a subpath import like "@punctul/shared/math".`,
+    );
+  }
+  if (hasSpecifier("@punctul/shared/math")) {
     regDeps.push("math");
   }
   if (hasSpecifier("@punctul/shared/date") || comp === "date-picker") {
     // date-picker delegates all date math to the calendar it embeds but keeps
     // the direct dep so its ejected bundle stays self-describing.
     regDeps.push("date");
+  }
+  if (hasSpecifier("@punctul/shared/ansi")) {
+    regDeps.push("ansi");
+  }
+  if (hasSpecifier("@punctul/shared/diff")) {
+    regDeps.push("diff");
   }
 
   // Relative specifiers resolve against the importing file; self-package
@@ -445,55 +406,22 @@ for (const comp of componentDirs) {
   for (const resolved of resolvedTargets) {
     const target = classifyResolvedTarget(resolved, componentDirs);
     if (target.kind === "utils") {
-      const name = target.file.startsWith("Slot")
-        ? "slot"
-        : target.file.startsWith("renderButtonTrigger")
-          ? "render-button-trigger"
-          : target.file.startsWith("renderTrigger")
-            ? "render-trigger"
-            : target.file.startsWith("render")
-              ? "render"
-              : target.file.startsWith("menu-core")
-                ? "menu-core"
-                : target.file.startsWith("Portal") || target.file.startsWith("portal-context")
-                  ? "portal"
-                  : target.file.startsWith("use-delayed-close")
-                    ? "use-delayed-close"
-                    : target.file.startsWith("use-hover-surface")
-                      ? "use-hover-surface"
-                      : null;
+      const name = findCoreUtilByFileName(target.file);
       if (name) utilTargets.add(name);
     } else if (target.kind === "component" && target.name !== comp) {
       crossTargets.push(target.name);
     }
   }
-  if (utilTargets.has("slot")) {
-    regDeps.push("slot");
-  }
-  if (utilTargets.has("render")) {
-    regDeps.push("render");
-  }
-  if (utilTargets.has("render-trigger")) {
-    regDeps.push("render-trigger");
-  }
-  if (utilTargets.has("render-button-trigger")) {
-    regDeps.push("render-button-trigger");
-  }
-  if (utilTargets.has("portal")) {
-    regDeps.push("portal");
-  }
-  if (utilTargets.has("menu-core")) {
-    regDeps.push("menu-core");
-    const cssFile = files.find((f) => f.name === `${comp}.css`);
-    if (cssFile) {
-      cssFile.content = `${menuCoreCss}\n\n${cssFile.content}`;
+  for (const entry of CORE_UTILS_MANIFEST) {
+    if (!utilTargets.has(entry.name)) continue;
+    regDeps.push(entry.name);
+    const inlinedCss = inlineCssByUtil.get(entry.name);
+    if (inlinedCss) {
+      const cssFile = files.find((f) => f.name === `${comp}.css`);
+      if (cssFile) {
+        cssFile.content = `${inlinedCss}\n\n${cssFile.content}`;
+      }
     }
-  }
-  if (utilTargets.has("use-delayed-close")) {
-    regDeps.push("use-delayed-close");
-  }
-  if (utilTargets.has("use-hover-surface")) {
-    regDeps.push("use-hover-surface");
   }
   if (hasSpecifier("@punctul/tokens")) {
     regDeps.push("tokens");
@@ -542,9 +470,12 @@ function extractExportedNames(content: string): string[] {
 function collectModuleFiles(
   entryPath: string,
   baseDir: string,
+  ownEntryPath: string,
+  hookEntryToName: Map<string, string>,
   out = new Map<string, string>(),
-): Map<string, string> {
-  if (out.has(entryPath)) return out;
+  depHooks = new Set<string>(),
+): { files: Map<string, string>; depHooks: Set<string> } {
+  if (out.has(entryPath)) return { files: out, depHooks };
   const content = readFileSync(entryPath, "utf-8");
   out.set(entryPath, content);
 
@@ -552,9 +483,15 @@ function collectModuleFiles(
     const specifier = match[3];
     if (!specifier?.startsWith(".")) continue;
     const resolved = resolveModuleFile(specifier, baseDir);
-    if (resolved) collectModuleFiles(resolved, dirname(resolved), out);
+    if (!resolved) continue;
+    const linkedHook = resolved !== ownEntryPath ? hookEntryToName.get(resolved) : undefined;
+    if (linkedHook) {
+      depHooks.add(linkedHook);
+      continue;
+    }
+    collectModuleFiles(resolved, dirname(resolved), ownEntryPath, hookEntryToName, out, depHooks);
   }
-  return out;
+  return { files: out, depHooks };
 }
 
 /**
@@ -575,42 +512,51 @@ function flatHookFileName(hookName: string, sourcePath: string, entryPath: strin
 
 /**
  * Relative imports between collected modules collapse to same-directory
- * specifiers on ejection, pointing at the namespaced flat file names.
+ * specifiers on ejection, pointing at the namespaced flat file names (or at
+ * linked registry hook entries when deduplicated).
  */
 function rewriteRelativeImports(
   content: string,
   sourcePath: string,
   flatNames: Map<string, string>,
+  hookEntryToName: Map<string, string>,
 ): string {
   return content.replace(
     MODULE_SPECIFIER_RE,
     (match, prefix: string, quote: string, specifier: string) => {
       if (!specifier.startsWith(".")) return match;
       const resolved = resolveModuleFile(specifier, dirname(sourcePath));
-      const flat = resolved ? flatNames.get(resolved) : undefined;
-      if (!flat) return match;
-      return `${prefix}${quote}./${flat.replace(/\.tsx?$/, "")}${quote}`;
+      if (!resolved) return match;
+      const flat = flatNames.get(resolved);
+      if (flat) {
+        return `${prefix}${quote}./${flat.replace(/\.tsx?$/, "")}${quote}`;
+      }
+      const linkedHook = hookEntryToName.get(resolved);
+      if (linkedHook) {
+        return `${prefix}${quote}./${linkedHook}${quote}`;
+      }
+      return match;
     },
   );
 }
 
-// export name -> hook item name, used to link component imports to hook items
-const hookExportMap = new Map<string, string>();
-
+const STANDALONE_HOOK_MODULES = new Set(["prefers-reduced-motion.ts"]);
 const hookCategories = ["state", "a11y", "performance", "sensors", "form", "overlay", "motion"];
+
+interface HookSource {
+  name: string;
+  entryPath: string;
+}
+
+const hookSources: HookSource[] = [];
 for (const cat of hookCategories) {
   const catPath = resolve(PRIMITIVES_SRC, cat);
   if (!existsSync(catPath)) continue;
 
-  interface HookSource {
-    name: string;
-    entryPath: string;
-  }
-
-  const hookSources: HookSource[] = [];
   for (const entry of readdirSync(catPath).toSorted()) {
     const fullPath = resolve(catPath, entry);
-    if (entry.startsWith("use-") && (entry.endsWith(".ts") || entry.endsWith(".tsx"))) {
+    const isHookEntry = entry.startsWith("use-") || STANDALONE_HOOK_MODULES.has(entry);
+    if (isHookEntry && (entry.endsWith(".ts") || entry.endsWith(".tsx"))) {
       hookSources.push({
         name: entry.replace(/\.tsx?$/, ""),
         entryPath: fullPath,
@@ -624,82 +570,71 @@ for (const cat of hookCategories) {
       }
     }
   }
-  hookSources.sort((a, b) => a.name.localeCompare(b.name));
+}
+hookSources.sort((a, b) => a.name.localeCompare(b.name));
 
-  for (const { name: hookName, entryPath } of hookSources) {
-    const moduleFiles = [...collectModuleFiles(entryPath, dirname(entryPath)).entries()];
-    const combinedContent = moduleFiles.map(([, fileContent]) => fileContent).join("\n");
+const hookEntryToName = new Map<string, string>(
+  hookSources.map(({ name, entryPath }) => [entryPath, name]),
+);
 
-    // Flattened, namespaced file name for every collected module.
-    const flatNames = new Map<string, string>();
-    for (const [sourcePath] of moduleFiles) {
-      flatNames.set(sourcePath, flatHookFileName(hookName, sourcePath, entryPath));
-    }
+for (const { name: hookName, entryPath } of hookSources) {
+  const collected = collectModuleFiles(entryPath, dirname(entryPath), entryPath, hookEntryToName);
+  const moduleFiles = [...collected.files.entries()];
+  const combinedContent = moduleFiles.map(([, fileContent]) => fileContent).join("\n");
 
-    // Export map: exported symbol name -> registry file name it lives in.
-    const hookExports = new Map<string, string>();
-    for (const [sourcePath, fileContent] of moduleFiles) {
-      for (const name of extractExportedNames(fileContent)) {
-        if (!hookExports.has(name)) {
-          hookExports.set(name, flatNames.get(sourcePath) ?? basename(sourcePath));
-        }
+  // Flattened, namespaced file name for every collected module.
+  const flatNames = new Map<string, string>();
+  for (const [sourcePath] of moduleFiles) {
+    flatNames.set(sourcePath, flatHookFileName(hookName, sourcePath, entryPath));
+  }
+
+  // Export map: exported symbol name -> registry file name it lives in.
+  const hookExports = new Map<string, string>();
+  for (const [sourcePath, fileContent] of moduleFiles) {
+    for (const name of extractExportedNames(fileContent)) {
+      if (!hookExports.has(name)) {
+        hookExports.set(name, flatNames.get(sourcePath) ?? basename(sourcePath));
       }
     }
-
-    const hookRegDeps: string[] = [];
-    const hookNpmDeps: string[] = [];
-    if (combinedContent.includes("@punctul/shared/constants")) {
-      hookRegDeps.push("constants");
-    }
-    if (combinedContent.includes("@punctul/shared/dom")) {
-      hookRegDeps.push("dom");
-    }
-    if (combinedContent.includes("@punctul/shared/math")) {
-      hookRegDeps.push("math");
-    }
-    if (combinedContent.includes("@punctul/shared/style")) {
-      hookRegDeps.push("cn");
-    }
-    if (
-      combinedContent.includes('"@floating-ui/dom"') ||
-      combinedContent.includes("'@floating-ui/dom'")
-    ) {
-      hookNpmDeps.push("@floating-ui/dom");
-    }
-
-    registry[hookName] = {
-      name: hookName,
-      type: "hook",
-      description: `ShinUI ${hookName} primitive hook`,
-      dependencies: hookNpmDeps,
-      registryDependencies: hookRegDeps,
-      files: moduleFiles.map(([sourcePath, content]) => ({
-        name: flatNames.get(sourcePath) ?? basename(sourcePath),
-        content: rewriteRelativeImports(content, sourcePath, flatNames),
-      })),
-      exports: Object.fromEntries(hookExports),
-    };
   }
+
+  const hookRegDeps: string[] = [...collected.depHooks].toSorted();
+  const hookNpmDeps: string[] = [];
+  const hookSpecifiers = collectModuleSpecifiers(combinedContent);
+  const hasHookSpec = (prefix: string): boolean =>
+    hookSpecifiers.some((s) => s === prefix || s.startsWith(`${prefix}/`));
+  if (hasHookSpec("@punctul/shared/constants")) {
+    hookRegDeps.push("constants");
+  }
+  if (hasHookSpec("@punctul/shared/dom")) {
+    hookRegDeps.push("dom");
+  }
+  if (hasHookSpec("@punctul/shared/math")) {
+    hookRegDeps.push("math");
+  }
+  if (hasHookSpec("@punctul/shared/style")) {
+    hookRegDeps.push("cn");
+  }
+  if (hookSpecifiers.includes("@floating-ui/dom")) {
+    hookNpmDeps.push("@floating-ui/dom");
+  }
+
+  registry[hookName] = {
+    name: hookName,
+    type: "hook",
+    description: `ShinUI ${hookName} primitive hook`,
+    dependencies: hookNpmDeps,
+    registryDependencies: hookRegDeps,
+    files: moduleFiles.map(([sourcePath, content]) => ({
+      name: flatNames.get(sourcePath) ?? basename(sourcePath),
+      content: rewriteRelativeImports(content, sourcePath, flatNames, hookEntryToName),
+    })),
+    exports: Object.fromEntries(hookExports),
+  };
 }
 
-// Build hookExportMap in two passes so each hook's own canonical entry file
-// always wins over a sibling hook that happens to bundle it as a helper.
-for (const item of Object.values(registry)) {
-  if (item.type !== "hook" || !item.exports) continue;
-  for (const [name, fileName] of Object.entries(item.exports)) {
-    if (fileName.replace(/\.tsx?$/, "") === item.name && !hookExportMap.has(name)) {
-      hookExportMap.set(name, item.name);
-    }
-  }
-}
-for (const item of Object.values(registry)) {
-  if (item.type !== "hook" || !item.exports) continue;
-  for (const name of Object.keys(item.exports)) {
-    if (!hookExportMap.has(name)) {
-      hookExportMap.set(name, item.name);
-    }
-  }
-}
+// export name -> hook item name, used to link component imports to hook items
+const hookExportMap = buildHookExportMap(Object.values(registry), false);
 
 // 10.5. Link component and util imports from @punctul/primitives to their hook items
 for (const item of Object.values(registry)) {
@@ -708,7 +643,7 @@ for (const item of Object.values(registry)) {
   const importedNames = new Set<string>();
   for (const file of item.files) {
     const importRe =
-      /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']@punctul\/primitives(?:\/[a-z0-9-]+)*["']/g;
+      /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']@punctul\/primitives(?:\/[a-z0-9-]+)*["']/g;
     for (const match of file.content.matchAll(importRe)) {
       for (const spec of (match[1] ?? "").split(",")) {
         const cleaned = spec.trim().replace(/^type\s+/, "");
@@ -744,6 +679,14 @@ while (dependenciesChanged) {
       }
     }
   }
+}
+
+// Validate that every registry dependency resolves to a generated item.
+const missingDependencies = Object.values(registry).flatMap((item) =>
+  item.registryDependencies.filter((dep) => !registry[dep]).map((dep) => `${item.name} -> ${dep}`),
+);
+if (missingDependencies.length > 0) {
+  throw new Error(`Registry has unresolved dependencies:\n${missingDependencies.join("\n")}`);
 }
 
 // 11. Write to packages/cli/src/registry/components.json

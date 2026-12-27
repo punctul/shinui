@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { Timeline, TimelineItem } from "../Timeline";
 
 describe("Timeline (RSC Activity Primitive)", () => {
-  it("renders ordered list semantics with default density", () => {
+  it("renders ordered list semantics with compact default density", () => {
     const { container } = render(
       <Timeline data-testid="timeline">
         <TimelineItem title="Deployment started" />
@@ -13,7 +13,7 @@ describe("Timeline (RSC Activity Primitive)", () => {
     const list = screen.getByTestId("timeline");
     expect(list.tagName).toBe("OL");
     expect(list.className).toContain("shin-timeline");
-    expect(list.getAttribute("data-density")).toBe("default");
+    expect(list.getAttribute("data-density")).toBe("compact");
 
     const item = container.querySelector("li");
     expect(item?.className).toContain("shin-timeline-item");
@@ -22,12 +22,12 @@ describe("Timeline (RSC Activity Primitive)", () => {
 
   it("exposes density and status through data attributes", () => {
     render(
-      <Timeline density="compact" data-testid="timeline">
+      <Timeline density="ultra" data-testid="timeline">
         <TimelineItem status="warning" data-testid="item" title="Disk almost full" />
       </Timeline>,
     );
 
-    expect(screen.getByTestId("timeline").getAttribute("data-density")).toBe("compact");
+    expect(screen.getByTestId("timeline").getAttribute("data-density")).toBe("ultra");
     expect(screen.getByTestId("item").getAttribute("data-status")).toBe("warning");
   });
 
@@ -64,5 +64,21 @@ describe("Timeline (RSC Activity Primitive)", () => {
     expect(screen.getByRole("list").className).toContain("custom-timeline");
     expect(container.querySelector(".custom-item")).not.toBeNull();
     expect(container.querySelector(".shin-timeline-dot")).not.toBeNull();
+  });
+
+  it("replaces the default header row when headerSlot is provided", () => {
+    render(
+      <Timeline>
+        <TimelineItem
+          title="Hidden title"
+          time="00:00"
+          headerSlot={<span data-testid="custom-timeline-header">Custom header</span>}
+        />
+      </Timeline>,
+    );
+
+    expect(screen.getByTestId("custom-timeline-header")).toBeDefined();
+    expect(screen.queryByText("Hidden title")).toBeNull();
+    expect(screen.queryByText("00:00")).toBeNull();
   });
 });

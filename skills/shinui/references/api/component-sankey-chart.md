@@ -26,14 +26,14 @@ import { SankeyChart } from "@punctul/core/sankey-chart";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| nodes | readonly SankeyChartNode[] | — | Flow nodes with unique `id`, optional `label`, and optional per-node `color` |
+| nodes | readonly SankeyChartNode[] | — | Flow nodes with unique `id`, optional `label`, per-node `color`, and optional `pattern` (1-4) hatch overlay on the node bar |
 | links | readonly SankeyChartLink[] | — | Directed links (`source`, `target`, positive `value`). Cycles are tolerated; backward links are dropped. |
 | width | number | 560 | SVG viewBox width in pixels |
 | height | number | 280 | SVG height in pixels |
 | nodeWidth | number | 14 | Node bar width in pixels |
 | nodePadding | number | 8 | Vertical gap between nodes in the same layer |
 | color | ShinColorProp | — | Fallback node/link color; per-node `color` wins, otherwise the series palette |
-| formatValue | (value: number) => string | — | Locale-independent value formatter (default: en-US grouping) |
+| formatValue | (value: number) => string | — | Formats numeric flow and node values in titles and the accessible data table (default: String(value)) |
 | showLabels | boolean | true | Render node labels beside the bars |
 | ariaLabel | string | — | Accessible label for the chart SVG |
 | animate | boolean | true | Fade/scale marks in on mount; disabled under prefers-reduced-motion |

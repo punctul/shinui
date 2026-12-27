@@ -36,7 +36,7 @@ export const Playground = definePlayground<CommandPlaygroundProps>({
   controls: {
     density: {
       options: ["compact", "default", "ultra"],
-      default: "default",
+      default: "compact",
       description: "Item spacing and typography scale",
     },
     placeholder: {
@@ -79,7 +79,7 @@ export const Playground = definePlayground<CommandPlaygroundProps>({
     <CommandGroup heading="Navigation">
       <CommandItem onSelect={() => handleAction("benchmarks")}>
         <Gauge size={15} />
-        <span>Live Benchmarks</span>${values.showShortcuts ? "\n        <CommandShortcut>⌘B</CommandShortcut>" : ""}
+        <span>Live benchmarks</span>${values.showShortcuts ? "\n        <CommandShortcut>⌘B</CommandShortcut>" : ""}
       </CommandItem>
     </CommandGroup>`
     }
@@ -115,10 +115,10 @@ export const Playground = definePlayground<CommandPlaygroundProps>({
             </CommandItem>
           </CommandGroup>
           <CommandGroup heading="Navigation">
-            <CommandItem onSelect={() => alert("Open Live Benchmarks")}>
+            <CommandItem onSelect={() => alert("Open Live benchmarks")}>
               <span className={ITEM_CONTENT_CLASS}>
                 <Gauge size={15} aria-hidden="true" />
-                <span>Live Benchmarks</span>
+                <span>Live benchmarks</span>
               </span>
               {values.showShortcuts && <CommandShortcut>⌘B</CommandShortcut>}
             </CommandItem>

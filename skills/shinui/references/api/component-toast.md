@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/toast)
 
-Zero-dependency imperative notification toaster powered by React 19 useSyncExternalStore, with promise tracking, rich colors, an auto-dismiss countdown, and action buttons. Mount one <Toaster /> per page — extra instances stay inert so a toast is never painted twice.
+Imperative notification toaster built on useSyncExternalStore, with promise tracking, color variants, auto-dismiss countdowns, and action buttons. Mount one <Toaster /> per page; extra instances stay inert.
 
 ## Installation
 

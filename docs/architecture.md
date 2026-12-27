@@ -1,10 +1,10 @@
 # ShinUI Architecture
 
 > **Type:** Architecture · **Status:** Active
-> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-10-27
-> **Applies to:** v0.1.x
+> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-27
+> **Applies to:** v0.3.x
 > **Canonical for:** system architecture, package boundaries, RSC policy, platform strategy
-> **Related:** [Roadmap](./roadmap.md) · [Review gates](./review-gates.md) · [Component & Hook Guidelines](./component-hooks.md)
+> **Related:** [Roadmap](./roadmap.md) · [Review gates](./review-gates.md) · [Component & Hook Guidelines](./component-hooks.md) · [Composition](./composition.md)
 
 This is the normative architecture reference for ShinUI. It describes the system as it is
 designed today, not the history of how it got here. Release history lives in
@@ -102,7 +102,22 @@ CSS follows the same split: `@punctul/core/styles.css` is the all-in-one stylesh
 `@punctul/core/base.css` (tokens layer anchor, shared utilities and keyframes) plus
 `@punctul/core/<component>/style.css` let a consumer load only the component CSS it uses.
 Component stylesheets already include the CSS of the components they compose (chart engine,
-menu core, modal shell), so import order is always `tokens → base → component`.
+menu core, modal shell), so import order is always `tokens → base → component`. Because that
+composition is transitive, loading several per-component stylesheets duplicates shared rules;
+prefer `@punctul/core/styles.css` unless you are deliberately trimming the CSS payload.
+
+### Published Artifacts
+
+- Packages ship ESM and CJS JS plus type declarations. Emitted declarations are post-processed
+  to add `.js` (or `/index.js`) to relative import/export specifiers so consumers using
+  TypeScript `moduleResolution: "NodeNext"` can resolve them; source imports stay
+  extensionless for the bundler-resolution workspace.
+- Published `dist` output contains no source maps or declaration maps. Local type checking emits
+  declarations to an ignored `.typecheck/` directory instead of `dist/`.
+- Bun cannot split CJS output, so shared modules are duplicated across CJS subpath bundles.
+  Prefer ESM imports in modern consumers.
+- The `shinui` CLI package's `main`/`types` fields point at its executable entrypoint; it is
+  meant to be used through its `bin` (`shinui`), not imported as a library.
 
 ---
 
@@ -114,7 +129,8 @@ ShinUI follows a **server-by-default** model:
   must not contain `'use client'`.
 - A component that needs state, effects, refs to DOM APIs, or browser-only sensors must be
   isolated in a dedicated client entrypoint or client sub-component. Do not make the parent
-  client-only just to host one interaction.
+  client-only just to host one interaction. Examples of nested client islands:
+  `button/interactive`, `codeblock/copy`, `nav/interactive`, and `chart/interactive`.
 - Client islands accept `ref` as a normal prop (React 19); `forwardRef`, `MutableRefObject`,
   `useContext`, `useFormState`, `defaultProps`, and `propTypes` are banned.
 - Never read `window`, `document`, or `localStorage` during initial render. Use
@@ -256,6 +272,7 @@ or table dependency, and no automatic commit/push from agents.
 - [Documentation Index](./README.md)
 - [Roadmap](./roadmap.md)
 - [Review Gates](./review-gates.md)
+- [Composition Conventions](./composition.md)
 - [Component & Hook Guidelines](./component-hooks.md)
 - [CSS Naming](./css-naming.md)
 - [Theme Tokens](./tokens.md)

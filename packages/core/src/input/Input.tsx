@@ -1,15 +1,24 @@
-import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
-import { type ComponentProps, type ReactNode, useId } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
 
 export interface InputProps extends Omit<ComponentProps<"input">, "size"> {
   variant?: ShinFieldVariant;
-  density?: ShinDensity;
+  density?: ShinDensity | undefined;
   label?: ReactNode;
   error?: ReactNode;
+  /** Canonical helper text shown below the input when there is no error. */
+  description?: ReactNode;
+  /** @deprecated Use `description` instead. */
   helperText?: ReactNode;
+  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  startSlot?: ReactNode;
+  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  endSlot?: ReactNode;
+  /** @deprecated Use `startSlot` instead. */
   leftSlot?: ReactNode;
+  /** @deprecated Use `endSlot` instead. */
   rightSlot?: ReactNode;
 }
 
@@ -20,10 +29,13 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size"> {
 export function Input({
   className,
   variant = "default",
-  density = "default",
+  density,
   label,
   error,
+  description,
   helperText,
+  startSlot,
+  endSlot,
   leftSlot,
   rightSlot,
   id: providedId,
@@ -34,11 +46,23 @@ export function Input({
   ref,
   ...props
 }: InputProps) {
-  const generatedId = useId();
-  const inputId = providedId || `shin-input-${generatedId}`;
-  const errorId = error ? `${inputId}-error` : undefined;
-  const helperId = helperText && !error ? `${inputId}-helper` : undefined;
-  const isInvalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+  const effectiveHelper = description ?? helperText;
+  const leadingSlot = startSlot ?? leftSlot;
+  const trailingSlot = endSlot ?? rightSlot;
+  const {
+    fieldId: inputId,
+    errorId,
+    helperId,
+    isInvalid,
+    getDescribedBy,
+  } = useField({
+    id: providedId,
+    prefix: "input",
+    error,
+    helperText: effectiveHelper,
+    ariaInvalid,
+    ariaDescribedBy,
+  });
 
   return (
     <div
@@ -46,16 +70,7 @@ export function Input({
       data-density={density}
       data-invalid={isInvalid ? "true" : undefined}
     >
-      {label && (
-        <label htmlFor={inputId} className="shin-field-label">
-          {label}
-          {required && (
-            <span className="shin-field-required" aria-hidden="true">
-              *
-            </span>
-          )}
-        </label>
-      )}
+      <FieldLabel htmlFor={inputId} label={label} required={required} />
 
       <div
         className="shin-input-wrapper shin-control"
@@ -63,8 +78,8 @@ export function Input({
         data-invalid={isInvalid ? "true" : undefined}
         data-disabled={disabled ? "true" : undefined}
       >
-        {leftSlot && (
-          <span className="shin-slot shin-input-slot shin-input-slot-left">{leftSlot}</span>
+        {leadingSlot && (
+          <span className="shin-slot shin-input-slot shin-input-slot-left">{leadingSlot}</span>
         )}
 
         <input
@@ -73,27 +88,19 @@ export function Input({
           disabled={disabled}
           required={required}
           aria-invalid={isInvalid ? "true" : undefined}
-          aria-describedby={describedBy(ariaDescribedBy, errorId, helperId)}
+          aria-describedby={getDescribedBy()}
           className="shin-input"
           {...props}
         />
 
-        {rightSlot && (
-          <span className="shin-slot shin-input-slot shin-input-slot-right">{rightSlot}</span>
+        {trailingSlot && (
+          <span className="shin-slot shin-input-slot shin-input-slot-right">{trailingSlot}</span>
         )}
       </div>
 
-      {error && (
-        <span id={errorId} className="shin-field-error" role="alert">
-          {error}
-        </span>
-      )}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
 
-      {!error && helperText && (
-        <span id={helperId} className="shin-field-helper">
-          {helperText}
-        </span>
-      )}
+      {!error && effectiveHelper && <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>}
     </div>
   );
 }

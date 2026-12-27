@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../../select";
 import {
   Modal,
@@ -33,6 +33,17 @@ function renderDrawer(
 }
 
 describe("Modal (Native <dialog> — dialog skin)", () => {
+  test("propagates density to the dialog surface", () => {
+    render(
+      <Modal density="ultra" defaultOpen>
+        <ModalContent>
+          <ModalTitle>Density</ModalTitle>
+        </ModalContent>
+      </Modal>,
+    );
+    expect(document.querySelector("dialog")?.getAttribute("data-density")).toBe("ultra");
+  });
+
   test("opens from the trigger and connects a11y labels", () => {
     render(
       <Modal>
@@ -371,6 +382,172 @@ describe("Modal (Native <dialog> — drawer skin)", () => {
     fireEvent(dialog, new Event("close"));
 
     fireEvent.click(trigger);
+    expect(dialog.open).toBe(true);
+  });
+
+  test("does not close when pointerdown starts inside content and releases on the backdrop", () => {
+    render(
+      <Modal defaultOpen>
+        <ModalContent>
+          <ModalTitle>Confirm</ModalTitle>
+          <p data-testid="inside">Drag start</p>
+        </ModalContent>
+      </Modal>,
+    );
+
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    fireEvent.pointerDown(screen.getByTestId("inside"));
+    fireEvent.click(dialog);
+    expect(dialog.open).toBe(true);
+  });
+
+  test("moves focus to initialFocus target when opened", () => {
+    const focusRef = createRef<HTMLButtonElement>();
+    render(
+      <Modal defaultOpen>
+        <ModalContent initialFocus={focusRef}>
+          <ModalTitle>Focus target</ModalTitle>
+          <button type="button">First</button>
+          <button type="button" ref={focusRef}>
+            Preferred
+          </button>
+        </ModalContent>
+      </Modal>,
+    );
+
+    expect(document.activeElement).toBe(focusRef.current);
+  });
+
+  test("does not re-apply initialFocus when the modal re-renders while open", () => {
+    const focusRef = createRef<HTMLButtonElement>();
+    function StatefulModal() {
+      const [count, setCount] = useState(0);
+      return (
+        <Modal defaultOpen>
+          <ModalContent initialFocus={focusRef}>
+            <ModalTitle>Focus target</ModalTitle>
+            <button type="button" onClick={() => setCount((value) => value + 1)}>
+              Rerender {count}
+            </button>
+            <button type="button" ref={focusRef}>
+              Preferred
+            </button>
+          </ModalContent>
+        </Modal>
+      );
+    }
+
+    render(<StatefulModal />);
+    const other = screen.getByText("Rerender 0");
+    other.focus();
+    expect(document.activeElement).toBe(other);
+
+    fireEvent.click(other);
+    expect(screen.getByText("Rerender 1")).toBeDefined();
+    expect(document.activeElement).toBe(other);
+  });
+
+  test("keeps a pending drawer drag-dismiss exit when the modal re-renders", async () => {
+    const handleOpenChange = mock();
+    const { rerender } = render(
+      <Modal variant="drawer" side="right" dragToDismiss open onOpenChange={handleOpenChange}>
+        <ModalContent>
+          <ModalTitle>Draggable panel</ModalTitle>
+        </ModalContent>
+      </Modal>,
+    );
+
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    const body = dialog.querySelector(".shin-modal-body") as HTMLElement;
+    body.setPointerCapture = mock();
+    body.hasPointerCapture = () => true;
+    body.releasePointerCapture = mock();
+
+    await act(async () => {
+      fireEvent.pointerDown(body, { clientX: 300, clientY: 100, pointerId: 1 });
+      fireEvent.pointerMove(body, { clientX: 460, clientY: 100, pointerId: 1 });
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      fireEvent.pointerUp(body, { clientX: 460, clientY: 100, pointerId: 1 });
+    });
+
+    rerender(
+      <Modal variant="drawer" side="right" dragToDismiss open onOpenChange={handleOpenChange}>
+        <ModalContent data-tick="1">
+          <ModalTitle>Draggable panel</ModalTitle>
+        </ModalContent>
+      </Modal>,
+    );
+
+    expect(dialog.style.translate).not.toBe("");
+    await waitFor(() => expect(handleOpenChange).toHaveBeenCalledWith(false), { timeout: 2000 });
+  });
+
+  test("ignores right-click and overlapping pointers during a drawer swipe", async () => {
+    render(
+      <Modal variant="drawer" side="right" dragToDismiss defaultOpen>
+        <ModalContent>
+          <ModalTitle>Draggable panel</ModalTitle>
+        </ModalContent>
+      </Modal>,
+    );
+
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    const body = dialog.querySelector(".shin-modal-body") as HTMLElement;
+    body.setPointerCapture = mock();
+    body.hasPointerCapture = () => true;
+    body.releasePointerCapture = mock();
+
+    await act(async () => {
+      fireEvent.pointerDown(body, {
+        pointerType: "mouse",
+        button: 2,
+        pointerId: 1,
+        clientX: 300,
+        clientY: 100,
+      });
+      fireEvent.pointerMove(body, {
+        pointerType: "mouse",
+        pointerId: 1,
+        clientX: 460,
+        clientY: 100,
+      });
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      fireEvent.pointerUp(body, { pointerType: "mouse", pointerId: 1, clientX: 460, clientY: 100 });
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    expect(dialog.open).toBe(true);
+
+    await act(async () => {
+      fireEvent.pointerDown(body, {
+        pointerType: "mouse",
+        button: 0,
+        pointerId: 2,
+        clientX: 300,
+        clientY: 100,
+      });
+      fireEvent.pointerDown(body, { pointerType: "touch", pointerId: 3, clientX: 0, clientY: 100 });
+      fireEvent.pointerMove(body, {
+        pointerType: "touch",
+        pointerId: 3,
+        clientX: 480,
+        clientY: 100,
+      });
+      fireEvent.pointerUp(body, { pointerType: "touch", pointerId: 3, clientX: 480, clientY: 100 });
+      fireEvent.pointerMove(body, {
+        pointerType: "mouse",
+        pointerId: 2,
+        clientX: 320,
+        clientY: 100,
+      });
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      fireEvent.pointerUp(body, {
+        pointerType: "mouse",
+        pointerId: 2,
+        clientX: 320,
+        clientY: 100,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
     expect(dialog.open).toBe(true);
   });
 });

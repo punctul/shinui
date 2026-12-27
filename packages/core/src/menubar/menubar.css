@@ -12,7 +12,7 @@
     background-color: var(--shin-surface);
     border: 1px solid var(--shin-border);
     border-radius: var(--shin-radius-md);
-    box-shadow: var(--shin-shadow-sm);
+    box-shadow: var(--shin-elevation-1);
   }
 
   .shin-menubar[data-variant="outline"] {

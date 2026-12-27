@@ -86,6 +86,48 @@ describe("Tabs (Accessible Navigation & Content Disclosure)", () => {
     expect(container.querySelector(".shin-tabs-slot-right")).not.toBeNull();
   });
 
+  it("supports startSlot/endSlot aliases on TabsTrigger with precedence over leftSlot/rightSlot", () => {
+    const { container, rerender } = render(
+      <Tabs defaultValue="t1">
+        <TabsList>
+          <TabsTrigger
+            value="t1"
+            startSlot={<span data-testid="tab-start">S</span>}
+            endSlot={<span data-testid="tab-end">E</span>}
+          >
+            Projects
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+
+    expect(screen.getByTestId("tab-start")).toBeDefined();
+    expect(screen.getByTestId("tab-end")).toBeDefined();
+    expect(container.querySelector(".shin-tabs-slot-left")).not.toBeNull();
+    expect(container.querySelector(".shin-tabs-slot-right")).not.toBeNull();
+
+    rerender(
+      <Tabs defaultValue="t1">
+        <TabsList>
+          <TabsTrigger
+            value="t1"
+            startSlot={<span data-testid="tab-start">S</span>}
+            endSlot={<span data-testid="tab-end">E</span>}
+            leftSlot={<span data-testid="tab-legacy-left">L</span>}
+            rightSlot={<span data-testid="tab-legacy-right">R</span>}
+          >
+            Projects
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+
+    expect(screen.getByTestId("tab-start")).toBeDefined();
+    expect(screen.getByTestId("tab-end")).toBeDefined();
+    expect(screen.queryByTestId("tab-legacy-left")).toBeNull();
+    expect(screen.queryByTestId("tab-legacy-right")).toBeNull();
+  });
+
   it("supports color prop on Tabs root and TabsTrigger via Intent Channel", () => {
     const { rerender } = render(
       <Tabs defaultValue="t1" color="accent" data-testid="tabs-colored">
@@ -204,5 +246,39 @@ describe("Tabs initial selection", () => {
     } finally {
       warnSpy.mockRestore();
     }
+  });
+
+  it("moves the single tab stop to a non-first defaultValue tab", () => {
+    render(
+      <Tabs defaultValue="tab2">
+        <TabsList>
+          <TabsTrigger value="tab1">Tab 1</TabsTrigger>
+          <TabsTrigger value="tab2">Tab 2</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+
+    const first = screen.getByRole("tab", { name: "Tab 1" });
+    const second = screen.getByRole("tab", { name: "Tab 2" });
+    expect(second.getAttribute("aria-selected")).toBe("true");
+    expect(second.getAttribute("tabindex")).toBe("0");
+    expect(first.getAttribute("tabindex")).toBe("-1");
+  });
+
+  it("moves the single tab stop to a non-first controlled value tab", () => {
+    render(
+      <Tabs value="tab2">
+        <TabsList>
+          <TabsTrigger value="tab1">Tab 1</TabsTrigger>
+          <TabsTrigger value="tab2">Tab 2</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    );
+
+    const first = screen.getByRole("tab", { name: "Tab 1" });
+    const second = screen.getByRole("tab", { name: "Tab 2" });
+    expect(second.getAttribute("aria-selected")).toBe("true");
+    expect(second.getAttribute("tabindex")).toBe("0");
+    expect(first.getAttribute("tabindex")).toBe("-1");
   });
 });

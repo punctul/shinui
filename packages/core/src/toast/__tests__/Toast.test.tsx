@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it, jest, mock } from "bun:test";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { Modal, ModalContent, ModalTitle } from "../../modal";
 import { Toaster } from "../Toaster";
 import { toast, toastStore } from "../toast-store";
 
@@ -326,6 +327,29 @@ describe("Toast & Toaster (Zero-Dependency Micro Toast Primitive)", () => {
     });
   });
 
+  it("does not let a replaced toast's onDismiss remove its replacement", () => {
+    toastStore.dismiss();
+    render(<Toaster />);
+
+    let replacedId = "";
+    act(() => {
+      replacedId = toast("First", {
+        id: "replace-me",
+        duration: Number.POSITIVE_INFINITY,
+        onDismiss: (id) => {
+          toast.dismiss(id);
+        },
+      });
+    });
+
+    act(() => {
+      toast("Second", { id: replacedId, duration: Number.POSITIVE_INFINITY });
+    });
+
+    expect(toastStore.getSnapshot().map((item) => item.title)).toEqual(["Second"]);
+    expect(screen.getByText("Second")).toBeDefined();
+  });
+
   it("drives toast.promise from loading to success", async () => {
     toastStore.dismiss();
     render(<Toaster />);
@@ -476,6 +500,112 @@ describe("Toast & Toaster (Zero-Dependency Micro Toast Primitive)", () => {
     await waitFor(() => expect(toastStore.getSnapshot()).toHaveLength(0), {
       timeout: 3000,
     });
+  });
+
+  it("pauses the countdown while a touch press is held and resumes on release", () => {
+    jest.useFakeTimers();
+    try {
+      toastStore.dismiss();
+      render(<Toaster />);
+
+      act(() => {
+        toast("Touch hold", { duration: 1000 });
+      });
+      const card = screen.getByText("Touch hold").closest(".shin-toast") as HTMLElement;
+      expect(card.getAttribute("data-paused")).toBeNull();
+
+      act(() => {
+        fireEvent.pointerDown(card, { pointerId: 7, pointerType: "touch" });
+      });
+      expect(card.getAttribute("data-paused")).toBe("true");
+
+      act(() => {
+        jest.advanceTimersByTime(3000);
+      });
+      expect(toastStore.getSnapshot()).toHaveLength(1);
+
+      act(() => {
+        fireEvent.pointerUp(card, { pointerId: 7, pointerType: "touch" });
+      });
+      expect(card.getAttribute("data-paused")).toBeNull();
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(toastStore.getSnapshot()).toHaveLength(1);
+
+      act(() => {
+        jest.advanceTimersByTime(600);
+      });
+      expect(toastStore.getSnapshot()).toHaveLength(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("pauses for pen presses and resumes after pointercancel", () => {
+    jest.useFakeTimers();
+    try {
+      toastStore.dismiss();
+      render(<Toaster />);
+
+      act(() => {
+        toast("Pen hold", { duration: 1000 });
+      });
+      const card = screen.getByText("Pen hold").closest(".shin-toast") as HTMLElement;
+
+      act(() => {
+        fireEvent.pointerDown(card, { pointerId: 9, pointerType: "pen" });
+      });
+      expect(card.getAttribute("data-paused")).toBe("true");
+
+      act(() => {
+        jest.advanceTimersByTime(3000);
+      });
+      expect(toastStore.getSnapshot()).toHaveLength(1);
+
+      act(() => {
+        fireEvent.pointerCancel(card, { pointerId: 9, pointerType: "pen" });
+      });
+      expect(card.getAttribute("data-paused")).toBeNull();
+
+      act(() => {
+        jest.advanceTimersByTime(1100);
+      });
+      expect(toastStore.getSnapshot()).toHaveLength(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("releases a touch press when the pointer leaves the card without pointerup", () => {
+    jest.useFakeTimers();
+    try {
+      toastStore.dismiss();
+      render(<Toaster />);
+
+      act(() => {
+        toast("Touch leave", { duration: 1000 });
+      });
+      const card = screen.getByText("Touch leave").closest(".shin-toast") as HTMLElement;
+
+      act(() => {
+        fireEvent.pointerDown(card, { pointerId: 5, pointerType: "touch" });
+      });
+      expect(card.getAttribute("data-paused")).toBe("true");
+
+      act(() => {
+        fireEvent.pointerLeave(card, { pointerId: 5, pointerType: "touch" });
+      });
+      expect(card.getAttribute("data-paused")).toBeNull();
+
+      act(() => {
+        jest.advanceTimersByTime(1100);
+      });
+      expect(toastStore.getSnapshot()).toHaveLength(0);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("omits the progress bar unless <Toaster progress /> is set", () => {
@@ -800,5 +930,156 @@ describe("Toast & Toaster (Zero-Dependency Micro Toast Primitive)", () => {
       timeout: 3000,
     });
     outside.remove();
+  });
+
+  it("composes consumer event handlers on the notification region", () => {
+    toastStore.dismiss();
+    const handlers = {
+      onPointerEnter: mock(),
+      onPointerLeave: mock(),
+      onMouseEnter: mock(),
+      onMouseLeave: mock(),
+      onFocus: mock(),
+      onBlur: mock(),
+      onKeyDown: mock(),
+    };
+    render(<Toaster {...handlers} />);
+    act(() => {
+      toast("Composed");
+    });
+    const section = screen.getByRole("region", { name: "Notifications" });
+
+    act(() => {
+      fireEvent.mouseEnter(section);
+    });
+    expect(handlers.onMouseEnter).toHaveBeenCalledTimes(1);
+    expect(section.getAttribute("data-expanded")).toBe("true");
+
+    act(() => {
+      fireEvent.mouseLeave(section);
+    });
+    expect(handlers.onMouseLeave).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      fireEvent.pointerEnter(section, { pointerType: "mouse" });
+    });
+    expect(handlers.onPointerEnter).toHaveBeenCalledTimes(1);
+    act(() => {
+      fireEvent.pointerLeave(section, { pointerType: "mouse" });
+    });
+    expect(handlers.onPointerLeave).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      fireEvent.focus(section);
+    });
+    expect(handlers.onFocus).toHaveBeenCalledTimes(1);
+    act(() => {
+      fireEvent.blur(section);
+    });
+    expect(handlers.onBlur).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      fireEvent.keyDown(section, { key: "Escape" });
+    });
+    expect(handlers.onKeyDown).toHaveBeenCalledTimes(1);
+    expect(toastStore.getSnapshot()).toHaveLength(0);
+  });
+
+  it("does not steal focus back after the user moved away following the hotkey", async () => {
+    toastStore.dismiss();
+    const outside = document.createElement("button");
+    outside.textContent = "outside";
+    const movedTo = document.createElement("button");
+    movedTo.textContent = "moved-to";
+    document.body.append(outside, movedTo);
+    outside.focus();
+    render(<Toaster />);
+    try {
+      act(() => {
+        toast("Auto dismiss", { duration: 60 });
+      });
+      act(() => {
+        fireEvent.keyDown(window, { key: "t", altKey: true });
+      });
+      const section = screen.getByRole("region", { name: "Notifications" });
+      expect(document.activeElement).toBe(section);
+
+      act(() => {
+        movedTo.focus();
+      });
+      expect(document.activeElement).toBe(movedTo);
+
+      await waitFor(() => expect(toastStore.getSnapshot()).toHaveLength(0), {
+        timeout: 3000,
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+      });
+      expect(document.activeElement).toBe(movedTo);
+    } finally {
+      outside.remove();
+      movedTo.remove();
+    }
+  });
+
+  it("portals the toaster inside the topmost open Modal dialog and avoids duplicate toast text", () => {
+    toastStore.dismiss();
+    render(
+      <>
+        <Modal defaultOpen>
+          <ModalContent>
+            <ModalTitle>Inside dialog</ModalTitle>
+          </ModalContent>
+        </Modal>
+        <Toaster />
+      </>,
+    );
+
+    const dialog = document.querySelector("dialog");
+    expect(dialog?.open).toBe(true);
+
+    act(() => {
+      toast("Modal notice");
+    });
+
+    expect(dialog?.querySelector(".shin-toaster")).not.toBeNull();
+    expect(screen.getAllByText("Modal notice")).toHaveLength(1);
+
+    act(() => {
+      toast.clear();
+    });
+  });
+
+  it("announces polite/assertive live regions including non-front toast updates", async () => {
+    render(<Toaster />);
+
+    let promiseToastId = "";
+    act(() => {
+      promiseToastId = toast("Uploading...", { variant: "info" });
+      toast("Newer toast", { variant: "info" });
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    });
+
+    act(() => {
+      toast.update(promiseToastId, {
+        title: "Upload failed",
+        variant: "danger",
+      });
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+    });
+
+    const assertive = document.querySelector('[data-shin-toast-live="assertive"]');
+    expect(assertive).not.toBeNull();
+    expect(assertive?.textContent).toContain("Upload failed");
+
+    act(() => {
+      toast.clear();
+    });
   });
 });

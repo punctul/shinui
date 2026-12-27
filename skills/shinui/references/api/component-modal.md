@@ -31,6 +31,7 @@ import { ModalHeader, ModalTitle, ModalDescription, ModalFooter } from "@punctul
 | open / defaultOpen / onOpenChange | boolean / boolean / (open: boolean) => void | — | Controlled and uncontrolled open state synchronized with native <dialog> |
 | side | "top" \| "right" \| "bottom" \| "left" | "right" | Edge the drawer slides from (drawer variant only) |
 | size | "sm" \| "md" \| "lg" \| "full" | "md" | Surface size preset: dialog max-width (24/32/48rem/92vw) or drawer thickness |
+| density | "compact" \| "default" \| "ultra" | — | Density scope for dialog content and controls |
 | dragToDismiss | boolean | false | Drag the drawer toward its exit edge to dismiss it (drawer variant only) |
 | id | string | — | Explicit content id override so a trigger rendered outside the modal tree can keep a stable aria-controls target |
 | children * | ReactNode | — | Compound contents (ModalTrigger, ModalContent, …) |
@@ -47,6 +48,7 @@ import { ModalHeader, ModalTitle, ModalDescription, ModalFooter } from "@punctul
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | closeOnBackdropClick | boolean | true | Dismiss when the backdrop is clicked |
+| initialFocus | RefObject<HTMLElement \| null> | — | Optional element focused when the modal opens instead of the first focusable node |
 
 ### ModalHeader
 

@@ -37,10 +37,16 @@ export function AvatarImage({ src, alt = "", className, onLoad, onError }: Avata
 
   useEffect(() => {
     const img = imgRef.current;
-    if (src && img?.complete && img.naturalWidth > 0) {
+    if (status !== "loading" || !src || !img?.complete) return;
+    if (img.naturalWidth > 0) {
       setStatus("loaded");
+      return;
     }
-  }, [src, setStatus]);
+    // A cached failure resolves complete with zero natural width and never
+    // fires onError; report it so AvatarMedia exposes the fallback to AT.
+    setStatus("error");
+    onError?.();
+  }, [src, setStatus, status, onError]);
 
   if (status === "error") return null;
 

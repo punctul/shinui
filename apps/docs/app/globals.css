@@ -2,6 +2,11 @@
 @import "@punctul/tokens/tailwind.css";
 @import "@punctul/core/styles.css";
 
+/* Docs opt-in display face; unlayered so it wins over tokens.css defaults. */
+:root {
+  --shin-font-display: var(--font-display), var(--shin-font-sans);
+}
+
 /* Base document defaults */
 @layer base {
   :root {
@@ -13,11 +18,7 @@
     color-scheme: light dark;
   }
   body {
-    background-color: var(--shin-bg);
-    color: var(--shin-fg);
     min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 }
 
@@ -26,8 +27,38 @@
   pointer-events: none;
 }
 
+/* Landing rhythm: alternate a tinted panel between plain sections. */
+.shin-docs-band {
+  background-color: var(--shin-surface-secondary);
+  border: 1px solid var(--shin-border-subtle);
+  border-radius: var(--shin-radius-xl);
+  padding-block: var(--shin-space-2xl);
+}
+
+/* Long-form docs measure: keep prose near an ~80-character line. */
+.shin-docs-measure {
+  max-inline-size: var(--shin-container-reading);
+}
+
+.shin-docs-measure-root
+  :where(
+    .shin-text[data-variant="body"],
+    .shin-text[data-variant="muted"],
+    .shin-text[data-variant="lead"],
+    .shin-text[data-variant="small"]
+  ):not(.shin-docs-playground-canvas *):not(.shin-docs-theme-studio-preview *) {
+  max-inline-size: var(--shin-container-reading);
+}
+
 .shin-docs-site-navbar {
   view-transition-name: shin-docs-navbar;
+}
+
+/* Drop the decorative version badge below phone width so 320px reflow fits. */
+@media (width <= 23rem) {
+  .shin-docs-site-navbar .shin-badge {
+    display: none;
+  }
 }
 
 ::view-transition-old(shin-docs-navbar) {
@@ -164,6 +195,11 @@ body:has(.shin-navbar[data-hidden="true"]) {
   transition: background-color var(--shin-transition-fast);
 }
 
+.shin-docs-playground-canvas[data-theme] {
+  background-color: var(--shin-surface);
+  color: var(--shin-fg);
+}
+
 .shin-docs-playground-canvas[data-surface="subtle"] {
   background-color: var(--shin-surface-secondary);
 }
@@ -274,6 +310,13 @@ body:has(.shin-navbar[data-hidden="true"]) {
   border-radius: var(--shin-radius-md);
 }
 
+.shin-docs-theme-swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-sm);
+}
+
 .shin-docs-log-row {
   color: var(--shin-fg);
   font-family: var(--shin-font-mono);
@@ -288,4 +331,90 @@ body:has(.shin-navbar[data-hidden="true"]) {
 /* Docs-local vertical list divider (playground inspector controls, shortcut list). */
 .shin-docs-divider-list > * + * {
   border-block-start: 1px solid var(--shin-border);
+}
+
+/* Foundations specimen panels and swatches (token-derived). */
+.shin-docs-theme-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-lg);
+  padding: var(--shin-space-lg);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-xl);
+  background-color: var(--shin-bg);
+  color: var(--shin-fg);
+}
+
+.shin-docs-color-tile {
+  height: var(--shin-space-2xl);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
+  background-color: var(--shin-surface);
+}
+
+.shin-docs-border-tile {
+  width: var(--shin-space-2xl);
+  height: var(--shin-space-xl);
+  border: var(--shin-focus-width) solid transparent;
+  border-radius: var(--shin-radius-md);
+  background-color: var(--shin-surface);
+}
+
+.shin-docs-spacing-bar {
+  height: var(--shin-space-md);
+  border-radius: var(--shin-radius-full);
+  background-color: var(--shin-primary);
+}
+
+.shin-docs-radius-box {
+  width: 100%;
+  height: var(--shin-space-3xl);
+  border: var(--shin-focus-width) solid var(--shin-border-control);
+  background-color: var(--shin-surface-secondary);
+}
+
+.shin-docs-elevation-tile {
+  display: flex;
+  min-height: var(--shin-space-3xl);
+  align-items: center;
+  justify-content: center;
+  padding: var(--shin-space-md);
+  border: 1px solid var(--shin-border-subtle);
+  border-radius: var(--shin-radius-lg);
+  background-color: var(--shin-surface);
+}
+
+.shin-docs-pattern-tile {
+  height: var(--shin-space-3xl);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
+  background-color: var(--shin-chart-2);
+}
+
+.shin-docs-motion-specimen {
+  padding: var(--shin-space-lg);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-lg);
+  background-color: var(--shin-surface);
+  box-shadow: var(--shin-elevation-1);
+  transition:
+    background-color var(--shin-motion-hover),
+    box-shadow var(--shin-motion-hover),
+    transform var(--shin-motion-hover);
+}
+
+.shin-docs-motion-specimen:hover {
+  background-color: var(--shin-surface-hover);
+  box-shadow: var(--shin-elevation-3);
+  transform: translateY(calc(var(--shin-space-3xs) * -1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shin-docs-motion-specimen {
+    transition: none;
+  }
+
+  .shin-docs-motion-specimen:hover {
+    transform: none;
+  }
 }

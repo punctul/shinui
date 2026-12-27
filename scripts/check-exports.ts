@@ -61,22 +61,32 @@ for (const pkg of PACKAGES) {
     }
   }
 
-  // 2. Every source directory with an index.ts must have a subpath export
+  // 2. Every source directory (and 2-level nested entry) with an index.ts must have a subpath export
   const exportSet = new Set(exportSubpaths);
   for (const entry of readdirSync(srcDir)) {
     if (pkg.nonSubpathDirs.includes(entry)) continue;
     const entryDir = resolve(srcDir, entry);
     if (!statSync(entryDir).isDirectory()) continue;
-    if (!existsSync(resolve(entryDir, "index.ts"))) continue;
-    if (!exportSet.has(entry)) {
+    if (existsSync(resolve(entryDir, "index.ts")) && !exportSet.has(entry)) {
       errors.push(`${pkg.name}: src/${entry}/index.ts has no matching export in package.json`);
+    }
+    for (const nested of readdirSync(entryDir)) {
+      if (pkg.nonSubpathDirs.includes(nested)) continue;
+      const nestedDir = resolve(entryDir, nested);
+      if (!statSync(nestedDir).isDirectory()) continue;
+      const nestedSubpath = `${entry}/${nested}`;
+      if (existsSync(resolve(nestedDir, "index.ts")) && !exportSet.has(nestedSubpath)) {
+        errors.push(
+          `${pkg.name}: src/${nestedSubpath}/index.ts has no matching export in package.json`,
+        );
+      }
     }
   }
 
-  // 3. Export targets should exist once the package has been built
+  // 3. Export targets must exist after building
   const distDir = resolve(pkgDir, "dist");
   if (!existsSync(distDir)) {
-    warnings.push(`${pkg.name}: dist/ not found — run "bun run build" to validate export targets`);
+    errors.push(`${pkg.name}: dist/ not found — run "bun run build" to validate export targets`);
     continue;
   }
 

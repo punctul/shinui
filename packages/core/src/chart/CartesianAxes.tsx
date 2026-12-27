@@ -15,6 +15,8 @@ interface CartesianAxesProps {
   showLabels: boolean;
   formatTickX?: ((value: string | number, index: number) => string | number) | undefined;
   formatTickY?: ((value: number) => string | number) | undefined;
+  /** Value formatter for reference line labels; falls back to `formatTickY`. */
+  formatValue?: ((value: number) => string | number) | undefined;
   xAxisLabel?: string | undefined;
   yAxisLabel?: string | undefined;
   referenceLines?: readonly ChartReferenceLine[] | undefined;
@@ -40,6 +42,7 @@ export function CartesianAxes({
   showLabels,
   formatTickX,
   formatTickY,
+  formatValue,
   xAxisLabel,
   yAxisLabel,
   referenceLines = [],
@@ -102,7 +105,7 @@ export function CartesianAxes({
         scaleY={scaleY}
         pad={pad}
         width={width}
-        formatValue={formatTickY}
+        formatValue={formatValue ?? formatTickY}
         minValue={minValue}
         maxValue={maxValue}
       />

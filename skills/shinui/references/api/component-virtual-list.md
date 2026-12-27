@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/virtual-list)
 
-High-performance list virtualization maintaining 60/120 FPS over 100,000+ items with GPU transform, dynamic height auto-measurement, and token-driven row chrome through VirtualListItem. The VirtualListHandle ref exposes scrollToIndex, getScrollOffset, getTotalSize, getViewportSize, getRenderedCount, and getContainer.
+Virtualized list for 100,000+ items with GPU transforms, dynamic height measurement, and token-driven rows through VirtualListItem. The VirtualListHandle ref exposes scrollToIndex, getScrollOffset, getTotalSize, getViewportSize, getRenderedCount, and getContainer.
 
 ## Installation
 
@@ -30,10 +30,10 @@ import { InfiniteList, VirtualList, VirtualListItem } from "@punctul/core/virtua
 | itemHeight * | number \| ((index: number, item: T) => number) | — | Static pixel height or dynamic estimator function per item |
 | overscan | number | 3 | Number of buffer items rendered outside viewport to prevent blank spots during fast scrolling |
 | horizontal | boolean | false | Enables horizontal virtualization |
-| density | "compact" \| "default" \| "ultra" | default | Density scale inherited by VirtualListItem rows |
+| density | "compact" \| "default" \| "ultra" | compact | Density scale inherited by VirtualListItem rows |
 | initialScrollOffset | number | 0 | Initial scroll position in pixels |
 | defaultViewportSize | number | — | Initial viewport size in pixels used by the virtualizer before the container is measured (and as fallback when measurement is unavailable); never rendered to the DOM |
-| resetKey | unknown | — | Change to clear cached dynamic item heights after a sort or filter changes which item sits at an index |
+| resetKey | unknown | — | Change to clear cached dynamic item heights when the size formula or item-to-row mapping changes (e.g. after a sort/filter or a new itemHeight function) |
 | emptyContent | ReactNode | — | Fallback UI rendered when data array is empty |
 | label | string | 'Scrollable list' | Accessible name for the focusable scroll region |
 | containerRef | RefObject<HTMLDivElement \| null> | — | Optional external ref attached to scrolling container |
@@ -48,8 +48,10 @@ import { InfiniteList, VirtualList, VirtualListItem } from "@punctul/core/virtua
 | interactive | boolean | false | Enables hover and focus-within affordances for clickable rows |
 | selected | boolean | false | Applies the selected row background; selection semantics stay with the consumer |
 | disabled | boolean | false | Dims the row and exposes aria-disabled |
-| leftSlot | ReactNode | — | Content rendered before the main text, such as an icon or row identifier |
-| rightSlot | ReactNode | — | Content rendered after the main text, such as a badge or timestamp |
+| startSlot | ReactNode | — | Logical inline-start content rendered before the main text, such as an icon or row identifier; preferred over the deprecated `leftSlot` alias |
+| endSlot | ReactNode | — | Logical inline-end content rendered after the main text, such as a badge or timestamp; preferred over the deprecated `rightSlot` alias |
+| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
+| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
 
 ### InfiniteList
 
@@ -64,7 +66,7 @@ import { InfiniteList, VirtualList, VirtualListItem } from "@punctul/core/virtua
 | children * | (item: T, index: number, virtualItem?: VirtualItem) => ReactNode | — | Render prop per item; virtualItem is passed only in virtualized mode |
 | itemHeight | number \| ((index: number, item: T) => number) | 50 | Static item height or dynamic estimator (optional on InfiniteList, required on VirtualList) |
 | virtualized | boolean | true | Toggle virtualization; false renders a plain flow-layout fallback |
-| density | "compact" \| "default" \| "ultra" | default | Density scale inherited by VirtualListItem rows in both modes |
+| density | "compact" \| "default" \| "ultra" | compact | Density scale inherited by VirtualListItem rows in both modes |
 | containerRef | RefObject<HTMLDivElement \| null> | — | Optional external ref attached to the scrolling container |
 
 ## Source

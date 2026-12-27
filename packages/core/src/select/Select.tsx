@@ -1,35 +1,33 @@
 "use client";
 
 import { useRovingRegistry } from "@punctul/primitives/a11y";
-import { useFloatingOverlay } from "@punctul/primitives/overlay";
+import { useFormReset } from "@punctul/primitives/form";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { describedBy, getNodeText, mergeRefs } from "@punctul/shared/dom";
+import { describedBy, getNodeText } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import {
   Children,
-  createContext,
   isValidElement,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  use,
   useCallback,
-  useEffect,
   useId,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from "react";
+import { FieldError, FieldHelper, useField } from "../utils/field";
+import { ChevronDownIcon, CloseIcon } from "../utils/icons";
 import { MenuSeparatorBase } from "../utils/menu-core";
-import { Portal } from "../utils/Portal";
+import { OptionGroup, OptionLabel } from "../utils/OptionGroup";
 import { renderHasOwnChildren } from "../utils/render";
 import { renderTrigger } from "../utils/renderTrigger";
 import { SelectContext, useSelectContext } from "./SelectContext";
+import { SelectItem } from "./SelectItem";
 import type {
-  SelectContentProps,
   SelectGroupProps,
   SelectItemProps,
   SelectLabelProps,
@@ -81,10 +79,20 @@ export function Select(props: SelectProps) {
     open: controlledOpen,
     defaultOpen = false,
     onOpenChange,
-    density = "default",
+    density,
     variant = "default",
     disabled = false,
     required,
+    label,
+    description,
+    error,
+    helperText,
+    clearable = false,
+    clearLabel = "Clear selection",
+    loading = false,
+    loadingContent = "Loading…",
+    errorContent,
+    emptyContent,
     id: triggerId,
     "aria-invalid": ariaInvalid,
     "aria-describedby": ariaDescribedBy,
@@ -97,7 +105,18 @@ export function Select(props: SelectProps) {
     getOptionLabel,
     children,
   } = props;
-  const isInvalid = ariaInvalid === true || ariaInvalid === "true";
+  const effectiveHelper = description ?? helperText;
+  const { fieldId, errorId, helperId, isInvalid, getDescribedBy } = useField({
+    id: triggerId,
+    prefix: "select",
+    error,
+    helperText: effectiveHelper,
+    ariaInvalid,
+    ariaDescribedBy,
+  });
+  const labelId = label ? `${fieldId}-label` : undefined;
+  const resolvedAriaDescribedBy = getDescribedBy();
+  const resolvedAriaLabelledBy = describedBy(ariaLabelledBy, labelId);
 
   const [value, setValue] = useControllableState({
     value: controlledValue,
@@ -113,12 +132,29 @@ export function Select(props: SelectProps) {
     isControlled: isOpenControlled,
   });
 
+  const resetAnchorRef = useRef<HTMLInputElement | null>(null);
+  useFormReset(
+    resetAnchorRef,
+    () => {
+      if (isValueControlled) return;
+      if (defaultValue !== undefined) {
+        setValue(defaultValue);
+      } else if (value !== undefined && value !== "") {
+        setValue("");
+      }
+    },
+    !isValueControlled,
+  );
+
   // Labels survive item unmount so a closed trigger can still render the
   // selected label instead of its raw value. The registry is ref-based: item
   // registration must not re-render every sibling item.
   const runtimeLabelsRef = useRef(new Map<string, string>());
   const labelVersionRef = useRef(0);
   const labelListenersRef = useRef(new Set<() => void>());
+  // Latest value for unmount cleanups so they read the current selection.
+  const valueRef = useRef(value);
+  valueRef.current = value;
   // Latest getOptionLabel without rebuilding contextValue on every render.
   const getOptionLabelRef = useRef(getOptionLabel);
   getOptionLabelRef.current = getOptionLabel;
@@ -130,9 +166,16 @@ export function Select(props: SelectProps) {
 
   const registerItem = useCallback(
     (val: string, label: string) => {
-      if (runtimeLabelsRef.current.get(val) === label) return;
-      runtimeLabelsRef.current.set(val, label);
-      notifyLabels();
+      if (runtimeLabelsRef.current.get(val) !== label) {
+        runtimeLabelsRef.current.set(val, label);
+        notifyLabels();
+      }
+      return () => {
+        if (runtimeLabelsRef.current.get(val) === label && val !== valueRef.current) {
+          runtimeLabelsRef.current.delete(val);
+          notifyLabels();
+        }
+      };
     },
     [notifyLabels],
   );
@@ -180,13 +223,19 @@ export function Select(props: SelectProps) {
       density,
       variant,
       disabled,
-      triggerId,
+      triggerId: fieldId,
       required,
       isInvalid,
-      ariaDescribedBy,
-      ariaLabelledBy,
+      ariaDescribedBy: resolvedAriaDescribedBy,
+      ariaLabelledBy: resolvedAriaLabelledBy,
       ariaRequired,
       ariaErrormessage,
+      clearable,
+      clearLabel,
+      loading,
+      loadingContent,
+      errorContent,
+      emptyContent,
       triggerRef,
       contentRef,
       selectId,
@@ -207,13 +256,19 @@ export function Select(props: SelectProps) {
       density,
       variant,
       disabled,
-      triggerId,
+      fieldId,
       required,
       isInvalid,
-      ariaDescribedBy,
-      ariaLabelledBy,
+      resolvedAriaDescribedBy,
+      resolvedAriaLabelledBy,
       ariaRequired,
       ariaErrormessage,
+      clearable,
+      clearLabel,
+      loading,
+      loadingContent,
+      errorContent,
+      emptyContent,
       selectId,
       placement,
       strategy,
@@ -225,12 +280,40 @@ export function Select(props: SelectProps) {
     ],
   );
 
+  const hasField = Boolean(label || error || effectiveHelper);
+
   return (
     <SelectContext value={contextValue}>
-      {children}
-      {name ? (
-        <input type="hidden" name={name} value={value ?? ""} disabled={disabled || undefined} />
-      ) : null}
+      {hasField ? (
+        <div className="shin-select-field" data-invalid={isInvalid ? "true" : undefined}>
+          {label && (
+            <label id={labelId} htmlFor={fieldId} className="shin-field-label">
+              {label}
+              {required && (
+                <span className="shin-field-required" aria-hidden="true">
+                  *
+                </span>
+              )}
+            </label>
+          )}
+          {children}
+          {error ? (
+            <FieldError id={errorId}>{error}</FieldError>
+          ) : effectiveHelper ? (
+            <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
+          ) : null}
+        </div>
+      ) : (
+        children
+      )}
+      {/* Always mounted so `useFormReset` can find the owning form without `name`. */}
+      <input
+        ref={resetAnchorRef}
+        type="hidden"
+        name={name}
+        value={value ?? ""}
+        disabled={disabled || undefined}
+      />
     </SelectContext>
   );
 }
@@ -249,6 +332,8 @@ export function SelectTrigger({
   ...props
 }: SelectTriggerProps) {
   const {
+    value,
+    setValue,
     open,
     setOpen,
     disabled: groupDisabled,
@@ -259,6 +344,9 @@ export function SelectTrigger({
     ariaLabelledBy: groupAriaLabelledBy,
     ariaRequired: groupAriaRequired,
     ariaErrormessage: groupErrormessage,
+    clearable,
+    clearLabel = "Clear selection",
+    loading,
     triggerRef,
     selectId,
     density,
@@ -301,17 +389,7 @@ export function SelectTrigger({
     <>
       {children ?? <SelectValue />}
       <span className="shin-select-chevron" aria-hidden="true">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
+        <ChevronDownIcon />
       </span>
     </>
   );
@@ -325,12 +403,13 @@ export function SelectTrigger({
     role: "combobox",
     "aria-haspopup": "listbox",
     "aria-expanded": open,
-    "aria-controls": `${selectId}-content`,
+    "aria-controls": open ? `${selectId}-content` : undefined,
     "aria-invalid": triggerInvalid ? "true" : props["aria-invalid"],
     "aria-describedby": mergedDescribedBy,
-    "aria-labelledby": props["aria-labelledby"] ?? groupAriaLabelledBy,
+    "aria-labelledby": describedBy(props["aria-labelledby"], groupAriaLabelledBy),
     "aria-required": resolvedAriaRequired,
     "aria-errormessage": resolvedErrormessage,
+    "aria-busy": loading ? "true" : undefined,
     disabled: isDisabled || undefined,
     "data-state": open ? "open" : "closed",
     "data-disabled": isDisabled ? "true" : undefined,
@@ -343,9 +422,32 @@ export function SelectTrigger({
     children: triggerContent,
   };
 
-  return renderTrigger(render, triggerProps, triggerContent, "button", {
+  const trigger = renderTrigger(render, triggerProps, triggerContent, "button", {
     className: "shin-select-trigger shin-control",
   });
+
+  if (!clearable) return trigger;
+
+  const showClear = !isDisabled && value !== undefined && value !== "";
+  return (
+    <div className="shin-select-control" data-has-clear={showClear ? "true" : undefined}>
+      {trigger}
+      {showClear && (
+        <button
+          type="button"
+          className="shin-select-clear shin-touch-target"
+          aria-label={clearLabel}
+          title={clearLabel}
+          onClick={() => {
+            setValue("");
+            triggerRef.current?.focus();
+          }}
+        >
+          <CloseIcon width={10} height={10} strokeWidth={2.5} />
+        </button>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -356,7 +458,7 @@ export function SelectValue({ placeholder = "Select an option...", className }: 
   const { value, getLabel, subscribeLabels, getLabelVersion } = useSelectContext();
   // Only the trigger needs to react to label registrations; items stay put.
   useSyncExternalStore(subscribeLabels, getLabelVersion, () => 0);
-  const isPlaceholder = value === undefined;
+  const isPlaceholder = value === undefined || value === "";
   const displayText = isPlaceholder ? placeholder : getLabel(value);
 
   return (
@@ -368,294 +470,12 @@ export function SelectValue({ placeholder = "Select an option...", className }: 
   );
 }
 
-/**
- * ShinUI SelectContent.
- * Floating dropdown container holding option items with roving keyboard navigation.
- */
-export function SelectContent({
-  className,
-  sideOffset = 4,
-  id: _providedId,
-  ref: forwardedRef,
-  children,
-  onKeyDown,
-  ...props
-}: SelectContentProps) {
-  const {
-    open,
-    setOpen,
-    triggerRef,
-    contentRef,
-    selectId,
-    placement,
-    strategy,
-    density,
-    pendingFocus,
-  } = useSelectContext();
-
-  const { present, surfaceRef, state } = useFloatingOverlay({
-    open,
-    onOpenChange: setOpen,
-    referenceRef: triggerRef,
-    contentRef,
-    ignoreRefs: [triggerRef],
-    restoreFocusOnEscape: triggerRef,
-    focusOut: true,
-    placement,
-    strategy,
-    offset: sideOffset,
-    padding: 6,
-    fallbackPlacements: ["top-start", "bottom-start"],
-    onPosition: ({ x, y, reference, content }) => {
-      const referenceWidth =
-        reference instanceof HTMLElement
-          ? reference.offsetWidth
-          : reference.getBoundingClientRect().width;
-      Object.assign(content.style, {
-        left: `${x}px`,
-        top: `${y}px`,
-        position: strategy,
-        minWidth: `${referenceWidth}px`,
-      });
-    },
-  });
-
-  useEffect(() => {
-    if (!open) return;
-    const content = contentRef.current;
-    if (content) {
-      const selected = content.querySelector<HTMLDivElement>(
-        '[role="option"][data-selected="true"]',
-      );
-      const options = content.querySelectorAll<HTMLDivElement>(
-        '[role="option"]:not([data-disabled="true"])',
-      );
-      const first = options[0];
-      // ArrowUp asks for the last option; ArrowDown (and click) keep the
-      // selected option or fall back to the first.
-      const target =
-        pendingFocus.current === "last"
-          ? (options[options.length - 1] ?? null)
-          : (selected ?? first);
-      pendingFocus.current = null;
-      // `preventScroll` keeps the browser from jumping the page towards the
-      // panel's pre-position location; the option is scrolled into view within
-      // the panel's own scrollport instead (below).
-      target?.focus({ preventScroll: true });
-      if (target) {
-        const top = target.offsetTop;
-        const bottom = top + target.offsetHeight;
-        if (top < content.scrollTop) {
-          content.scrollTop = top;
-        } else if (bottom > content.scrollTop + content.clientHeight) {
-          content.scrollTop = bottom - content.clientHeight;
-        }
-      }
-    }
-  }, [open, contentRef, pendingFocus]);
-  const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
-
-  if (!present) return null;
-
-  return (
-    <Portal>
-      <div
-        ref={mergedSurfaceRef}
-        id={`${selectId}-content`}
-        role="listbox"
-        tabIndex={-1}
-        data-density={density}
-        data-state={state}
-        inert={!open || undefined}
-        className={cn(
-          "shin-select-content",
-          "shin-floating-panel",
-          "shin-floating-surface",
-          className,
-        )}
-        onKeyDown={onKeyDown}
-        {...props}
-      >
-        {children}
-      </div>
-    </Portal>
-  );
+export function SelectGroup({ className, ...props }: SelectGroupProps) {
+  return <OptionGroup groupClassName="shin-select-group" className={className} {...props} />;
 }
 
-/**
- * ShinUI SelectItem.
- * Individual option item inside the dropdown list.
- */
-export function SelectItem({
-  className,
-  value: itemValue,
-  label,
-  disabled = false,
-  leftSlot,
-  rightSlot,
-  onClick,
-  onKeyDown,
-  onFocus,
-  ref: forwardedRef,
-  children,
-  ...props
-}: SelectItemProps) {
-  const {
-    value,
-    setValue,
-    setOpen,
-    registerItem: registerLabel,
-    disabled: groupDisabled,
-    triggerRef,
-    roving,
-  } = useSelectContext();
-  const isSelected = value === itemValue;
-  const isDisabled = groupDisabled || disabled;
-
-  const id = useId();
-  const nodeRef = useRef<HTMLDivElement | null>(null);
-  const { registerItem, unregisterItem, getItemProps } = roving;
-
-  // Explicit `label` wins; JSX/number children resolve via text extraction, so
-  // rich item content still registers a display label for the trigger.
-  const itemLabel = label ?? getNodeText(children);
-
-  useEffect(() => {
-    if (!itemLabel) return undefined;
-    registerLabel(itemValue, itemLabel);
-    return undefined;
-  }, [itemValue, itemLabel, registerLabel]);
-
-  useEffect(() => {
-    if (isDisabled) {
-      return undefined;
-    }
-    registerItem(id, nodeRef.current, itemLabel);
-    return () => {
-      unregisterItem(id);
-    };
-  }, [id, isDisabled, itemLabel, registerItem, unregisterItem]);
-
-  const rovingProps = getItemProps(id);
-
-  const mergedRef = useMemo(
-    () => mergeRefs<HTMLDivElement>(forwardedRef, nodeRef, rovingProps?.ref),
-    [forwardedRef, rovingProps?.ref],
-  );
-
-  const handleSelect = () => {
-    if (isDisabled) return;
-    setValue(itemValue);
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  return (
-    <div
-      {...props}
-      ref={mergedRef}
-      role="option"
-      aria-selected={isSelected}
-      aria-disabled={isDisabled || undefined}
-      data-selected={isSelected ? "true" : undefined}
-      data-disabled={isDisabled ? "true" : undefined}
-      tabIndex={rovingProps?.tabIndex ?? -1}
-      className={cn("shin-select-item", "shin-option-item", className)}
-      onClick={(e) => {
-        handleSelect();
-        onClick?.(e);
-      }}
-      onKeyDown={(e) => {
-        rovingProps?.onKeyDown(e);
-        if (e.key === KEYS.Enter || e.key === KEYS.Space) {
-          e.preventDefault();
-          handleSelect();
-        }
-        onKeyDown?.(e);
-      }}
-      onFocus={(event) => {
-        rovingProps?.onFocus();
-        onFocus?.(event);
-      }}
-    >
-      {leftSlot && (
-        <span className="shin-slot shin-select-item-slot shin-select-item-slot-left">
-          {leftSlot}
-        </span>
-      )}
-      <span className="shin-select-item-text">{children}</span>
-      {rightSlot && (
-        <span className="shin-slot shin-select-item-slot shin-select-item-slot-right">
-          {rightSlot}
-        </span>
-      )}
-      {isSelected && (
-        <span className="shin-select-item-check" aria-hidden="true">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </span>
-      )}
-    </div>
-  );
-}
-
-interface SelectGroupContextValue {
-  labelId: string;
-  setHasLabel: (value: boolean) => void;
-}
-
-const SelectGroupLabelContext = createContext<SelectGroupContextValue | null>(null);
-
-export function SelectGroup({ className, children, ...props }: SelectGroupProps) {
-  const labelId = useId();
-  const [hasLabel, setHasLabel] = useState(false);
-  const setHasLabelStable = useCallback((value: boolean) => setHasLabel(value), []);
-  const contextValue = useMemo(
-    () => ({ labelId, setHasLabel: setHasLabelStable }),
-    [labelId, setHasLabelStable],
-  );
-
-  return (
-    <SelectGroupLabelContext value={contextValue}>
-      {/* biome-ignore lint/a11y/useSemanticElements: ARIA role="group" is standard inside custom listbox popup */}
-      <div
-        role="group"
-        aria-labelledby={hasLabel ? labelId : undefined}
-        className={cn("shin-select-group", className)}
-        {...props}
-      >
-        {children}
-      </div>
-    </SelectGroupLabelContext>
-  );
-}
-
-export function SelectLabel({ className, children, ...props }: SelectLabelProps) {
-  const group = use(SelectGroupLabelContext);
-  const setHasLabel = group?.setHasLabel;
-
-  // Register label presence so the group only emits `aria-labelledby` when a
-  // label actually exists (no dangling IDREF).
-  useEffect(() => {
-    if (!setHasLabel) return;
-    setHasLabel(true);
-    return () => setHasLabel(false);
-  }, [setHasLabel]);
-
-  return (
-    <div id={group?.labelId} className={cn("shin-select-group-label", className)} {...props}>
-      {children}
-    </div>
-  );
+export function SelectLabel({ className, ...props }: SelectLabelProps) {
+  return <OptionLabel labelClassName="shin-select-group-label" className={className} {...props} />;
 }
 
 export function SelectSeparator({ className, ...props }: SelectSeparatorProps) {

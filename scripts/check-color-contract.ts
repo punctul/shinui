@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { SHIN_INTENT_COLORS } from "@punctul/tokens";
+import { escapeRegExp } from "./lib/css";
 import { walkFiles } from "./lib/files";
 
 /**
@@ -124,8 +125,6 @@ const COMPONENT_CSS_CONTRACTS: Array<{
   },
 ];
 
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 for (const { name, cssPath, selector } of COMPONENT_CSS_CONTRACTS) {
   const fullPath = resolve(ROOT_DIR, cssPath);
   try {
@@ -151,12 +150,19 @@ for (const { name, cssPath, selector } of COMPONENT_CSS_CONTRACTS) {
 }
 
 const ALLOW_MARKER = "color-contract-allow";
+const RAW_INTENT_TEXT = /(?<![\w-])color:\s*var\(--shin-(danger|success|warning)\)/;
 
 for (const file of walkFiles(CORE_SRC_DIR, { extensions: [".css"] })) {
   const lines = readFileSync(file, "utf-8").split("\n");
   lines.forEach((line, index) => {
     const context = lines.slice(Math.max(0, index - 3), index + 1).join("\n");
     if (context.includes(ALLOW_MARKER)) return;
+    const rawText = RAW_INTENT_TEXT.exec(line);
+    if (rawText?.[1]) {
+      violations.push(
+        `${relative(ROOT_DIR, file)}:${index + 1}  color: var(--shin-${rawText[1]}) fails AA text contrast on light surfaces; use var(--shin-${rawText[1]}-text) (or \`${ALLOW_MARKER}\` for non-text graphics).`,
+      );
+    }
     for (const match of line.matchAll(/\[data-color=["']([^"']+)["']\]/g)) {
       const value = match[1];
       if (value === undefined || value === "custom" || !INTENT_SET.has(value)) continue;

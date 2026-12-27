@@ -4,6 +4,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@punctul/c
 import { IconTile } from "@punctul/core/icon-tile";
 import { List, ListItem } from "@punctul/core/list";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Accessibility, ArrowRight, Palette } from "lucide-react";
 
 export function TrustSection() {
@@ -13,7 +14,7 @@ export function TrustSection() {
         <CardHeader>
           <div className="flex items-center gap-sm">
             <IconTile color="success" aria-hidden="true">
-              <Accessibility size={16} aria-hidden="true" />
+              <Accessibility size={ICONS.md} aria-hidden="true" />
             </IconTile>
             <Badge variant="soft" density="compact">
               Accessibility
@@ -40,7 +41,7 @@ export function TrustSection() {
             href="/docs/accessibility"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             Accessibility guide
           </Button>
@@ -51,7 +52,7 @@ export function TrustSection() {
         <CardHeader>
           <div className="flex items-center gap-sm">
             <IconTile color="accent" aria-hidden="true">
-              <Palette size={16} aria-hidden="true" />
+              <Palette size={ICONS.md} aria-hidden="true" />
             </IconTile>
             <Badge variant="outline" density="compact">
               Theming
@@ -78,7 +79,7 @@ export function TrustSection() {
             href="/docs/theming"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             Theming &amp; tokens
           </Button>

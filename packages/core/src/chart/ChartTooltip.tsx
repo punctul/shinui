@@ -6,6 +6,7 @@ import {
   useMeasure,
 } from "@punctul/primitives/performance";
 import { clamp } from "@punctul/shared/math";
+import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import { useCallback, useRef, useState } from "react";
 import type { ChartTooltipData } from "./types";
@@ -28,6 +29,7 @@ function readLayout(
   stage: HTMLElement,
   svg: SVGSVGElement,
   stageRect: ElementBounds,
+  key: string,
 ): TooltipLayout {
   const viewBox = svg.viewBox?.baseVal;
   const viewWidth = viewBox?.width && viewBox.width > 0 ? viewBox.width : stageRect.width;
@@ -48,7 +50,7 @@ function readLayout(
     ctm,
     viewWidth,
     viewHeight,
-    key: `${stageRect.width}:${stageRect.height}:${stageRect.left}:${stageRect.top}`,
+    key,
   };
 }
 
@@ -92,6 +94,7 @@ function projectPoint(
   }
   if (size.height > 0) {
     bottom = Math.min(bottom, layout.stageRect.height - TOOLTIP_PADDING);
+    bottom = Math.max(bottom, size.height + TOOLTIP_PADDING);
   }
 
   return { x: clampedX, y: bottom };
@@ -133,6 +136,22 @@ export function ChartTooltip({ data }: ChartTooltipProps) {
   }, [hasData, measureStage]);
 
   useIsomorphicLayoutEffect(() => {
+    if (!hasData) {
+      layoutRef.current = null;
+      return;
+    }
+    const invalidate = () => {
+      layoutRef.current = null;
+    };
+    window.addEventListener("scroll", invalidate, { passive: true, capture: true });
+    window.addEventListener("resize", invalidate);
+    return () => {
+      window.removeEventListener("scroll", invalidate, { capture: true });
+      window.removeEventListener("resize", invalidate);
+    };
+  }, [hasData]);
+
+  useIsomorphicLayoutEffect(() => {
     if (!data) {
       setPosition(null);
       return;
@@ -144,26 +163,22 @@ export function ChartTooltip({ data }: ChartTooltipProps) {
       setPosition({ x: data.x, y: data.y });
       return;
     }
-    // Read the stage rect on every data change: `useMeasure` only refreshes on
-    // resize, so its viewport coordinates go stale after the page scrolls.
-    const stageRect = stage.getBoundingClientRect();
-    if (stageRect.width <= 0) {
-      if (typeof ResizeObserver === "undefined") {
-        setPosition({ x: data.x, y: data.y });
-      } else {
-        setPosition(null);
-      }
-      return;
-    }
 
+    // Reuse cached layout until the stage geometry changes or scroll/resize
+    // invalidates it so steady-state pointer sweeps never force a layout read.
+    const stageKey = `${stageBounds.width}:${stageBounds.height}:${stageBounds.left}:${stageBounds.top}`;
     let layout = layoutRef.current;
-    if (
-      !layout ||
-      layout.stage !== stage ||
-      layout.svg !== svg ||
-      layout.key !== `${stageRect.width}:${stageRect.height}:${stageRect.left}:${stageRect.top}`
-    ) {
-      layout = readLayout(stage, svg, stageRect);
+    if (!layout || layout.stage !== stage || layout.svg !== svg || layout.key !== stageKey) {
+      const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width <= 0) {
+        if (typeof ResizeObserver === "undefined") {
+          setPosition({ x: data.x, y: data.y });
+        } else {
+          setPosition(null);
+        }
+        return;
+      }
+      layout = readLayout(stage, svg, stageRect, stageKey);
       layoutRef.current = layout;
     }
     setPosition(projectPoint(layout, data.x, data.y, tooltipBounds));
@@ -189,15 +204,51 @@ export function ChartTooltip({ data }: ChartTooltipProps) {
           }}
         >
           {data.title && <div className="shin-chart-tooltip-title">{data.title}</div>}
-          {data.items.map((item, index) => (
-            <div key={`item-${index}`} className="shin-chart-tooltip-item">
-              {item.color && (
-                <span className="shin-chart-tooltip-badge" {...getColorProps(item.color)} />
-              )}
-              <span>{item.label}:</span>
-              <strong style={{ color: "var(--shin-fg)" }}>{item.value}</strong>
-            </div>
-          ))}
+          {data.items.map((item, index) => {
+            const showSwatch =
+              item.color !== undefined ||
+              item.pattern !== undefined ||
+              item.dash !== undefined ||
+              item.shape !== undefined;
+            return (
+              <div key={`item-${index}`} className="shin-chart-tooltip-item">
+                {showSwatch &&
+                  (item.dash !== undefined ? (
+                    <svg
+                      className="shin-chart-tooltip-badge shin-chart-tooltip-badge-dash"
+                      width="14"
+                      height="4"
+                      viewBox="0 0 14 4"
+                      aria-hidden="true"
+                      {...getColorProps(item.color)}
+                    >
+                      <line
+                        x1="0"
+                        y1="2"
+                        x2="14"
+                        y2="2"
+                        stroke="var(--shin-c)"
+                        strokeWidth="2.5"
+                        strokeDasharray={item.dash}
+                      />
+                    </svg>
+                  ) : (
+                    <span
+                      className={cn(
+                        "shin-chart-tooltip-badge",
+                        item.pattern !== undefined && "shin-chart-pattern",
+                      )}
+                      data-pattern={item.pattern}
+                      data-shape={item.shape}
+                      aria-hidden="true"
+                      {...getColorProps(item.color)}
+                    />
+                  ))}
+                <span>{item.label}:</span>
+                <strong style={{ color: "var(--shin-fg)" }}>{item.value}</strong>
+              </div>
+            );
+          })}
         </div>
       )}
 

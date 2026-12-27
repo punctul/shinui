@@ -157,7 +157,12 @@ export function useBarChartLayout({
     const scaleX = (value: number) => (isHorizontal ? valueScale(value) : categoryCenter(value));
     const scaleY = (value: number) => (isHorizontal ? categoryCenter(value) : valueScale(value));
 
-    const gridTicks = minVal < 0 ? [minVal, 0, maxVal] : [0, maxVal * 0.5, maxVal];
+    const gridTicks =
+      minVal < 0
+        ? maxVal === 0
+          ? [minVal, minVal * 0.5, 0]
+          : [minVal, 0, maxVal]
+        : [0, maxVal * 0.5, maxVal];
 
     // Boundary lines separating bar categories (vertical layout) or value
     // gridlines (horizontal layout).

@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/scatter-chart)
 
-High-performance 2D and 3D bubble chart in pure SVG with variable point radiuses, grid lines, and interactive coordinate tooltips.
+SVG bubble chart with variable point radius, grid lines, and interactive coordinate tooltips.
 
 ## Installation
 
@@ -31,9 +31,12 @@ import { ScatterChart } from "@punctul/core/scatter-chart";
 | error | ReactNode | — | Error message; renders the shared chart error placeholder |
 | emptyContent | ReactNode | 'No data available' | Custom message for the empty-data placeholder |
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
 | data * | readonly ScatterPoint[] | — | 2D coordinate points array: { x: number; y: number; z?: number; label?: string; series?: string; color?: ShinColorProp } |
-| series | readonly ScatterSeries[] | — | Series definitions: { key, label, color? }; points opt in via `series: key` |
+| series | readonly ScatterSeries[] | — | Series definitions: { key, label, color?, shape?: 'circle' \| 'square' \| 'diamond', pattern?: 1 \| 2 \| 3 \| 4 }; points opt in via `series: key` |
+| shape | 'circle' \| 'square' \| 'diamond' | 'circle' | Default marker shape for points without a series shape |
+| pattern | 1 \| 2 \| 3 \| 4 | — | Default CVD hatch overlay for points without a series pattern; series patterns appear on the legend swatches |
 | width | number | 480 | SVG chart width |
 | height | number | 260 | SVG chart height |
 | color | ShinColorProp | 'primary' | Fallback point color when neither series nor point color is provided |
@@ -43,6 +46,7 @@ import { ScatterChart } from "@punctul/core/scatter-chart";
 | hitPadding | number | 6 | Extra hover hit-area around each bubble in pixels |
 | showLabelsX / showLabelsY | boolean / boolean | true / true | Show tick labels on each axis |
 | formatTickX / formatTickY | (value, index) => string \| number | — | Format numeric tick labels on each axis |
+| formatValue | (value: number) => string | — | Formats numeric X, Y, and bubble-size values in tooltips, the bubble-size legend, and the accessible data table (default: String(value)); axis ticks use formatTickX/formatTickY |
 | xLabel / yLabel | string / string | — | Axis titles rendered next to the ticks |
 | legend | boolean \| ChartLegendProps | false | Show or configure the series legend |
 | legendPosition | 'top' \| 'bottom' \| 'left' \| 'right' | 'top' | Default legend placement when `legend` is a boolean |

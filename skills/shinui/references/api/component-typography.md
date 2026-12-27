@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/typography)
 
-Zero-bundle React Server Component typography suite supporting native CSS text-wrap: balance, fluid scales, line-clamping, and rich prose containers.
+RSC-safe typography suite with CSS text-wrap: balance, fluid scales, and line clamping.
 
 ## Installation
 
@@ -17,7 +17,7 @@ npx shinui add typography
 Or import the published package:
 
 ```tsx
-import { Heading, Text, Blockquote, InlineCode, Prose, Typography } from "@punctul/core/typography";
+import { Heading, Text, Blockquote, InlineCode, Typography } from "@punctul/core/typography";
 ```
 
 ## Props
@@ -53,12 +53,6 @@ import { Heading, Text, Blockquote, InlineCode, Prose, Typography } from "@punct
 | :--- | :--- | :--- | :--- |
 | author | string | — | Attribution name of the quote author |
 | cite | string | — | Source URL or citation publication |
-
-### Prose
-
-| Property | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| size | 'sm' \| 'default' \| 'lg' | 'default' | Typographic scale for markdown body documents |
 
 ### InlineCode
 

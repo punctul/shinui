@@ -28,6 +28,12 @@ export const doc = {
         "Register or update an item; pass node to sort by document order. The return value unregisters it",
     },
     {
+      name: "registerNode",
+      type: "(id: string, node: HTMLElement | null) => void",
+      description:
+        "Attach or replace an item's node without changing its first-seen order; document order recomputes when the node changes",
+    },
+    {
       name: "unregisterItem",
       type: "(id: string) => void",
       description: "Remove an item by id",

@@ -26,6 +26,7 @@ interface BarChartPlaygroundProps {
   showReferenceBand: boolean;
   brushZoom: boolean;
   height: number;
+  valueFormat: "number" | "currency";
 }
 
 const singleSeriesData = [
@@ -52,8 +53,8 @@ const multiSeriesData = [
 
 const seriesDefinitions = [
   { key: "sales", label: "Gross Sales", color: "chart-1" },
-  { key: "profit", label: "Net Profit", color: "chart-2" },
-  { key: "expenses", label: "Expenses", color: "chart-4" },
+  { key: "profit", label: "Net Profit", color: "chart-2", pattern: 1 as const },
+  { key: "expenses", label: "Expenses", color: "chart-4", pattern: 3 as const },
 ];
 
 function BarChartPreview({ values }: { values: BarChartPlaygroundProps }) {
@@ -108,6 +109,7 @@ function BarChartPreview({ values }: { values: BarChartPlaygroundProps }) {
         }
         xDomain={values.brushZoom ? (domain ?? undefined) : undefined}
         onBrushChange={values.brushZoom ? setDomain : undefined}
+        formatValue={values.valueFormat === "currency" ? (value: number) => `$${value}` : undefined}
       />
     </>
   );
@@ -195,6 +197,11 @@ export const Playground = definePlayground<BarChartPlaygroundProps>({
       default: 240,
       description: "SVG viewport height in pixels",
     },
+    valueFormat: {
+      options: ["number", "currency"],
+      default: "number",
+      description: "Value formatter used by tooltips, reference labels, and the data table",
+    },
   },
   snippet: (values) => {
     const shared = `  barMode="${values.barMode}"
@@ -209,7 +216,9 @@ export const Playground = definePlayground<BarChartPlaygroundProps>({
     values.showReferenceBand
       ? `\n  referenceAreas={[{ axis: "${values.layout === "horizontal" ? "x" : "y"}", from: 800, to: 1200, label: "Target zone" }]}`
       : ""
-  }${values.brushZoom ? "\n  xDomain={domain ?? undefined}\n  onBrushChange={setDomain}" : ""}`;
+  }${values.brushZoom ? "\n  xDomain={domain ?? undefined}\n  onBrushChange={setDomain}" : ""}${
+    values.valueFormat === "currency" ? '\n  formatValue={(value) => "$" + value}' : ""
+  }`;
 
     return values.dataset === "multi"
       ? `<BarChart${values.fullWidth ? "\n  fullWidth" : ""}

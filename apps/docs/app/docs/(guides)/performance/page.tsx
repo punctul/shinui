@@ -5,20 +5,22 @@ import { CodeBlock } from "@punctul/core/codeblock";
 import { List, ListItem } from "@punctul/core/list";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@punctul/core/table";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, Gauge, Table2, Timer, Zap } from "lucide-react";
-import type { Metadata } from "next";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
 import { GuidePager } from "@/components/docs/GuidePager";
 import { OverviewPage } from "@/components/docs/OverviewPage";
 import { MutedCell } from "@/components/docs/TableCellText";
 import type { TocItem } from "@/components/docs/toc-types";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
-export const metadata: Metadata = {
-  title: "Performance — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "Performance & data UI — ShinUI",
   description:
     "ShinUI virtualization, data table, chart downsampling, and the live 100k-row stress suite.",
-};
+  path: "/docs/performance",
+});
 
 const PERFORMANCE_TOC: readonly TocItem[] = [
   { id: "overview", label: "Overview" },
@@ -58,7 +60,7 @@ export default function PerformancePage() {
     <DocsPageShell toc={PERFORMANCE_TOC}>
       <OverviewPage
         eyebrow="Foundations"
-        title="Performance & Data UI"
+        title="Performance & data UI"
         breadcrumb="Performance"
         breadcrumbHref="/docs"
         description={
@@ -73,8 +75,8 @@ export default function PerformancePage() {
             <Button
               href="/docs/benchmarks"
               variant="solid"
-              leftSlot={<Gauge size={16} />}
-              rightSlot={<ArrowRight size={16} />}
+              leftSlot={<Gauge size={ICONS.md} />}
+              rightSlot={<ArrowRight size={ICONS.md} />}
             >
               Run the live suite
             </Button>
@@ -106,7 +108,7 @@ export default function PerformancePage() {
             <Card density="compact">
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Zap size={16} aria-hidden="true" className="text-primary" />
+                  <Zap size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>Mount less</CardTitle>
                 </div>
               </CardHeader>
@@ -120,7 +122,7 @@ export default function PerformancePage() {
             <Card density="compact">
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Timer size={16} aria-hidden="true" className="text-accent" />
+                  <Timer size={ICONS.md} aria-hidden="true" className="text-accent" />
                   <CardTitle>Compute once</CardTitle>
                 </div>
               </CardHeader>
@@ -134,7 +136,7 @@ export default function PerformancePage() {
             <Card density="compact">
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Table2 size={16} aria-hidden="true" className="text-success" />
+                  <Table2 size={ICONS.md} aria-hidden="true" className="text-success" />
                   <CardTitle>Render fewer nodes</CardTitle>
                 </div>
               </CardHeader>
@@ -226,7 +228,7 @@ export default function PerformancePage() {
         <DocSection
           id="charts"
           title="Charts"
-          description="SVG and Canvas primitives with shared math and a zero-dependency engine."
+          description="SVG and Canvas primitives with shared math and an in-house chart engine."
         >
           <div className="grid grid-cols-1 gap-lg md:grid-cols-2">
             <div className="space-y-md">
@@ -246,7 +248,7 @@ export default function PerformancePage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-sm">
-                  <Gauge size={16} aria-hidden="true" className="text-primary" />
+                  <Gauge size={ICONS.md} aria-hidden="true" className="text-primary" />
                   <CardTitle>When to use which</CardTitle>
                 </div>
               </CardHeader>
@@ -289,7 +291,7 @@ export default function PerformancePage() {
             on your own hardware.
           </Text>
           <div className="mt-md flex flex-wrap gap-sm">
-            <Button href="/docs/benchmarks" variant="solid" leftSlot={<Gauge size={14} />}>
+            <Button href="/docs/benchmarks" variant="solid" leftSlot={<Gauge size={ICONS.sm} />}>
               Open the stress suite
             </Button>
             <Button href="/docs/components/data-table" variant="outline">

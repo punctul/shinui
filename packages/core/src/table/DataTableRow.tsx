@@ -2,6 +2,7 @@ import { type CSSProperties, memo } from "react";
 import type { DataTableLabels } from "./data-table-types";
 import type { StickyColumnOffset } from "./sticky-offsets";
 import { TableCell, TableRow } from "./Table";
+import { resolveTableAlign } from "./table-constants";
 import type { ColumnDef, SelectionMode } from "./table-types";
 
 interface DataTableRowProps<TData extends Record<string, unknown>> {
@@ -32,6 +33,8 @@ interface DataTableRowProps<TData extends Record<string, unknown>> {
   dataIndex?: number | undefined;
   /** Cumulative logical offsets for frozen columns. */
   stickyOffsets?: ReadonlyMap<string, StickyColumnOffset> | undefined;
+  expanderStickyOffset?: number | undefined;
+  selectionStickyOffset?: number | undefined;
 }
 
 function DataTableRowInner<TData extends Record<string, unknown>>({
@@ -56,6 +59,8 @@ function DataTableRowInner<TData extends Record<string, unknown>>({
   measureRef,
   dataIndex,
   stickyOffsets,
+  expanderStickyOffset,
+  selectionStickyOffset,
 }: DataTableRowProps<TData>) {
   const rowId = providedRowId ?? extractRowId(row, index);
   const detailId = tableId ? `${tableId}-${rowId}-details` : `${rowId}-details`;
@@ -71,7 +76,15 @@ function DataTableRowInner<TData extends Record<string, unknown>>({
       style={height !== undefined ? { height: `${height}px` } : undefined}
     >
       {showExpander && (
-        <TableCell className="shin-table-expander-cell">
+        <TableCell
+          className="shin-table-expander-cell"
+          sticky={expanderStickyOffset !== undefined ? "start" : undefined}
+          style={
+            expanderStickyOffset !== undefined
+              ? { insetInlineStart: `${expanderStickyOffset}px` }
+              : undefined
+          }
+        >
           {canExpand && (
             <button
               type="button"
@@ -97,14 +110,26 @@ function DataTableRowInner<TData extends Record<string, unknown>>({
       )}
 
       {selectionMode !== "none" && (
-        <TableCell style={{ textAlign: "center" }}>
-          <input
-            type={selectionMode === "single" ? "radio" : "checkbox"}
-            name={selectionGroupName}
-            checked={isSelected}
-            onChange={() => handleSelectRow(rowId)}
-            aria-label={labels?.selectRow?.(rowId) ?? `Select row ${rowId}`}
-          />
+        <TableCell
+          className="shin-table-selection-cell"
+          sticky={selectionStickyOffset !== undefined ? "start" : undefined}
+          style={{
+            textAlign: "center",
+            ...(selectionStickyOffset !== undefined
+              ? { insetInlineStart: `${selectionStickyOffset}px` }
+              : null),
+          }}
+        >
+          <label className="shin-table-selection-target shin-touch-target">
+            <input
+              type={selectionMode === "single" ? "radio" : "checkbox"}
+              className="shin-table-selection-checkbox"
+              name={selectionGroupName}
+              checked={isSelected}
+              onChange={() => handleSelectRow(rowId)}
+              aria-label={labels?.selectRow?.(rowId) ?? `Select row ${rowId}`}
+            />
+          </label>
         </TableCell>
       )}
 
@@ -112,12 +137,18 @@ function DataTableRowInner<TData extends Record<string, unknown>>({
         const value = getCellValue(row, column);
         const content = column.cell ? column.cell({ row, value, index }) : String(value ?? "");
         const offset = stickyOffsets?.get(column.id);
-        const style: CSSProperties = { textAlign: column.align ?? "left" };
+        const style: CSSProperties = {};
         if (offset?.start !== undefined) style.insetInlineStart = `${offset.start}px`;
         if (offset?.end !== undefined) style.insetInlineEnd = `${offset.end}px`;
 
         return (
-          <TableCell key={column.id} sticky={column.sticky} style={style}>
+          <TableCell
+            key={column.id}
+            sticky={column.sticky}
+            align={resolveTableAlign(column.align)}
+            numeric={column.numeric}
+            style={style}
+          >
             {content}
           </TableCell>
         );

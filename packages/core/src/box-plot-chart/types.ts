@@ -22,7 +22,7 @@ export interface BoxPlotChartProps extends ComponentProps<"svg">, ChartFitProps,
   showGrid?: boolean | undefined;
   /** Render circles for values outside the Tukey fences (default: true) */
   showOutliers?: boolean | undefined;
-  /** Locale-independent value formatter (default: en-US grouping). */
+  /** Value formatter for box titles and the accessible data table (default: String(value)). */
   formatValue?: ((value: number) => string) | undefined;
   /** Accessible label for the chart SVG */
   ariaLabel?: string | undefined;

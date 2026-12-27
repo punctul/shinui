@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { getPageWindow, normalizePageSizeOptions } from "../DataTablePagination";
 import { type ColumnDef, DataTable } from "../data";
 
 interface UserRecord extends Record<string, unknown> {
@@ -378,6 +379,57 @@ describe("DataTable Component", () => {
     expect(separator.getAttribute("aria-valuenow")).toBe("350");
   });
 
+  test("starts an undeclared-width keyboard resize from the rendered header width", () => {
+    render(<DataTable data={testUsers} columns={columns} enableColumnResizing />);
+    const separator = screen.getByRole("separator", { name: /Resize column Name/i });
+    const header = separator.closest("th") as HTMLElement;
+    header.getBoundingClientRect = () =>
+      ({
+        width: 300,
+        height: 40,
+        left: 0,
+        top: 0,
+        right: 300,
+        bottom: 40,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+
+    fireEvent.keyDown(separator, { key: "ArrowRight" });
+
+    // 300px rendered width + 16px step, not the 150px fallback + 16px.
+    expect(separator.getAttribute("aria-valuenow")).toBe("316");
+    expect(header.style.width).toBe("316px");
+  });
+
+  test("shifts trailing frozen columns while dragging a frozen column", async () => {
+    const frozenColumns: ColumnDef<UserRecord>[] = [
+      { id: "id", header: "ID", accessorKey: "id", sticky: "start", width: 60, maxWidth: 200 },
+      { id: "name", header: "Name", accessorKey: "name", sticky: "start", width: 80 },
+      { id: "role", header: "Role", accessorKey: "role" },
+    ];
+
+    render(<DataTable data={testUsers} columns={frozenColumns} enableColumnResizing />);
+
+    const separators = screen.getAllByRole("separator");
+    const firstSeparator = separators[0] as HTMLElement;
+    const headers = screen.getAllByRole("columnheader") as HTMLTableCellElement[];
+    expect(headers[0]?.style.insetInlineStart).toBe("0px");
+    expect(headers[1]?.style.insetInlineStart).toBe("60px");
+
+    fireEvent.pointerDown(firstSeparator, { pointerId: 1, button: 0, clientX: 100 });
+    fireEvent.pointerMove(firstSeparator, { pointerId: 1, clientX: 150 });
+
+    await waitFor(() => expect(headers[1]?.style.insetInlineStart).toBe("110px"));
+    // Data cells stay in sync with the header preview so the columns don't overlap.
+    const firstRowCells = document.querySelectorAll("tbody tr:first-child td");
+    expect((firstRowCells[1] as HTMLElement).style.insetInlineStart).toBe("110px");
+
+    fireEvent.pointerUp(firstSeparator, { pointerId: 1, clientX: 150 });
+    expect(headers[1]?.style.insetInlineStart).toBe("110px");
+  });
+
   test("double-click restores the declared width when content cannot be measured", () => {
     render(<DataTable data={testUsers} columns={columns} enableColumnResizing />);
     const separator = screen.getByRole("separator", { name: /Resize column Name/i });
@@ -700,5 +752,282 @@ describe("DataTable animateSort (FLIP)", () => {
       expect(screen.queryByRole("columnheader", { name: "Role" })).toBeNull();
       expect(screen.getByRole("columnheader", { name: "Name" })).toBeDefined();
     });
+  });
+
+  test("marks loading tables with aria-busy and data-loading while keeping rows visible", () => {
+    const { container } = render(<DataTable data={testUsers} columns={columns} loading />);
+    const table = container.querySelector("table");
+    expect(table?.getAttribute("aria-busy")).toBe("true");
+    expect(table?.getAttribute("data-loading")).toBe("true");
+  });
+
+  test("keeps selection cells sticky with start offset in virtualized mode with sticky start columns", () => {
+    const stickyColumns = columns.map((col, index) =>
+      index === 0 ? { ...col, sticky: "start" as const } : col,
+    );
+    const { container } = render(
+      <DataTable
+        data={testUsers}
+        columns={stickyColumns}
+        selectionMode="multiple"
+        virtualized
+        virtualHeight={200}
+      />,
+    );
+    const selectionCells = container.querySelectorAll<HTMLElement>("td.shin-table-selection-cell");
+    expect(selectionCells.length).toBeGreaterThan(0);
+    expect(selectionCells[0]?.getAttribute("data-sticky")).toBe("start");
+    expect(selectionCells[0]?.style.insetInlineStart).toBe("0px");
+  });
+
+  test("maps legacy right alignment to logical end and marks numeric cells", () => {
+    const aligned: ColumnDef<UserRecord>[] = [
+      { id: "name", header: "Name", accessorKey: "name", align: "start" },
+      { id: "age", header: "Age", accessorKey: "age", align: "right", numeric: true },
+    ];
+    const { container } = render(
+      <DataTable data={testUsers} columns={aligned} selectionMode="multiple" />,
+    );
+    const heads = container.querySelectorAll(".shin-table-head");
+    const ageHead = Array.from(heads).find((head) => head.textContent?.includes("Age"));
+    expect(ageHead?.getAttribute("data-align")).toBe("end");
+    expect(ageHead?.getAttribute("data-numeric")).toBe("true");
+    const ageCell = Array.from(container.querySelectorAll(".shin-table-cell")).find(
+      (cell) => cell.textContent === "28",
+    );
+    expect(ageCell?.getAttribute("data-align")).toBe("end");
+    expect(ageCell?.getAttribute("data-numeric")).toBe("true");
+    expect(ageCell?.getAttribute("style") ?? "").not.toContain("text-align");
+    expect(container.querySelectorAll("label.shin-table-selection-target").length).toBeGreaterThan(
+      1,
+    );
+  });
+});
+
+describe("DataTable pagination UX", () => {
+  const manyUsers: UserRecord[] = Array.from({ length: 20 }, (_, index) => ({
+    id: index + 1,
+    name: `User ${String(index + 1).padStart(2, "0")}`,
+    role: index % 2 === 0 ? "Developer" : "Designer",
+    age: 20 + index,
+  }));
+
+  test("normalizes page size options and windows page numbers", () => {
+    expect(normalizePageSizeOptions([0, -5, 10, 2.5, 10, 25, 5])).toEqual([5, 10, 25]);
+    expect(normalizePageSizeOptions(undefined)).toEqual([]);
+    expect(getPageWindow(1, 5)).toEqual([1, 2, 3, 4, 5]);
+    expect(getPageWindow(1, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(getPageWindow(2, 10)).toEqual([1, 2, 3, 4, "ellipsis", 10]);
+    expect(getPageWindow(3, 10)).toEqual([1, 2, 3, 4, "ellipsis", 10]);
+    expect(getPageWindow(5, 10)).toEqual([1, "ellipsis", 4, 5, 6, "ellipsis", 10]);
+    expect(getPageWindow(8, 10)).toEqual([1, "ellipsis", 7, 8, 9, 10]);
+    expect(getPageWindow(10, 10)).toEqual([1, "ellipsis", 7, 8, 9, 10]);
+  });
+
+  test("renders the rows-per-page selector and updates uncontrolled page size", () => {
+    const { container } = render(
+      <DataTable data={manyUsers} columns={columns} pageSizeOptions={[5, 2]} />,
+    );
+
+    // Uncontrolled page size starts from the smallest positive option.
+    expect(screen.getByText("Page 1 of 10 (20 results)")).toBeDefined();
+    expect(screen.getByText("User 01")).toBeDefined();
+    expect(screen.queryByText("User 03")).toBeNull();
+    const select = screen.getByRole("combobox", { name: "Rows per page" }) as HTMLSelectElement;
+    expect(select.value).toBe("2");
+    expect(Array.from(select.options).map((option) => option.value)).toEqual(["2", "5"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByText("Page 2 of 10 (20 results)")).toBeDefined();
+
+    fireEvent.change(select, { target: { value: "5" } });
+    expect(select.value).toBe("5");
+    expect(screen.getByText("Page 1 of 4 (20 results)")).toBeDefined();
+    expect(screen.getByText("User 05")).toBeDefined();
+    expect(screen.queryByText("User 06")).toBeNull();
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(5);
+  });
+
+  test("supports defaultPageSize without a selector and renders the footer for totalPages 1 with a selector", () => {
+    const first = render(<DataTable data={testUsers} columns={columns} defaultPageSize={2} />);
+    expect(screen.getByText("Alice")).toBeDefined();
+    expect(screen.queryByText("Charlie")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Rows per page" })).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Table pagination" })).toBeDefined();
+    first.unmount();
+
+    const single = render(<DataTable data={testUsers} columns={columns} defaultPageSize={10} />);
+    expect(single.container.querySelector(".shin-table-pagination")).toBeNull();
+    single.unmount();
+
+    const withSelector = render(
+      <DataTable
+        data={testUsers}
+        columns={columns}
+        defaultPageSize={10}
+        pageSizeOptions={[2, 4, 10]}
+      />,
+    );
+    expect(screen.getByText("Page 1 of 1 (4 results)")).toBeDefined();
+    expect(screen.getByRole("combobox", { name: "Rows per page" })).toBeDefined();
+    expect(withSelector.container.querySelector(".shin-table-pagination")).not.toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Table pagination" })).toBeNull();
+    const select = screen.getByRole("combobox", { name: "Rows per page" }) as HTMLSelectElement;
+    expect(Array.from(select.options).map((option) => option.value)).toEqual(["2", "4", "10"]);
+  });
+
+  test("calls onPageSizeChange and resets to page 1 when page size changes", () => {
+    const onPageSizeChange = mock((_size: number) => {});
+    const onPageChange = mock((_page: number) => {});
+    const { rerender } = render(
+      <DataTable
+        data={manyUsers}
+        columns={columns}
+        pageSize={2}
+        pageSizeOptions={[2, 5]}
+        onPageSizeChange={onPageSizeChange}
+        onPageChange={onPageChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(onPageChange).toHaveBeenLastCalledWith(2);
+    expect(screen.getByText("Page 2 of 10 (20 results)")).toBeDefined();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Rows per page" }), {
+      target: { value: "5" },
+    });
+    expect(onPageSizeChange).toHaveBeenCalledWith(5);
+    expect(onPageChange).toHaveBeenLastCalledWith(1);
+    // Controlled pageSize stays 2 until the consumer updates it, but the page resets.
+    expect(screen.getByText("Page 1 of 10 (20 results)")).toBeDefined();
+
+    rerender(
+      <DataTable
+        data={manyUsers}
+        columns={columns}
+        pageSize={5}
+        pageSizeOptions={[2, 5]}
+        onPageSizeChange={onPageSizeChange}
+        onPageChange={onPageChange}
+      />,
+    );
+    expect(screen.getByText("Page 1 of 4 (20 results)")).toBeDefined();
+    expect(screen.getByText("User 05")).toBeDefined();
+  });
+
+  test("renders numbered pages, ellipses, and updates content and aria-current", () => {
+    render(<DataTable data={manyUsers} columns={columns} pageSize={2} />);
+
+    expect(screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Page 2" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Page 4" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Page 10" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Page 5" })).toBeNull();
+    expect(screen.getAllByText("More pages")).toHaveLength(1);
+    expect(screen.getByText("User 01")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Page 4" }));
+    expect(screen.getByText("Page 4 of 10 (20 results)")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Page 4" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(screen.getByRole("button", { name: "Page 1" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.getByText("User 07")).toBeDefined();
+    expect(screen.queryByText("User 01")).toBeNull();
+    expect(screen.getByRole("button", { name: "Page 3" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Page 5" })).toBeDefined();
+    expect(screen.getAllByText("More pages")).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "Page 10" }));
+    expect(screen.getByText("Page 10 of 10 (20 results)")).toBeDefined();
+    expect(screen.getByText("User 20")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Page 7" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Page 2" })).toBeNull();
+  });
+
+  test("supports localized pagination labels and status", () => {
+    render(
+      <DataTable
+        data={manyUsers}
+        columns={columns}
+        pageSize={2}
+        pageSizeOptions={[2, 5]}
+        labels={{
+          rowsPerPage: "Số hàng mỗi trang",
+          pageNumber: (page) => `Trang ${page}`,
+          pageStatus: (page, total, count) => `Trang ${page}/${total} — ${count} bản ghi`,
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Số hàng mỗi trang" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Trang 2" })).toBeDefined();
+    expect(screen.getByText("Trang 1/10 — 20 bản ghi")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Trang 2" }));
+    expect(screen.getByText("Trang 2/10 — 20 bản ghi")).toBeDefined();
+  });
+
+  test("does not render the pagination footer when virtualized", () => {
+    const { container } = render(
+      <DataTable
+        data={testUsers}
+        columns={columns}
+        virtualized
+        pageSizeOptions={[2, 5]}
+        virtualHeight={200}
+      />,
+    );
+    expect(container.querySelector(".shin-table-pagination")).toBeNull();
+  });
+
+  test("does not enable pagination when pageSize is 0 or pageSizeOptions is empty", () => {
+    const manyUsers: UserRecord[] = Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      name: `User ${index + 1}`,
+      role: "Dev",
+      age: 20 + index,
+    }));
+
+    const { container, rerender } = render(
+      <DataTable data={manyUsers} columns={columns} pageSize={0} />,
+    );
+    expect(container.querySelector(".shin-table-pagination")).toBeNull();
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(30);
+
+    rerender(<DataTable data={manyUsers} columns={columns} pageSizeOptions={[]} />);
+    expect(container.querySelector(".shin-table-pagination")).toBeNull();
+    expect(container.querySelectorAll("tbody tr")).toHaveLength(30);
+  });
+
+  test("updates visible columns when sticky, align, or JSX header changes", () => {
+    const { container, rerender } = render(
+      <DataTable
+        data={testUsers}
+        columns={[{ id: "name", header: <span>Users (1)</span>, accessorKey: "name" }]}
+      />,
+    );
+    expect(container.querySelector("th")?.textContent).toContain("Users (1)");
+
+    rerender(
+      <DataTable
+        data={testUsers}
+        columns={[
+          {
+            id: "name",
+            header: <span>Users (2)</span>,
+            accessorKey: "name",
+            sticky: "start",
+            align: "end",
+          },
+        ]}
+      />,
+    );
+    const th = container.querySelector("th");
+    expect(th?.textContent).toContain("Users (2)");
+    expect(th?.getAttribute("data-sticky")).toBe("start");
   });
 });

@@ -53,4 +53,27 @@ test.describe("visual regression (playgrounds)", () => {
       });
     });
   }
+
+  test("mobile: horizontal ScrollArea affordance", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/docs/components/scatter-chart");
+    const area = page.locator('.shin-scroll-area[data-orientation="horizontal"]').first();
+    await expect(area).toBeVisible();
+    await expect(area).toHaveScreenshot("scroll-area-horizontal-mobile.png", {
+      caret: "hide",
+      maxDiffPixelRatio: 0.02,
+    });
+  });
+
+  test("mobile: visible chart data table scrolls inside its wrapper", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.goto("/docs/components/heatmap-chart?showDataTable=true");
+    const table = page.locator(".shin-chart-data-table-scroll").first();
+    await expect(table).toBeVisible();
+    await expect(table).toHaveScreenshot("chart-data-table-mobile.png", {
+      animations: "disabled",
+      caret: "hide",
+      maxDiffPixelRatio: 0.02,
+    });
+  });
 });

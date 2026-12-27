@@ -36,11 +36,11 @@
 
   .shin-form-field[data-invalid="true"] > .shin-form-label,
   .shin-form-field:has(.shin-form-control :user-invalid) > .shin-form-label {
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
   }
 
   .shin-form-required {
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
     margin-inline-start: var(--shin-space-2xs);
     font-weight: var(--shin-weight-semibold);
   }
@@ -55,7 +55,7 @@
   .shin-form .shin-form-control input:user-invalid,
   .shin-form .shin-form-control textarea:user-invalid,
   .shin-form .shin-form-control select:user-invalid {
-    border-color: var(--shin-danger);
+    border-color: var(--shin-danger-text);
   }
 
   .shin-form
@@ -63,7 +63,7 @@
     :is(.shin-control, .shin-input-wrapper, .shin-textarea-wrapper, .shin-select-wrapper):has(
       :user-invalid
     ) {
-    border-color: var(--shin-danger);
+    border-color: var(--shin-danger-text);
   }
 
   /* Form Description / Helper Text */
@@ -78,7 +78,7 @@
   .shin-form-message {
     font-size: var(--shin-text-sm);
     font-weight: var(--shin-weight-medium);
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
     margin: 0;
     line-height: var(--shin-leading-normal);
     animation: shin-form-message-appear var(--shin-duration-fast) var(--shin-ease-out) forwards;
@@ -108,7 +108,7 @@
     margin: 0 0 var(--shin-space-xs);
     font-size: var(--shin-text-md);
     font-weight: var(--shin-weight-semibold);
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
   }
 
   .shin-form-error-summary-list {
@@ -123,7 +123,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
     font: inherit;
     text-align: start;
     text-decoration: underline;
@@ -132,8 +132,8 @@
   }
 
   .shin-form-error-summary-link:focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
     border-radius: var(--shin-radius-xs);
   }
 

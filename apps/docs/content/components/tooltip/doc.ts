@@ -4,7 +4,7 @@ export const doc = {
   slug: "tooltip",
   title: "Tooltip",
   description:
-    "Lightweight floating tooltip with smart screen-collision detection, configurable delay, and ARIA tooltip role.",
+    "Floating tooltip with screen-collision detection, configurable delay, and the ARIA tooltip role.",
   rsc: false,
   npmImport: 'import { Tooltip, TooltipTrigger, TooltipContent } from "@punctul/core/tooltip";',
   props: [

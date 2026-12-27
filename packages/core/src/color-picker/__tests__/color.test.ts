@@ -10,7 +10,21 @@ describe("color helpers", () => {
     expect(parseColor("rgb(79, 138, 232)")).toEqual({ r: 79, g: 138, b: 232, a: 255 });
     expect(parseColor("rgba(20, 20, 20, 0.2)")?.a).toBe(51);
     expect(parseColor("rgb(255, 100, 50%)")).toBeNull();
+    expect(parseColor("rgb(1 2 3 / 0.5)")?.a).toBe(128);
     expect(parseColor("not-a-color")).toBeNull();
+  });
+
+  test("parses percent alpha and decimal rgb channels", () => {
+    expect(parseColor("rgba(0, 0, 0, 50%)")).toEqual({ r: 0, g: 0, b: 0, a: 128 });
+    expect(parseColor("rgb(0 0 0 / 50%)")?.a).toBe(128);
+    expect(parseColor("rgb(79.5 138 232)")).toEqual({ r: 80, g: 138, b: 232, a: 255 });
+  });
+
+  test("rejects pathological whitespace rgb input without catastrophic backtracking", () => {
+    const start = performance.now();
+    const evil = `rgb(1${" ".repeat(5000)}2${" ".repeat(5000)}3!)`;
+    expect(parseColor(evil)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(100);
   });
 
   test("formats canonical hex and compares RGBA exactly", () => {

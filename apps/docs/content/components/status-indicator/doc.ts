@@ -20,7 +20,7 @@ export const doc = {
       name: "color",
       type: "ShinColorProp",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color override (takes precedence over status, 0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color; takes precedence over status.",
     },
     {
       component: "StatusIndicator",

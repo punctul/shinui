@@ -1,11 +1,17 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "line-chart",
   title: "Line Chart",
   description:
-    "High-performance SVG line chart featuring Fritsch-Carlson monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.",
+    "SVG line chart with monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.",
   rsc: false,
   npmImport: 'import { LineChart } from "@punctul/core/line-chart";',
   props: [
@@ -24,7 +30,8 @@ export const doc = {
       component: "LineChart",
       name: "series",
       type: "ChartSeries[]",
-      description: "Multi-line series definitions with separate keys and colors",
+      description:
+        "Multi-line series definitions with separate keys, colors, dash (stroke), and pattern (CVD hatch/dash fallback)",
     },
     {
       component: "LineChart",
@@ -158,8 +165,10 @@ export const doc = {
       component: "LineChart",
       name: "formatTickY",
       type: "(val: number) => string | number",
-      description: "Custom formatter for Y-axis tick labels",
+      description:
+        "Custom formatter for Y-axis tick labels (axis only; legacy fallback for tooltip and reference labels when formatValue is omitted)",
     },
+    formatValueProp("LineChart"),
     {
       component: "LineChart",
       name: "legend",

@@ -19,17 +19,6 @@
     stroke-width: 1;
   }
 
-  .shin-waterfall-chart-grid-line {
-    stroke: var(--shin-border-subtle);
-    stroke-width: 1;
-    stroke-dasharray: 3 3;
-  }
-
-  .shin-waterfall-chart-tick {
-    font-size: var(--shin-text-xs);
-    fill: var(--shin-fg-muted);
-  }
-
   .shin-waterfall-chart-label {
     font-size: var(--shin-text-xs);
     fill: var(--shin-fg-muted);

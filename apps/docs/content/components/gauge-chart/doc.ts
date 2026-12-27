@@ -1,17 +1,25 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "gauge-chart",
   title: "Gauge Chart",
   description:
-    "Zero-bundle React Server Component (0 KB JS) rendering radial dials with configurable sweep angles (180°–300°) and color-coded threshold zones.",
+    "RSC-safe radial gauge chart with configurable sweep angles (180°–300°) and threshold zones.",
   rsc: true,
   npmImport: 'import { GaugeChart } from "@punctul/core/gauge-chart";',
   props: [
     fullWidthProp("GaugeChart"),
     ...chartStateProps("GaugeChart", { empty: false }),
     accessibleDataProp("GaugeChart"),
+    showDataTableProp("GaugeChart"),
     animateProp("GaugeChart"),
     {
       component: "GaugeChart",
@@ -91,6 +99,10 @@ export const doc = {
       type: "ReactNode",
       description: "Custom label or value readout rendered at the center",
     },
+    formatValueProp("GaugeChart", {
+      description:
+        "Formats numeric values and bounds in the aria-label, caption, and accessible data table (default: String(value))",
+    }),
     {
       component: "GaugeChart",
       name: "ariaLabel",

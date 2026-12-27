@@ -4,6 +4,7 @@
    */
 
   .shin-tooltip-trigger {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -15,6 +16,18 @@
     cursor: pointer;
   }
 
+  @media (pointer: coarse) {
+    .shin-tooltip-trigger::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--shin-touch-target);
+      height: var(--shin-touch-target);
+      transform: translate(-50%, -50%);
+    }
+  }
+
   .shin-tooltip-content {
     position: absolute;
     top: 0;
@@ -23,21 +36,52 @@
     max-width: 20rem;
     padding: var(--shin-space-2xs) var(--shin-space-sm);
     border-radius: var(--shin-radius-sm);
-    background-color: var(--shin-primary);
-    color: var(--shin-primary-fg);
+    background-color: var(--shin-inverse-surface);
+    color: var(--shin-inverse-fg);
     font-size: var(--shin-text-sm);
     line-height: var(--shin-leading-snug);
     font-weight: var(--shin-weight-medium);
-    box-shadow: var(--shin-shadow-md);
+    box-shadow: var(--shin-elevation-3);
     /* Hoverable so the pointer can move onto the tooltip (WCAG 1.4.13). */
     pointer-events: auto;
+  }
+
+  /* Invisible hover bridge across `sideOffset` (WCAG 1.4.13 Hoverable). */
+  .shin-tooltip-content::before {
+    content: "";
+    position: absolute;
+    pointer-events: auto;
+  }
+
+  .shin-tooltip-content[data-placement^="bottom"]::before {
+    inset-inline: 0;
+    bottom: 100%;
+    height: var(--shin-side-offset, var(--shin-space-xs));
+  }
+
+  .shin-tooltip-content[data-placement^="top"]::before {
+    inset-inline: 0;
+    top: 100%;
+    height: var(--shin-side-offset, var(--shin-space-xs));
+  }
+
+  .shin-tooltip-content[data-placement^="right"]::before {
+    inset-block: 0;
+    right: 100%;
+    width: var(--shin-side-offset, var(--shin-space-xs));
+  }
+
+  .shin-tooltip-content[data-placement^="left"]::before {
+    inset-block: 0;
+    left: 100%;
+    width: var(--shin-side-offset, var(--shin-space-xs));
   }
 
   .shin-tooltip-arrow {
     position: absolute;
     width: 8px;
     height: 8px;
-    background-color: var(--shin-primary);
+    background-color: var(--shin-inverse-surface);
     transform: rotate(45deg);
     pointer-events: none;
   }

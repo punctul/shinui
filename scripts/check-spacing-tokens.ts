@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
+import { scanCssBlocks, stripComments } from "./lib/css";
 import { walkFiles } from "./lib/files";
 
 /**
@@ -50,106 +51,18 @@ const toPx = (value: number, unit: string): number =>
 function parseDeclarations(text: string): Declaration[] {
   const lines = text.split("\n");
   const declarations: Declaration[] = [];
-  const selectors: string[] = [];
-  let buffer = "";
-  let tokenStartLine = 1;
-  let line = 1;
-  let index = 0;
 
-  const append = (char: string) => {
-    if (buffer.length === 0) tokenStartLine = line;
-    buffer += char;
-  };
-
-  while (index < text.length) {
-    const char = text[index];
-
-    if (char === "/" && text[index + 1] === "*") {
-      index += 2;
-      while (index < text.length && !(text[index] === "*" && text[index + 1] === "/")) {
-        if (text[index] === "\n") line++;
-        index++;
-      }
-      index += 2;
-      continue;
-    }
-
-    if (char === '"' || char === "'") {
-      const quote = char;
-      append(char);
-      index++;
-      while (index < text.length && text[index] !== quote) {
-        if (text[index] === "\\") {
-          append(text[index] ?? "");
-          index++;
-          if (index < text.length) {
-            if (text[index] === "\n") line++;
-            append(text[index] ?? "");
-            index++;
-          }
-          continue;
-        }
-        if (text[index] === "\n") line++;
-        append(text[index] ?? "");
-        index++;
-      }
-      if (index < text.length) {
-        append(text[index] ?? "");
-        index++;
-      }
-      continue;
-    }
-
-    if (char === "\n") {
-      line++;
-      if (buffer.length > 0) buffer += " ";
-      index++;
-      continue;
-    }
-
-    if (buffer.length === 0 && /\s/.test(char ?? "")) {
-      index++;
-      continue;
-    }
-
-    if (char === "{") {
-      selectors.push(buffer.trim());
-      buffer = "";
-      index++;
-      continue;
-    }
-
-    if (char === "}") {
-      selectors.pop();
-      buffer = "";
-      index++;
-      continue;
-    }
-
-    if (char === ";") {
-      const raw = buffer;
-      buffer = "";
-      const colon = raw.indexOf(":");
-      if (colon !== -1) {
-        const property = raw.slice(0, colon).trim();
-        const value = raw.slice(colon + 1).trim();
-        if (property && value) {
-          declarations.push({
-            property,
-            value,
-            line: tokenStartLine,
-            inDensity: selectors.some((selector) => selector.includes("[data-density")),
-            rawLine: lines[tokenStartLine - 1] ?? "",
-          });
-        }
-      }
-      index++;
-      continue;
-    }
-
-    append(char ?? "");
-    index++;
-  }
+  scanCssBlocks(text, {
+    onDeclaration({ property, value, line, selectors }) {
+      declarations.push({
+        property,
+        value,
+        line,
+        inDensity: selectors.some((selector) => selector.includes("[data-density")),
+        rawLine: lines[line - 1] ?? "",
+      });
+    },
+  });
 
   return declarations;
 }
@@ -252,9 +165,7 @@ for (const targetDir of TARGET_DIRS) {
   for (const file of walkFiles(resolve(ROOT_DIR, targetDir), { extensions: [".css"] })) {
     const relativePath = relative(ROOT_DIR, file);
     const cssText = readFileSync(file, "utf-8");
-    const strippedCss = cssText.replace(/\/\*[\s\S]*?\*\//g, (comment) =>
-      comment.replace(/[^\n]/g, " "),
-    );
+    const strippedCss = stripComments(cssText, { lineComments: false, preserveLines: true });
     for (const match of strippedCss.matchAll(/\[(data-[a-z0-9-]+)/g)) {
       const attr = match[1];
       if (!attr) continue;

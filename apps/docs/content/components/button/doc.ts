@@ -4,7 +4,7 @@ export const doc = {
   slug: "button",
   title: "Button",
   description:
-    "Server-First button component rendering native <button> or <a> tag, with zero client JS overhead and optional interactive client ripple wrapper.",
+    "Server-safe button rendering a native <button> or <a>, with an optional ButtonInteractive client entry for ripple and pending states.",
   rsc: true,
   npmImport:
     'import { Button } from "@punctul/core/button";\nimport { ButtonInteractive } from "@punctul/core/button/interactive";',
@@ -22,7 +22,7 @@ export const doc = {
       name: "color",
       type: "ShinColorProp",
       description:
-        "Semantic intent token (primary, secondary, accent, success, warning, danger) or custom CSS color. Tokens render as data-color with 0 KB inline styles and automatic dark mode contrast.",
+        "Semantic intent token (primary, secondary, accent, success, warning, danger) or a custom CSS color.",
     },
     {
       component: "Button",
@@ -40,17 +40,35 @@ export const doc = {
     },
     {
       component: "Button",
+      name: "startSlot",
+      type: "ReactNode",
+      defaultValue: "undefined",
+      description:
+        "Logical inline-start content or icon; preferred over the deprecated `leftSlot` alias",
+    },
+    {
+      component: "Button",
+      name: "endSlot",
+      type: "ReactNode",
+      defaultValue: "undefined",
+      description:
+        "Logical inline-end content or icon; preferred over the deprecated `rightSlot` alias",
+    },
+    {
+      component: "Button",
       name: "leftSlot",
       type: "ReactNode",
       defaultValue: "undefined",
-      description: "Leading content or icon",
+      description:
+        "Deprecated alias for `startSlot` (leading content or icon); `startSlot` takes precedence",
     },
     {
       component: "Button",
       name: "rightSlot",
       type: "ReactNode",
       defaultValue: "undefined",
-      description: "Trailing content or icon",
+      description:
+        "Deprecated alias for `endSlot` (trailing content or icon); `endSlot` takes precedence",
     },
     {
       component: "Button",

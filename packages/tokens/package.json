@@ -38,6 +38,7 @@
       "require": "./dist/index.cjs"
     },
     "./tokens.css": "./src/tokens.css",
+    "./tokens.dtcg.json": "./dist/tokens.dtcg.json",
     "./css": "./src/tokens.css",
     "./tailwind": "./src/tailwind.css",
     "./tailwind.css": "./src/tailwind.css"
@@ -53,6 +54,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "build": "rm -rf dist tsconfig.build.tsbuildinfo && bun run scripts/build.ts && tsc -p ./tsconfig.build.json --emitDeclarationOnly"
+    "build": "rm -rf dist tsconfig.build.tsbuildinfo && bun run scripts/build.ts && tsc -p ./tsconfig.build.json --emitDeclarationOnly",
+    "export:dtcg": "bun run scripts/export-dtcg.ts"
   }
 }

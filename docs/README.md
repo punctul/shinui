@@ -1,10 +1,10 @@
 # ShinUI Documentation
 
 > **Type:** Index · **Status:** Active
-> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-24
+> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-25
 > **Applies to:** v0.3.x
 > **Canonical for:** documentation navigation, document lifecycle, and writing conventions
-> **Related:** [Architecture](./architecture.md) · [Roadmap](./roadmap.md) · [Review Gates](./review-gates.md)
+> **Related:** [Architecture](./architecture.md) · [Composition](./composition.md) · [Roadmap](./roadmap.md) · [Review Gates](./review-gates.md)
 
 This directory contains **internal engineering documentation**: architecture, standards, plans,
 and historical reports. Public product documentation, API references, playgrounds, and
@@ -16,15 +16,16 @@ benchmarks live in the docs app under [`apps/docs`](../apps/docs).
 
 | Document | Type | Status | Canonical for | Last reviewed |
 | :--- | :--- | :--- | :--- | :--- |
-| [Architecture](./architecture.md) | Architecture | Active | System design, package boundaries, RSC policy, platform strategy | 2026-10-21 |
+| [Architecture](./architecture.md) | Architecture | Active | System design, package boundaries, RSC policy, platform strategy | 2026-12-24 |
 | [Roadmap](./roadmap.md) | Plan | Active | Delivery status, current priorities, candidate next work | 2026-12-24 |
-| [Expansion Plan](./expansion-plan.md) | Plan | Draft | Component expansion backlog, trend evaluation, and post-v0.3 strategic direction | 2026-12-24 |
+| [Expansion Plan](./expansion-plan.md) | Plan | Active | Component expansion backlog, trend evaluation, and post-v0.3 strategic direction | 2026-12-24 |
 | [Agent Rules Index](./agent-rules.md) | Guide | Active | Navigation to `AGENTS.md` and `.agents/rules/*` | 2026-10-31 |
 | [Agent Skill](./agent-skill.md) | Guide | Active | Consumer Agent Skill source, generation, distribution, and deferred agent tooling | 2026-12-11 |
 | [Review Gates](./review-gates.md) | Guide | Active | Human review checklist, gate commands, merge criteria | 2026-10-31 |
 | [GitHub Packages](./github-packages.md) | Guide | Active | Registry configuration, release workflow, consumer authentication | 2026-12-03 |
 | [Testing](./testing.md) | Guide | Active | Test commands, Bun pin, CI timeouts, hang diagnosis | 2026-12-03 |
 | [Component & Hook Guidelines](./component-hooks.md) | Guide | Active | Hook extraction, package boundaries, structured-slice APIs | 2026-10-21 |
+| [Composition Conventions](./composition.md) | Guide | Active | Children/subcomponent/slot/render-prop conventions, escape hatches, overlap decisions | 2026-12-25 |
 | [CSS Naming](./css-naming.md) | Guide | Active | Class naming, data attributes, density values, keyframes | 2026-10-21 |
 | [Theme Tokens](./tokens.md) | Guide | Active | Token architecture, OKLCH palette, density scales, Tailwind bridge | 2026-10-31 |
 
@@ -133,7 +134,8 @@ Rules:
 - every CLI-ejectable hook has a docs page and the hook's exported options/returns appear in
   its reference tables (`scripts/check-hook-docs.ts`);
 - every component's own props appear in its docs reference table, with no stale documented
-  props (`scripts/check-component-docs.ts --strict`);
+  props and no documented group left without a matching Props type or export
+  (`scripts/check-component-docs.ts --strict`);
 - generated Agent Skill API references match `doc.ts` and every component/hook has exactly one
   reference (`apps/docs/scripts/build-agent-skill.ts --check`).
 

@@ -230,6 +230,226 @@ describe("useVirtualList", () => {
     }
   });
 
+  test("recomputes totalSize when the itemHeight callback changes with a new resetKey", () => {
+    const container = document.createElement("div");
+    const { result, rerender } = renderHook(
+      ({ itemHeight, resetKey }: { itemHeight: (index: number) => number; resetKey: number }) =>
+        useVirtualList({
+          itemCount: 10,
+          itemHeight,
+          containerRef: { current: container },
+          resetKey,
+        }),
+      { initialProps: { itemHeight: () => 40, resetKey: 1 } },
+    );
+
+    expect(result.current.totalSize).toBe(400);
+
+    rerender({ itemHeight: () => 100, resetKey: 2 });
+    expect(result.current.totalSize).toBe(1000);
+  });
+
+  test("refreshes virtualItems after dynamic measurement and resetKey change", () => {
+    const container = document.createElement("div");
+    Object.defineProperty(container, "clientHeight", { value: 400, configurable: true });
+
+    let measuredHeight = 120;
+    const mockNode = document.createElement("div");
+    mockNode.setAttribute("data-index", "0");
+    mockNode.getBoundingClientRect = () =>
+      ({
+        width: 200,
+        height: measuredHeight,
+        top: 0,
+        bottom: measuredHeight,
+        left: 0,
+        right: 200,
+      }) as DOMRect;
+
+    const { result, rerender } = renderHook(
+      ({ size, resetKey }: { size: () => number; resetKey: number }) =>
+        useVirtualList({
+          itemCount: 50,
+          itemHeight: size,
+          containerRef: { current: container },
+          resetKey,
+        }),
+      { initialProps: { size: () => 40, resetKey: 1 } },
+    );
+
+    expect(result.current.virtualItems[1]?.start).toBe(40);
+
+    act(() => {
+      result.current.measureElement(mockNode);
+    });
+
+    expect(result.current.virtualItems[0]?.size).toBe(120);
+    expect(result.current.virtualItems[1]?.start).toBe(120);
+
+    measuredHeight = 10;
+    rerender({ size: () => 10, resetKey: 2 });
+    expect(result.current.virtualItems[1]?.start).toBe(10);
+  });
+
+  test("recomputes totalSize when numeric itemHeight changes after a dynamic measurement", () => {
+    const container = document.createElement("div");
+    Object.defineProperty(container, "clientHeight", { value: 400, configurable: true });
+
+    const mockNode = document.createElement("div");
+    mockNode.setAttribute("data-index", "0");
+    mockNode.getBoundingClientRect = () =>
+      ({ width: 200, height: 80, top: 0, bottom: 80, left: 0, right: 200 }) as DOMRect;
+
+    const { result, rerender } = renderHook(
+      ({ itemHeight }: { itemHeight: number }) =>
+        useVirtualList({
+          itemCount: 100,
+          itemHeight,
+          containerRef: { current: container },
+        }),
+      { initialProps: { itemHeight: 40 } },
+    );
+
+    act(() => {
+      result.current.measureElement(mockNode);
+    });
+    expect(result.current.totalSize).toBe(4040);
+
+    rerender({ itemHeight: 60 });
+    expect(result.current.totalSize).toBe(6020);
+  });
+
+  test("clears measurements synchronously on resetKey change even when container is null", () => {
+    const containerRef = { current: null as HTMLDivElement | null };
+    const { result, rerender } = renderHook(
+      ({ itemHeight, resetKey }: { itemHeight: (index: number) => number; resetKey: number }) =>
+        useVirtualList({
+          itemCount: 10,
+          itemHeight,
+          containerRef,
+          resetKey,
+        }),
+      { initialProps: { itemHeight: () => 40, resetKey: 1 } },
+    );
+
+    const mockNode = document.createElement("div");
+    mockNode.setAttribute("data-index", "0");
+    mockNode.getBoundingClientRect = () =>
+      ({ width: 200, height: 100, top: 0, bottom: 100, left: 0, right: 200 }) as DOMRect;
+    act(() => {
+      result.current.measureElement(mockNode);
+    });
+    expect(result.current.totalSize).toBe(460);
+
+    rerender({ itemHeight: () => 50, resetKey: 2 });
+    expect(result.current.totalSize).toBe(500);
+  });
+
+  test("renders no items when all item sizes are zero or NaN", () => {
+    const container = document.createElement("div");
+    Object.defineProperty(container, "clientHeight", { value: 400, configurable: true });
+
+    const { result } = renderHook(() =>
+      useVirtualList({
+        itemCount: 1000,
+        itemHeight: 0,
+        containerRef: { current: container },
+      }),
+    );
+    expect(result.current.totalSize).toBe(0);
+    expect(result.current.virtualItems).toHaveLength(0);
+
+    const nanContainer = document.createElement("div");
+    Object.defineProperty(nanContainer, "clientHeight", { value: 400, configurable: true });
+    const nanHook = renderHook(() =>
+      useVirtualList({
+        itemCount: 1000,
+        itemHeight: () => Number.NaN,
+        containerRef: { current: nanContainer },
+      }),
+    );
+    expect(nanHook.result.current.totalSize).toBe(0);
+    expect(nanHook.result.current.virtualItems).toHaveLength(0);
+  });
+
+  test("skips observer measurements equal to the estimate to keep the fixed fast path", () => {
+    const container = document.createElement("div");
+    Object.defineProperty(container, "clientHeight", { value: 300, configurable: true });
+
+    interface ObserverSpy {
+      callback: ResizeObserverCallback;
+      targets: Element[];
+    }
+    const observers: ObserverSpy[] = [];
+    const OriginalResizeObserver = globalThis.ResizeObserver;
+
+    class SpyResizeObserver {
+      callback: ResizeObserverCallback;
+      targets: Element[] = [];
+      constructor(callback: ResizeObserverCallback) {
+        this.callback = callback;
+        observers.push(this);
+      }
+      observe(target: Element) {
+        this.targets.push(target);
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+
+    globalThis.ResizeObserver = SpyResizeObserver as unknown as typeof ResizeObserver;
+    try {
+      const { result, rerender, unmount } = renderHook(
+        ({ height }: { height: number | ((index: number) => number) }) =>
+          useVirtualList({
+            itemCount: 10,
+            itemHeight: height,
+            containerRef: { current: container },
+          }),
+        { initialProps: { height: 50 as number | ((index: number) => number) } },
+      );
+
+      const node = document.createElement("div");
+      node.setAttribute("data-index", "0");
+      node.getBoundingClientRect = () =>
+        ({
+          width: 200,
+          height: 50,
+          top: 0,
+          bottom: 50,
+          left: 0,
+          right: 200,
+        }) as unknown as DOMRect;
+
+      let cleanup: (() => void) | undefined;
+      act(() => {
+        cleanup = result.current.measureElement(node);
+      });
+
+      const shared = observers.find((observer) => observer.targets.includes(node));
+      expect(shared).toBeDefined();
+      act(() => {
+        shared?.callback(
+          [
+            {
+              target: node,
+              borderBoxSize: [{ blockSize: 50, inlineSize: 200 }],
+            } as unknown as ResizeObserverEntry,
+          ],
+          {} as ResizeObserver,
+        );
+      });
+
+      rerender({ height: 60 });
+      expect(result.current.totalSize).toBe(600);
+
+      cleanup?.();
+      unmount();
+    } finally {
+      globalThis.ResizeObserver = OriginalResizeObserver;
+    }
+  });
+
   test("invalidates measured dynamic heights when resetKey changes and prunes on shrink", () => {
     const container = document.createElement("div");
     Object.defineProperty(container, "clientHeight", { value: 200, configurable: true });
@@ -266,5 +486,57 @@ describe("useVirtualList", () => {
     measuredHeight = 40;
     rerender({ count: 2, resetKey: 2 });
     expect(result.current.totalSize).toBe(80);
+  });
+
+  test("skips estimate-equal re-measurements on resetKey change to keep the fixed fast path", () => {
+    const container = document.createElement("div");
+    Object.defineProperty(container, "clientHeight", { value: 100, configurable: true });
+
+    const OriginalFloat64Array = globalThis.Float64Array;
+    let allocations = 0;
+    class SpyFloat64Array extends Float64Array {
+      constructor(length: number) {
+        super(length);
+        allocations += 1;
+      }
+    }
+    (globalThis as { Float64Array: unknown }).Float64Array = SpyFloat64Array;
+
+    try {
+      const { result, rerender } = renderHook(
+        ({ resetKey }: { resetKey: number }) =>
+          useVirtualList({
+            itemCount: 10,
+            itemHeight: 50,
+            containerRef: { current: container },
+            resetKey,
+          }),
+        { initialProps: { resetKey: 1 } },
+      );
+
+      const node = document.createElement("div");
+      node.setAttribute("data-index", "0");
+      node.getBoundingClientRect = () =>
+        ({
+          width: 200,
+          height: 50,
+          top: 0,
+          bottom: 50,
+          left: 0,
+          right: 200,
+        }) as DOMRect;
+
+      act(() => {
+        result.current.measureElement(node);
+      });
+      expect(allocations).toBe(0);
+
+      rerender({ resetKey: 2 });
+
+      expect(result.current.totalSize).toBe(500);
+      expect(allocations).toBe(0);
+    } finally {
+      (globalThis as { Float64Array: unknown }).Float64Array = OriginalFloat64Array;
+    }
   });
 });

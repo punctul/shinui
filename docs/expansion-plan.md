@@ -1,9 +1,9 @@
 # ShinUI Component & Strategic Expansion Plan
 
-> **Type:** Plan · **Status:** Draft
+> **Type:** Plan · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-24
-> **Applies to:** v0.3.x
-> **Canonical for:** component expansion backlog, industry trend evaluation, strategic positioning, and phased post-v0.3 execution plan
+> **Applies to:** current release line
+> **Canonical for:** component expansion backlog, industry trend evaluation, strategic positioning, and phased execution sequence
 > **Related:** [Architecture](./architecture.md) · [Roadmap](./roadmap.md) · [Component & Hook Guidelines](./component-hooks.md) · [Agent Skill](./agent-skill.md) · [Review Gates](./review-gates.md)
 
 This document records a detailed post-`v0.3.0` evaluation of ShinUI's component surface,
@@ -86,24 +86,39 @@ Priority definitions:
 - **P1:** high-value companion capability that rounds out a track.
 - **P2:** useful polish or specialized addition after P0/P1 stabilize.
 
-### 3.1 Track A — Data-Dense SaaS Core Gaps (`v0.4.x`)
+### 3.0 Overlap & reuse verdicts (resolve before implementation)
+
+- **`SegmentedControl`:** superseded and removed; use `ToggleGroup` (`type="single"`,
+  `indicator="sliding"`) for view/mode switchers and `RadioGroup` (`variant="soft"`) for form
+  values.
+- **`Collapsible`:** closed — `Accordion type="single"` with one item already covers single-panel
+  disclosure on native `<details>`; no separate component was added.
+- **`useSelection`:** extract from the existing `DataTable` selection hook and migrate
+  `DataTable` onto it; do not write a parallel implementation.
+- **`Rating`:** keep as P2; document the boundary against `RadioGroup` before promoting it.
+- **`Prose`:** target location follows the Track C packaging ADR instead of a pre-committed
+  subpath.
+- **Kill criteria:** close or defer an item when a timeboxed spike shows regression in bundle,
+  performance, or a11y, or when an existing component covers the use case after API review.
+
+### 3.1 Track A — Data-Dense SaaS Core Gaps
 
 `DataTableToolbar` currently exposes only a single search input and `Slider` supports only a
 single thumb. Track A closes the most common missing SaaS form, selection, and layout workflows.
 
 | Item | Target Subpath | Priority | RSC / Client Split | Internal Reuse | Key Scope & Acceptance Notes |
 | :--- | :--- | :---: | :--- | :--- | :--- |
-| **`FilterBar` / `FacetedFilter`** | `@punctul/core/filter-bar` | P0 | Client island | `Popover`, `Combobox`, `Command`, `Badge`, `DatePicker`, `Button`, `KEYS` | Multi-field condition chips (`field` + `operator` + `value`), facet counts, clear-all, keyboard removal, composable slot for `DataTableToolbar`. |
+| ~~**`FilterBar` / `FacetedFilter`**~~ | *removed* | — | — | — | Closed: filtering is app-shaped; compose `Popover`/`Combobox`/`Input`/`Badge` directly; no core filter builder ships. |
 | **`ActionBar`** | `@punctul/core/action-bar` | P0 | Client island | `usePresence`, `useHotkey`, `Button`, `Separator` | Floating bottom bulk-selection toolbar for `DataTable` / `VirtualList`; displays selected count, bulk actions slot, Escape-to-clear, respects reduced motion. |
 | **`TagInput`** | `@punctul/core/tag-input` | P0 | Client island | `useControllableState`, `Badge`, `KEYS`, `useField` tokens | Free-form chip input complementing `Combobox` (`multiple`); delimiter split (Enter/comma), paste tokenization, Backspace removal, per-tag validation, `name` hidden input support. |
 | **`RangeSlider`** | `@punctul/core/slider` (dual-thumb extension) | P1 | Client island | `clamp` (`@punctul/shared/math`), `useControllableState`, existing Slider CSS/tokens | Dual-thumb `[min, max]` filtering for price, metric, or numeric bounds; preserves native `<input type="range">` semantics, RTL inversion, and min-gap enforcement. |
-| **`ButtonGroup` & `SplitButton`** | `@punctul/core/button-group` · `@punctul/core/split-button` | P1 | `ButtonGroup`: RSC · `SplitButton`: Client | `Button`, `DropdownMenu` | Joined borders/radii driven by CSS data attributes (`orientation`); `SplitButton` pairs a primary action button with a secondary menu trigger. |
+| **`ButtonGroup`** | `@punctul/core/button-group` | P1 | RSC | `Button` | Joined borders/radii driven by CSS data attributes (`orientation`). `SplitButton` closed: compose `Button` + `DropdownMenu`. |
 | **`Collapsible`** | `@punctul/core/collapsible` | P1 | RSC default (`<details>`) + optional controlled client mode | CSS Grid `0fr → 1fr` disclosure pattern from `Accordion` | Standalone single-panel disclosure for sidebars, advanced form options, and filter groups — distinct from multi-item `Accordion`. |
-| **`SegmentedControl`** | `@punctul/core/segmented-control` | P1 | Client island | `useRovingRegistry`, `useSlidingIndicator`, `useControllableState` | Single-choice view/mode switcher (`Day / Week / Month`, `Table / Grid`) with sliding indicator and clearer semantics than overloading `Tabs` or `ToggleGroup`. |
-| **`Banner`** | `@punctul/core/banner` | P2 | RSC default + optional client dismiss island | `Button`, `StatusIndicator`, Intent Channel `color` | Full-width workspace/system notice (maintenance, billing, offline) distinct from inline `Alert`. |
+| **`SegmentedControl`** | *removed* | — | — | Superseded by `ToggleGroup` (`type="single"`, `indicator="sliding"`) | Closed: no separate component ships; `ToggleGroup` covers view/mode switches and `RadioGroup` (`variant="soft"`) covers form values. |
+| ~~**`Banner`**~~ | *removed* | — | — | — | Closed: use `Alert` with `AlertTitle`/`AlertDescription`; workspace notices are an app-level composition. |
 | **`Rating`** | `@punctul/core/rating` | P2 | RSC read-only + native radio interactive mode | Native `<input type="radio">`, `useControllableState` | Half/whole step display and keyboard-accessible rating input with minimal client JS. |
 
-### 3.2 Track B — DevTools, Observability & Data Inspection (`v0.5.x`)
+### 3.2 Track B — DevTools, Observability & Data Inspection
 
 Track B turns ShinUI's virtualization, token system, and lightweight syntax highlighting into
 purpose-built engineering UI components that most mainstream UI kits omit.
@@ -115,7 +130,7 @@ purpose-built engineering UI components that most mainstream UI kits omit.
 | **`JsonViewer`** | `@punctul/core/json-viewer` | P1 | Client | `TreeView`, `VirtualList`, `useClipboard` | Collapsible deep object/payload inspector, lazy node expansion, key/value search, copy JSON path or serialized value, semantic token coloring. |
 | **`SortableList`** | `@punctul/core/sortable-list` | P2 | Client | Pointer Events, `useFlipTransition`, `KEYS`, `useControllableState` | Lightweight accessible reorderable list with keyboard reorder (`Space` + `ArrowUp` / `ArrowDown`) and live-region announcements — zero `@dnd-kit`. |
 
-### 3.3 Track C — AI & Agentic UI Suite (`v0.6.x`, SDK-Agnostic)
+### 3.3 Track C — AI & Agentic UI Suite (SDK-Agnostic)
 
 > [!IMPORTANT]
 > **Pre-Implementation Architecture Gate (ADR Required):** Before writing any Track C component,
@@ -136,12 +151,12 @@ structures and callbacks; zero runtime coupling to any AI SDK, router, or stream
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | **`PromptComposer`** | Subpath per Track C ADR | P0 | Client | `Textarea` (`autoResize` via `field-sizing: content`), `useFilePicker`, `Dropzone`, `Badge`, `Button`, `KEYS` | Auto-growing composer with file/context attachment chips, model/mode selector slot, submit vs stop-streaming controls, `Enter` / `Shift+Enter` rules, and optional `/` command trigger hook. |
 | **`Conversation` & `Message`** | Subpath per Track C ADR | P0 | RSC static transcript + client live container | `VirtualList` (optional long threads), `useStickToBottom`, `useClipboard`, `Button`, `Avatar` | Streaming-safe message feed, jump-to-latest trigger, role alignment slots, message action bar (copy, regenerate, edit), and branch switcher (`1 / N`). |
-| **`Prose`** | `@punctul/core/prose` (or Track C) | P1 | RSC-safe | `Typography` tokens, `CodeBlock`, `Table`, `List` | Token-styled container for rendered rich text / Markdown with slot overrides so consumers plug in their own parser — avoids bundling a heavy GFM parser or expanding XSS surface. |
-| **`ReasoningPanel`** | Subpath per Track C ADR | P1 | RSC `<details>` default + optional client auto-collapse | `Accordion`/disclosure CSS Grid animation, `StatusIndicator` | Collapsible chain-of-thought trace showing live/completed state, elapsed duration, and optional collapse-on-finish behavior. |
+| **`Prose`** | Subpath per Track C ADR | P1 | RSC-safe | `Typography` tokens, `CodeBlock`, `Table`, `List` | Token-styled container for rendered rich text / Markdown with slot overrides so consumers plug in their own parser — avoids bundling a heavy GFM parser or expanding XSS surface. |
+| ~~**`ReasoningPanel`**~~ | *removed* | — | — | — | Closed: compose native `<details>` + `StatusIndicator` or use `Accordion`. |
 | **`ToolCall` & `ApprovalCard`** | Subpath per Track C ADR | P1 | Static display RSC + interactive approval client | `StatusIndicator`, `CodeBlock`, `JsonViewer`, `Card`, `Button` | Tool execution lifecycle (`queued \| running \| succeeded \| failed \| awaiting-approval`), structured argument/result inspection, and human-in-the-loop approve/deny with optional reason input. |
 | **`Citation` & `SourceList`** | Subpath per Track C ADR | P2 | RSC inline pill + `HoverCard` client preview | `HoverCard`, `Badge`, `List` | Inline numeric source reference with hover excerpt preview and deduplicated bibliography list. |
 
-### 3.4 Track D — Selective Primitives, Web Platform & Ecosystem (`v0.4.x` – `v1.0+`)
+### 3.4 Track D — Selective Primitives, Web Platform & Ecosystem
 
 #### Selective Primitives
 
@@ -189,25 +204,37 @@ only when they are domain-agnostic and serve multiple consumers:
   (agent evaluation suite, well-known discovery, slim machine-readable catalog manifest, and
   read-only MCP server gated on evaluation evidence). Do not duplicate those specifications here.
 
+### 3.5 Implementation status (2026-12-26)
+
+| Track | Status | Delivered in this working tree | Deferred |
+| :--- | :--- | :--- | :--- |
+| **Track A — SaaS core** | Partial | `RangeSlider`; `FilterBar`/`FacetedFilter`, `SplitButton`, `Banner`/`BannerDismiss`, `Collapsible`, and `SegmentedControl` closed | `ActionBar`, `TagInput`, `ButtonGroup`, `Rating` |
+| **Track B — DevTools** | Partial | `useStickToBottom`, `useSelection` (DataTable shares it), `@punctul/shared/ansi`, `@punctul/shared/diff` | `LogViewer`, `DiffViewer`, `JsonViewer`, `SortableList` |
+| **Track C — AI UI** | Deferred | `ReasoningPanel` closed | `PromptComposer`, `Conversation`/`Message`, `Prose`, `ToolCall`/`ApprovalCard`, `Citation`/`SourceList` |
+| **Track D — Primitives & ecosystem** | Partial | OKLCH Theme Studio, W3C DTCG export, Agent Skill evaluation suite | CLI blocks; well-known discovery, MCP retrieval, slim catalog manifest ([Agent Skill](./agent-skill.md) §6) |
+
+Deferred by decision: 2D chart interaction reuse for Scatter/Candlestick, deferred listbox
+consolidation, and `useHotkey` key sequences.
+
 ---
 
 ## 4. Phased Execution Roadmap & Technical Debt Integration
 
 ```mermaid
 flowchart LR
-    P1["Phase 1 (v0.4.x)\nSaaS Core & Cleanup\n• FilterBar, ActionBar, TagInput\n• RangeSlider, SplitButton, Collapsible, SegmentedControl\n• Chart shell & listbox consolidation"]
-    P2["Phase 2 (v0.5.x)\nDevTools & Observability\n• useStickToBottom, useSelection\n• LogViewer, DiffViewer\n• JsonViewer, SortableList"]
-    P3["Phase 3 (v0.6.x)\nAI & Agentic UI\n• Packaging ADR (core vs @punctul/ai)\n• PromptComposer, Conversation, Prose\n• ReasoningPanel, ToolCall, ApprovalCard, Citation"]
-    P4["Phase 4 (v1.0.0+)\nAPI Freeze & Ecosystem\n• v1.0.0 API stabilization\n• CLI Blocks & OKLCH Theme Studio\n• DTCG export & Agent Skill §6 follow-ups"]
+    P1["Phase 1\nSaaS Core & Cleanup\n• ActionBar, TagInput, faceted-table block\n• RangeSlider, ButtonGroup, Collapsible"]
+    P2["Phase 2\nDevTools & Observability\n• useStickToBottom, useSelection\n• LogViewer, DiffViewer\n• JsonViewer, SortableList"]
+    P3["Phase 3\nAI & Agentic UI\n• Packaging ADR (core vs @punctul/ai)\n• PromptComposer, Conversation, Prose\n• ToolCall, ApprovalCard, Citation"]
+    P4["Phase 4\nAPI Freeze & Ecosystem\n• Public API stabilization\n• CLI Blocks & OKLCH Theme Studio\n• DTCG export & Agent Skill §6 follow-ups"]
     P1 --> P2 --> P3 --> P4
 ```
 
 | Phase | Target Scope | Key Prerequisites / Paired Debt | Exit Gate |
 | :--- | :--- | :--- | :--- |
-| **Phase 1 (`v0.4.x`)** | Track A P0/P1 (`FilterBar`, `ActionBar`, `TagInput`, `RangeSlider`, `ButtonGroup`/`SplitButton`, `Collapsible`, `SegmentedControl`), P2 as capacity allows. | Complete remaining [Roadmap](./roadmap.md) consolidation (shared cartesian chart shell for Bar/Scatter/Candlestick, 2D closest-point interaction, `AlertDialog` static slot check) and deferred listbox consolidation noted in [Codebase Audit](./reports/2026-11-29-codebase-audit.md). | All new subpaths pass full quality gates, Playwright a11y/interaction specs, CLI eject smoke test, and Agent Skill refresh. |
-| **Phase 2 (`v0.5.x`)** | `useStickToBottom`, `useSelection`, Track B (`LogViewer`, `DiffViewer`, `JsonViewer`, `SortableList`), and Scroll-Driven Animation polish on `ScrollArea` / `DataTable`. | Pure-TS ANSI SGR and Myers/LCS line-diff helpers added to `@punctul/shared` with unit coverage and zero dependencies. | Large-dataset scroll/render benchmarks pass without regression; virtualized logs/diffs verified for keyboard and screen-reader usability. |
-| **Phase 3 (`v0.6.x`)** | Track C (`PromptComposer`, `Conversation`/`Message`, `Prose`, `ReasoningPanel`, `ToolCall`/`ApprovalCard`, `Citation`/`SourceList`). | Approved ADR deciding `@punctul/core/*` vs `@punctul/ai`, plus `LogViewer`/`JsonViewer`/`useStickToBottom` ready for reuse. | SDK-agnostic mock-streaming demos work with 0 new runtime deps; static transcripts render as RSC; `Prose` ships without a bundled Markdown runtime. |
-| **Phase 4 (`v1.0.0+`)** | Public API stabilization (`v1.0.0`), CLI Blocks, OKLCH Theme Studio, W3C DTCG export, and gated [Agent Skill](./agent-skill.md) §6 items. | Phases 1–3 APIs exercised in `apps/docs` dogfooding and changeset review. | Full `bun run test:e2e`, `check:packages`, `check:exports`, `check:docs`, and published release checklist complete. |
+| **Phase 1** | Track A P0/P1 (`ActionBar`, `TagInput`, `faceted-table` block, `RangeSlider`, `ButtonGroup`, `Collapsible`), P2 as capacity allows. | [Roadmap](./roadmap.md) consolidation decisions applied (`AlertDialog` static slots shipped; shared cartesian shell closed; 2D chart interaction and deferred listbox consolidation from the [Codebase Audit](./reports/2026-11-29-codebase-audit.md) are timeboxed follow-ups that do not gate Phase 1). | All new subpaths pass full quality gates, Playwright a11y/interaction specs, CLI eject smoke test, and Agent Skill refresh. **Status: partial — `RangeSlider` delivered; `ActionBar`, `TagInput`, `ButtonGroup`, and `Rating` remain deferred.** |
+| **Phase 2** | `useStickToBottom`, `useSelection`, Track B (`LogViewer`, `DiffViewer`, `JsonViewer`, `SortableList`), and Scroll-Driven Animation polish on `ScrollArea` / `DataTable`. | Pure-TS ANSI SGR and Myers/LCS line-diff helpers added to `@punctul/shared` with unit coverage and zero dependencies. | Large-dataset scroll/render benchmarks pass without regression; virtualized logs/diffs verified for keyboard and screen-reader usability. **Status: partial — shared hooks/helpers delivered; viewers remain deferred, alongside scroll-driven polish.** |
+| **Phase 3** | Track C (`PromptComposer`, `Conversation`/`Message`, `Prose`, `ToolCall`/`ApprovalCard`, `Citation`/`SourceList`). | Approved ADR deciding `@punctul/core/*` vs `@punctul/ai`, plus `LogViewer`/`JsonViewer`/`useStickToBottom` ready for reuse. | SDK-agnostic mock-streaming demos work with 0 new runtime deps; static transcripts render as RSC; `Prose` ships without a bundled Markdown runtime. **Status: deferred — Track C components remain unshipped; only the `ReasoningPanel` closure landed.** |
+| **Phase 4** | Public API stabilization, CLI Blocks, OKLCH Theme Studio, W3C DTCG export, and gated [Agent Skill](./agent-skill.md) §6 items. | Phases 1–3 APIs exercised in `apps/docs` dogfooding and changeset review. | Full `bun run test:e2e`, `check:packages`, `check:exports`, `check:docs`, and published release checklist complete. **Status: partial — Theme Studio, DTCG export, and eval suite delivered; blocks and discovery/MCP items remain deferred.** |
 
 ---
 

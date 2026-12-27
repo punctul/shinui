@@ -1,23 +1,34 @@
 import { expect, test } from "@playwright/test";
 import { COMPONENT_REGISTRY, HOOK_REGISTRY } from "../content/registry";
+import { waitForHydration } from "./helpers";
 
 const PAGES = [
   { path: "/", title: "ShinUI — Server-first UI for data-dense React applications" },
   { path: "/docs", title: "Introduction" },
-  { path: "/docs/getting-started", title: "Getting Started" },
+  { path: "/docs/getting-started", title: "Getting started" },
   { path: "/docs/architecture", title: "Architecture" },
-  { path: "/docs/principles", title: "Design Principles" },
-  { path: "/docs/performance", title: "Performance" },
-  { path: "/docs/theming", title: "Theming & Tokens" },
-  { path: "/docs/cli", title: "CLI & Distribution" },
+  { path: "/docs/principles", title: "Design principles" },
+  { path: "/docs/foundations", title: "Design foundations" },
+  { path: "/docs/states", title: "Component states" },
+  { path: "/docs/recipes", title: "Recipes" },
+  { path: "/docs/recipes/dashboard", title: "Data dashboard" },
+  { path: "/docs/recipes/settings-form", title: "Settings form" },
+  { path: "/docs/recipes/observability", title: "Observability console" },
+  { path: "/docs/recipes/upload", title: "File upload recipe" },
+  { path: "/docs/composition", title: "Composition & slots" },
+  { path: "/docs/performance", title: "Performance & data UI" },
+  { path: "/docs/theming", title: "Theming & tokens" },
+  { path: "/docs/cli", title: "CLI & distribution" },
   { path: "/docs/accessibility", title: "Accessibility" },
   { path: "/docs/comparison", title: "Comparison" },
   { path: "/docs/roadmap", title: "Roadmap" },
-  { path: "/docs/faq", title: "FAQ" },
-  { path: "/docs/components", title: "Component Catalog" },
-  { path: "/docs/hooks", title: "Hook Catalog" },
+  { path: "/docs/changelog", title: "Changelog" },
+  { path: "/docs/faq", title: "Frequently asked questions" },
+  { path: "/docs/components", title: "Component catalog" },
+  { path: "/docs/hooks", title: "Hook catalog" },
   { path: "/docs/benchmarks", title: "Benchmarks" },
-  { path: "/docs/motion", title: "Motion System" },
+  { path: "/docs/motion", title: "Motion system" },
+  { path: "/docs/theme-studio", title: "OKLCH theme studio" },
   ...COMPONENT_REGISTRY.map((entry) => ({
     path: `/docs/components/${entry.slug}`,
     title: entry.title,
@@ -55,12 +66,14 @@ test.describe("docs smoke", () => {
       });
       expect(response?.ok()).toBe(true);
 
+      await expect(page).toHaveTitle(entry.path === "/" ? entry.title : `${entry.title} — ShinUI`);
+
       const heading = page.locator("h1").first();
       await expect(heading).toBeVisible();
       await expect(heading).not.toBeEmpty();
 
-      // Give hydration a moment to finish and surface any mismatch errors.
-      await page.waitForTimeout(250);
+      // Wait for hydration so any mismatch errors are captured.
+      await waitForHydration(page);
 
       const relevant = errors.filter(
         (text) => !IGNORED_CONSOLE_PATTERNS.some((pattern) => pattern.test(text)),
@@ -88,7 +101,7 @@ test.describe("docs smoke", () => {
     const toc = page.getByRole("navigation", { name: "On this page" });
     await expect(toc).toBeVisible();
     await expect(toc.getByRole("link", { name: "Installation" })).toBeVisible();
-    await expect(toc.getByRole("link", { name: "Props API" })).toBeVisible();
+    await expect(toc.getByRole("link", { name: "Props" })).toBeVisible();
   });
 
   test("TOC links keep native hash navigation", async ({ page }) => {
@@ -121,6 +134,22 @@ test.describe("docs smoke", () => {
 
     const missing = await request.get("/md/components/not-a-real-component");
     expect(missing.status()).toBe(404);
+  });
+
+  test("serves robots.txt and sitemap.xml with canonical site URLs", async ({ request }) => {
+    test.skip(test.info().project.name !== "desktop-chromium");
+
+    const robots = await request.get("/robots.txt");
+    expect(robots.ok()).toBe(true);
+    expect(await robots.text()).toContain("Sitemap: https://shinui.dev/sitemap.xml");
+
+    const sitemap = await request.get("/sitemap.xml");
+    expect(sitemap.ok()).toBe(true);
+    const sitemapBody = await sitemap.text();
+    expect(sitemapBody).toContain("https://shinui.dev/");
+    expect(sitemapBody).toContain("https://shinui.dev/docs/theme-studio");
+    expect(sitemapBody).toContain("https://shinui.dev/docs/components/button");
+    expect(sitemapBody).toContain("https://shinui.dev/docs/hooks/use-debounce");
   });
 
   test("serves brand icons, manifest, and metadata links", async ({ page, request }) => {

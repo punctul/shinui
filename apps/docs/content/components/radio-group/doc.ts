@@ -4,7 +4,7 @@ export const doc = {
   slug: "radio-group",
   title: "RadioGroup",
   description:
-    "A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant) and composes with FormField + FormLabel via aria-labelledby.",
+    "A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection. The group variant selects a segmented skin (not ShinFieldVariant). Built-in `label`, `description`, and `error` props wire `aria-labelledby`, `aria-describedby`, and `aria-invalid` on the radiogroup.",
   rsc: false,
   npmImport: 'import { RadioGroup, RadioGroupItem } from "@punctul/core/radio-group";',
   props: [
@@ -67,7 +67,26 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Marks the radio options required for HTML5 constraint validation; FormField injects the name, label, description, and error wiring",
+        "Marks the radio options required for HTML5 constraint validation and appends an asterisk to the group label",
+    },
+    {
+      component: "RadioGroup",
+      name: "label",
+      type: "ReactNode",
+      description: "Group label rendered above the radios and wired via `aria-labelledby`",
+    },
+    {
+      component: "RadioGroup",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text rendered below the group when there is no error",
+    },
+    {
+      component: "RadioGroup",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation message rendered below the group with `role='alert'`; sets `aria-invalid` and invalid styling",
     },
     {
       component: "RadioGroup",
@@ -75,7 +94,7 @@ export const doc = {
       type: "ShinColorProp",
       defaultValue: "'primary'",
       description:
-        "Semantic intent token (primary, accent, success, etc.) or custom CSS color cascaded to all options (0 KB inline styles for tokens)",
+        "Semantic intent token (primary, accent, success, etc.) or a custom CSS color cascaded to all options.",
     },
     {
       component: "RadioGroupItem",

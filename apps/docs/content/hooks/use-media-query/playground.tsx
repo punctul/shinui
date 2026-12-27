@@ -3,8 +3,10 @@
 import { Badge } from "@punctul/core/badge";
 import { InlineCode } from "@punctul/core/typography";
 import { useMediaQuery } from "@punctul/primitives/sensors";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseMediaQueryPlaygroundProps {
   query:
@@ -20,7 +22,7 @@ function MediaQueryDemo({ query }: UseMediaQueryPlaygroundProps) {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Evaluated CSS Query</span>
+        <Eyebrow>Evaluated CSS Query</Eyebrow>
         <InlineCode className="text-shin-md font-bold">{query}</InlineCode>
       </div>
 
@@ -34,10 +36,10 @@ function MediaQueryDemo({ query }: UseMediaQueryPlaygroundProps) {
         </Badge>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Resize your browser window or toggle OS dark mode preferences to observe real-time
         evaluation with zero hydration mismatch.
-      </div>
+      </DemoCaption>
     </>
   );
 }

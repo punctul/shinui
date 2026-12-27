@@ -42,7 +42,7 @@ export const doc = {
       name: "color",
       type: "ShinColorProp",
       description:
-        "Semantic intent token (primary, accent, success, warning, danger) or custom CSS color (0 KB inline styles for tokens, takes precedence over variant)",
+        "Semantic intent token (primary, accent, success, warning, danger) or a custom CSS color; takes precedence over variant.",
     },
     {
       component: "Progress",

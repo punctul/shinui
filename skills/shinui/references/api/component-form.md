@@ -2,9 +2,9 @@
 
 # Form & Validation
 
-> React Server Component (RSC) · [Live documentation](/docs/components/form)
+> Client component · [Live documentation](/docs/components/form)
 
-Web Platform-First, progressively enhanced compound form suite with HTML5 balloon suppression, Standard Schema (Zod/Valibot) validation, and React 19 Server Actions integration.
+Progressive form suite with HTML5 constraint validation, Standard Schema (Zod/Valibot) support, and React 19 Server Action integration.
 
 ## Installation
 

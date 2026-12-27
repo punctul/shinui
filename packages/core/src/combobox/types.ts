@@ -13,13 +13,15 @@ export type ComboboxDensity = ShinDensity;
 
 export interface ComboboxContextValue {
   value: string | string[] | undefined;
+  isSelected: (val: string) => boolean;
   toggleValue: (val: string) => void;
+  clearValue: () => void;
   open: boolean;
   setOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   multiple: boolean;
   query: string;
   setQuery: (q: string) => void;
-  density: ComboboxDensity;
+  density: ComboboxDensity | undefined;
   variant: ShinFieldVariant;
   disabled: boolean;
   triggerId?: string | undefined;
@@ -29,6 +31,11 @@ export interface ComboboxContextValue {
   ariaLabelledBy?: string | undefined;
   ariaRequired?: boolean | "true" | "false" | undefined;
   ariaErrormessage?: string | undefined;
+  clearable?: boolean | undefined;
+  clearLabel?: string | undefined;
+  loading?: boolean | undefined;
+  loadingContent?: ReactNode;
+  errorContent?: ReactNode;
   triggerRef: RefObject<HTMLButtonElement | null>;
   contentRef: RefObject<HTMLDivElement | null>;
   comboboxId: string;
@@ -43,6 +50,8 @@ export interface ComboboxContextValue {
     disabled?: boolean,
     node?: HTMLElement | null,
   ) => () => void;
+  /** Attach an item's DOM node once it mounts, without re-registering the item. */
+  registerNode: (value: string, node: HTMLElement | null) => void;
   filteredValues: string[];
   /** Value → index within `filteredValues`, for O(1) visibility/active lookups. */
   filteredIndexMap: Map<string, number>;
@@ -76,6 +85,24 @@ export interface ComboboxProps
   variant?: ShinFieldVariant | undefined;
   disabled?: boolean | undefined;
   required?: boolean | undefined;
+  /** Visible field label rendered above the trigger. */
+  label?: ReactNode;
+  /** Canonical helper text shown below the trigger when there is no error. */
+  description?: ReactNode;
+  /** Validation error shown below the trigger; takes precedence over description. */
+  error?: ReactNode;
+  /** @deprecated Use `description` instead. `description` takes precedence when both are set. */
+  helperText?: ReactNode;
+  /** Shows a clear button next to the trigger when a selection exists (default: false). */
+  clearable?: boolean;
+  /** Accessible label for the clear button (default: "Clear selection"). */
+  clearLabel?: string;
+  /** Shows a loading status row in the popup instead of options (default: false). */
+  loading?: boolean;
+  /** Content rendered in the loading state (default: "Loading…"). */
+  loadingContent?: ReactNode;
+  /** Content rendered in the popup as an error status instead of options. */
+  errorContent?: ReactNode;
   /** Form field name. Renders hidden input(s) so the value participates in FormData. */
   name?: string | undefined;
   placement?: Placement | undefined;
@@ -96,7 +123,7 @@ export interface ComboboxProps
 export interface ComboboxTriggerRenderProps extends ComponentPropsWithRef<"button"> {
   role: "combobox" | undefined;
   "data-state": "open" | "closed";
-  "data-density": ComboboxDensity;
+  "data-density"?: ComboboxDensity | undefined;
   "data-variant": ShinFieldVariant;
   "data-invalid"?: "true" | undefined;
 }

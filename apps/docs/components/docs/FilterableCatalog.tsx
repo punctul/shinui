@@ -12,6 +12,7 @@ import {
 import { Input } from "@punctul/core/input";
 import { NativeSelect } from "@punctul/core/select/native";
 import { ToggleGroup, ToggleGroupItem } from "@punctul/core/toggle-group";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Search, X } from "lucide-react";
 import { startTransition, useDeferredValue, useMemo, useState } from "react";
 import { CatalogGrid, type CatalogItem } from "./CatalogGrid";
@@ -93,7 +94,7 @@ export function FilterableCatalog({
               value={query}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              leftSlot={<Search size={14} aria-hidden="true" />}
+              leftSlot={<Search size={ICONS.sm} aria-hidden="true" />}
               rightSlot={
                 query.length > 0 ? (
                   <Button
@@ -104,7 +105,7 @@ export function FilterableCatalog({
                     aria-label="Clear filter"
                     onClick={() => setQuery("")}
                   >
-                    <X size={12} aria-hidden="true" />
+                    <X size={ICONS.xs} aria-hidden="true" />
                   </Button>
                 ) : undefined
               }
@@ -176,7 +177,7 @@ export function FilterableCatalog({
       {matchCount === 0 && (
         <EmptyState className="mt-2xl">
           <EmptyStateIcon>
-            <Search size={24} aria-hidden="true" />
+            <Search size={ICONS.xl} aria-hidden="true" />
           </EmptyStateIcon>
           <EmptyStateTitle>No matching items</EmptyStateTitle>
           <EmptyStateDescription>

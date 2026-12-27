@@ -7,14 +7,7 @@ import type { KbdProps } from "./types";
  * Typographic keyboard shortcut keycap with subtle 3D border depth.
  * Modern Data-Attribute Hybrid architecture with Intent Channel color bridging.
  */
-export function Kbd({
-  className,
-  density = "default",
-  color,
-  style,
-  children,
-  ...props
-}: KbdProps) {
+export function Kbd({ className, density, color, style, children, ...props }: KbdProps) {
   const colorProps = getColorProps(color, style);
 
   return (

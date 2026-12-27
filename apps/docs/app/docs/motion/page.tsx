@@ -3,7 +3,6 @@ import { CodeBlock } from "@punctul/core/codeblock";
 import { List, ListItem } from "@punctul/core/list";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@punctul/core/table";
 import { Heading, InlineCode, Text } from "@punctul/core/typography";
-import type { Metadata } from "next";
 import { DocPager } from "@/components/docs/DocPager";
 import { DocSection } from "@/components/docs/DocSection";
 import { DocsPageShell } from "@/components/docs/DocsPageShell";
@@ -12,18 +11,20 @@ import { CodeCell, MutedCell } from "@/components/docs/TableCellText";
 import type { TocItem } from "@/components/docs/toc-types";
 import { CounterDemo, TabsMotionDemo, ToastMotionDemo } from "@/content/motion/demos";
 import type { PagerEntry } from "@/content/nav-index";
+import { buildPageMetadata } from "@/lib/doc-metadata";
 
 const MOTION_PAGER_ITEMS: readonly PagerEntry[] = [
-  { href: "/docs/benchmarks", label: "Live Benchmarks (100k)", group: "Explore" },
-  { href: "/docs/motion", label: "Motion System", group: "Explore" },
-  { href: "/docs/cli", label: "CLI & Distribution", group: "Project" },
+  { href: "/docs/benchmarks", label: "Live benchmarks (100k)", group: "Explore" },
+  { href: "/docs/motion", label: "Motion system", group: "Explore" },
+  { href: "/docs/cli", label: "CLI & distribution", group: "Project" },
 ];
 
-export const metadata: Metadata = {
-  title: "Motion System — ShinUI",
+export const metadata = buildPageMetadata({
+  title: "Motion system — ShinUI",
   description:
     "ShinUI motion tokens, keyframe library, exit animations, and reduced-motion strategy for high-performance UI animation.",
-};
+  path: "/docs/motion",
+});
 
 const DURATIONS = [
   ["--shin-duration-instant", "100ms", "Micro feedback (command palette highlight)"],
@@ -142,6 +143,14 @@ const KEYFRAMES = [
   ],
   ["shin-shimmer / shin-shimmer-rtl", "Skeleton", "translateX"],
   ["shin-pulse", "Skeleton + Dropzone (identical copy)", "opacity"],
+  // shinui-dogfood: allow the animation token name contains "shadow", not a utility class
+  ["shin-scroll-shadow-in / shin-scroll-shadow-out", "ScrollArea (scroll-driven)", "opacity"],
+  [
+    "shin-scroll-fade-start-in / shin-scroll-fade-end-out",
+    "ScrollArea (scroll-driven inline)",
+    "mask fade length (documented exception)",
+  ],
+  ["shin-otp-caret-blink", "OtpInput active empty slot caret", "opacity"],
   ["shin-radar-ping", "StatusIndicator + Avatar (identical copy)", "scale + opacity"],
   [
     "shin-progress-indeterminate-anim / shin-progress-indeterminate-anim-rtl",
@@ -176,8 +185,8 @@ export default function MotionPage() {
     <DocsPageShell toc={MOTION_TOC}>
       <OverviewPage
         eyebrow="Motion"
-        title="Motion System"
-        breadcrumb="Motion System"
+        title="Motion system"
+        breadcrumb="Motion system"
         breadcrumbHref="/docs"
         description={
           <>
@@ -196,7 +205,7 @@ export default function MotionPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
             <Card>
               <CardHeader>
-                <CardTitle>✅ Composited / paint-bounded</CardTitle>
+                <CardTitle>Composited / paint-bounded</CardTitle>
               </CardHeader>
               <CardContent>
                 <List tone="muted">

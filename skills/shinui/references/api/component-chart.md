@@ -2,7 +2,7 @@
 
 # Chart Primitives & Engine
 
-> Client component · [Live documentation](/docs/components/chart)
+> React Server Component (RSC) · [Live documentation](/docs/components/chart)
 
 The shared SVG chart engine behind every ShinUI chart: scale and layout computation, grid and axis primitives, legends, reference lines, tooltips, hover interaction and brush zoom. Compose bespoke charts without any third-party dependency.
 
@@ -32,7 +32,7 @@ import { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";
 | customPadding | ChartPadding \| undefined | — | Per-side plot padding overrides (top / right / bottom / left) |
 | maxPoints * | number | — | LTTB downsampling threshold applied before layout; built-in charts pass 500 |
 | curve * | 'monotone' \| 'linear' | — | Spline interpolation used to build the series linePath |
-| series | readonly ChartSeries[] | — | Multi-series definitions ({ key, label, color?, active? }) |
+| series | readonly ChartSeries[] | — | Multi-series definitions ({ key, label, color?, active?, dash?, pattern? }). dash sets the stroke dasharray; pattern (1-4) adds a CVD hatch overlay or uses the pattern dash fallback on lines |
 | defaultColor | ShinColorProp | 'primary' | Fallback stroke color when a series declares none |
 | xKey | string | — | Field used as the X category/timestamp label |
 
@@ -60,7 +60,7 @@ import { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| items * | readonly ChartLegendItem[] | — | { key, label, color, active?, value? } legend rows; empty renders nothing |
+| items * | readonly ChartLegendItem[] | — | { key, label, color, active?, value?, pattern?, dash? } legend rows; empty renders nothing. pattern (1-4) overlays a hatch texture on the indicator (best with indicator='rect'); dash draws a dashed line indicator |
 | position | 'top' \| 'bottom' \| 'left' \| 'right' | 'top' | Placement of the legend block inside the chart container |
 | align | 'start' \| 'center' \| 'end' | 'end' | Alignment of the legend rows along the legend bar |
 | indicator | 'dot' \| 'line' \| 'rect' | 'dot' | Series color swatch shape |
@@ -73,10 +73,13 @@ import { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| lines * | readonly ChartReferenceLine[] | — | { value, label?, stroke?, strokeDasharray? }[] horizontal threshold lines |
-| scaleY * | (value: number) => number | — | Value scale used to place each line |
+| lines * | readonly ChartReferenceLine[] | — | { value, label?, stroke?, strokeDasharray? }[] threshold lines |
+| scaleY | (value: number) => number | — | Value scale used to place horizontal lines |
+| scaleX | (value: number) => number | — | Value scale used to place vertical lines |
 | pad * | Required<ChartPadding> | — | Plot area padding; lines span only the inner plot |
-| width * | number | — | SVG width used to span each line across the plot |
+| width * | number | — | SVG width used to span each horizontal line across the plot |
+| height | number | — | SVG height used to span each vertical line across the plot |
+| orientation | 'horizontal' \| 'vertical' | 'horizontal' | Orientation of the threshold lines |
 | formatValue | (value: number) => string \| number | — | Formats the reference line label |
 | minValue / maxValue | number / number | — | Lines outside this value domain are skipped |
 
@@ -159,7 +162,7 @@ import { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";
 
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| normalized / series / categoryLabel | readonly ChartDataPoint[] / readonly { key, label }[] / string | — | Builds the { columns, rows } model for <ChartDataTable> from normalized points and resolved series |
+| normalized / series / categoryLabel / formatValue | readonly ChartDataPoint[] / readonly { key, label }[] / string / ((value: number) => string \| number)? | — | Builds the { columns, rows } model for <ChartDataTable> from normalized points and resolved series, optionally formatting numeric value cells |
 
 ### useSeriesToggle
 
@@ -183,7 +186,7 @@ import { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";
 | scaleX / scaleY | (index: number) => number / (value: number) => number | Index scale and value scale functions |
 | points | [number, number][] | Pixel coordinates of the primary series |
 | linePath | string | SVG path d for the primary series (monotone cubic or linear) |
-| seriesPaths | readonly SeriesPathResult[] | { key, label, color, active, points, linePath } for every series |
+| seriesPaths | readonly SeriesPathResult[] | { key, label, color, active, pattern?, dash?, points, linePath } for every series |
 | minVal / maxVal | number / number | Value domain, used to clip reference lines and format tick labels |
 | gridTicks | number[] | Y tick values to feed ChartGrid ticksY |
 | ticksX | (string \| number)[] | X tick labels derived from the data labels |

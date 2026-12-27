@@ -10,8 +10,10 @@ import {
 } from "@punctul/primitives/a11y";
 import { mergeRefs } from "@punctul/shared/dom";
 import { useMemo, useRef } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 const FRAMEWORKS = [
   "Astro",
@@ -82,7 +84,7 @@ function RovingRegistryDemo({
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Roving Focus + Typeahead</span>
+        <Eyebrow>Roving Focus + Typeahead</Eyebrow>
         <div className="flex items-center gap-xs">
           <Badge variant="outline">orientation: {orientation}</Badge>
           <Badge variant="outline">loop: {String(loop)}</Badge>
@@ -108,12 +110,12 @@ function RovingRegistryDemo({
         ))}
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         Focus the list and use <InlineCode>ArrowUp</InlineCode>/<InlineCode>ArrowDown</InlineCode>{" "}
         (or <InlineCode>ArrowLeft</InlineCode>/<InlineCode>ArrowRight</InlineCode>),{" "}
         <InlineCode>Home</InlineCode>/<InlineCode>End</InlineCode>. With typeahead enabled, typing a
         letter jumps to the first matching option.
-      </div>
+      </DemoCaption>
     </>
   );
 }

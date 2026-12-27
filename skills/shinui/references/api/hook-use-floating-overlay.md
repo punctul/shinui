@@ -32,6 +32,7 @@ import { useFloatingOverlay } from "@punctul/primitives/overlay";
 | restoreFocusOnEscape | RefObject<HTMLElement \| null> \| undefined | undefined | Element refocused after an Escape dismissal (omit to keep focus put) |
 | escapeKey | boolean | true | Enable Escape-key dismissal |
 | outsidePress | boolean | true | Enable outside-pointer dismissal |
+| ignoreSecondaryPointerDown | boolean | false | Ignore secondary-button pointerdown events when checking outside clicks |
 | focusOut | boolean | false | Dismiss when focus leaves the surface (for example, Tab navigation) |
 | placement | Placement | 'bottom' | Preferred placement relative to the anchor |
 | strategy | Strategy | 'absolute' | CSS positioning strategy passed to floating-ui |

@@ -102,4 +102,52 @@ describe("useCalendar hook", () => {
     expect(result.current.isDayDisabled(new Date(2025, 4, 15))).toBe(false);
     expect(result.current.isDayDisabled(new Date(2025, 4, 30))).toBe(true);
   });
+
+  it("syncs focusedDate into the new month when controlled selected anchors focus", () => {
+    const selected = new Date(2025, 5, 15);
+    const { result } = renderHook(() => useCalendar({ selected }));
+
+    act(() => {
+      result.current.nextMonth();
+    });
+    expect(result.current.currentMonth.getMonth()).toBe(6);
+    expect(result.current.focusedDate.getMonth()).toBe(6);
+    expect(result.current.focusedDate.getDate()).toBe(15);
+
+    act(() => {
+      result.current.nextMonth();
+    });
+    expect(result.current.focusedDate.getMonth()).toBe(7);
+    expect(result.current.focusedDate.getDate()).toBe(15);
+  });
+
+  it("defers the client month fallback without emitting onMonthChange on mount", () => {
+    const onMonthChange = mock();
+    const { result } = renderHook(() => useCalendar({ onMonthChange }));
+
+    expect(onMonthChange).not.toHaveBeenCalled();
+    const initial = result.current.currentMonth;
+
+    act(() => {
+      result.current.nextMonth();
+    });
+    expect(onMonthChange).toHaveBeenCalledTimes(1);
+    const changed = onMonthChange.mock.calls[0]?.[0] as Date;
+    const expected = new Date(initial.getFullYear(), initial.getMonth() + 1, 1);
+    expect(changed.getFullYear()).toBe(expected.getFullYear());
+    expect(changed.getMonth()).toBe(expected.getMonth());
+  });
+
+  it("lets an explicit setCurrentMonth replace the client month fallback", () => {
+    const onMonthChange = mock();
+    const { result } = renderHook(() => useCalendar({ onMonthChange }));
+    const target = new Date(2025, 0, 1);
+
+    act(() => {
+      result.current.setCurrentMonth(target);
+    });
+    expect(result.current.currentMonth.getFullYear()).toBe(2025);
+    expect(result.current.currentMonth.getMonth()).toBe(0);
+    expect(onMonthChange).toHaveBeenCalledWith(target);
+  });
 });

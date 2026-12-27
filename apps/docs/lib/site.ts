@@ -4,17 +4,16 @@
  * predicates — so links never drift between surfaces.
  */
 
-import { GUIDE_PATHS } from "@/content/nav";
+import { GUIDE_PATHS, HOOK_GROUPS, NAV_GROUPS, OVERVIEW_GROUPS } from "@/content/nav";
 import corePkg from "../../../packages/core/package.json";
 
 export const SHINUI_VERSION = `v${corePkg.version}`;
 
-/**
- * Project repository URL. `null` until the public repo URL is confirmed —
- * every GitHub link (navbar icon, footer column) hides itself while null
- * instead of pointing at a placeholder page.
- */
-export const GITHUB_URL: string | null = null;
+/** Public docs origin; used for canonical URLs, Open Graph, robots, and sitemap. */
+export const SITE_URL = "https://shinui.dev";
+
+/** Project repository URL shared by the navbar, footer, and docs links. */
+export const GITHUB_URL: string | null = "https://github.com/punctul/shinui";
 
 interface SiteNavLink {
   href: string;
@@ -35,7 +34,7 @@ export const SITE_NAV: readonly SiteNavLink[] = [
   {
     href: "/docs",
     label: "Docs",
-    match: (pathname) => GUIDE_PATHS.has(pathname),
+    match: (pathname) => GUIDE_PATHS.has(pathname) || pathname === "/docs/theme-studio",
   },
   {
     href: "/docs/components",
@@ -59,11 +58,17 @@ export const SITE_NAV: readonly SiteNavLink[] = [
   },
 ];
 
+const DOCS_PATHS: ReadonlySet<string> = new Set([
+  ...OVERVIEW_GROUPS.flatMap((group) => group.items.map((item) => item.href)),
+  ...NAV_GROUPS.flatMap((group) => group.slugs.map((slug) => `/docs/components/${slug}`)),
+  ...HOOK_GROUPS.flatMap((group) => group.slugs.map((slug) => `/docs/hooks/${slug}`)),
+]);
+
 /**
- * True for every route rendered by the docs layout. All docs routes live below
- * `/docs`; the site-level mobile dialog stays out of their way and lets the
- * docs sidebar/drawer own navigation.
+ * True only for routes that actually render inside the docs layout. Unknown
+ * `/docs/*` paths fall through to the root 404, so they keep the site drawer
+ * instead of pointing the navbar trigger at a missing docs drawer.
  */
 export function isDocsRoute(pathname: string): boolean {
-  return pathname === "/docs" || pathname.startsWith("/docs/");
+  return DOCS_PATHS.has(pathname);
 }

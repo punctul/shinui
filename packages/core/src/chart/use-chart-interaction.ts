@@ -2,7 +2,8 @@
 
 import { findClosestIndexBinary } from "@punctul/shared/math";
 import type { ShinColorProp } from "@punctul/tokens";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { resolveSeriesDash } from "./ChartPattern";
 import { toFiniteNumber } from "./chart-utils";
 import type { ChartDataPoint, ChartSeries, ChartTooltipData, ChartTooltipItem } from "./types";
 import { DEFAULT_SERIES_COLORS } from "./types";
@@ -25,6 +26,8 @@ export interface UseChartInteractionOptions {
   formatValue?: ((val: number) => string | number) | undefined;
   /** Append a Total row and anchor above stacked bars when multiple series are active. */
   showTotal?: boolean | undefined;
+  /** Swatch indicator style used for tooltip items (default: "line"). */
+  indicator?: "line" | "rect" | undefined;
 }
 
 function buildTooltipData(
@@ -40,6 +43,7 @@ function buildTooltipData(
     getPoint,
     formatValue,
     showTotal,
+    indicator,
   }: {
     normalized: ChartDataPoint[];
     scaleX: (i: number) => number;
@@ -51,6 +55,7 @@ function buildTooltipData(
     getPoint?: ((index: number, value: number) => [number, number]) | undefined;
     formatValue?: ((val: number) => string | number) | undefined;
     showTotal: boolean;
+    indicator: "line" | "rect";
   },
 ): ChartTooltipData | null {
   const d = normalized[index];
@@ -72,8 +77,7 @@ function buildTooltipData(
 
   if (hasSeries && activeSeries.length > 0) {
     items = activeSeries.map(({ entry, originalIndex }) => {
-      const raw = d[entry.key] !== undefined ? d[entry.key] : d.value;
-      const numVal = toFiniteNumber(raw);
+      const numVal = toFiniteNumber(d[entry.key]);
       const displayVal = formatValue ? formatValue(numVal) : numVal;
       const sColor =
         entry.color ?? DEFAULT_SERIES_COLORS[originalIndex % DEFAULT_SERIES_COLORS.length]!;
@@ -81,6 +85,8 @@ function buildTooltipData(
         label: entry.label,
         value: displayVal,
         color: sColor,
+        pattern: entry.pattern,
+        dash: indicator === "line" ? resolveSeriesDash(entry.dash, entry.pattern) : undefined,
       };
     });
 
@@ -100,10 +106,7 @@ function buildTooltipData(
       });
       anchorValue = posSum > 0 ? posSum : negSum;
     } else {
-      anchorValue = toFiniteNumber(
-        d[activeSeries[0]!.entry.key],
-        typeof d.value === "number" ? d.value : 0,
-      );
+      anchorValue = toFiniteNumber(d[activeSeries[0]!.entry.key]);
     }
   } else {
     anchorValue = d.value;
@@ -139,11 +142,29 @@ export function useChartInteraction({
   getPoint,
   formatValue,
   showTotal = false,
+  indicator = "line",
 }: UseChartInteractionOptions) {
-  const [tooltip, setTooltip] = useState<ChartTooltipData | null>(null);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
-  const latestOptionsRef = useRef({
+  // Tooltip is derived in render so unstable caller inputs (inline series/data)
+  // cannot retrigger a setState effect loop on every hover update.
+  const tooltip = useMemo(() => {
+    if (hoverIndex === null) return null;
+    return buildTooltipData(hoverIndex, {
+      normalized,
+      scaleX,
+      scaleY,
+      color,
+      series,
+      tooltipLabel,
+      pointLabelPrefix,
+      getPoint,
+      formatValue,
+      showTotal,
+      indicator,
+    });
+  }, [
+    hoverIndex,
     normalized,
     scaleX,
     scaleY,
@@ -154,66 +175,26 @@ export function useChartInteraction({
     getPoint,
     formatValue,
     showTotal,
-  });
-  latestOptionsRef.current = {
-    normalized,
-    scaleX,
-    scaleY,
-    color,
-    series,
-    tooltipLabel,
-    pointLabelPrefix,
-    getPoint,
-    formatValue,
-    showTotal,
-  };
+    indicator,
+  ]);
 
-  const handleHoverIndexChange = useCallback((index: number | null) => {
-    if (index === null) {
-      setHoverIndex(null);
-      setTooltip(null);
-      return;
-    }
-    const nextTooltip = buildTooltipData(index, latestOptionsRef.current);
-    if (!nextTooltip) {
-      setHoverIndex(null);
-      setTooltip(null);
-      return;
-    }
-    setHoverIndex(index);
-    setTooltip(nextTooltip);
-  }, []);
+  const activeHoverIndex = tooltip ? hoverIndex : null;
 
   const pointer = useChartPointerInteraction({
     interactive,
     count: normalized.length,
     orientation,
-    isActive: hoverIndex !== null,
+    isActive: activeHoverIndex !== null,
     resolveIndex: (x, y) =>
       orientation === "y"
         ? findClosestIndexBinary(y, scaleY, normalized.length)
         : findClosestIndexBinary(x, scaleX, normalized.length),
-    onHoverIndexChange: handleHoverIndexChange,
+    onHoverIndexChange: setHoverIndex,
   });
-
-  const { hoverIndexRef, clearHover } = pointer;
-
-  // Recompute or clear active tooltip when data or active series changes.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: normalized/series only trigger the recompute; the values are read from latestOptionsRef
-  useEffect(() => {
-    const currentIndex = hoverIndexRef.current;
-    if (currentIndex === null) return;
-    const nextTooltip = buildTooltipData(currentIndex, latestOptionsRef.current);
-    if (!nextTooltip) {
-      clearHover();
-      return;
-    }
-    setTooltip(nextTooltip);
-  }, [normalized, series, hoverIndexRef, clearHover]);
 
   return {
     tooltip,
-    hoverIndex,
+    hoverIndex: activeHoverIndex,
     handleMouseEnter: pointer.handleMouseEnter,
     handleMouseMove: pointer.handleMouseMove,
     handleMouseLeave: pointer.handleMouseLeave,

@@ -3,7 +3,6 @@
 import { Badge } from "@punctul/core/badge";
 import { useMeasure } from "@punctul/primitives/performance";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CHIP_CLASS } from "../demo-styles";
 
 interface UseMeasurePlaygroundProps {
   minWidth: number;
@@ -24,7 +23,7 @@ function MeasureDemo({ minWidth, minHeight }: UseMeasurePlaygroundProps) {
     >
       <div>
         <div className="font-bold text-shin-md text-foreground flex items-center gap-sm mb-2xs">
-          <span>📐 Resizable Element</span>
+          <span>Resizable Element</span>
           <Badge variant="outline" density="ultra">
             ResizeObserver
           </Badge>
@@ -35,15 +34,15 @@ function MeasureDemo({ minWidth, minHeight }: UseMeasurePlaygroundProps) {
       </div>
 
       <div className="mt-xl pt-md border-t border-border flex flex-wrap gap-md text-shin-sm font-mono">
-        <div className={DEMO_CHIP_CLASS}>
+        <Badge variant="outline" density="compact">
           Width: <strong className="text-primary">{Math.round(bounds.width)}px</strong>
-        </div>
-        <div className={DEMO_CHIP_CLASS}>
+        </Badge>
+        <Badge variant="outline" density="compact">
           Height: <strong className="text-primary">{Math.round(bounds.height)}px</strong>
-        </div>
-        <div className={`${DEMO_CHIP_CLASS} text-foreground-muted`}>
+        </Badge>
+        <Badge variant="outline" density="compact">
           Aspect: {(bounds.height > 0 ? bounds.width / bounds.height : 1).toFixed(2)}:1
-        </div>
+        </Badge>
       </div>
     </div>
   );

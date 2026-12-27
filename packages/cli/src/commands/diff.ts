@@ -34,7 +34,7 @@ export function diffCommand(componentName?: string, cwd = process.cwd()): void {
     const item = getRegistryItem(name);
     if (!item) continue;
 
-    if (item.type === "component") {
+    if (item.type === "component" && !componentName) {
       const targetDir = resolveWithin(compDir, item.name);
       if (!existsSync(targetDir)) continue;
     }

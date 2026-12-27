@@ -90,4 +90,39 @@ describe("useCombobox hook", () => {
 
     expect(result.current.filteredValues).toEqual(["apple", "apricot"]);
   });
+
+  it("keeps the label of an unmounted selected item and prunes unselected labels", () => {
+    const { result } = renderHook(() => useCombobox());
+
+    let unregisterSelected: () => void = () => {};
+    let unregisterOther: () => void = () => {};
+    act(() => {
+      unregisterSelected = result.current.registerItem("react", "React");
+      unregisterOther = result.current.registerItem("vue", "Vue");
+      result.current.selection.toggleValue("react");
+    });
+
+    act(() => {
+      unregisterSelected();
+      unregisterOther();
+    });
+
+    expect(result.current.getItemLabel("react")).toBe("React");
+    expect(result.current.getItemLabel("vue")).toBe("vue");
+  });
+
+  it("keeps the label of a selected item in multiple mode after unmount", () => {
+    const { result } = renderHook(() => useCombobox({ multiple: true, defaultValue: ["react"] }));
+
+    let unregister: () => void = () => {};
+    act(() => {
+      unregister = result.current.registerItem("react", "React");
+    });
+
+    act(() => {
+      unregister();
+    });
+
+    expect(result.current.getItemLabel("react")).toBe("React");
+  });
 });

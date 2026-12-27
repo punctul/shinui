@@ -36,14 +36,15 @@ function parseHex(value: string): RgbaColor | null {
 
 function parseRgb(value: string): RgbaColor | null {
   const match =
-    /^rgba?\(\s*([0-9]+)\s*[, ]\s*([0-9]+)\s*[, ]\s*([0-9]+)\s*(?:[,/]\s*([0-9]*\.?[0-9]+))?\s*\)$/i.exec(
+    /^rgba?\(\s*([0-9]+(?:\.[0-9]+)?)(?:\s*,\s*|\s+)([0-9]+(?:\.[0-9]+)?)(?:\s*,\s*|\s+)([0-9]+(?:\.[0-9]+)?)\s*(?:[,/]\s*([0-9]*\.?[0-9]+)(%)?)?\s*\)$/i.exec(
       value.trim(),
     );
   if (!match?.[1] || !match[2] || !match[3]) return null;
   const r = clampChannel(Number(match[1]));
   const g = clampChannel(Number(match[2]));
   const b = clampChannel(Number(match[3]));
-  const a = match[4] === undefined ? 255 : clampAlpha(Number(match[4]));
+  const a =
+    match[4] === undefined ? 255 : clampAlpha(Number(match[4]) / (match[5] === "%" ? 100 : 1));
   return { r, g, b, a };
 }
 

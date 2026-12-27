@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/gauge-chart)
 
-Zero-bundle React Server Component (0 KB JS) rendering radial dials with configurable sweep angles (180°–300°) and color-coded threshold zones.
+RSC-safe radial gauge chart with configurable sweep angles (180°–300°) and threshold zones.
 
 ## Installation
 
@@ -30,6 +30,7 @@ import { GaugeChart } from "@punctul/core/gauge-chart";
 | loading | boolean | false | Shows the shared chart loading placeholder instead of marks |
 | error | ReactNode | — | Error message; renders the shared chart error placeholder |
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
 | value * | number | — | Current gauge needle or arc value |
 | min | number | 0 | Minimum scale value |
@@ -42,6 +43,7 @@ import { GaugeChart } from "@punctul/core/gauge-chart";
 | color | ShinColorProp | 'primary' | Default arc color |
 | thresholds | readonly GaugeThreshold[] | — | Color zones where each threshold is a lower bound { value: number; color: string }; the color of the highest threshold whose value <= current value is used (thresholds act as lower bounds, not upper bounds) |
 | centerContent | ReactNode | — | Custom label or value readout rendered at the center |
+| formatValue | (value: number) => string | — | Formats numeric values and bounds in the aria-label, caption, and accessible data table (default: String(value)) |
 | ariaLabel | string | — | Accessible label for the chart SVG |
 
 ## Source

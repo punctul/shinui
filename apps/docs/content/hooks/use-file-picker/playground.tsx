@@ -5,7 +5,7 @@ import { InlineCode, Text } from "@punctul/core/typography";
 import { useFilePicker } from "@punctul/primitives/form";
 import { useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseFilePickerPlaygroundProps {
   accept: string;
@@ -34,10 +34,10 @@ function FilePickerDemo({ accept, multiple }: UseFilePickerPlaygroundProps) {
             ? "Dialog cancelled."
             : files.map((file) => file.name).join(", ")}
       </Text>
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useFilePicker</InlineCode> creates a transient hidden input, so any button can
         open the native picker without extra markup.
-      </div>
+      </DemoCaption>
     </div>
   );
 }

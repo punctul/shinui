@@ -124,7 +124,7 @@ export function Sparkline({
           className="shin-sparkline-line"
         />
 
-        {showPoints && points.length > 0 && (
+        {(showPoints || points.length === 1) && points.length > 0 && (
           <circle
             key="sparkline-endpoint"
             cx={lastPoint[0]}

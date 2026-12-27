@@ -37,8 +37,8 @@
   }
 
   .shin-chart-state[data-state="error"] {
-    color: var(--shin-danger);
-    border-color: var(--shin-danger);
+    color: var(--shin-danger-text);
+    border-color: var(--shin-danger-text);
   }
 
   .shin-chart-row {
@@ -67,8 +67,8 @@
   }
 
   .shin-chart-svg:focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 4px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(2 * var(--shin-focus-width));
     border-radius: var(--shin-radius-sm);
   }
 
@@ -78,14 +78,27 @@
     fill: var(--shin-fg-muted);
   }
 
-  /* Opt-in data table: same semantic mirror, now readable below the plot. */
+  /* Opt-in data table: same semantic mirror, readable below the plot and
+     horizontally scrollable inside its own wrapper so wide tables never
+     widen the page on small screens. */
+  .shin-chart-data-table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    margin-block-start: var(--shin-space-sm);
+    border-radius: var(--shin-radius-sm);
+  }
+
+  .shin-chart-data-table-scroll:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
+  }
+
   .shin-chart-data-table[data-visible="true"] {
     position: static;
     width: 100%;
     height: auto;
     padding: 0;
-    margin-block-start: var(--shin-space-sm);
-    overflow: auto;
     clip-path: none;
     white-space: normal;
     border-collapse: collapse;
@@ -151,6 +164,28 @@
     }
   }
 
+  /* CVD hatch overlay geometry (bars, treemap cells, shared marks) */
+  .shin-chart-rect-hatch,
+  .shin-chart-polygon-hatch {
+    fill: none;
+    stroke: var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink));
+    stroke-width: 1.5px;
+    pointer-events: none;
+  }
+
+  .shin-chart-rect-hatch[data-pattern="1"],
+  .shin-chart-rect-hatch[data-pattern="2"],
+  .shin-chart-polygon-hatch[data-pattern="1"],
+  .shin-chart-polygon-hatch[data-pattern="2"] {
+    stroke-width: 2px;
+  }
+
+  .shin-chart-rect-hatch[data-pattern-kind="dots"],
+  .shin-chart-polygon-hatch[data-pattern-kind="dots"] {
+    fill: var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink));
+    stroke: none;
+  }
+
   /* Series toggle fade: hidden series stay mounted so the fade can play */
   .shin-chart-series,
   .shin-chart-area {
@@ -194,14 +229,13 @@
     -webkit-backdrop-filter: var(--shin-backdrop-blur);
     border: 1px solid var(--shin-border);
     border-radius: var(--shin-radius-sm);
-    box-shadow: var(--shin-shadow-md);
+    box-shadow: var(--shin-elevation-3);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     transform: translate(
       calc(var(--shin-tooltip-x, 0px) - 50%),
       calc(var(--shin-tooltip-y, 0px) - 100%)
     );
-    margin-top: calc(-1 * var(--shin-space-sm));
     animation: shin-fade-in var(--shin-duration-fast) var(--shin-ease-smooth);
     transition: transform var(--shin-duration-fast) var(--shin-ease-smooth);
   }
@@ -226,13 +260,34 @@
   }
 
   .shin-chart-tooltip-badge {
+    display: inline-block;
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
     border-radius: 50%;
   }
 
+  .shin-chart-tooltip-badge[data-shape="square"] {
+    border-radius: var(--shin-radius-xs);
+  }
+
+  .shin-chart-tooltip-badge[data-shape="diamond"] {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
   .shin-chart-tooltip-badge[data-color] {
     background-color: var(--shin-c);
+  }
+
+  .shin-chart-tooltip-badge-dash {
+    width: 14px;
+    height: 4px;
+    border-radius: 0;
+  }
+
+  .shin-chart-tooltip-badge-dash[data-color] {
+    background-color: transparent;
   }
 
   /* Coordinate Grid */
@@ -247,6 +302,7 @@
   .shin-chart-grid-text {
     user-select: none;
     font-family: inherit;
+    font-size: var(--shin-text-xs);
   }
 
   /* Chart Legend */
@@ -331,11 +387,35 @@
     border-radius: 50%;
   }
 
+  .shin-chart-legend-indicator[data-indicator="dot"][data-shape="square"] {
+    border-radius: var(--shin-radius-xs);
+  }
+
+  .shin-chart-legend-indicator[data-indicator="dot"][data-shape="diamond"] {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
   .shin-chart-legend-indicator[data-indicator="line"] {
     width: 14px;
     height: 0;
     border-top-width: 2.5px;
     border-top-style: solid;
+  }
+
+  .shin-chart-legend-indicator[data-indicator="line"][data-dash="true"] {
+    height: 4px;
+    border-top-width: 0;
+  }
+
+  .shin-chart-legend-indicator[data-color][data-indicator="line"][data-dash="true"] {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .shin-chart-legend-dash {
+    display: block;
+    overflow: visible;
   }
 
   .shin-chart-legend-indicator[data-indicator="rect"] {
@@ -357,7 +437,7 @@
 
   /* Reference / threshold lines */
   .shin-chart-reference-label {
-    font-size: var(--shin-text-2xs);
+    font-size: var(--shin-text-xs);
     font-family: inherit;
     fill: var(--shin-fg-muted);
   }
@@ -439,7 +519,7 @@
     animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
   }
 
-  [data-animate="true"] .shin-radar-chart-polygon {
+  [data-animate="true"] .shin-radar-chart-polygon:not([data-dashed="true"]) {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     animation:
@@ -448,8 +528,8 @@
     animation-delay: calc(var(--shin-stagger, 0) * var(--shin-duration-stagger));
   }
 
-  /* Draw-in entrance (animate prop -> data-animate; line paths carry pathLength="1") */
-  .shin-chart-container[data-animate="true"] .shin-chart-line {
+  /* Draw-in entrance (animate prop -> data-animate; solid line paths carry pathLength="1") */
+  .shin-chart-container[data-animate="true"] .shin-chart-line:not([data-dashed="true"]) {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     animation: shin-chart-draw var(--shin-duration-draw) var(--shin-ease-spring) forwards;
@@ -487,11 +567,16 @@
   .shin-heatmap-chart-container[data-fit="full"] .shin-chart-svg,
   .shin-gauge-chart-container[data-fit="full"] .shin-chart-svg,
   .shin-radar-chart-container[data-fit="full"] .shin-chart-svg,
-  .shin-radial-bar-chart-container[data-fit="full"] > svg {
+  .shin-radial-bar-chart-container[data-fit="full"] .shin-radial-bar-chart-stage > svg {
     height: auto;
   }
 
-  .shin-radial-bar-chart-container[data-fit="full"] > svg {
+  .shin-donut-chart-container[data-fit="full"] .shin-donut-chart-stage,
+  .shin-radial-bar-chart-container[data-fit="full"] .shin-radial-bar-chart-stage {
+    width: 100%;
+  }
+
+  .shin-radial-bar-chart-container[data-fit="full"] .shin-radial-bar-chart-stage > svg {
     width: 100%;
     flex: 1 1 auto;
     min-width: 0;
@@ -509,8 +594,9 @@
     height: auto;
   }
 
-  .shin-gauge-chart-container[data-fit="full"],
-  .shin-radar-chart-container[data-fit="full"] {
+  .shin-gauge-chart-container[data-fit="full"] .shin-gauge-chart-stage,
+  .shin-radar-chart-container[data-fit="full"] .shin-radar-chart-stage {
+    width: 100%;
     aspect-ratio: 1 / 1;
   }
 
@@ -531,8 +617,8 @@
     [data-animate="true"] .shin-funnel-chart-node,
     [data-animate="true"] .shin-candlestick-chart-candle,
     [data-animate="true"] .shin-radar-chart-grid,
-    [data-animate="true"] .shin-radar-chart-polygon,
-    .shin-chart-container[data-animate="true"] .shin-chart-line,
+    [data-animate="true"] .shin-radar-chart-polygon:not([data-dashed="true"]),
+    .shin-chart-container[data-animate="true"] .shin-chart-line:not([data-dashed="true"]),
     .shin-chart-container[data-animate="true"] .shin-chart-area,
     .shin-chart-container[data-animate="true"] .shin-bar-chart-bar {
       animation: none;
@@ -542,8 +628,8 @@
     /* Path-draw lines/polygons use stroke-dashoffset: 1 → 0 to trace in.
        Donut, Gauge, and RadialBar arcs use stroke-dashoffset to encode their
        value ratio, so they must never be forced to 0 under reduced motion. */
-    [data-animate="true"] .shin-radar-chart-polygon,
-    .shin-chart-container[data-animate="true"] .shin-chart-line {
+    [data-animate="true"] .shin-radar-chart-polygon:not([data-dashed="true"]),
+    .shin-chart-container[data-animate="true"] .shin-chart-line:not([data-dashed="true"]) {
       stroke-dashoffset: 0;
     }
   }
@@ -557,7 +643,45 @@
     .shin-chart-container .shin-chart-svg:focus-visible,
     .shin-chart-legend-toggle:focus-visible {
       outline: 2px solid Highlight;
-      outline-offset: 2px;
+      outline-offset: var(--shin-focus-offset);
     }
+  }
+
+  /* CVD hatch overlays for HTML swatches/legend chips or bar wrappers.
+     Geometry mirrors ChartPattern shared constants; ink adapts to fill lightness. */
+  .shin-chart-pattern[data-pattern="1"] {
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink)) 0 2px,
+      transparent 2px 7px
+    );
+  }
+  .shin-chart-pattern[data-pattern="2"] {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink)) 0 2px,
+      transparent 2px 7px
+    );
+  }
+  .shin-chart-pattern[data-pattern="3"] {
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink)) 0 1.5px,
+        transparent 1.5px 8px
+      ),
+      repeating-linear-gradient(
+        -45deg,
+        var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink)) 0 1.5px,
+        transparent 1.5px 8px
+      );
+  }
+  .shin-chart-pattern[data-pattern="4"] {
+    background-image: radial-gradient(
+      circle,
+      var(--shin-chart-pattern-ink-adaptive, var(--shin-chart-pattern-ink)) 1.25px,
+      transparent 1.75px
+    );
+    background-size: var(--shin-space-sm) var(--shin-space-sm);
   }
 }

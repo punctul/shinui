@@ -126,6 +126,59 @@ describe("useSlidingIndicator", () => {
     container.remove();
   });
 
+  test("observes a container that mounts after the first render", () => {
+    const container = document.createElement("div");
+    const indicator = document.createElement("span");
+    const item = document.createElement("button");
+    container.append(indicator, item);
+    document.body.append(container);
+
+    stubRect(container, { left: 0, top: 0, width: 200, height: 40 });
+    stubRect(item, { left: 0, top: 0, width: 80, height: 40 });
+
+    const observed: Element[][] = [];
+    const OriginalResizeObserver = globalThis.ResizeObserver;
+    class StubResizeObserver {
+      seen: Element[] = [];
+      constructor() {
+        observed.push(this.seen);
+      }
+      observe(target: Element) {
+        this.seen.push(target);
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    globalThis.ResizeObserver = StubResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      const { rerender } = renderHook(
+        ({ node }: { node: HTMLDivElement | null }) => {
+          const hook = useSlidingIndicator<HTMLDivElement>({
+            resolveTarget: () => item,
+            updateKey: "a",
+          });
+          hook.containerRef.current = node;
+          hook.indicatorRef.current = indicator;
+          return hook;
+        },
+        { initialProps: { node: null as HTMLDivElement | null } },
+      );
+
+      expect(observed.length).toBe(0);
+
+      rerender({ node: container });
+
+      expect(observed.length).toBe(1);
+      expect(observed[0]).toContain(container);
+      expect(observed[0]).toContain(item);
+      expect(indicator.style.width).toBe("80px");
+    } finally {
+      globalThis.ResizeObserver = OriginalResizeObserver;
+      container.remove();
+    }
+  });
+
   test("observes both container and active target and disconnects when updateKey changes", () => {
     const container = document.createElement("div");
     const indicator = document.createElement("span");

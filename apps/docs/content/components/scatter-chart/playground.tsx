@@ -8,6 +8,7 @@ import { chartCommonControls } from "../../common-controls";
 interface ScatterChartPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   pointRadius: number;
   maxBubbleRadius: number;
@@ -21,12 +22,31 @@ interface ScatterChartPlaygroundProps {
   showLabelsY: boolean;
   height: number;
   color: "primary" | "accent" | "success";
+  valueFormat: "number" | "currency";
 }
 
 const benchmarkSeries = [
-  { key: "framework", label: "Framework", color: "chart-1" as const },
-  { key: "tooling", label: "Tooling", color: "chart-2" as const },
-  { key: "shinui", label: "ShinUI", color: "chart-3" as const },
+  {
+    key: "framework",
+    label: "Framework",
+    color: "chart-1" as const,
+    shape: "circle" as const,
+    pattern: 1 as const,
+  },
+  {
+    key: "tooling",
+    label: "Tooling",
+    color: "chart-2" as const,
+    shape: "square" as const,
+    pattern: 2 as const,
+  },
+  {
+    key: "shinui",
+    label: "ShinUI",
+    color: "chart-3" as const,
+    shape: "diamond" as const,
+    pattern: 4 as const,
+  },
 ];
 
 const benchmarkPoints = [
@@ -48,6 +68,10 @@ export const Playground = definePlayground<ScatterChartPlaygroundProps>({
   component: "ScatterChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     maxBubbleRadius: {
       min: 10,
       max: 30,
@@ -111,6 +135,11 @@ export const Playground = definePlayground<ScatterChartPlaygroundProps>({
       default: "primary",
       description: "Fallback color for points without a series",
     },
+    valueFormat: {
+      options: ["number", "currency"],
+      default: "number",
+      description: "Value formatter used by tooltip coordinates, size legend, and the data table",
+    },
   },
   snippet: (values) => `<ScatterChart${values.fullWidth ? "\n  fullWidth" : ""}
   data={benchmarkPoints}
@@ -125,7 +154,7 @@ export const Playground = definePlayground<ScatterChartPlaygroundProps>({
   showLabelsY={${values.showLabelsY}}
   xLabel="Memory footprint"
   yLabel="Speed score"
-  showGrid={{ horizontal: true, vertical: ${values.gridMode === "both"} }}${values.legend ? `\n  legend\n  legendPosition="${values.legendPosition}"` : ""}${values.sizeLegend ? "\n  sizeLegend" : ""}${values.interactive ? "" : "\n  interactive={false}"}
+  showGrid={{ horizontal: true, vertical: ${values.gridMode === "both"} }}${values.legend ? `\n  legend\n  legendPosition="${values.legendPosition}"` : ""}${values.sizeLegend ? "\n  sizeLegend" : ""}${values.interactive ? "" : "\n  interactive={false}"}${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "currency" ? '\n  formatValue={(value) => "$" + value}' : ""}
 />`,
   render: (values) => (
     <>
@@ -141,6 +170,7 @@ export const Playground = definePlayground<ScatterChartPlaygroundProps>({
       <ScatterChart
         fullWidth={values.fullWidth}
         accessibleData={values.accessibleData}
+        showDataTable={values.showDataTable}
         animate={values.animate}
         data={benchmarkPoints}
         series={benchmarkSeries}
@@ -162,6 +192,7 @@ export const Playground = definePlayground<ScatterChartPlaygroundProps>({
         legendPosition={values.legendPosition}
         sizeLegend={values.sizeLegend}
         interactive={values.interactive}
+        formatValue={values.valueFormat === "currency" ? (value: number) => `$${value}` : undefined}
       />
     </>
   ),

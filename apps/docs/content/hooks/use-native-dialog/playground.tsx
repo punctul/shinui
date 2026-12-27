@@ -6,8 +6,10 @@ import { Input } from "@punctul/core/input";
 import { InlineCode } from "@punctul/core/typography";
 import { useNativeDialog } from "@punctul/primitives/overlay";
 import { useRef, useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseNativeDialogPlaygroundProps {
   initialOpen: boolean;
@@ -23,7 +25,7 @@ function NativeDialogDemo({ initialOpen, title }: UseNativeDialogPlaygroundProps
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Native Dialog Synchronizer</span>
+        <Eyebrow>Native Dialog Synchronizer</Eyebrow>
         <div className="flex items-center gap-xs">
           <Badge variant={open ? "solid" : "outline"} color={open ? "primary" : "neutral"}>
             open: {open ? "TRUE (Modal Active)" : "FALSE"}
@@ -33,7 +35,7 @@ function NativeDialogDemo({ initialOpen, title }: UseNativeDialogPlaygroundProps
       </div>
 
       <div className="flex flex-col items-center justify-center gap-md">
-        <Button onClick={() => setOpen(true)}>🚀 Open Native &lt;dialog&gt; Modal</Button>
+        <Button onClick={() => setOpen(true)}>Open native &lt;dialog&gt; modal</Button>
       </div>
 
       <dialog ref={dialogRef} className="shin-modal" aria-labelledby="demo-native-dialog-title">
@@ -73,12 +75,12 @@ function NativeDialogDemo({ initialOpen, title }: UseNativeDialogPlaygroundProps
         </div>
       </dialog>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useNativeDialog</InlineCode> bridges declarative React{" "}
         <InlineCode>open</InlineCode> state with imperative{" "}
         <InlineCode>dialog.showModal()</InlineCode> / <InlineCode>dialog.close()</InlineCode> and
         listens to native <InlineCode>cancel/close</InlineCode> events.
-      </div>
+      </DemoCaption>
     </>
   );
 }

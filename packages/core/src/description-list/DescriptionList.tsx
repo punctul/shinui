@@ -13,7 +13,7 @@ import type {
  */
 export function DescriptionListRoot({
   orientation = "vertical",
-  density = "default",
+  density = "compact",
   divided = false,
   className,
   children,

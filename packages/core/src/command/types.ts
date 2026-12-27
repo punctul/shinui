@@ -19,6 +19,8 @@ export interface CommandContextValue {
     onSelect?: () => void,
     node?: HTMLElement | null,
   ) => () => void;
+  /** Attach an item's DOM node once it mounts, without re-registering the item. */
+  registerNode: (id: string, node: HTMLElement | null) => void;
   filteredItemIds: Set<string>;
   orderedItemIds: string[];
   /** Id → position within `orderedItemIds` (O(1) lookup). */

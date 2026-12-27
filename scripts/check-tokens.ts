@@ -6,7 +6,9 @@ import {
   SHIN_CONTAINERS,
   SHIN_DURATIONS,
   SHIN_EASINGS,
+  SHIN_ELEVATIONS,
   SHIN_FONT_WEIGHTS,
+  SHIN_ICONS,
   SHIN_LINE_HEIGHTS,
   SHIN_MOTIONS,
   SHIN_RADII,
@@ -29,7 +31,7 @@ import { walkFiles } from "./lib/files";
  * - Spacing and container names never collide (the max-w-* trap).
  */
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dirname, "..");
 const TOKENS_CSS = resolve(ROOT, "packages/tokens/src/tokens.css");
 const TAILWIND_CSS = resolve(ROOT, "packages/tokens/src/tailwind.css");
 const PACKAGES_DIR = resolve(ROOT, "packages");
@@ -61,9 +63,14 @@ const ALLOWED_DOMAINS = new Set([
   "dropzone",
   "duration",
   "ease",
+  "elevation",
   "fg",
+  "focus",
   "font",
   "form",
+  "icon",
+  "info",
+  "inverse",
   "kbd",
   "leading",
   "list",
@@ -76,6 +83,7 @@ const ALLOWED_DOMAINS = new Set([
   "radius",
   "ring",
   "secondary",
+  "selection",
   "shadow",
   "slider",
   "space",
@@ -134,6 +142,8 @@ assertScale("SHIN_LINE_HEIGHTS", SHIN_LINE_HEIGHTS, "shin-leading");
 assertScale("SHIN_TRACKINGS", SHIN_TRACKINGS, "shin-tracking");
 assertScale("SHIN_FONT_WEIGHTS", SHIN_FONT_WEIGHTS, "shin-weight");
 assertScale("SHIN_RADII", SHIN_RADII, "shin-radius");
+assertScale("SHIN_ICONS", SHIN_ICONS, "shin-icon");
+assertScale("SHIN_ELEVATIONS", SHIN_ELEVATIONS, "shin-elevation");
 assertScale("SHIN_SHADOWS", SHIN_SHADOWS, "shin-shadow");
 assertScale("SHIN_Z_INDEX", SHIN_Z_INDEX, "shin-z");
 assertScale("SHIN_DURATIONS", SHIN_DURATIONS, "shin-duration");
@@ -145,7 +155,7 @@ for (const color of SHIN_CHART_COLORS) assertVar(color, "SHIN_CHART_COLORS");
 /* Reverse parity: every semantic color variable in tokens.css must be reachable
    from SHIN_COLOR_TOKENS (so resolveColor() never falls back to a raw token name). */
 const COLOR_TOKEN_SCOPE =
-  /^--shin-(?:bg|surface|surface-secondary|overlay|fg|fg-muted|fg-subtle|border|border-subtle|border-hover|border-control|kbd-edge|ring|primary(?:-fg|-hover|-subtle)?|secondary(?:-fg|-hover)?|accent(?:-fg)?|success(?:-fg)?|warning(?:-fg|-text)?|danger(?:-fg)?|chart-[1-8]|syntax-[a-z]+|trend-(?:up|down)|backdrop)$/;
+  /^--shin-(?:bg|surface(?:-secondary|-elevated|-hover|-selected)?|overlay|inverse-(?:surface|fg)|selection-(?:bg|fg)|fg|fg-muted|fg-subtle|border|border-subtle|border-hover|border-control|kbd-edge|ring|primary(?:-fg|-hover|-active|-subtle)?|secondary(?:-fg|-hover)?|accent(?:-fg)?|info(?:-fg)?|success(?:-fg|-text)?|warning(?:-fg|-text|-mark)?|danger(?:-fg|-text)?|chart-(?:[1-8]|seq-[1-5]|div-[1-5])|chart-cell-outline|syntax-[a-z]+|trend-(?:up|down)|backdrop)$/;
 const MAPPED_COLOR_VARS = new Set(
   Object.values(SHIN_COLOR_TOKENS)
     .map((value) => /var\((--shin-[a-z0-9-]+)\)/.exec(value)?.[1])

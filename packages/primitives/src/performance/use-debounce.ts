@@ -51,8 +51,9 @@ export function useDebouncedCallback<TArgs extends unknown[], TReturn>(
     if (timerRef.current !== null && argsRef.current !== null) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
-      callbackRef.current(...argsRef.current);
+      const args = argsRef.current;
       argsRef.current = null;
+      callbackRef.current(...args);
     }
   }, []);
 
@@ -69,8 +70,9 @@ export function useDebouncedCallback<TArgs extends unknown[], TReturn>(
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
         if (argsRef.current) {
-          callbackRef.current(...argsRef.current);
+          const pendingArgs = argsRef.current;
           argsRef.current = null;
+          callbackRef.current(...pendingArgs);
         }
       }, delay);
     },

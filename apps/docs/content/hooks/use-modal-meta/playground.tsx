@@ -4,8 +4,10 @@ import { Badge } from "@punctul/core/badge";
 import { InlineCode } from "@punctul/core/typography";
 import { useModalMeta } from "@punctul/primitives/overlay";
 import { useEffect } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_LABEL_CLASS, DEMO_PANEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoPanel } from "../demo-ui";
 
 interface UseModalMetaPlaygroundProps {
   showTitle: boolean;
@@ -34,7 +36,7 @@ function ModalMetaDemo({ showTitle, showDescription }: UseModalMetaPlaygroundPro
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Modal ARIA Bookkeeping</span>
+        <Eyebrow>Modal ARIA Bookkeeping</Eyebrow>
       </div>
 
       <div
@@ -57,7 +59,7 @@ function ModalMetaDemo({ showTitle, showDescription }: UseModalMetaPlaygroundPro
         )}
       </div>
 
-      <div className={DEMO_PANEL_CLASS}>
+      <DemoPanel>
         <div className="flex items-center justify-between">
           <span>contentId</span>
           <InlineCode>{contentId}</InlineCode>
@@ -76,7 +78,7 @@ function ModalMetaDemo({ showTitle, showDescription }: UseModalMetaPlaygroundPro
             hasDescription: {String(hasDescription)}
           </Badge>
         </div>
-      </div>
+      </DemoPanel>
     </>
   );
 }

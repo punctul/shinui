@@ -9,6 +9,9 @@ export interface TextareaProps extends ComponentProps<"textarea"> {
   density?: TextareaDensity;
   label?: ReactNode;
   error?: ReactNode;
+  /** Canonical helper text shown below the textarea when there is no error. */
+  description?: ReactNode;
+  /** @deprecated Use `description` instead. */
   helperText?: ReactNode;
   autoResize?: boolean;
   /** Live counter requires a controlled `value`; uncontrolled renders the max length. */

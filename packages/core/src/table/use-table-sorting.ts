@@ -57,20 +57,46 @@ export function useTableSorting<TData>({
   const sortedData = useMemo(() => {
     if (!enableSorting || sortDescriptors.length === 0) return rows;
 
-    return rows.toSorted((a, b) => {
-      for (const { columnId, direction } of sortDescriptors) {
+    interface SortEntry {
+      row: TData;
+      keys: ReadonlyArray<{ value: unknown; missing: boolean; text: string | null } | null>;
+    }
+
+    // Decorate once per row and active column so accessors and String()
+    // conversions run O(n) times instead of twice per comparison.
+    const decorated: SortEntry[] = rows.map((row) => ({
+      row,
+      keys: sortDescriptors.map(({ columnId }) => {
         const column = columnMap.get(columnId);
-        if (!column) continue;
+        if (!column) return null;
+        const value = getCellValue(row, column);
+        const missing = isMissingSortValue(value);
+        const needsText =
+          !missing &&
+          typeof value !== "number" &&
+          typeof value !== "boolean" &&
+          !(value instanceof Date);
+        return {
+          value,
+          missing,
+          text: needsText ? String(value) : null,
+        };
+      }),
+    }));
 
-        const valA = getCellValue(a, column);
-        const valB = getCellValue(b, column);
+    decorated.sort((a, b) => {
+      for (let index = 0; index < sortDescriptors.length; index++) {
+        const descriptor = sortDescriptors[index]!;
+        const keyA = a.keys[index];
+        const keyB = b.keys[index];
+        if (!keyA || !keyB) continue;
 
+        const valA = keyA.value;
+        const valB = keyB.value;
         if (valA === valB) continue;
-        const missingA = isMissingSortValue(valA);
-        const missingB = isMissingSortValue(valB);
-        if (missingA && missingB) continue;
-        if (missingA) return 1;
-        if (missingB) return -1;
+        if (keyA.missing && keyB.missing) continue;
+        if (keyA.missing) return 1;
+        if (keyB.missing) return -1;
 
         let cmp = 0;
         if (typeof valA === "number" && typeof valB === "number") {
@@ -80,15 +106,17 @@ export function useTableSorting<TData>({
         } else if (typeof valA === "boolean" && typeof valB === "boolean") {
           cmp = Number(valA) - Number(valB);
         } else {
-          cmp = SORT_COLLATOR.compare(String(valA), String(valB));
+          cmp = SORT_COLLATOR.compare(keyA.text ?? String(valA), keyB.text ?? String(valB));
         }
 
         if (cmp !== 0) {
-          return cmp * (direction === "asc" ? 1 : -1);
+          return cmp * (descriptor.direction === "asc" ? 1 : -1);
         }
       }
       return 0;
     });
+
+    return decorated.map((entry) => entry.row);
   }, [rows, sortDescriptors, columnMap, getCellValue, enableSorting]);
 
   const handleSortClick = useCallback(

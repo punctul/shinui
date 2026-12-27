@@ -1,9 +1,10 @@
 import { getBoxPlotStats, getLinearScale } from "@punctul/shared/math";
-import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import { ChartDataTable } from "../chart/ChartDataTable";
+import { ChartGrid } from "../chart/ChartGrid";
 import { renderChartState } from "../chart/ChartState";
-import { formatDefaultTick, truncateSvgLabel } from "../chart/chart-utils";
+import { ChartSurface } from "../chart/ChartSurface";
+import { defaultFormatValue, truncateSvgLabel } from "../chart/chart-utils";
 import type { BoxPlotChartProps } from "./types";
 
 /**
@@ -18,7 +19,7 @@ export function BoxPlotChart({
   color = "primary",
   showGrid = true,
   showOutliers = true,
-  formatValue = (value) => value.toLocaleString("en-US"),
+  formatValue = defaultFormatValue,
   ariaLabel,
   animate = true,
   accessibleData = true,
@@ -48,14 +49,17 @@ export function BoxPlotChart({
   });
   if (stateNode) return stateNode;
 
+  const resolvedAriaLabel = ariaLabel ?? props["aria-label"] ?? "Box plot chart";
   let rawMin = Number.POSITIVE_INFINITY;
   let rawMax = Number.NEGATIVE_INFINITY;
   for (const { stats } of series) {
     if (stats.min < rawMin) rawMin = stats.min;
     if (stats.max > rawMax) rawMax = stats.max;
-    for (const value of stats.outliers) {
-      if (value < rawMin) rawMin = value;
-      if (value > rawMax) rawMax = value;
+    if (showOutliers) {
+      for (const value of stats.outliers) {
+        if (value < rawMin) rawMin = value;
+        if (value > rawMax) rawMax = value;
+      }
     }
   }
   const pad = rawMax === rawMin ? 1 : (rawMax - rawMin) * 0.05;
@@ -80,11 +84,30 @@ export function BoxPlotChart({
   );
 
   return (
-    <div
-      className={cn("shin-chart-container", "shin-box-plot-chart-container", className)}
-      style={fullWidth ? undefined : { maxWidth: width }}
-      data-animate={animate ? "true" : undefined}
-      data-fit={fullWidth ? "full" : undefined}
+    <ChartSurface
+      width={width}
+      fullWidth={fullWidth}
+      animate={animate}
+      className={
+        className ? `shin-box-plot-chart-container ${className}` : "shin-box-plot-chart-container"
+      }
+      footer={
+        accessibleData ? (
+          <ChartDataTable
+            columns={["Category", "Min", "Q1", "Median", "Q3", "Max"]}
+            rows={series.map(({ label, stats }) => [
+              label,
+              formatValue(stats.min),
+              formatValue(stats.q1),
+              formatValue(stats.median),
+              formatValue(stats.q3),
+              formatValue(stats.max),
+            ])}
+            caption={resolvedAriaLabel}
+            visible={showDataTable}
+          />
+        ) : undefined
+      }
     >
       <svg
         {...props}
@@ -92,29 +115,20 @@ export function BoxPlotChart({
         width="100%"
         height={height}
         role="img"
-        aria-label={ariaLabel ?? "Box plot chart"}
+        aria-label={resolvedAriaLabel}
         className="shin-chart-svg"
         ref={ref}
       >
-        {ticks.map((tick, index) => {
-          const y = scaleY(tick);
-          return (
-            <g key={`box-plot-tick-${index}`}>
-              {showGrid && (
-                <line
-                  x1={padLeft}
-                  x2={width - padRight}
-                  y1={y}
-                  y2={y}
-                  className="shin-box-plot-chart-grid-line"
-                />
-              )}
-              <text x={padLeft - 8} y={y + 3} textAnchor="end" className="shin-box-plot-chart-tick">
-                {formatDefaultTick(tick)}
-              </text>
-            </g>
-          );
-        })}
+        <ChartGrid
+          width={width}
+          height={height}
+          pad={{ top: padTop, right: padRight, bottom: padBottom, left: padLeft }}
+          scaleY={scaleY}
+          ticksY={ticks}
+          horizontal={showGrid}
+          showLabelsY={showGrid}
+          stroke="var(--shin-border-subtle)"
+        />
 
         {series.map(({ label, stats }, index) => {
           const centerX = padLeft + slot * (index + 0.5);
@@ -196,22 +210,6 @@ export function BoxPlotChart({
           </text>
         ))}
       </svg>
-
-      {accessibleData && (
-        <ChartDataTable
-          columns={["Category", "Min", "Q1", "Median", "Q3", "Max"]}
-          rows={series.map(({ label, stats }) => [
-            label,
-            formatValue(stats.min),
-            formatValue(stats.q1),
-            formatValue(stats.median),
-            formatValue(stats.q3),
-            formatValue(stats.max),
-          ])}
-          caption={ariaLabel ?? "Box plot chart"}
-          visible={showDataTable}
-        />
-      )}
-    </div>
+    </ChartSurface>
   );
 }

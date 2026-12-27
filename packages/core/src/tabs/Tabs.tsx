@@ -4,7 +4,7 @@ import { useRovingRegistry } from "@punctul/primitives/a11y";
 import { useMergedRefs, useSlidingIndicator } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { mergeRefs } from "@punctul/shared/dom";
+import { isRtlElement, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import {
@@ -51,16 +51,15 @@ export function Tabs(props: TabsProps) {
     onValueChange,
     orientation = "horizontal",
     variant = "soft",
-    density = "default",
+    density,
     activationMode = "automatic",
     color,
     style,
     children,
     ...restProps
   } = props;
-  const initialValue = useMemo(
-    () => defaultValue ?? findFirstTabValue(children),
-    [defaultValue, children],
+  const [initialValue] = useState(() =>
+    isValueControlled || defaultValue !== undefined ? defaultValue : findFirstTabValue(children),
   );
   const [value, setValue] = useControllableState({
     value: controlledValue,
@@ -158,8 +157,7 @@ export function TabsList({
       const xBase = activeBox.left - listBox.left - list.clientLeft + list.scrollLeft;
       const yBase = activeBox.top - listBox.top - list.clientTop + list.scrollTop;
       if (isLine && orientation === "vertical") {
-        const isRtl =
-          typeof getComputedStyle === "function" && getComputedStyle(list).direction === "rtl";
+        const isRtl = isRtlElement(list);
         return {
           x:
             (isRtl ? activeBox.left : activeBox.right - 2) -
@@ -190,28 +188,21 @@ export function TabsList({
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
+    if (e.defaultPrevented) return;
     const count = roving.itemCount;
     if (count === 0) return;
 
     const isHorizontal = orientation === "horizontal";
-    const isRtl =
-      isHorizontal &&
-      typeof window !== "undefined" &&
-      window.getComputedStyle(e.currentTarget).direction === "rtl";
+    const isRtl = isHorizontal && isRtlElement(e.currentTarget);
     const nextKey = isHorizontal ? (isRtl ? KEYS.ArrowLeft : KEYS.ArrowRight) : KEYS.ArrowDown;
     const prevKey = isHorizontal ? (isRtl ? KEYS.ArrowRight : KEYS.ArrowLeft) : KEYS.ArrowUp;
     const current = roving.focusedIndex;
 
     let target: number | null = null;
-    if (e.key === nextKey) {
-      target = (current + 1) % count;
-    } else if (e.key === prevKey) {
-      target = (current - 1 + count) % count;
-    } else if (e.key === KEYS.Home) {
-      target = 0;
-    } else if (e.key === KEYS.End) {
-      target = count - 1;
-    }
+    if (e.key === nextKey) target = (current + 1) % count;
+    else if (e.key === prevKey) target = (current - 1 + count) % count;
+    else if (e.key === KEYS.Home) target = 0;
+    else if (e.key === KEYS.End) target = count - 1;
 
     if (target !== null) {
       e.preventDefault();
@@ -244,6 +235,8 @@ export function TabsTrigger({
   className,
   value: triggerValue,
   disabled,
+  startSlot,
+  endSlot,
   leftSlot,
   rightSlot,
   onClick,
@@ -256,6 +249,8 @@ export function TabsTrigger({
 }: TabsTriggerProps) {
   const { value, setValue, activationMode, baseId, roving, color: contextColor } = useTabsContext();
   const isSelected = value === triggerValue;
+  const leadingSlot = startSlot ?? leftSlot;
+  const trailingSlot = endSlot ?? rightSlot;
   const tabId = `${baseId}-tab-${triggerValue}`;
   const panelId = `${baseId}-panel-${triggerValue}`;
 
@@ -274,22 +269,26 @@ export function TabsTrigger({
   }, [id, disabled, registerItem, unregisterItem]);
 
   // Keep the single tab stop on the selected tab.
+  const itemIndex = getItemIndex(id);
   useEffect(() => {
-    if (!isSelected) return;
-    const index = getItemIndex(id);
-    if (index !== -1) {
-      setFocusedIndex(index);
+    if (isSelected && itemIndex !== -1) {
+      setFocusedIndex(itemIndex);
     }
-  }, [isSelected, id, getItemIndex, setFocusedIndex]);
+  }, [isSelected, itemIndex, setFocusedIndex]);
 
   const rovingProps = getItemProps(id);
+  const rovingRef = rovingProps?.ref;
+  const mergedTriggerRef = useMemo(
+    () => mergeRefs<HTMLButtonElement>(forwardedRef, nodeRef, rovingRef),
+    [forwardedRef, rovingRef],
+  );
   const triggerColor = color ?? contextColor;
   const colorProps = getColorProps(triggerColor, style);
 
   return (
     <button
       {...props}
-      ref={mergeRefs<HTMLButtonElement>(forwardedRef, nodeRef, rovingProps?.ref)}
+      ref={mergedTriggerRef}
       id={tabId}
       type="button"
       role="tab"
@@ -316,10 +315,12 @@ export function TabsTrigger({
         onFocus?.(event);
       }}
     >
-      {leftSlot && <span className="shin-slot shin-tabs-slot shin-tabs-slot-left">{leftSlot}</span>}
+      {leadingSlot && (
+        <span className="shin-slot shin-tabs-slot shin-tabs-slot-left">{leadingSlot}</span>
+      )}
       {children}
-      {rightSlot && (
-        <span className="shin-slot shin-tabs-slot shin-tabs-slot-right">{rightSlot}</span>
+      {trailingSlot && (
+        <span className="shin-slot shin-tabs-slot shin-tabs-slot-right">{trailingSlot}</span>
       )}
     </button>
   );

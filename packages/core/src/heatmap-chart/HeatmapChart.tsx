@@ -2,9 +2,10 @@ import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { getColorProps, resolveColor, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, CSSProperties, Ref } from "react";
+import { memo } from "react";
 import { ChartDataTable } from "../chart/ChartDataTable";
 import { renderChartState } from "../chart/ChartState";
-import { toFiniteNumber } from "../chart/chart-utils";
+import { defaultFormatValue, toFiniteNumber } from "../chart/chart-utils";
 import type { ChartFitProps, ChartStateProps } from "../chart/types";
 
 export interface HeatmapDataPoint {
@@ -34,17 +35,21 @@ export interface HeatmapChartProps extends ComponentProps<"svg">, ChartFitProps,
   emptyColor?: ShinColorProp;
   /** Show axis labels (default: true) */
   showLabels?: boolean;
+  /** Value formatter for cell titles, legend labels, tooltips, and the accessible data table (default: String(value)). */
+  formatValue?: ((value: number) => string) | undefined;
   /** Accessible label */
   ariaLabel?: string;
   /** Animate cells popping in on mount (default: true; disabled under prefers-reduced-motion) */
   animate?: boolean;
   /** Render a visually hidden data table mirroring the chart data (default: true) */
   accessibleData?: boolean;
+  /** Render the accessible data table visibly below the chart (default: false) */
+  showDataTable?: boolean;
   /** Forwarded ref for the underlying SVG element */
   ref?: Ref<SVGSVGElement>;
 }
 
-export function HeatmapChart({
+export const HeatmapChart = memo(function HeatmapChart({
   data,
   xLabels: customXLabels,
   yLabels: customYLabels,
@@ -55,9 +60,11 @@ export function HeatmapChart({
   colorScale,
   emptyColor = "color-mix(in srgb, var(--shin-border) 40%, transparent)",
   showLabels = true,
+  formatValue = defaultFormatValue,
   ariaLabel,
   animate = true,
   accessibleData = true,
+  showDataTable = false,
   fullWidth = false,
   loading = false,
   error,
@@ -172,7 +179,8 @@ export function HeatmapChart({
             const rawVal = valueMap.get(xlabel)?.get(ylabel);
             const hasValue = rawVal !== undefined;
             const val = rawVal ?? 0;
-            const normalizedRatio = (val - minVal) / valueSpan;
+            const normalizedRatio =
+              maxVal === minVal ? (val === 0 ? 0 : 1) : (val - minVal) / valueSpan;
 
             let cellColor = emptyColor;
             let opacity = 1;
@@ -211,7 +219,7 @@ export function HeatmapChart({
                   "--shin-stagger": String(Math.min(rIdx * xLabels.length + cIdx, 40)),
                 } as CSSProperties)}
               >
-                <title>{`${xlabel}, ${ylabel}: ${val}`}</title>
+                <title>{`${xlabel}, ${ylabel}: ${formatValue(val)}`}</title>
               </rect>
             );
           });
@@ -219,24 +227,25 @@ export function HeatmapChart({
       </svg>
 
       <div className="shin-heatmap-chart-legend" aria-hidden="true">
-        <span className="shin-heatmap-chart-legend-label">{minVal}</span>
+        <span className="shin-heatmap-chart-legend-label">{formatValue(minVal)}</span>
         <span
           className="shin-heatmap-chart-legend-bar"
           {...getColorProps(color, { background: legendGradient })}
         />
-        <span className="shin-heatmap-chart-legend-label">{maxVal}</span>
+        <span className="shin-heatmap-chart-legend-label">{formatValue(maxVal)}</span>
       </div>
 
       {accessibleData && (
         <ChartDataTable
+          visible={showDataTable}
           columns={["Y", ...xLabels]}
           rows={yLabels.map((yLabel) => [
             yLabel,
-            ...xLabels.map((xLabel) => valueMap.get(xLabel)?.get(yLabel) ?? 0),
+            ...xLabels.map((xLabel) => formatValue(valueMap.get(xLabel)?.get(yLabel) ?? 0)),
           ])}
           caption={ariaLabel ?? "Heatmap activity matrix"}
         />
       )}
     </div>
   );
-}
+});

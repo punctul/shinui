@@ -1,24 +1,33 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "funnel-chart",
   title: "Funnel Chart",
   description:
-    "Zero-bundle React Server Component (0 KB JS) generating smooth trapezoidal conversion stages with automated drop-off and retention percentage badges.",
+    "RSC-safe funnel chart with trapezoidal stages and automatic drop-off and retention labels.",
   rsc: true,
   npmImport: 'import { FunnelChart } from "@punctul/core/funnel-chart";',
   props: [
     fullWidthProp("FunnelChart"),
     ...chartStateProps("FunnelChart"),
     accessibleDataProp("FunnelChart"),
+    showDataTableProp("FunnelChart"),
     animateProp("FunnelChart"),
     {
       component: "FunnelChart",
       name: "data",
       type: "readonly FunnelStage[]",
       required: true,
-      description: "Stage progression data array: { label: string; value: number; color?: string }",
+      description:
+        "Stage progression data array: { label: string; value: number; color?: string; pattern?: 1 | 2 | 3 | 4 }",
     },
     {
       component: "FunnelChart",
@@ -60,11 +69,9 @@ export const doc = {
       type: "string",
       description: "Accessible label for the chart SVG",
     },
-    {
-      component: "FunnelChart",
-      name: "formatValue",
-      type: "(value: number) => string",
-      description: "Locale-independent value formatter for stage badges (default: en-US grouping)",
-    },
+    formatValueProp("FunnelChart", {
+      description:
+        "Formats numeric values in stage badges, titles, and the accessible data table (default: String(value))",
+    }),
   ],
 } satisfies DocItem;

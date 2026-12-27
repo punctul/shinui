@@ -8,6 +8,7 @@ export interface AccordionProps extends ComponentProps<"div"> {
 }
 
 export interface AccordionItemProps extends ComponentProps<"details"> {
+  /** Optional item identifier rendered as `data-value` on the underlying `<details>` element. */
   value?: string | undefined;
   name?: string | undefined;
 }

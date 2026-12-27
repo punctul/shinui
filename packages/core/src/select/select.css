@@ -44,6 +44,10 @@
     cursor: not-allowed;
   }
 
+  .shin-select-native:has(option[value=""]:checked) {
+    color: var(--shin-fg-muted);
+  }
+
   /* Chevron */
   .shin-select-chevron {
     position: absolute;
@@ -115,24 +119,25 @@
     max-height: 18rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    box-shadow: var(--shin-shadow-xl);
+    box-shadow: var(--shin-elevation-4);
     padding: var(--shin-space-2xs);
   }
 
   /* Item */
   .shin-select-item:focus {
-    background-color: var(--shin-surface-secondary);
+    background-color: var(--shin-surface-hover);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .shin-select-item:hover {
-      background-color: var(--shin-surface-secondary);
+      background-color: var(--shin-surface-hover);
     }
   }
 
   .shin-select-item[data-selected="true"] {
     font-weight: var(--shin-weight-semibold);
     color: var(--shin-primary);
+    background-color: var(--shin-surface-selected);
   }
 
   .shin-select-item-text {
@@ -162,5 +167,75 @@
     text-transform: uppercase;
     letter-spacing: var(--shin-tracking-wider);
     color: var(--shin-fg-muted);
+  }
+
+  /* Field wrapper, clear control, and async state rows */
+  .shin-select-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+  }
+
+  .shin-select-field[data-invalid="true"] > .shin-field-label {
+    color: var(--shin-danger-text);
+  }
+
+  .shin-select-control {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .shin-select-control[data-has-clear="true"] .shin-select-trigger {
+    padding-inline-end: calc(var(--shin-space-2xl) + var(--shin-space-lg));
+  }
+
+  .shin-select-clear {
+    position: absolute;
+    inset-inline-end: var(--shin-space-2xl);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: var(--shin-z-raised);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  .shin-select-clear:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-select-clear:hover {
+      background-color: var(--shin-border);
+      color: var(--shin-fg);
+    }
+  }
+
+  .shin-select-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shin-space-xl) var(--shin-space-md);
+    text-align: center;
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-select-state[role="alert"] {
+    color: var(--shin-danger-text);
   }
 }

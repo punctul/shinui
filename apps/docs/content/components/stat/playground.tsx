@@ -16,6 +16,7 @@ interface StatPlaygroundProps {
   trendValue: string;
   helpText: string;
   showSparkline: boolean;
+  customTrendIcon: boolean;
 }
 
 export const Playground = definePlayground<StatPlaygroundProps>({
@@ -58,17 +59,27 @@ export const Playground = definePlayground<StatPlaygroundProps>({
     showSparkline: {
       default: true,
     },
+    customTrendIcon: {
+      demo: true,
+      default: false,
+      description: "Replace the default trend arrow with a custom icon",
+    },
   },
   snippet: (values) => {
     const trendColorAttr =
       values.trendColor && values.trendColor !== "default" ? ` color="${values.trendColor}"` : "";
-    return `<Stat density="${values.density}"${values.color !== "default" ? ` color="${values.color}"` : ""}>\n  <Stat.Label>${values.label}</Stat.Label>\n  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>\n    <Stat.Value unit="${values.unit}">${values.value}</Stat.Value>\n    <Stat.Trend trend="${values.trend}" value="${values.trendValue}"${trendColorAttr} />\n  </div>\n  <Stat.HelpText>${values.helpText}</Stat.HelpText>${
+    const trendGlyph = values.trend === "up" ? "↗" : values.trend === "down" ? "↘" : "→";
+    const customIconAttr = values.customTrendIcon
+      ? `\n      icon={<span aria-hidden="true">${trendGlyph}</span>}`
+      : "";
+    return `<Stat density="${values.density}"${values.color !== "default" ? ` color="${values.color}"` : ""}>\n  <Stat.Label>${values.label}</Stat.Label>\n  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>\n    <Stat.Value unit="${values.unit}">${values.value}</Stat.Value>\n    <Stat.Trend trend="${values.trend}" value="${values.trendValue}"${trendColorAttr}${customIconAttr} />\n  </div>\n  <Stat.HelpText>${values.helpText}</Stat.HelpText>${
       values.showSparkline
         ? '\n  <Stat.Chart>\n    <Sparkline data={[10, 15, 22, 28, 38, 52]} height={36} color="primary" />\n  </Stat.Chart>'
         : ""
     }\n</Stat>`;
   },
   render: (values) => {
+    const trendGlyph = values.trend === "up" ? "↗" : values.trend === "down" ? "↘" : "→";
     return (
       <Stat
         density={values.density}
@@ -85,6 +96,9 @@ export const Playground = definePlayground<StatPlaygroundProps>({
             color={
               values.trendColor === "default" ? undefined : (values.trendColor as ShinColorProp)
             }
+            {...(values.customTrendIcon
+              ? { icon: <span aria-hidden="true">{trendGlyph}</span> }
+              : {})}
           />
         </div>
         {values.helpText.length > 0 && <Stat.HelpText>{values.helpText}</Stat.HelpText>}

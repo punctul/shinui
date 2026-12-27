@@ -117,6 +117,27 @@ describe("<DateTimePicker /> Component", () => {
     expect(next.getMinutes()).toBe(30);
   });
 
+  it("keeps pending time edits when the controlled value is an Invalid Date", () => {
+    const onValueChange = mock((_date: Date | undefined) => {});
+    render(
+      <DateTimePicker
+        value={new Date("invalid")}
+        defaultTime={{ hours: 9, minutes: 0 }}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Select date and time/i }));
+    fireEvent.change(screen.getByLabelText("Time"), { target: { value: "14:30" } });
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("15"));
+    const next = onValueChange.mock.calls[0]?.[0] as Date;
+    expect(next.getDate()).toBe(15);
+    expect(next.getHours()).toBe(14);
+    expect(next.getMinutes()).toBe(30);
+  });
+
   it("writes local datetime values into the hidden form input", () => {
     const { container } = render(
       <DateTimePicker name="startsAt" defaultValue={new Date(2025, 5, 15, 14, 30, 45)} />,
@@ -256,5 +277,84 @@ describe("<DateTimePicker /> Component", () => {
       'input[type="hidden"][name="startsAt"]',
     );
     expect(hidden?.disabled).toBe(true);
+  });
+
+  it("restores the defaultValue on native form reset", () => {
+    render(
+      <form data-testid="datetime-form">
+        <DateTimePicker name="startsAt" defaultValue={new Date(2025, 5, 15, 14, 30)} />
+      </form>,
+    );
+
+    const form = screen.getByTestId("datetime-form");
+    const hidden = () =>
+      form.querySelector<HTMLInputElement>('input[type="hidden"][name="startsAt"]');
+    expect(hidden()?.value).toBe("2025-06-15T14:30");
+
+    fireEvent.click(screen.getByRole("button", { name: /Jun 15, 2025/ }));
+    fireEvent.click(screen.getByRole("gridcell", { name: /June 20, 2025/ }));
+    expect(hidden()?.value).toBe("2025-06-20T14:30");
+
+    fireEvent.reset(form);
+    expect(hidden()?.value).toBe("2025-06-15T14:30");
+  });
+});
+
+describe("DateTimePicker field contract", () => {
+  it("renders label, description, and required wiring on DateTimePicker", () => {
+    const { container } = render(
+      <DateTimePicker label="Event time" description="Choose date and time." required />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Event time" });
+    const label = screen.getByText("Event time");
+    const description = screen.getByText("Choose date and time.");
+    expect(label.tagName).toBe("LABEL");
+    expect(label.getAttribute("for")).toBe(trigger.id);
+    expect(trigger.getAttribute("aria-labelledby")).toContain(label.id);
+    expect(trigger.getAttribute("aria-describedby")).toContain(description.id);
+    expect(trigger.getAttribute("aria-required")).toBe("true");
+    expect(trigger.getAttribute("aria-invalid")).toBeNull();
+    expect(container.querySelector(".shin-date-picker-field")).not.toBeNull();
+  });
+
+  it("renders error with precedence over description and marks the trigger invalid", () => {
+    const { container } = render(
+      <DateTimePicker
+        label="Event time"
+        description="Choose date and time."
+        error="Start time is required"
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Event time" });
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Start time is required");
+    expect(screen.queryByText("Choose date and time.")).toBeNull();
+    expect(trigger.getAttribute("aria-describedby")).toBe(error.id);
+    expect(trigger.getAttribute("aria-invalid")).toBe("true");
+    expect(container.querySelector(".shin-date-picker")?.getAttribute("data-invalid")).toBe("true");
+    expect(container.querySelector(".shin-date-picker-field")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+  });
+
+  it("keeps aria-label and clear-button labeling working without field props", () => {
+    render(<DateTimePicker aria-label="Event time" defaultValue={new Date(2025, 5, 15, 14, 30)} />);
+    const trigger = screen.getByRole("button", { name: /Event time:/ });
+    expect(trigger.getAttribute("aria-describedby")).toBeNull();
+    expect(screen.getByRole("button", { name: "Clear date and time" })).toBeDefined();
+  });
+
+  it("inherits wrapper density on the portaled popup when omitted", () => {
+    render(
+      <div data-density="compact">
+        <DateTimePicker placeholder="Scoped slot..." />
+      </div>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Scoped slot/i }));
+    const content = document.querySelector(".shin-date-picker-content");
+    expect(content?.getAttribute("data-density")).toBe("compact");
+    expect(screen.getByRole("grid").closest("[data-density]")).toBe(content);
   });
 });

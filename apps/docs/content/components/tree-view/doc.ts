@@ -39,7 +39,43 @@ export const doc = {
       name: "renderItem",
       type: "(node, context) => ReactNode",
       description:
-        "Custom row content with level/expanded/selected/hasChildren plus dragging, dropPosition, and dragHandleProps (spread on a handle for touch-safe dragging)",
+        "Custom row content with level/expanded/selected/hasChildren plus dragging, dropPosition, and dragHandleProps (spread on a handle for touch-safe dragging). Not called for loading/error status rows",
+    },
+    {
+      component: "TreeView",
+      name: "loadChildren",
+      type: "(node: TreeNode<TData>) => Promise<readonly TreeNode<TData>[]>",
+      description:
+        "Lazy-loads children when an expandable node without loaded children is expanded. Called once per node (not for nodes with static children); resolved children are cached until the node leaves items",
+    },
+    {
+      component: "TreeView",
+      name: "loadingLabel",
+      type: "string",
+      defaultValue: '"Loading…"',
+      description:
+        "Text of the non-focusable status row shown beneath a lazy node while its children load",
+    },
+    {
+      component: "TreeView",
+      name: "errorLabel",
+      type: "string",
+      defaultValue: '"Failed to load"',
+      description: "Alert text shown beneath a lazy node when loadChildren rejects",
+    },
+    {
+      component: "TreeView",
+      name: "retryLabel",
+      type: "string",
+      defaultValue: '"Retry"',
+      description:
+        "Label of the focusable retry button in the error row; clicking it (or Enter/Space) re-runs loadChildren",
+    },
+    {
+      component: "TreeView",
+      name: "onLoadError",
+      type: "(node: TreeNode<TData>, error: unknown) => void",
+      description: "Called when loadChildren rejects for a node",
     },
     {
       component: "TreeView",
@@ -63,10 +99,19 @@ export const doc = {
     },
     {
       component: "TreeView",
+      name: "density",
+      type: '"compact" | "default" | "ultra"',
+      defaultValue: '"compact"',
+      description:
+        "Density scale for row heights (32/40/24px, coarse pointer 44px) and list typography",
+    },
+    {
+      component: "TreeView",
       name: "virtualized / rowHeight / virtualHeight",
       type: "boolean / number / number | string",
       defaultValue: "false / 32 / 320",
-      description: "Fixed-height windowing for very large trees",
+      description:
+        "Fixed-height windowing for very large trees; rowHeight defaults to the density-derived row height",
     },
     {
       component: "TreeView",
@@ -75,6 +120,60 @@ export const doc = {
       defaultValue: "false",
       description:
         "Applies content-visibility: auto to rows so off-screen rows in a large non-virtualized tree skip layout/paint (opt-in)",
+    },
+    {
+      component: "TreeNode",
+      name: "key",
+      type: "string",
+      required: true,
+      description: "Unique key across the whole tree (also the lazy cache key)",
+    },
+    {
+      component: "TreeNode",
+      name: "label",
+      type: "ReactNode",
+      required: true,
+      description: "Visible row content",
+    },
+    {
+      component: "TreeNode",
+      name: "children",
+      type: "TreeNode<TData>[]",
+      description:
+        "Static nested child nodes; non-empty children always take precedence over lazy-loaded children and never trigger loadChildren",
+    },
+    {
+      component: "TreeNode",
+      name: "hasChildren",
+      type: "boolean",
+      defaultValue: "children?.length > 0",
+      description:
+        'Marks a node as expandable before its children load: true shows the toggle and aria-expanded="false" while unloaded; false keeps it a leaf even when loadChildren is provided. With loadChildren, nodes with children undefined are lazy-loadable unless hasChildren is false',
+    },
+    {
+      component: "TreeNode",
+      name: "disabled",
+      type: "boolean",
+      description: "Disabled nodes cannot be selected or expanded",
+    },
+    {
+      component: "TreeNode",
+      name: "data",
+      type: "TData",
+      description: "Optional payload attached to the node",
+    },
+    {
+      component: "TreeNode",
+      name: "toggleIcon",
+      type: "ReactNode | ((context: TreeToggleIconContext<TData>) => ReactNode)",
+      description: "Optional custom toggle icon for this specific node",
+    },
+    {
+      component: "TreeNode",
+      name: "rotateToggleIcon",
+      type: "boolean",
+      description:
+        "Whether this node's toggle icon rotates when expanded (defaults to TreeView's rotateToggleIcon)",
     },
     {
       component: "TreeViewChevron",
@@ -96,6 +195,13 @@ export const doc = {
       type: "Set<string>",
       required: true,
       description: "Only children of expanded keys are emitted (level starts at 1)",
+    },
+    {
+      component: "flattenTree",
+      name: "options",
+      type: "FlattenTreeOptions<TData>",
+      description:
+        "Optional getChildren/isExpandable overrides (used internally for lazily loaded children and hasChildren hints)",
     },
   ],
   returns: [

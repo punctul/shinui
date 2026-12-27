@@ -9,12 +9,15 @@ import { chartCommonControls } from "../../common-controls";
 interface CandlestickPlaygroundProps {
   fullWidth: boolean;
   accessibleData: boolean;
+  showDataTable: boolean;
   animate: boolean;
   showGrid: boolean;
+  maxPoints: number;
   interactive: boolean;
   bullishColor: string;
   bearishColor: string;
   height: number;
+  valueFormat: "number" | "currency";
 }
 
 const stockSessions = [
@@ -44,9 +47,20 @@ export const Playground = definePlayground<CandlestickPlaygroundProps>({
   component: "CandlestickChart",
   controls: {
     ...chartCommonControls,
+    showDataTable: {
+      default: false,
+      description: "Render the semantic data table visibly below the chart",
+    },
     showGrid: {
       default: true,
       description: "Render horizontal price grid lines",
+    },
+    maxPoints: {
+      min: 2,
+      max: 500,
+      step: 1,
+      default: 500,
+      description: "Maximum candles rendered; larger datasets are evenly sampled",
     },
     interactive: {
       default: true,
@@ -71,13 +85,18 @@ export const Playground = definePlayground<CandlestickPlaygroundProps>({
       default: 240,
       description: "Height of the candlestick chart",
     },
+    valueFormat: {
+      options: ["number", "currency"],
+      default: "number",
+      description: "Value formatter used by tooltip OHLC values and the data table",
+    },
   },
   snippet: (values) => `<CandlestickChart${values.fullWidth ? "\n  fullWidth" : ""}
   data={stockSessions}
   width={560}
   height={${values.height}}
   bullishColor="${values.bullishColor}"
-  bearishColor="${values.bearishColor}"${values.showGrid ? "\n  showGrid" : ""}${values.interactive ? "" : "\n  interactive={false}"}
+  bearishColor="${values.bearishColor}"${values.showGrid ? "\n  showGrid" : ""}${values.maxPoints !== 500 ? `\n  maxPoints={${values.maxPoints}}` : ""}${values.valueFormat === "currency" ? '\n  formatValue={(value) => "$" + value.toFixed(2)}' : ""}${values.interactive ? "" : "\n  interactive={false}"}${values.showDataTable ? "\n  showDataTable" : ""}
 />`,
   render: (values) => (
     <>
@@ -91,6 +110,7 @@ export const Playground = definePlayground<CandlestickPlaygroundProps>({
       <CandlestickChart
         fullWidth={values.fullWidth}
         accessibleData={values.accessibleData}
+        showDataTable={values.showDataTable}
         animate={values.animate}
         data={stockSessions}
         width={540}
@@ -98,7 +118,11 @@ export const Playground = definePlayground<CandlestickPlaygroundProps>({
         bullishColor={values.bullishColor as ShinColorProp}
         bearishColor={values.bearishColor as ShinColorProp}
         showGrid={values.showGrid}
+        maxPoints={values.maxPoints}
         interactive={values.interactive}
+        formatValue={
+          values.valueFormat === "currency" ? (value: number) => `$${value.toFixed(2)}` : undefined
+        }
       />
     </>
   ),

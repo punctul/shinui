@@ -40,6 +40,32 @@ function Fixture({
   );
 }
 
+function ThemedFixture({
+  open,
+  theme,
+  dir,
+}: {
+  open: boolean;
+  theme: string;
+  dir?: "ltr" | "rtl";
+}) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  useFloating({ open, referenceRef: triggerRef, contentRef });
+  return (
+    <>
+      <div data-theme={theme} dir={dir}>
+        <button ref={triggerRef} type="button" style={dir ? { direction: dir } : undefined}>
+          trigger
+        </button>
+      </div>
+      <div ref={contentRef} data-testid="themed-content">
+        content
+      </div>
+    </>
+  );
+}
+
 const flush = () => new Promise((resolve) => setTimeout(resolve, 30));
 
 describe("useFloating (shared anchored-floating engine)", () => {
@@ -103,5 +129,39 @@ describe("useFloating (shared anchored-floating engine)", () => {
     await flush();
 
     expect(() => unmount()).not.toThrow();
+  });
+
+  test("keeps an inherited theme during close and refreshes it on reopen", async () => {
+    const { rerender } = render(<ThemedFixture open theme="dark" />);
+    await flush();
+
+    const content = screen.getByTestId("themed-content");
+    expect(content.getAttribute("data-theme")).toBe("dark");
+
+    rerender(<ThemedFixture open={false} theme="dark" />);
+    await flush();
+    expect(content.getAttribute("data-theme")).toBe("dark");
+
+    rerender(<ThemedFixture open theme="light" />);
+    await flush();
+
+    expect(content.getAttribute("data-theme")).toBe("light");
+  });
+
+  test("keeps an inherited dir during close and refreshes it on reopen", async () => {
+    const { rerender } = render(<ThemedFixture open theme="dark" dir="rtl" />);
+    await flush();
+
+    const content = screen.getByTestId("themed-content");
+    expect(content.getAttribute("dir")).toBe("rtl");
+
+    rerender(<ThemedFixture open={false} theme="dark" dir="rtl" />);
+    await flush();
+    expect(content.getAttribute("dir")).toBe("rtl");
+
+    rerender(<ThemedFixture open theme="dark" dir="ltr" />);
+    await flush();
+
+    expect(content.getAttribute("dir")).toBeNull();
   });
 });

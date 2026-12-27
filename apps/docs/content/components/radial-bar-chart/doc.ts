@@ -1,17 +1,24 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+  showDataTableProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "radial-bar-chart",
   title: "Radial Bar Chart",
-  description:
-    "Zero-bundle React Server Component (0 KB JS) rendering concentric circular progress arcs inspired by Apple Health Activity rings with smooth CSS transitions.",
+  description: "RSC-safe concentric circular progress arcs with CSS transitions.",
   rsc: true,
   npmImport: 'import { RadialBarChart } from "@punctul/core/radial-bar-chart";',
   props: [
     fullWidthProp("RadialBarChart"),
     ...chartStateProps("RadialBarChart"),
     accessibleDataProp("RadialBarChart"),
+    showDataTableProp("RadialBarChart"),
     animateProp("RadialBarChart"),
     {
       component: "RadialBarChart",
@@ -19,7 +26,7 @@ export const doc = {
       type: "readonly RadialBarItem[]",
       required: true,
       description:
-        "Concentric circular progress series: { label: string; value: number; max?: number; color?: string }",
+        "Concentric circular progress series: { label: string; value: number; max?: number; color?: string; pattern?: 1 | 2 | 3 | 4 }",
     },
     {
       component: "RadialBarChart",
@@ -63,6 +70,10 @@ export const doc = {
       defaultValue: "'dot'",
       description: "Legend marker shape",
     },
+    formatValueProp("RadialBarChart", {
+      description:
+        "Formats raw numeric values in the accessible data table (default: String(value)); legend percentages stay derived",
+    }),
     {
       component: "RadialBarChart",
       name: "ariaLabel",

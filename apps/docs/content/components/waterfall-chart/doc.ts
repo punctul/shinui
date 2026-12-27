@@ -1,11 +1,17 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "waterfall-chart",
   title: "Waterfall Chart",
   description:
-    "Zero-bundle React Server Component (0 KB JS) that accumulates signed deltas into floating bars with connectors, showing how each step moves a running total.",
+    "RSC-safe waterfall chart that accumulates signed deltas into floating bars with connectors showing how each step moves a running total.",
   rsc: true,
   npmImport: 'import { WaterfallChart } from "@punctul/core/waterfall-chart";',
   props: [
@@ -63,13 +69,10 @@ export const doc = {
       defaultValue: "true",
       description: "Renders category labels under the bars",
     },
-    {
-      component: "WaterfallChart",
-      name: "formatValue",
-      type: "(value: number) => string",
+    formatValueProp("WaterfallChart", {
       description:
-        "Locale-independent value formatter for bar titles and the data table (default: en-US grouping)",
-    },
+        "Formats numeric changes and cumulative totals in bar titles and the accessible data table (default: String(value))",
+    }),
     {
       component: "WaterfallChart",
       name: "ariaLabel",

@@ -2,6 +2,7 @@ import { Badge } from "@punctul/core/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@punctul/core/card";
 import { IconTile } from "@punctul/core/icon-tile";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Gauge, Globe, Package, Server } from "lucide-react";
 import type { ReactNode } from "react";
 import { SITE_STATS } from "@/content/site-stats";
@@ -26,26 +27,26 @@ const PILLARS: readonly Pillar[] = [
         explicit client subpaths like <InlineCode>@punctul/core/button/interactive</InlineCode>.
       </>
     ),
-    proof: "0 KB client JS when rendered on the server",
-    icon: <Server size={18} />,
+    proof: "0 KB component JS when rendered on the server",
+    icon: <Server size={ICONS.lg} />,
     className: "md:col-span-7",
   },
   {
-    title: "Web Platform first",
+    title: "Web platform first",
     eyebrow: "No polyfill layer",
     description: (
       <>
         Native <InlineCode>&lt;dialog&gt;</InlineCode>,{" "}
-        <InlineCode>&lt;details name&gt;</InlineCode>, and HTML5 constraints do the hard work. The
-        only external positioning dependency is <InlineCode>@floating-ui/dom</InlineCode>.
+        <InlineCode>&lt;details name&gt;</InlineCode>, and HTML5 constraints do the hard work.
+        Anchored overlays use <InlineCode>@floating-ui/dom</InlineCode>.
       </>
     ),
-    proof: "No Radix · No React Aria · No Zag.js",
-    icon: <Globe size={18} />,
+    proof: "Platform primitives before custom JavaScript",
+    icon: <Globe size={ICONS.lg} />,
     className: "md:col-span-5",
   },
   {
-    title: "Performance Data UI",
+    title: "Performance data UI",
     eyebrow: "Built for dense screens",
     description: (
       <>
@@ -54,8 +55,8 @@ const PILLARS: readonly Pillar[] = [
         implemented in-house.
       </>
     ),
-    proof: "100k+ rows · zero-dependency SVG/Canvas charts",
-    icon: <Gauge size={18} />,
+    proof: "100,000+ rows · SVG/Canvas charts",
+    icon: <Gauge size={ICONS.lg} />,
     className: "md:col-span-5",
   },
   {
@@ -68,7 +69,7 @@ const PILLARS: readonly Pillar[] = [
       </>
     ),
     proof: "bun add · bunx shinui add",
-    icon: <Package size={18} />,
+    icon: <Package size={ICONS.lg} />,
     className: "md:col-span-7",
   },
 ];
@@ -76,8 +77,13 @@ const PILLARS: readonly Pillar[] = [
 export function PillarGrid() {
   return (
     <div className="grid grid-cols-1 gap-lg md:grid-cols-12">
-      {PILLARS.map((pillar) => (
-        <Card key={pillar.title} variant="elevated" density="compact" className={pillar.className}>
+      {PILLARS.map((pillar, index) => (
+        <Card
+          key={pillar.title}
+          variant={index === 0 ? "elevated" : "default"}
+          density="compact"
+          className={pillar.className}
+        >
           <CardHeader>
             <div className="flex items-center justify-between gap-sm">
               <Badge variant="soft" density="compact">

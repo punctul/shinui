@@ -1,6 +1,7 @@
 import { describe, expect, it, mock, spyOn } from "bun:test";
 import { readFormValues } from "@punctul/primitives/form";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { Button } from "../../button";
 import {
   Combobox,
@@ -29,6 +30,22 @@ describe("<Combobox /> Component", () => {
     );
 
     expect(screen.getByRole("combobox").getAttribute("data-variant")).toBe("flush");
+  });
+
+  it("omits data-density by default and emits it when passed explicitly", () => {
+    const { rerender } = render(
+      <Combobox>
+        <ComboboxTrigger placeholder="Select framework..." />
+      </Combobox>,
+    );
+    expect(screen.getByRole("combobox").getAttribute("data-density")).toBeNull();
+
+    rerender(
+      <Combobox density="compact">
+        <ComboboxTrigger placeholder="Select framework..." />
+      </Combobox>,
+    );
+    expect(screen.getByRole("combobox").getAttribute("data-density")).toBe("compact");
   });
 
   it("renders trigger with placeholder and opens content on click", () => {
@@ -537,5 +554,548 @@ describe("Combobox pre-selected label resolution", () => {
     });
     expect(screen.getByRole("option", { name: "Bun" })).toBeDefined();
     expect(screen.queryByRole("option", { name: "React" })).toBeNull();
+  });
+
+  it("keeps keyboard order in DOM order after item updates and disabled toggles", () => {
+    function Harness({
+      gammaLabel,
+      gammaDisabled,
+    }: {
+      gammaLabel: string;
+      gammaDisabled?: boolean;
+    }) {
+      return (
+        <Combobox defaultOpen>
+          <ComboboxTrigger />
+          <ComboboxContent>
+            <ComboboxList>
+              <ComboboxItem value="alpha">Alpha</ComboboxItem>
+              <ComboboxItem value="beta">Beta</ComboboxItem>
+              <ComboboxItem value="gamma" label={gammaLabel} disabled={Boolean(gammaDisabled)}>
+                Gamma
+              </ComboboxItem>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      );
+    }
+
+    const { rerender } = render(<Harness gammaLabel="Gamma" />);
+    const content = document.querySelector(".shin-combobox-content") as HTMLDivElement;
+    rerender(<Harness gammaLabel="Gamma updated" />);
+
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    expect(
+      document.querySelector(".shin-combobox-item[data-active='true']")?.textContent,
+    ).toContain("Beta");
+
+    rerender(<Harness gammaLabel="Gamma updated" gammaDisabled />);
+    rerender(<Harness gammaLabel="Gamma updated" gammaDisabled={false} />);
+    fireEvent.keyDown(content, { key: "Home" });
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    expect(
+      document.querySelector(".shin-combobox-item[data-active='true']")?.textContent,
+    ).toContain("Beta");
+  });
+
+  it("orders dynamically mounted options by DOM position", () => {
+    function Harness({ showMiddle }: { showMiddle: boolean }) {
+      return (
+        <Combobox defaultOpen>
+          <ComboboxTrigger />
+          <ComboboxContent>
+            <ComboboxList>
+              <ComboboxItem value="alpha">Alpha</ComboboxItem>
+              {showMiddle && <ComboboxItem value="beta">Beta</ComboboxItem>}
+              <ComboboxItem value="gamma">Gamma</ComboboxItem>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      );
+    }
+
+    const { rerender } = render(<Harness showMiddle={false} />);
+    rerender(<Harness showMiddle />);
+    const content = document.querySelector(".shin-combobox-content") as HTMLDivElement;
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    expect(
+      document.querySelector(".shin-combobox-item[data-active='true']")?.textContent,
+    ).toContain("Beta");
+  });
+
+  it("composes a consumer onKeyDown on ComboboxContent", () => {
+    const onKeyDown = mock(() => {});
+    const onValueChange = mock(() => {});
+    render(
+      <Combobox defaultOpen onValueChange={onValueChange}>
+        <ComboboxTrigger />
+        <ComboboxContent onKeyDown={onKeyDown}>
+          <ComboboxList>
+            <ComboboxItem value="first">First</ComboboxItem>
+            <ComboboxItem value="second">Second</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const content = document.querySelector(".shin-combobox-content") as HTMLDivElement;
+    fireEvent.keyDown(content, { key: "ArrowDown" });
+    fireEvent.keyDown(content, { key: "Enter" });
+
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+    expect(onValueChange).toHaveBeenCalledWith("second");
+  });
+
+  it("refocuses the input when reopened while the exit transition is still mounted", () => {
+    function Harness() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(false)}>
+            close
+          </button>
+          <button type="button" onClick={() => setOpen(true)}>
+            open
+          </button>
+          <Combobox open={open} onOpenChange={setOpen}>
+            <ComboboxTrigger />
+            <ComboboxContent>
+              <ComboboxInput placeholder="Rapid search" />
+              <ComboboxList>
+                <ComboboxItem value="a">Alpha</ComboboxItem>
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        </>
+      );
+    }
+
+    render(<Harness />);
+    const input = screen.getByPlaceholderText("Rapid search");
+    const closeButton = screen.getByRole("button", { name: "close" });
+    act(() => {
+      closeButton.focus();
+    });
+    fireEvent.click(closeButton);
+
+    expect(screen.getByPlaceholderText("Rapid search")).toBe(input);
+    fireEvent.click(screen.getByRole("button", { name: "open" }));
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("forwards root ARIA state to the combobox input", () => {
+    render(
+      <Combobox
+        defaultOpen
+        aria-invalid="true"
+        aria-describedby="email-error"
+        required
+        aria-errormessage="email-err"
+      >
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxInput placeholder="Aria search" />
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const input = screen.getByRole("combobox");
+    expect(input.tagName).toBe("INPUT");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toContain("email-error");
+    expect(input.getAttribute("aria-required")).toBe("true");
+    expect(input.getAttribute("aria-errormessage")).toContain("email-err");
+  });
+
+  it("merges consumer aria-describedby on ComboboxInput with the root value", () => {
+    render(
+      <Combobox defaultOpen aria-describedby="root-help">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxInput aria-describedby="own-help" placeholder="Merge search" />
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const describedBy = screen.getByRole("combobox").getAttribute("aria-describedby") ?? "";
+    expect(describedBy).toContain("root-help");
+    expect(describedBy).toContain("own-help");
+  });
+
+  it("ignores Enter and arrow navigation during IME composition", () => {
+    render(
+      <Combobox defaultOpen>
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxInput placeholder="Search..." />
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+            <ComboboxItem value="vue">Vue</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const input = screen.getByPlaceholderText("Search...");
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    expect(screen.getByRole("listbox")).toBeDefined();
+  });
+});
+
+describe("Combobox field contract", () => {
+  it("wires label, description, and required to the trigger", () => {
+    const { container } = render(
+      <Combobox label="Framework" description="Pick one." required>
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "Framework" });
+    const label = screen.getByText("Framework");
+    const description = screen.getByText("Pick one.");
+    expect(trigger.getAttribute("aria-labelledby")).toContain(label.id);
+    expect(trigger.getAttribute("aria-describedby")).toContain(description.id);
+    expect(trigger.getAttribute("aria-required")).toBe("true");
+    expect(container.querySelector(".shin-combobox-field")).not.toBeNull();
+  });
+
+  it("wires field ARIA to the search input when open", () => {
+    render(
+      <Combobox defaultOpen label="Framework" description="Pick one.">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxInput placeholder="Search framework..." />
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const input = screen.getByRole("combobox");
+    expect(input.tagName).toBe("INPUT");
+    const label = screen.getByText("Framework");
+    const description = screen.getByText("Pick one.");
+    expect(input.getAttribute("aria-labelledby")).toContain(label.id);
+    expect(input.getAttribute("aria-describedby")).toContain(description.id);
+  });
+
+  it("renders error with role=alert and precedence over description", () => {
+    const { container } = render(
+      <Combobox defaultOpen label="Framework" description="Pick one." error="Required">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxInput placeholder="Search framework..." />
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Required");
+    expect(screen.queryByText("Pick one.")).toBeNull();
+    const input = screen.getByRole("combobox");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe(error.id);
+    expect(container.querySelector(".shin-combobox-field")?.getAttribute("data-invalid")).toBe(
+      "true",
+    );
+  });
+
+  it("prefers description over the deprecated helperText alias", () => {
+    const { rerender } = render(
+      <Combobox description="Canonical hint" helperText="Legacy hint">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    const trigger = screen.getByRole("combobox");
+    expect(screen.getByText("Canonical hint")).toBeDefined();
+    expect(screen.queryByText("Legacy hint")).toBeNull();
+    expect(trigger.getAttribute("aria-describedby")).toContain(
+      screen.getByText("Canonical hint").id,
+    );
+
+    rerender(
+      <Combobox helperText="Legacy hint">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    expect(trigger.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
+  });
+
+  it("describes the multiple-selection removal shortcut when tags exist", () => {
+    const { unmount } = render(
+      <Combobox multiple defaultValue={["react"]} description="Pick frameworks.">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const hint = screen.getByText("Press Backspace or Delete to remove the last selected value.");
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.getAttribute("aria-describedby")).toContain(hint.id);
+    expect(trigger.getAttribute("aria-describedby")).toContain(
+      screen.getByText("Pick frameworks.").id,
+    );
+
+    unmount();
+    render(
+      <Combobox multiple defaultValue={[]} description="Pick frameworks.">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    expect(
+      screen.queryByText("Press Backspace or Delete to remove the last selected value."),
+    ).toBeNull();
+  });
+});
+
+describe("Combobox clearable", () => {
+  it("does not render a clear button by default", () => {
+    render(
+      <Combobox defaultValue="react">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+  });
+
+  it("clears a single uncontrolled selection", () => {
+    const onValueChange = mock(() => {});
+    render(
+      <Combobox
+        defaultValue="react"
+        getOptionLabel={(val) => (val === "react" ? "React" : val)}
+        clearable
+        onValueChange={onValueChange}
+      >
+        <ComboboxTrigger placeholder="Pick framework" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.textContent).toContain("React");
+    const clear = screen.getByRole("button", { name: "Clear selection" });
+    expect(trigger.contains(clear)).toBe(false);
+    expect(clear.tagName).toBe("BUTTON");
+
+    clear.focus();
+    fireEvent.click(clear);
+    expect(onValueChange).toHaveBeenCalledWith(undefined);
+    expect(trigger.textContent).toContain("Pick framework");
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("clears a controlled value and respects clearLabel", () => {
+    const onValueChange = mock(() => {});
+    render(
+      <Combobox
+        value={["react"]}
+        multiple
+        clearable
+        clearLabel="Clear frameworks"
+        onValueChange={onValueChange}
+      >
+        <ComboboxTrigger placeholder="Pick frameworks" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear frameworks" }));
+    expect(onValueChange).toHaveBeenCalledWith([]);
+    expect(screen.getByRole("combobox").textContent).toContain("react");
+  });
+
+  it("hides the clear button when disabled or empty", () => {
+    const { unmount } = render(
+      <Combobox defaultValue="react" clearable disabled>
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+
+    unmount();
+    render(
+      <Combobox clearable>
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
+  });
+});
+
+describe("Combobox async states", () => {
+  it("renders a loading status row and marks controls busy", () => {
+    render(
+      <Combobox defaultOpen loading loadingContent="Loading frameworks...">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxInput placeholder="Search framework..." />
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe("Loading frameworks...");
+    expect(status.getAttribute("aria-live")).toBe("polite");
+    expect(status.getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByRole("option")).toBeNull();
+    const input = screen.getByRole("combobox");
+    expect(input.tagName).toBe("INPUT");
+    expect(input.getAttribute("aria-busy")).toBe("true");
+    const trigger = document.querySelector<HTMLButtonElement>(".shin-combobox-trigger");
+    expect(trigger?.getAttribute("aria-busy")).toBe("true");
+  });
+
+  it("renders errorContent with role=alert instead of options", () => {
+    render(
+      <Combobox defaultOpen errorContent="Failed to load frameworks">
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    expect(screen.getByRole("alert").textContent).toBe("Failed to load frameworks");
+    expect(screen.queryByRole("option")).toBeNull();
+    expect(screen.getByRole("combobox").getAttribute("aria-busy")).toBeNull();
+  });
+
+  it("inherits wrapper density for portaled content when omitted and lets explicit density win", () => {
+    const { unmount } = render(
+      <div data-density="compact">
+        <Combobox defaultOpen>
+          <ComboboxTrigger />
+          <ComboboxContent>
+            <ComboboxList>
+              <ComboboxItem value="react">React</ComboboxItem>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>,
+    );
+    const content = document.querySelector(".shin-combobox-content");
+    expect(content?.getAttribute("data-density")).toBe("compact");
+    expect(screen.getByRole("option", { name: "React" }).closest("[data-density]")).toBe(content);
+    expect(
+      document.querySelector(".shin-combobox-trigger")?.getAttribute("data-density"),
+    ).toBeNull();
+    unmount();
+
+    const outside = render(
+      <Combobox defaultOpen>
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="react">React</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    expect(
+      document.querySelector(".shin-combobox-content")?.getAttribute("data-density"),
+    ).toBeNull();
+    outside.unmount();
+
+    render(
+      <div data-density="compact">
+        <Combobox density="ultra" defaultOpen>
+          <ComboboxTrigger />
+          <ComboboxContent>
+            <ComboboxList>
+              <ComboboxItem value="react">React</ComboboxItem>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>,
+    );
+    expect(document.querySelector(".shin-combobox-content")?.getAttribute("data-density")).toBe(
+      "ultra",
+    );
+  });
+
+  it("clears aria-activedescendant and data-active when all filtered options are disabled", () => {
+    render(
+      <Combobox defaultOpen>
+        <ComboboxTrigger />
+        <ComboboxContent>
+          <ComboboxInput placeholder="Filter" />
+          <ComboboxList>
+            <ComboboxItem value="a" disabled>
+              Alpha
+            </ComboboxItem>
+            <ComboboxItem value="b" disabled>
+              Beta
+            </ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    const input = screen.getByPlaceholderText("Filter");
+    expect(input.getAttribute("aria-activedescendant")).toBeNull();
+    expect(document.querySelector('[role="option"][data-active="true"]')).toBeNull();
   });
 });

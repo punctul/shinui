@@ -4,87 +4,85 @@
 
 Read only the component reference you need. Do not load every file in this directory.
 
-## Performance Data UI
+## Performance data UI
 
-- [Data Table](component-data-table.md) — High-performance data table featuring multi-column sorting, debounced search filtering, drag column resizing, built-in column visibility, and opt-in row virtualization.
+- [Data Table](component-data-table.md) — Data table with multi-column sorting, debounced filtering, column resizing and visibility controls, and optional row virtualization.
 - [VirtualGrid](component-virtual-grid.md) — Row-virtualized responsive grid for large datasets (galleries, card grids, dashboards).
-- [VirtualList & InfiniteList](component-virtual-list.md) — High-performance list virtualization maintaining 60/120 FPS over 100,000+ items with GPU transform, dynamic height auto-measurement, and token-driven row chrome through VirtualL…
+- [VirtualList & InfiniteList](component-virtual-list.md) — Virtualized list for 100,000+ items with GPU transforms, dynamic height measurement, and token-driven rows through VirtualListItem.
 
-## Charts & Data Visualization
+## Charts & data visualization
 
-- [Area Chart](component-area-chart.md) — Hardware-accelerated SVG area chart featuring Fritsch-Carlson monotone cubic splines, gradient opacity fills, LTTB downsampling, and interactive crosshair tooltips.
-- [Bar Chart](component-bar-chart.md) — High-performance pure SVG bar chart supporting rounded corners, vertical layout, automatic scale calculation, category axis labels, and responsive hover tooltips.
-- [Box Plot Chart](component-box-plot-chart.md) — Zero-bundle React Server Component (0 KB JS) computing Tukey five-number summaries with whiskers and outlier circles for distribution comparison.
+- [Area Chart](component-area-chart.md) — SVG area chart with monotone cubic splines, gradient opacity fills, LTTB downsampling, and interactive crosshair tooltips.
+- [Bar Chart](component-bar-chart.md) — SVG bar chart with rounded bars, vertical or horizontal layout, automatic scale calculation, and hover tooltips.
+- [Box Plot Chart](component-box-plot-chart.md) — RSC-safe box plot computing Tukey five-number summaries with whiskers and outlier circles.
 - [Candlestick Chart](component-candlestick-chart.md) — Financial trading OHLC (Open, High, Low, Close) chart in pure SVG with bullish (green) and bearish (red) wicks, price grid lines, and interactive inspection.
 - [Chart Primitives & Engine](component-chart.md) — The shared SVG chart engine behind every ShinUI chart: scale and layout computation, grid and axis primitives, legends, reference lines, tooltips, hover interaction and brush zoom.
-- [Donut & Ring Chart](component-donut-chart.md) — Zero-bundle React Server Component (0 KB JS) rendering single metric progress rings or multi-segment category distributions with hardware-accelerated CSS transitions.
-- [Funnel Chart](component-funnel-chart.md) — Zero-bundle React Server Component (0 KB JS) generating smooth trapezoidal conversion stages with automated drop-off and retention percentage badges.
-- [Gauge Chart](component-gauge-chart.md) — Zero-bundle React Server Component (0 KB JS) rendering radial dials with configurable sweep angles (180°–300°) and color-coded threshold zones.
-- [Heatmap Chart](component-heatmap-chart.md) — Zero-bundle React Server Component (0 KB JS) rendering 2D activity density grids with discrete color scales and a gradient legend.
-- [Line Chart](component-line-chart.md) — High-performance SVG line chart featuring Fritsch-Carlson monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.
-- [Radar Chart](component-radar-chart.md) — Zero-bundle React Server Component (0 KB JS) rendering spider/web diagrams with concentric polygon levels, radial spokes, and multi-series capabilities.
-- [Radial Bar Chart](component-radial-bar-chart.md) — Zero-bundle React Server Component (0 KB JS) rendering concentric circular progress arcs inspired by Apple Health Activity rings with smooth CSS transitions.
+- [Donut & Ring Chart](component-donut-chart.md) — RSC-safe donut chart for single-value progress rings or multi-segment category distributions.
+- [Funnel Chart](component-funnel-chart.md) — RSC-safe funnel chart with trapezoidal stages and automatic drop-off and retention labels.
+- [Gauge Chart](component-gauge-chart.md) — RSC-safe radial gauge chart with configurable sweep angles (180°–300°) and threshold zones.
+- [Heatmap Chart](component-heatmap-chart.md) — RSC-safe 2D activity heatmap with discrete color scales and a gradient legend.
+- [Line Chart](component-line-chart.md) — SVG line chart with monotone cubic splines, LTTB downsampling for large datasets, and interactive crosshair tooltips.
+- [Radar Chart](component-radar-chart.md) — RSC-safe radar chart with concentric polygon levels, radial spokes, and multi-series data.
+- [Radial Bar Chart](component-radial-bar-chart.md) — RSC-safe concentric circular progress arcs with CSS transitions.
 - [Sankey Chart](component-sankey-chart.md) — Layered flow diagram for budgets, funnels, and journeys.
-- [Scatter & Bubble Chart](component-scatter-chart.md) — High-performance 2D and 3D bubble chart in pure SVG with variable point radiuses, grid lines, and interactive coordinate tooltips.
-- [Sparkline](component-sparkline.md) — Ultra-compact React Server Component for inline metric trends, KPI cards, and data table cells with zero JavaScript runtime.
-- [Treemap Chart](component-treemap-chart.md) — Zero-bundle React Server Component (0 KB JS) calculating squarified 2D rectangular partitions for hierarchical asset and storage visualization.
-- [Waterfall Chart](component-waterfall-chart.md) — Zero-bundle React Server Component (0 KB JS) that accumulates signed deltas into floating bars with connectors, showing how each step moves a running total.
+- [Scatter & Bubble Chart](component-scatter-chart.md) — SVG bubble chart with variable point radius, grid lines, and interactive coordinate tooltips.
+- [Sparkline](component-sparkline.md) — RSC-safe sparkline for inline metric trends, KPI cards, and data table cells.
+- [Treemap Chart](component-treemap-chart.md) — RSC-safe treemap with squarified rectangular partitions for hierarchical data.
+- [Waterfall Chart](component-waterfall-chart.md) — RSC-safe waterfall chart that accumulates signed deltas into floating bars with connectors showing how each step moves a running total.
 
-## Form & Controls
+## Form & controls
 
-- [Button](component-button.md) — Server-First button component rendering native <button> or <a> tag, with zero client JS overhead and optional interactive client ripple wrapper.
-- [Calendar](component-calendar.md) — Ultra-lightweight, zero-dependency calendar engine with Gregorian, solar and Temporal-backed calendar systems, single/multiple/range selection, and modern month/year navigation.
+- [Button](component-button.md) — Server-safe button rendering a native <button> or <a>, with an optional ButtonInteractive client entry for ripple and pending states.
+- [Calendar](component-calendar.md) — Calendar engine with Gregorian, solar, and Temporal-backed calendar systems, single/multiple/range selection, and month/year navigation.
 - [Checkbox](component-checkbox.md) — Accessible native checkbox supporting intermediate/indeterminate state, density scales, and custom SVG icons.
 - [ColorPicker](component-color-picker.md) — Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values.
-- [Combobox](component-combobox.md) — Searchable single and multi-select combobox with grouped options, anchored floating collision detection, keyboard navigation, and zero runtime dependencies.
-- [DatePicker](component-date-picker.md) — Anchored popover date picker with formatted input display, clear button, and single/range date selection.
+- [Combobox](component-combobox.md) — Searchable single- and multi-select combobox with grouped options, anchored collision detection, and keyboard navigation.
+- [DatePicker](component-date-picker.md) — Anchored popover date picker with formatted input display, clear button, single/range date selection, and built-in label, description, and error field props.
 - [DateTimePicker](component-date-time-picker.md) — Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes.
 - [Dropzone](component-dropzone.md) — Accessible HTML5 Drag & Drop file uploader with MIME type filtering, max/min file size constraints, and visual rejection feedback.
-- [Form & Validation](component-form.md) — Web Platform-First, progressively enhanced compound form suite with HTML5 balloon suppression, Standard Schema (Zod/Valibot) validation, and React 19 Server Actions integration.
-- [Input](component-input.md) — Native text input with constraint validation, a top label, helper text, and start/end adornment icons.
+- [Form & Validation](component-form.md) — Progressive form suite with HTML5 constraint validation, Standard Schema (Zod/Valibot) support, and React 19 Server Action integration.
+- [Input](component-input.md) — Native text input with constraint validation, a top label, helper text, and start/end adornment icons, with an optional InputInteractive client entry for clear and password reveal.
 - [Number Field](component-number-field.md) — Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping.
 - [OTP Input](component-otp-input.md) — One-time-code input with a single accessible native field, visual digit slots, and optional masking.
 - [Progress](component-progress.md) — Accessible progress bar with determinate values, indeterminate buffers, and intent colors.
 - [RadioGroup](component-radio-group.md) — A native radio group for mutually exclusive choices, with soft and outline segmented variants for compact single selection.
-- [Select & NativeSelect](component-select.md) — Accessible floating select dropdown powered by @floating-ui/dom, roving keyboard focus, and 0 KB client JS native HTML <select> option.
+- [Select & NativeSelect](component-select.md) — Accessible floating select powered by @floating-ui/dom with roving keyboard focus; NativeSelect provides a native HTML <select> option.
 - [Slider](component-slider.md) — Accessible numeric range slider primitive supporting min, max, step, custom density, and real-time progress track styling.
 - [Switch](component-switch.md) — Accessible toggle switch based on native <input type='checkbox' role='switch'> with smooth CSS spring transitions.
-- [Textarea](component-textarea.md) — Multi-line text input with constraint validation and zero-JS auto-resize via CSS field-sizing.
-- [TimePicker](component-time-picker.md) — Native time input with tokenized styling, density scales, label and validation slots, and step-based seconds support.
+- [Textarea](component-textarea.md) — Multi-line text input with constraint validation and CSS field-sizing auto-resize.
 - [ToggleGroup](component-toggle-group.md) — Segmented buttons for non-form choices (views, filters, toolbars) with arrow-key roving focus.
 - [Transfer](component-transfer.md) — Dual-panel list for moving items between available and selected sets with checked-item controls.
-- [TreeSelect](component-tree-select.md) — Hierarchical option picker that flattens a tree into a native single-select with indented labels.
 
-## Layout & Surface
+## Layout & surface
 
-- [Alert](component-alert.md) — Accessible callout notification banner with intent variants and icon alignment.
+- [Alert](component-alert.md) — Accessible callout banner with intent variants, title, description, and optional icon slots.
 - [Avatar](component-avatar.md) — User avatar component with automatic image fallback to initials or placeholder icon, status indicators, and grouped overlapping stack.
 - [Badge](component-badge.md) — Status indicator pill and numeric counter with dot status and overflow clamping.
 - [Breadcrumb](component-breadcrumb.md) — Accessible, semantic navigation breadcrumb trail supporting ellipsis and current page status.
-- [Card](component-card.md) — Pure Server Component surface container with image media, header actions, aligned footer actions, multiple visual variants (default, elevated, glass, interactive), density scale…
-- [CodeBlock](component-codeblock.md) — Ultra-lightweight syntax-highlighted code block powered by an internal micro-lexer (< 1.2 KB) and CSS Counters, with terminal dots and one-click copy.
+- [Card](component-card.md) — Surface container with image media, header and footer action slots, variants (default, elevated, glass, interactive), density scales, and a horizontal media layout.
+- [CodeBlock](component-codeblock.md) — Syntax-highlighted code block with an internal micro-lexer, line numbers, terminal dots, and a copy action.
 - [DescriptionList](component-description-list.md) — Semantic key/value metadata list backed by native <dl>/<dt>/<dd> markup, with horizontal or stacked rows, density scales, and optional dividers.
-- [EmptyState](component-empty-state.md) — Clean, professional zero-state placeholder for empty lists, search queries, and zero-record data tables.
+- [EmptyState](component-empty-state.md) — Empty-state placeholder for empty lists, search queries, and zero-record data tables.
 - [IconTile](component-icon-tile.md) — Token-driven square icon surface for feature cards, navigation, metrics, and empty states.
 - [Kbd](component-kbd.md) — Typographic keyboard shortcut keycap with subtle 3D border depth.
 - [List](component-list.md) — Semantic unordered and ordered content lists with token-driven markers, density, tone, and horizontal wrapping.
 - [SplitPanes](component-resizable.md) — Two-pane resizable split with a draggable, keyboard-accessible separator (WAI-ARIA separator pattern).
-- [ScrollArea](component-scroll-area.md) — Zero-JS scrollable viewport with token-themed native scrollbars, contained overscroll, a stable gutter and keyboard access (WCAG 2.1.1).
+- [ScrollArea](component-scroll-area.md) — Scrollable viewport with token-themed native scrollbars, contained overscroll, a stable gutter, keyboard access (WCAG 2.1.1), scroll-driven edge shadows on vertical axes, and sc…
 - [ScrollProgress](component-scroll-progress.md) — Reading-progress bar driven by the useScroll sensor.
 - [Separator](component-separator.md) — Semantic divider supporting horizontal and vertical orientations and middle text slots.
 - [Skeleton](component-skeleton.md) — GPU-accelerated shimmer and pulse placeholder preventing Cumulative Layout Shift (CLS).
-- [Stat & Metric](component-stat.md) — Performance Data UI KPI metric card featuring tabular numeric values, trend indicators (up/down/neutral), and optional sparkline chart integration.
+- [Stat & Metric](component-stat.md) — KPI metric card with tabular numeric values, trend indicators (up/down/neutral), and optional sparkline integration.
 - [StatusIndicator](component-status-indicator.md) — Live connection and server operational health indicator dot with animated radar pulse halo.
 - [Steps](component-steps.md) — Ordered walkthrough list with CSS-counter markers, progress and outcome states (upcoming, current, loading, complete, success, warning, error), and a connecting rail.
 - [Timeline](component-timeline.md) — Vertical activity feed with status-colored markers, timestamps, and a pure-CSS connector rail.
-- [Typography](component-typography.md) — Zero-bundle React Server Component typography suite supporting native CSS text-wrap: balance, fluid scales, line-clamping, and rich prose containers.
+- [Typography](component-typography.md) — RSC-safe typography suite with CSS text-wrap: balance, fluid scales, and line clamping.
 - [VisuallyHidden](component-visually-hidden.md) — Server-rendered sr-only text for live regions, icon labels, and auxiliary content that should stay in the accessibility tree only.
 
-## Navigation & Overlays
+## Navigation & overlays
 
-- [Accordion](component-accordion.md) — Pure HTML5 <details name='...'> accordion with CSS Grid 0fr -> 1fr smooth height animation and 0 KB JavaScript client footprint.
+- [Accordion](component-accordion.md) — Native HTML5 <details name='...'> accordion with CSS Grid height animation and no client JavaScript.
 - [AlertDialog](component-alert-dialog.md) — Interrupting confirmation dialog built on the native <dialog> modal: role="alertdialog", no backdrop light-dismiss, and focus defaulting to the least destructive action.
-- [Command (Cmd+K)](component-command.md) — High-speed spotlight command palette with instant fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization.
+- [Command (Cmd+K)](component-command.md) — Spotlight command palette with fuzzy search, keyboard roving focus, and native HTML5 <dialog> modal synchronization.
 - [ContextMenu](component-context-menu.md) — Right-click or Menu-key / Shift+F10 context menu anchored to the pointer or trigger via a floating-ui virtual element.
 - [Dropdown Menu](component-dropdown-menu.md) — Accessible contextual dropdown menu combining floating placement with keyboard roving focus navigation.
 - [HoverCard](component-hover-card.md) — Anchored floating preview for read-only rich hover content, with hover/focus delays and a hoverable card (WCAG 1.4.13).
@@ -95,6 +93,6 @@ Read only the component reference you need. Do not load every file in this direc
 - [Pagination](component-pagination.md) — Accessible pagination controls supporting both Server Action URL links (<a>) and Client State callbacks (<button>).
 - [Popover](component-popover.md) — Anchored floating popover primitive combining browser Top Layer with @floating-ui/dom positioning and click-outside light dismiss.
 - [Tabs](component-tabs.md) — Accessible navigation tabs with horizontal/vertical roving keyboard focus, automatic panel switching, and smooth active indicator.
-- [Toast & Toaster](component-toast.md) — Zero-dependency imperative notification toaster powered by React 19 useSyncExternalStore, with promise tracking, rich colors, an auto-dismiss countdown, and action buttons.
-- [Tooltip](component-tooltip.md) — Lightweight floating tooltip with smart screen-collision detection, configurable delay, and ARIA tooltip role.
+- [Toast & Toaster](component-toast.md) — Imperative notification toaster built on useSyncExternalStore, with promise tracking, color variants, auto-dismiss countdowns, and action buttons.
+- [Tooltip](component-tooltip.md) — Floating tooltip with screen-collision detection, configurable delay, and the ARIA tooltip role.
 - [TreeView](component-tree-view.md) — WAI-ARIA treeview with roving tabindex, hierarchical keyboard navigation (Right expands/first child, Left collapses/parent) and optional row virtualization for large trees.

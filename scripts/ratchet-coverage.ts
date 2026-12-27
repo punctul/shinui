@@ -1,5 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import {
+  type CoverageBaseline,
+  parseCoverageBaseline,
+  ratchetCoverageBaseline,
+} from "./lib/coverage-baseline";
 import { collectCoverageTotals } from "./lib/coverage-totals";
 
 const ROOT_DIR = resolve(import.meta.dirname, "..");
@@ -17,22 +22,17 @@ const current = {
   functions: totals.functionsHit / totals.functionsFound,
 };
 
-let baseline: { lines?: number; functions?: number } = {};
+let baseline: CoverageBaseline = {};
 if (existsSync(BASELINE_FILE)) {
   try {
-    baseline = JSON.parse(readFileSync(BASELINE_FILE, "utf-8")) as {
-      lines?: number;
-      functions?: number;
-    };
-  } catch {
-    baseline = {};
+    baseline = parseCoverageBaseline(readFileSync(BASELINE_FILE, "utf-8"));
+  } catch (error) {
+    console.error(`❌ ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
   }
 }
 
-const next = {
-  lines: Math.max(baseline.lines ?? 0, current.lines),
-  functions: Math.max(baseline.functions ?? 0, current.functions),
-};
+const next = ratchetCoverageBaseline(baseline, current);
 
 writeFileSync(BASELINE_FILE, `${JSON.stringify(next, null, 2)}\n`);
 

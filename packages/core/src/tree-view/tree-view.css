@@ -50,6 +50,11 @@
     }
   }
 
+  .shin-tree-view[data-density] .shin-tree-view-item {
+    min-height: var(--shin-tree-row-height);
+    font-size: var(--shin-list-item-font-size);
+  }
+
   .shin-tree-view-item {
     position: relative;
     display: flex;
@@ -93,7 +98,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     .shin-tree-view-item:hover {
-      background-color: var(--shin-surface-secondary);
+      background-color: var(--shin-surface-hover);
     }
   }
 
@@ -102,8 +107,8 @@
   }
 
   .shin-tree-view-item:focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: -2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(-1 * var(--shin-focus-width));
   }
 
   .shin-tree-view-item[data-selected="true"] {
@@ -223,6 +228,65 @@
     white-space: nowrap;
   }
 
+  .shin-tree-view-state {
+    display: flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+    min-height: var(--shin-tree-row-height, 2rem);
+    padding-block: var(--shin-space-2xs);
+    padding-inline-end: var(--shin-space-sm);
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+    cursor: default;
+  }
+
+  .shin-tree-view-state[data-state="error"] {
+    color: var(--shin-danger-text);
+  }
+
+  .shin-tree-view-state-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .shin-tree-view-spinner {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    border: 2px solid color-mix(in oklch, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    border-radius: var(--shin-radius-full);
+    animation: shin-spin var(--shin-duration-spin) var(--shin-ease-linear) infinite;
+    animation-iteration-count: var(--shin-animation-iteration, infinite);
+  }
+
+  .shin-tree-view-retry {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding-block: var(--shin-space-3xs);
+    padding-inline: var(--shin-space-sm);
+    border: 1px solid currentColor;
+    border-radius: var(--shin-radius-sm);
+    background: transparent;
+    color: var(--shin-fg);
+    font: inherit;
+    font-size: var(--shin-text-sm);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-tree-view-retry:hover {
+      background-color: var(--shin-surface-secondary);
+    }
+  }
+
+  .shin-tree-view-retry:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
+  }
+
   @media (pointer: coarse) {
     .shin-tree-view-item {
       min-height: var(--shin-touch-target);
@@ -237,6 +301,10 @@
     .shin-tree-view-item,
     .shin-tree-view-toggle-icon {
       transition: none;
+    }
+
+    .shin-tree-view-spinner {
+      animation: none;
     }
   }
 }

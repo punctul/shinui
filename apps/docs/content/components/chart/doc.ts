@@ -5,7 +5,7 @@ export const doc = {
   title: "Chart Primitives & Engine",
   description:
     "The shared SVG chart engine behind every ShinUI chart: scale and layout computation, grid and axis primitives, legends, reference lines, tooltips, hover interaction and brush zoom. Compose bespoke charts without any third-party dependency.",
-  rsc: false,
+  rsc: true,
   npmImport:
     'import { ChartGrid } from "@punctul/core/chart";\nimport { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";',
   props: [
@@ -47,7 +47,8 @@ export const doc = {
       component: "useChartLayout",
       name: "series",
       type: "readonly ChartSeries[]",
-      description: "Multi-series definitions ({ key, label, color?, active? })",
+      description:
+        "Multi-series definitions ({ key, label, color?, active?, dash?, pattern? }). dash sets the stroke dasharray; pattern (1-4) adds a CVD hatch overlay or uses the pattern dash fallback on lines",
     },
     {
       component: "useChartLayout",
@@ -169,7 +170,8 @@ export const doc = {
       name: "items",
       type: "readonly ChartLegendItem[]",
       required: true,
-      description: "{ key, label, color, active?, value? } legend rows; empty renders nothing",
+      description:
+        "{ key, label, color, active?, value?, pattern?, dash? } legend rows; empty renders nothing. pattern (1-4) overlays a hatch texture on the indicator (best with indicator='rect'); dash draws a dashed line indicator",
     },
     {
       component: "ChartLegend",
@@ -223,14 +225,19 @@ export const doc = {
       name: "lines",
       type: "readonly ChartReferenceLine[]",
       required: true,
-      description: "{ value, label?, stroke?, strokeDasharray? }[] horizontal threshold lines",
+      description: "{ value, label?, stroke?, strokeDasharray? }[] threshold lines",
     },
     {
       component: "ChartReferenceLines",
       name: "scaleY",
       type: "(value: number) => number",
-      required: true,
-      description: "Value scale used to place each line",
+      description: "Value scale used to place horizontal lines",
+    },
+    {
+      component: "ChartReferenceLines",
+      name: "scaleX",
+      type: "(value: number) => number",
+      description: "Value scale used to place vertical lines",
     },
     {
       component: "ChartReferenceLines",
@@ -244,7 +251,20 @@ export const doc = {
       name: "width",
       type: "number",
       required: true,
-      description: "SVG width used to span each line across the plot",
+      description: "SVG width used to span each horizontal line across the plot",
+    },
+    {
+      component: "ChartReferenceLines",
+      name: "height",
+      type: "number",
+      description: "SVG height used to span each vertical line across the plot",
+    },
+    {
+      component: "ChartReferenceLines",
+      name: "orientation",
+      type: "'horizontal' | 'vertical'",
+      defaultValue: "'horizontal'",
+      description: "Orientation of the threshold lines",
     },
     {
       component: "ChartReferenceLines",
@@ -527,10 +547,10 @@ export const doc = {
     },
     {
       component: "buildChartDataTable",
-      name: "normalized / series / categoryLabel",
-      type: "readonly ChartDataPoint[] / readonly { key, label }[] / string",
+      name: "normalized / series / categoryLabel / formatValue",
+      type: "readonly ChartDataPoint[] / readonly { key, label }[] / string / ((value: number) => string | number)?",
       description:
-        "Builds the { columns, rows } model for <ChartDataTable> from normalized points and resolved series",
+        "Builds the { columns, rows } model for <ChartDataTable> from normalized points and resolved series, optionally formatting numeric value cells",
     },
     {
       component: "useSeriesToggle",
@@ -596,7 +616,8 @@ export const doc = {
       component: "useChartLayout",
       name: "seriesPaths",
       type: "readonly SeriesPathResult[]",
-      description: "{ key, label, color, active, points, linePath } for every series",
+      description:
+        "{ key, label, color, active, pattern?, dash?, points, linePath } for every series",
     },
     {
       component: "useChartLayout",

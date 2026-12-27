@@ -2,8 +2,9 @@
 
 import { Badge } from "@punctul/core/badge";
 import { useHover } from "@punctul/primitives/performance";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
 
 interface UseHoverPlaygroundProps {
   enterDelay: number;
@@ -37,7 +38,7 @@ function HoverDemo({ enterDelay, leaveDelay }: UseHoverPlaygroundProps) {
       </div>
 
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Hover State</span>
+        <Eyebrow>Hover State</Eyebrow>
         <Badge variant={isHovered ? "solid" : "soft"}>
           isHovered: {isHovered ? "TRUE" : "FALSE"}
         </Badge>

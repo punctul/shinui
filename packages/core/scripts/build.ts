@@ -2,16 +2,15 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { relative, resolve, sep } from "node:path";
 import {
   prependUseClientWithSourcemap,
-  reexecWithoutSideEffectsIfNeeded,
+  runWithConcurrency,
+  SAFE_JSX,
+  SAFE_MINIFY,
   toCjsOutdir,
 } from "../../../scripts/lib/build-package";
 import { walkFiles } from "../../../scripts/lib/files";
 import { collectReachableFiles } from "../../../scripts/lib/module-graph";
 
 const PKG_DIR = resolve(import.meta.dirname, "..");
-if (reexecWithoutSideEffectsIfNeeded(PKG_DIR, resolve(import.meta.dirname, "build.ts"))) {
-  process.exit(0);
-}
 const SRC_DIR = resolve(PKG_DIR, "src");
 
 const USE_CLIENT_DIRECTIVE_RE = /^(?:\s*\/\*[\s\S]*?\*\/|\s*\/\/[^\n]*)*\s*["']use client["']\s*;?/;
@@ -108,76 +107,77 @@ const esmResult = await Bun.build({
   format: "esm",
   splitting: true,
   external: EXTERNALS,
-  define: {
-    "process.env.NODE_ENV": JSON.stringify("production"),
-  },
-  minify: true,
-  sourcemap: "external",
+  jsx: SAFE_JSX,
+  minify: SAFE_MINIFY,
+  sourcemap: false,
 });
 if (!esmResult.success) {
   for (const log of esmResult.logs) console.error(log);
   throw new Error("Bun.build failed for @punctul/core ESM entries");
 }
 
-for (const { entry, outdir } of subpaths) {
+const nonRootSubpaths = subpaths.filter(({ entry }) => entry !== rootEntry);
+const rootSubpath = subpaths.find(({ entry }) => entry === rootEntry);
+
+if (rootSubpath) {
+  const { entry, outdir } = rootSubpath;
   // The root barrel is emitted as a thin re-export shim pointing at the built
   // per-component bundles. Bundling it into one module would merge client and
   // server components under a single "use client" directive; as a shim each
   // component keeps its own RSC/client boundary.
-  if (entry === rootEntry) {
-    const source = readFileSync(entry, "utf-8");
-    const normalized = source.replace(/export[^;]*?from\s*"[^"]*";/g, (statement) =>
-      statement.replace(/\s+/g, " ").trim(),
-    );
+  const source = readFileSync(entry, "utf-8");
+  const normalized = source.replace(/export[^;]*?from\s*"[^"]*";/g, (statement) =>
+    statement.replace(/\s+/g, " ").trim(),
+  );
 
-    const esmLines: string[] = [];
-    const cjsChunks: string[] = [];
-    let matched = 0;
-    for (const line of normalized.split("\n")) {
-      const star = line.match(/^export \* from "\.\/([^"]+)";$/);
-      if (star?.[1]) {
-        esmLines.push(`export * from "./${star[1]}/index.js";`);
-        cjsChunks.push(`...require("./${star[1]}/index.cjs")`);
-        matched += 1;
-        continue;
-      }
-      const named = line.match(/^export \{([^}]+)\} from "\.\/([^"]+)";$/);
-      if (named?.[1] && named[2]) {
-        const specs = named[1]
-          .split(",")
-          .map((spec) => spec.trim())
-          .filter((spec) => spec !== "" && !spec.startsWith("type "));
-        if (specs.length === 0) {
-          throw new Error(`Root barrel shim: export from "./${named[2]}" has no runtime exports`);
-        }
-        esmLines.push(`export { ${specs.join(", ")} } from "./${named[2]}/index.js";`);
-        for (const spec of specs) {
-          const [localName, aliasName] = spec.split(/\s+as\s+/).map((s) => s.trim());
-          const exported = aliasName || localName;
-          cjsChunks.push(`${exported}: require("./${named[2]}/index.cjs").${localName}`);
-        }
-        matched += 1;
-      }
+  const esmLines: string[] = [];
+  const cjsChunks: string[] = [];
+  let matched = 0;
+  for (const line of normalized.split("\n")) {
+    const star = line.match(/^export \* from "\.\/([^"]+)";$/);
+    if (star?.[1]) {
+      esmLines.push(`export * from "./${star[1]}/index.js";`);
+      cjsChunks.push(`...require("./${star[1]}/index.cjs")`);
+      matched += 1;
+      continue;
     }
-
-    const declared = (normalized.match(/export[^;]*?from\s*"[^"]*";/g) ?? []).length;
-    if (matched !== declared) {
-      throw new Error(
-        `Root barrel shim: matched ${matched}/${declared} export statements in src/index.ts`,
-      );
+    const named = line.match(/^export \{([^}]+)\} from "\.\/([^"]+)";$/);
+    if (named?.[1] && named[2]) {
+      const specs = named[1]
+        .split(",")
+        .map((spec) => spec.trim())
+        .filter((spec) => spec !== "" && !spec.startsWith("type "));
+      if (specs.length === 0) {
+        throw new Error(`Root barrel shim: export from "./${named[2]}" has no runtime exports`);
+      }
+      esmLines.push(`export { ${specs.join(", ")} } from "./${named[2]}/index.js";`);
+      for (const spec of specs) {
+        const [localName, aliasName] = spec.split(/\s+as\s+/).map((s) => s.trim());
+        const exported = aliasName || localName;
+        cjsChunks.push(`${exported}: require("./${named[2]}/index.cjs").${localName}`);
+      }
+      matched += 1;
     }
-
-    mkdirSync(outdir, { recursive: true });
-    mkdirSync(resolve(PKG_DIR, "dist/cjs"), { recursive: true });
-    writeFileSync(resolve(outdir, "index.js"), `${esmLines.join("\n")}\n`, "utf-8");
-    writeFileSync(
-      resolve(PKG_DIR, "dist/cjs/index.cjs"),
-      `"use strict";\nmodule.exports = {\n${cjsChunks.map((chunk) => `  ${chunk},`).join("\n")}\n};\n`,
-      "utf-8",
-    );
-    continue;
   }
 
+  const declared = (normalized.match(/export[^;]*?from\s*"[^"]*";/g) ?? []).length;
+  if (matched !== declared) {
+    throw new Error(
+      `Root barrel shim: matched ${matched}/${declared} export statements in src/index.ts`,
+    );
+  }
+
+  mkdirSync(outdir, { recursive: true });
+  mkdirSync(resolve(PKG_DIR, "dist/cjs"), { recursive: true });
+  writeFileSync(resolve(outdir, "index.js"), `${esmLines.join("\n")}\n`, "utf-8");
+  writeFileSync(
+    resolve(PKG_DIR, "dist/cjs/index.cjs"),
+    `"use strict";\nmodule.exports = {\n${cjsChunks.map((chunk) => `  ${chunk},`).join("\n")}\n};\n`,
+    "utf-8",
+  );
+}
+
+await runWithConcurrency(nonRootSubpaths, 8, async ({ entry, outdir }) => {
   // CJS build (emitted as .cjs so it stays CommonJS under "type": "module")
   const cjsOutdir = toCjsOutdir(PKG_DIR, outdir);
   const cjsResult = await Bun.build({
@@ -186,11 +186,9 @@ for (const { entry, outdir } of subpaths) {
     naming: "[name].cjs",
     format: "cjs",
     external: EXTERNALS,
-    define: {
-      "process.env.NODE_ENV": JSON.stringify("production"),
-    },
-    minify: true,
-    sourcemap: "external",
+    jsx: SAFE_JSX,
+    minify: SAFE_MINIFY,
+    sourcemap: false,
   });
   if (!cjsResult.success) {
     for (const log of cjsResult.logs) console.error(log);
@@ -207,7 +205,7 @@ for (const { entry, outdir } of subpaths) {
     prependUseClientWithSourcemap(resolve(outdir, "index.js"));
     prependUseClientWithSourcemap(resolve(cjsOutdir, "index.cjs"));
   }
-}
+});
 
 // 2. Bundle CSS following src/styles/index.css as the single source of truth.
 mkdirSync(resolve(PKG_DIR, "dist"), { recursive: true });

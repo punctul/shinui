@@ -10,17 +10,21 @@ import type { BadgeProps } from "./types";
 export function Badge({
   className,
   variant = "solid",
-  density = "default",
+  density,
   color = "primary",
   dot = false,
   count,
   overflowCount = 99,
+  startSlot,
+  endSlot,
   leftSlot,
   rightSlot,
   style,
   children,
   ...props
 }: BadgeProps) {
+  const leadingSlot = startSlot ?? leftSlot;
+  const trailingSlot = endSlot ?? rightSlot;
   const isCountMode = count !== undefined;
   const safeCount =
     typeof count === "number" && Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
@@ -45,8 +49,8 @@ export function Badge({
       {...colorProps}
       {...props}
     >
-      {leftSlot && (
-        <span className="shin-slot shin-badge-slot shin-badge-slot-left">{leftSlot}</span>
+      {leadingSlot && (
+        <span className="shin-slot shin-badge-slot shin-badge-slot-left">{leadingSlot}</span>
       )}
       {dot && <span className="shin-badge-dot" aria-hidden="true" />}
       {isCountMode && !children ? (
@@ -65,8 +69,8 @@ export function Badge({
           )
         </span>
       )}
-      {rightSlot && (
-        <span className="shin-slot shin-badge-slot shin-badge-slot-right">{rightSlot}</span>
+      {trailingSlot && (
+        <span className="shin-slot shin-badge-slot shin-badge-slot-right">{trailingSlot}</span>
       )}
     </span>
   );

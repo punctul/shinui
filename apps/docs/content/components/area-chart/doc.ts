@@ -1,11 +1,17 @@
-import { accessibleDataProp, animateProp, chartStateProps, fullWidthProp } from "../../props";
+import {
+  accessibleDataProp,
+  animateProp,
+  chartStateProps,
+  formatValueProp,
+  fullWidthProp,
+} from "../../props";
 import type { DocItem } from "../../types";
 
 export const doc = {
   slug: "area-chart",
   title: "Area Chart",
   description:
-    "Hardware-accelerated SVG area chart featuring Fritsch-Carlson monotone cubic splines, gradient opacity fills, LTTB downsampling, and interactive crosshair tooltips.",
+    "SVG area chart with monotone cubic splines, gradient opacity fills, LTTB downsampling, and interactive crosshair tooltips.",
   rsc: false,
   npmImport: 'import { AreaChart } from "@punctul/core/area-chart";',
   props: [
@@ -24,7 +30,8 @@ export const doc = {
       component: "AreaChart",
       name: "series",
       type: "ChartSeries[]",
-      description: "Named metric series definitions with custom keys and colors",
+      description:
+        "Named metric series definitions with custom keys, colors, dash (stroke), and pattern (CVD hatch/dash fallback)",
     },
     {
       component: "AreaChart",
@@ -133,8 +140,10 @@ export const doc = {
       component: "AreaChart",
       name: "formatTickY",
       type: "(val: number) => string | number",
-      description: "Custom formatter for Y-axis tick labels",
+      description:
+        "Custom formatter for Y-axis tick labels (axis only; legacy fallback for tooltip and reference labels when formatValue is omitted)",
     },
+    formatValueProp("AreaChart"),
     {
       component: "AreaChart",
       name: "legend",

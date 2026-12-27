@@ -9,7 +9,7 @@ export interface TabsContextValue {
   hasSwitched: boolean;
   orientation: TabsOrientation;
   variant: TabsVariant;
-  density: TabsDensity;
+  density: TabsDensity | undefined;
   activationMode: TabsActivationMode;
   baseId: string;
   roving: RovingRegistry;

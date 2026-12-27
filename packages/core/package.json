@@ -87,6 +87,11 @@
       "import": "./dist/input/index.js",
       "require": "./dist/cjs/input/index.cjs"
     },
+    "./input/interactive": {
+      "types": "./dist/input/interactive/index.d.ts",
+      "import": "./dist/input/interactive/index.js",
+      "require": "./dist/cjs/input/interactive/index.cjs"
+    },
     "./list": {
       "types": "./dist/list/index.d.ts",
       "import": "./dist/list/index.js",
@@ -267,11 +272,6 @@
       "import": "./dist/transfer/index.js",
       "require": "./dist/cjs/transfer/index.cjs"
     },
-    "./tree-select": {
-      "types": "./dist/tree-select/index.d.ts",
-      "import": "./dist/tree-select/index.js",
-      "require": "./dist/cjs/tree-select/index.cjs"
-    },
     "./card": {
       "types": "./dist/card/index.d.ts",
       "import": "./dist/card/index.js",
@@ -307,6 +307,11 @@
       "import": "./dist/alert/index.js",
       "require": "./dist/cjs/alert/index.cjs"
     },
+    "./alert-dialog/slots": {
+      "types": "./dist/alert-dialog/slots/index.d.ts",
+      "import": "./dist/alert-dialog/slots/index.js",
+      "require": "./dist/cjs/alert-dialog/slots/index.cjs"
+    },
     "./breadcrumb": {
       "types": "./dist/breadcrumb/index.d.ts",
       "import": "./dist/breadcrumb/index.js",
@@ -331,11 +336,6 @@
       "types": "./dist/textarea/index.d.ts",
       "import": "./dist/textarea/index.js",
       "require": "./dist/cjs/textarea/index.cjs"
-    },
-    "./time-picker": {
-      "types": "./dist/time-picker/index.d.ts",
-      "import": "./dist/time-picker/index.js",
-      "require": "./dist/cjs/time-picker/index.cjs"
     },
     "./progress": {
       "types": "./dist/progress/index.d.ts",

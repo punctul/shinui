@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 export type CheckboxDensity = ShinDensity;
 
 export interface CheckboxProps extends Omit<ComponentProps<"input">, "type" | "size"> {
-  density?: CheckboxDensity;
+  density?: CheckboxDensity | undefined;
   indeterminate?: boolean;
   onCheckedChange?: (checked: boolean) => void;
   label?: ReactNode;

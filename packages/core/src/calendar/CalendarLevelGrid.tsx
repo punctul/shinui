@@ -1,9 +1,8 @@
 "use client";
 
 import { useRovingFocus } from "@punctul/primitives/a11y";
-import { KEYS } from "@punctul/shared/constants";
-import { type KeyboardEvent, useEffect } from "react";
-import { CALENDAR_LEVEL_COLUMNS, isRtlElement } from "./calendar-constants";
+import { type KeyboardEvent, useEffect, useRef } from "react";
+import { CALENDAR_LEVEL_COLUMNS } from "./calendar-constants";
 
 export interface CalendarLevelItem {
   value: number;
@@ -47,14 +46,30 @@ export function CalendarLevelGrid({
   });
 
   const firstItemValue = items[0]?.value;
+  const gridRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(false);
+  // Capture focus before commit: replacing the focused cell drops it from the DOM.
+  const gridBeforeCommit = gridRef.current;
+  const focusInsideBeforeCommit =
+    typeof document !== "undefined" && gridBeforeCommit?.contains(document.activeElement) === true;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-running on focus changes would yank focus back to the selected cell
   useEffect(() => {
     void firstItemValue;
-    roving.focusIndex(selectedIndex);
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      roving.focusIndex(selectedIndex);
+      return;
+    }
+    const grid = gridRef.current;
+    if (focusInsideBeforeCommit || grid?.contains(document.activeElement)) {
+      roving.focusIndex(selectedIndex);
+    }
   }, [roving.focusIndex, selectedIndex, firstItemValue]);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: ARIA grid for the month/year level
     <div
+      ref={gridRef}
       className="shin-calendar-level"
       role="grid"
       aria-labelledby={calendarId}
@@ -87,16 +102,6 @@ export function CalendarLevelGrid({
                   aria-label={fullLabel(item.value)}
                   aria-disabled={item.disabled || undefined}
                   {...itemProps}
-                  onKeyDown={(event) => {
-                    if (event.defaultPrevented) return;
-                    const isRtl = isRtlElement(event.currentTarget);
-                    if (isRtl && (event.key === KEYS.ArrowLeft || event.key === KEYS.ArrowRight)) {
-                      event.preventDefault();
-                      roving.focusIndex(index + (event.key === KEYS.ArrowLeft ? 1 : -1));
-                      return;
-                    }
-                    itemProps.onKeyDown(event);
-                  }}
                   onClick={() => {
                     if (!item.disabled) onChoose(item.value);
                   }}

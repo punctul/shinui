@@ -14,4 +14,4 @@ export type {
   TreeToggleIconContext,
   TreeViewProps,
 } from "./types";
-export { flattenTree } from "./use-tree-flatten";
+export { type FlattenTreeOptions, flattenTree } from "./use-tree-flatten";

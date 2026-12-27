@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/accordion)
 
-Pure HTML5 <details name='...'> accordion with CSS Grid 0fr -> 1fr smooth height animation and 0 KB JavaScript client footprint.
+Native HTML5 <details name='...'> accordion with CSS Grid height animation and no client JavaScript.
 
 ## Installation
 
@@ -36,7 +36,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@p
 | :--- | :--- | :--- | :--- |
 | name | string | — | Override details group name for this individual accordion item |
 | open | boolean | false | Initial expanded state using native HTML details attribute |
-| value | string | — | Optional item identifier forwarded to the underlying <details> element |
+| value | string | — | Optional item identifier rendered as data-value on the underlying <details> element |
 
 ### AccordionTrigger
 

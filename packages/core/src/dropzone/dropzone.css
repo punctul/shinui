@@ -39,8 +39,8 @@
 
   .shin-dropzone:focus-visible {
     border-color: var(--shin-primary);
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   .shin-dropzone[data-state="active"]:not([data-reject="true"]) {
@@ -87,15 +87,17 @@
   }
 
   .shin-dropzone[data-reject="true"],
-  .shin-dropzone[data-state="active"][data-reject="true"] {
-    border-color: var(--shin-danger);
+  .shin-dropzone[data-state="active"][data-reject="true"],
+  .shin-dropzone[data-invalid="true"],
+  .shin-dropzone[aria-invalid="true"] {
+    border-color: var(--shin-danger-text);
     background-color: color-mix(in oklch, var(--shin-danger) 10%, transparent);
     transform: scale(1);
   }
 
   .shin-dropzone-rejection {
     font-size: var(--shin-text-sm);
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
     margin-top: var(--shin-space-xs);
   }
 
@@ -136,11 +138,13 @@
   }
 
   /* Densities via data-density (min-height/icon size come from tokens) */
-  .shin-dropzone[data-density="compact"] {
+  .shin-dropzone[data-density="compact"],
+  [data-density="compact"] .shin-dropzone:not([data-density]) {
     padding: var(--shin-space-lg);
   }
 
-  .shin-dropzone[data-density="ultra"] {
+  .shin-dropzone[data-density="ultra"],
+  [data-density="ultra"] .shin-dropzone:not([data-density]) {
     padding: var(--shin-space-md);
   }
 }

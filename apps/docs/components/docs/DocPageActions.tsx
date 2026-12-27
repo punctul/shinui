@@ -2,6 +2,7 @@
 
 import { Button } from "@punctul/core/button";
 import { useClipboard } from "@punctul/primitives/a11y";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Check, FileText } from "lucide-react";
 import { useState } from "react";
 
@@ -53,7 +54,7 @@ export function DocPageActions({ markdownPath }: DocPageActionsProps) {
         title="Copy page as Markdown"
         disabled={isFetching}
         aria-busy={isFetching}
-        leftSlot={!error && hasCopied ? <Check size={14} /> : <FileText size={14} />}
+        leftSlot={!error && hasCopied ? <Check size={ICONS.sm} /> : <FileText size={ICONS.sm} />}
         onClick={() => {
           void handleCopy();
         }}

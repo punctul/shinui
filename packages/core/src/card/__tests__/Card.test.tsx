@@ -23,7 +23,7 @@ describe("Card (RSC Surface Primitive)", () => {
     expect(card).toBeDefined();
     expect(card.className).toContain("shin-card");
     expect(card.getAttribute("data-variant")).toBe("default");
-    expect(card.getAttribute("data-density")).toBe("default");
+    expect(card.getAttribute("data-density")).toBeNull();
     expect(card.getAttribute("data-orientation")).toBe("vertical");
     expect(screen.getByText("Hello Card")).toBeDefined();
   });

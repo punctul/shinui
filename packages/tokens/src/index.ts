@@ -3,6 +3,8 @@
  * Design token definitions, theme constants, and density types for ShinUI.
  */
 
+export * from "./dtcg";
+
 export type ShinDensity = "compact" | "default" | "ultra";
 
 /** Shared visual skin for form controls and trigger surfaces. */
@@ -41,6 +43,7 @@ export const SHIN_CONTAINERS = {
   content: "var(--shin-container-content)",
   copy: "var(--shin-container-copy)",
   lead: "var(--shin-container-lead)",
+  reading: "var(--shin-container-reading)",
   label: "var(--shin-container-label)",
 } as const;
 export type ShinContainer = keyof typeof SHIN_CONTAINERS;
@@ -59,8 +62,12 @@ export const SHIN_TEXT_SIZES = {
   "5xl": "var(--shin-text-5xl)",
   "6xl": "var(--shin-text-6xl)",
   "7xl": "var(--shin-text-7xl)",
+  "8xl": "var(--shin-text-8xl)",
   "9xl": "var(--shin-text-9xl)",
   display: "var(--shin-text-display)",
+  body: "var(--shin-text-body)",
+  label: "var(--shin-text-label)",
+  caption: "var(--shin-text-caption)",
 } as const;
 export type ShinTextSize = keyof typeof SHIN_TEXT_SIZES;
 
@@ -98,9 +105,36 @@ export const SHIN_RADII = {
   sm: "var(--shin-radius-sm)",
   md: "var(--shin-radius-md)",
   lg: "var(--shin-radius-lg)",
+  xl: "var(--shin-radius-xl)",
   full: "var(--shin-radius-full)",
 } as const;
 export type ShinRadius = keyof typeof SHIN_RADII;
+
+export const SHIN_ICONS = {
+  xs: "var(--shin-icon-xs)",
+  sm: "var(--shin-icon-sm)",
+  md: "var(--shin-icon-md)",
+  lg: "var(--shin-icon-lg)",
+  xl: "var(--shin-icon-xl)",
+} as const;
+export type ShinIcon = keyof typeof SHIN_ICONS;
+
+/** Pixel sizes matching --shin-icon-* for SVG `size` props. */
+export const SHIN_ICON_SIZES = {
+  xs: 12,
+  sm: 14,
+  md: 16,
+  lg: 20,
+  xl: 24,
+} as const;
+
+export const SHIN_ELEVATIONS = {
+  1: "var(--shin-elevation-1)",
+  2: "var(--shin-elevation-2)",
+  3: "var(--shin-elevation-3)",
+  4: "var(--shin-elevation-4)",
+} as const;
+export type ShinElevation = keyof typeof SHIN_ELEVATIONS;
 
 export const SHIN_SHADOWS = {
   xs: "var(--shin-shadow-xs)",
@@ -174,21 +208,46 @@ export const SHIN_CHART_COLORS = [
   "var(--shin-chart-8)",
 ] as const;
 
+export const SHIN_CHART_SEQUENTIAL = [
+  "var(--shin-chart-seq-1)",
+  "var(--shin-chart-seq-2)",
+  "var(--shin-chart-seq-3)",
+  "var(--shin-chart-seq-4)",
+  "var(--shin-chart-seq-5)",
+] as const;
+
+export const SHIN_CHART_DIVERGING = [
+  "var(--shin-chart-div-1)",
+  "var(--shin-chart-div-2)",
+  "var(--shin-chart-div-3)",
+  "var(--shin-chart-div-4)",
+  "var(--shin-chart-div-5)",
+] as const;
+
 export const SHIN_COLOR_TOKENS = {
   // Brand & Intents
   primary: "var(--shin-primary)",
   "primary-fg": "var(--shin-primary-fg)",
+  "primary-hover": "var(--shin-primary-hover)",
+  "primary-active": "var(--shin-primary-active)",
+  "primary-subtle": "var(--shin-primary-subtle)",
   secondary: "var(--shin-secondary)",
   "secondary-fg": "var(--shin-secondary-fg)",
+  "secondary-hover": "var(--shin-secondary-hover)",
   accent: "var(--shin-accent)",
   "accent-fg": "var(--shin-accent-fg)",
+  info: "var(--shin-info)",
+  "info-fg": "var(--shin-info-fg)",
   success: "var(--shin-success)",
   "success-fg": "var(--shin-success-fg)",
+  "success-text": "var(--shin-success-text)",
   warning: "var(--shin-warning)",
   "warning-fg": "var(--shin-warning-fg)",
   "warning-text": "var(--shin-warning-text)",
+  "warning-mark": "var(--shin-warning-mark)",
   danger: "var(--shin-danger)",
   "danger-fg": "var(--shin-danger-fg)",
+  "danger-text": "var(--shin-danger-text)",
   neutral: "var(--shin-fg)",
   "neutral-fg": "var(--shin-bg)",
 
@@ -196,7 +255,14 @@ export const SHIN_COLOR_TOKENS = {
   bg: "var(--shin-bg)",
   surface: "var(--shin-surface)",
   "surface-secondary": "var(--shin-surface-secondary)",
+  "surface-elevated": "var(--shin-surface-elevated)",
+  "surface-hover": "var(--shin-surface-hover)",
+  "surface-selected": "var(--shin-surface-selected)",
   overlay: "var(--shin-overlay)",
+  "inverse-surface": "var(--shin-inverse-surface)",
+  "inverse-fg": "var(--shin-inverse-fg)",
+  "selection-bg": "var(--shin-selection-bg)",
+  "selection-fg": "var(--shin-selection-fg)",
   fg: "var(--shin-fg)",
   "fg-muted": "var(--shin-fg-muted)",
   "fg-subtle": "var(--shin-fg-subtle)",
@@ -212,7 +278,7 @@ export const SHIN_COLOR_TOKENS = {
   ring: "var(--shin-ring)",
   backdrop: "var(--shin-backdrop)",
 
-  // Data Visualization Palette (8 colors)
+  // Data Visualization Palette (8 categorical colors + ramps)
   "chart-1": "var(--shin-chart-1)",
   "chart-2": "var(--shin-chart-2)",
   "chart-3": "var(--shin-chart-3)",
@@ -221,11 +287,19 @@ export const SHIN_COLOR_TOKENS = {
   "chart-6": "var(--shin-chart-6)",
   "chart-7": "var(--shin-chart-7)",
   "chart-8": "var(--shin-chart-8)",
+  "chart-seq-1": "var(--shin-chart-seq-1)",
+  "chart-seq-2": "var(--shin-chart-seq-2)",
+  "chart-seq-3": "var(--shin-chart-seq-3)",
+  "chart-seq-4": "var(--shin-chart-seq-4)",
+  "chart-seq-5": "var(--shin-chart-seq-5)",
+  "chart-div-1": "var(--shin-chart-div-1)",
+  "chart-div-2": "var(--shin-chart-div-2)",
+  "chart-div-3": "var(--shin-chart-div-3)",
+  "chart-div-4": "var(--shin-chart-div-4)",
+  "chart-div-5": "var(--shin-chart-div-5)",
+  "chart-cell-outline": "var(--shin-chart-cell-outline)",
 
-  // Derived & Specialized UI Tokens
-  "primary-hover": "var(--shin-primary-hover)",
-  "primary-subtle": "var(--shin-primary-subtle)",
-  "secondary-hover": "var(--shin-secondary-hover)",
+  // Metric & specialized UI tokens
   "trend-up": "var(--shin-trend-up)",
   "trend-down": "var(--shin-trend-down)",
   "syntax-keyword": "var(--shin-syntax-keyword)",
@@ -245,6 +319,7 @@ export const SHIN_INTENT_COLORS = [
   "primary",
   "secondary",
   "accent",
+  "info",
   "success",
   "warning",
   "danger",
@@ -287,10 +362,11 @@ export type ShinColorProp = ShinIntentColor | (string & {});
 export function resolveColor(color: ShinColorProp | undefined): string | undefined;
 export function resolveColor(color: ShinColorProp | undefined, fallback: ShinColorProp): string;
 export function resolveColor(color?: ShinColorProp, fallback?: ShinColorProp): string | undefined {
-  const value = color ?? fallback;
+  const value = color || fallback;
   if (!value) return undefined;
-  const tokens = SHIN_COLOR_TOKENS as Record<string, string>;
-  return tokens[value] ?? value;
+  return Object.hasOwn(SHIN_COLOR_TOKENS, value)
+    ? SHIN_COLOR_TOKENS[value as ShinColorToken]
+    : value;
 }
 
 export interface ShinColorPropsResult<TStyle extends object = object> {

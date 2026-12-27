@@ -1,4 +1,5 @@
 import type { ReferenceElement } from "@floating-ui/dom";
+import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ReactNode, RefObject } from "react";
 import type { TriggerRender } from "../utils/render";
 
@@ -6,6 +7,8 @@ export interface ContextMenuProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Density scope for the portaled menu items. */
+  density?: ShinDensity | undefined;
   children: ReactNode;
 }
 
@@ -20,6 +23,7 @@ export interface ContextMenuContextValue {
   /** Bump to re-anchor an already-open menu to a new pointer position. */
   positionKey: number;
   bumpPosition: () => void;
+  density?: ShinDensity | undefined;
 }
 
 export interface ContextMenuTriggerRenderProps extends ComponentProps<"div"> {
@@ -41,7 +45,13 @@ export type ContextMenuContentProps = ComponentProps<"div">;
 export interface ContextMenuItemProps extends ComponentProps<"button"> {
   onSelect?: () => void;
   disabled?: boolean;
+  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  startSlot?: ReactNode;
+  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  endSlot?: ReactNode;
+  /** @deprecated Use `startSlot` instead. */
   leftSlot?: ReactNode;
+  /** @deprecated Use `endSlot` instead. */
   rightSlot?: ReactNode;
   /** Close the menu after selection (default: true). */
   closeOnSelect?: boolean;

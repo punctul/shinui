@@ -41,12 +41,12 @@
     -webkit-backdrop-filter: var(--shin-backdrop-blur);
     backdrop-filter: var(--shin-backdrop-blur);
     border-bottom-color: var(--shin-border);
-    box-shadow: var(--shin-shadow-sm);
+    box-shadow: var(--shin-elevation-1);
   }
 
   .shin-navbar[data-scrolled="true"][data-variant="solid"],
   .shin-navbar[data-scrolled="true"][data-variant="blur"] {
-    box-shadow: var(--shin-shadow-sm);
+    box-shadow: var(--shin-elevation-1);
   }
 
   .shin-navbar[data-hidden="true"] {

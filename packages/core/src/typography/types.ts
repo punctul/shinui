@@ -49,7 +49,3 @@ export interface InlineCodeProps extends ComponentProps<"code"> {
   /** Intent color channel: token name (e.g. "accent", "danger") or any custom CSS color. */
   color?: ShinColorProp | undefined;
 }
-
-export interface ProseProps extends ComponentProps<"div"> {
-  size?: "default" | "sm" | "lg" | undefined;
-}

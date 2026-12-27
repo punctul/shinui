@@ -1,15 +1,23 @@
-import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, Ref } from "react";
 import { ChartDataTable } from "../chart/ChartDataTable";
+import { ChartPolygonPatternOverlay } from "../chart/ChartPattern";
 import { renderChartState } from "../chart/ChartState";
-import { toFiniteNumber, truncateSvgLabel } from "../chart/chart-utils";
-import { type ChartFitProps, type ChartStateProps, DEFAULT_SERIES_COLORS } from "../chart/types";
+import { ChartSurface } from "../chart/ChartSurface";
+import { defaultFormatValue, toFiniteNumber, truncateSvgLabel } from "../chart/chart-utils";
+import {
+  type ChartFitProps,
+  type ChartPattern,
+  type ChartStateProps,
+  DEFAULT_SERIES_COLORS,
+} from "../chart/types";
 
 export interface FunnelStage {
   label: string;
   value: number;
   color?: ShinColorProp | undefined;
+  /** Optional CVD hatch overlay for the stage trapezoid (1-4). */
+  pattern?: ChartPattern | undefined;
 }
 
 export interface FunnelChartProps extends ComponentProps<"svg">, ChartFitProps, ChartStateProps {
@@ -25,7 +33,7 @@ export interface FunnelChartProps extends ComponentProps<"svg">, ChartFitProps, 
   showPercentages?: boolean;
   /** Primary theme color token or fallback palette (default: "primary") */
   color?: ShinColorProp | undefined;
-  /** Locale-independent value formatter (default: en-US grouping). */
+  /** Value formatter for stage badges, titles, and the accessible data table (default: String(value)). */
   formatValue?: ((value: number) => string) | undefined;
   /** Accessible label */
   ariaLabel?: string;
@@ -33,6 +41,8 @@ export interface FunnelChartProps extends ComponentProps<"svg">, ChartFitProps, 
   animate?: boolean;
   /** Render a visually hidden data table mirroring the chart data (default: true) */
   accessibleData?: boolean;
+  /** Render the accessible data table visibly below the chart (default: false) */
+  showDataTable?: boolean;
   /** Forwarded ref for the underlying SVG element */
   ref?: Ref<SVGSVGElement>;
 }
@@ -44,10 +54,11 @@ export function FunnelChart({
   gap = 4,
   showPercentages = true,
   color,
-  formatValue = (value) => value.toLocaleString("en-US"),
+  formatValue = defaultFormatValue,
   ariaLabel,
   animate = true,
   accessibleData = true,
+  showDataTable = false,
   fullWidth = false,
   loading = false,
   error,
@@ -69,22 +80,40 @@ export function FunnelChart({
   if (stateNode) return stateNode;
 
   const stageCount = data.length;
-  const totalGaps = (stageCount - 1) * gap;
-  const stageHeight = Math.max(10, (height - totalGaps) / stageCount);
+  const maxGapSpace = Math.max(0, height - stageCount);
+  const effectiveGap = stageCount > 1 ? Math.min(gap, maxGapSpace / (stageCount - 1)) : gap;
+  const stageHeight = Math.max(1, (height - (stageCount - 1) * effectiveGap) / stageCount);
+  const resolvedAriaLabel = ariaLabel ?? props["aria-label"] ?? "Conversion funnel";
 
   const initialVal = Math.max(0, toFiniteNumber(data[0]!.value));
-  const maxVal = Math.max(...data.map((d) => Math.max(0, toFiniteNumber(d.value))), initialVal);
+  let maxVal = initialVal;
+  for (const d of data) {
+    const v = Math.max(0, toFiniteNumber(d.value));
+    if (v > maxVal) maxVal = v;
+  }
   const scaleDenom = maxVal > 0 ? maxVal : 1;
 
   const minWidth = 40;
   const chartWidth = Math.max(0, width - 160);
 
   return (
-    <div
-      className={cn("shin-chart-container", "shin-funnel-chart-container", className)}
-      style={fullWidth ? undefined : { maxWidth: width }}
-      data-animate={animate ? "true" : undefined}
-      data-fit={fullWidth ? "full" : undefined}
+    <ChartSurface
+      width={width}
+      fullWidth={fullWidth}
+      animate={animate}
+      className={
+        className ? `shin-funnel-chart-container ${className}` : "shin-funnel-chart-container"
+      }
+      footer={
+        accessibleData ? (
+          <ChartDataTable
+            visible={showDataTable}
+            columns={["Stage", "Value"]}
+            rows={data.map((stage) => [stage.label, formatValue(toFiniteNumber(stage.value))])}
+            caption={resolvedAriaLabel}
+          />
+        ) : undefined
+      }
     >
       <svg
         {...props}
@@ -92,12 +121,12 @@ export function FunnelChart({
         width="100%"
         height={height}
         role="img"
-        aria-label={ariaLabel ?? "Conversion funnel"}
+        aria-label={resolvedAriaLabel}
         className="shin-chart-svg"
         ref={ref}
       >
         {data.map((stage, idx) => {
-          const yTop = idx * (stageHeight + gap);
+          const yTop = idx * (stageHeight + effectiveGap);
           const yBottom = yTop + stageHeight;
 
           const stageVal = Math.max(0, toFiniteNumber(stage.value));
@@ -131,15 +160,22 @@ export function FunnelChart({
               style={{
                 ["--shin-stagger" as string]: String(Math.min(idx, 16)),
               }}
+              {...getColorProps(stageColor)}
             >
-              <path
-                d={pathD}
-                opacity={0.88}
-                className="shin-funnel-chart-stage"
-                {...getColorProps(stageColor)}
-              >
-                <title>{`${stage.label}: ${stageVal} (${conversionFromInitial}%)`}</title>
+              <path d={pathD} opacity={0.88} className="shin-funnel-chart-stage">
+                <title>{`${stage.label}: ${formatValue(stageVal)} (${conversionFromInitial}%)`}</title>
               </path>
+              {stage.pattern !== undefined && (
+                <ChartPolygonPatternOverlay
+                  points={[
+                    [xTopLeft, yTop],
+                    [xTopRight, yTop],
+                    [xBottomRight, yBottom],
+                    [xBottomLeft, yBottom],
+                  ]}
+                  pattern={stage.pattern}
+                />
+              )}
 
               <text
                 x={chartWidth + 24}
@@ -162,14 +198,6 @@ export function FunnelChart({
           );
         })}
       </svg>
-
-      {accessibleData && (
-        <ChartDataTable
-          columns={["Stage", "Value"]}
-          rows={data.map((stage) => [stage.label, toFiniteNumber(stage.value)])}
-          caption={ariaLabel ?? "Conversion funnel"}
-        />
-      )}
-    </div>
+    </ChartSurface>
   );
 }

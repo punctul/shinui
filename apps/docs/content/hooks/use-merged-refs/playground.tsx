@@ -5,8 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useCallback, useRef, useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface UseMergedRefsPlaygroundProps {
   trackWidth: boolean;
@@ -34,7 +36,7 @@ function MergedRefsDemo({ trackWidth }: UseMergedRefsPlaygroundProps) {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Stable Merged Ref</span>
+        <Eyebrow>Stable Merged Ref</Eyebrow>
         <Badge variant="outline">{summary}</Badge>
         <Badge variant="soft">renders: {renders}</Badge>
       </div>
@@ -52,10 +54,10 @@ function MergedRefsDemo({ trackWidth }: UseMergedRefsPlaygroundProps) {
         </Button>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useMergedRefs</InlineCode> returns one callback whose identity never changes, so
         React attaches the DOM node once instead of detaching/re-attaching on every render.
-      </div>
+      </DemoCaption>
     </>
   );
 }

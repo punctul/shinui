@@ -20,21 +20,24 @@ export function downsampleLTTB(
   data: readonly [number, number][],
   threshold: number,
 ): [number, number][] {
-  if (threshold >= data.length) {
+  if (!Number.isFinite(threshold)) {
     return [...data];
   }
-  if (threshold <= 2) {
-    // LTTB needs >= 3 buckets; still honor the cap by keeping the endpoints.
-    return data.length <= 2 ? [...data] : [data[0]!, data[data.length - 1]!];
+  const limit = Math.max(2, Math.floor(threshold));
+  if (limit >= data.length) {
+    return [...data];
+  }
+  if (data.length <= 2) {
+    return [...data];
   }
 
   const sampled: [number, number][] = [];
-  const bucketSize = (data.length - 2) / (threshold - 2);
+  const bucketSize = (data.length - 2) / (limit - 2);
 
   let a = 0;
   sampled.push(data[a]!);
 
-  for (let i = 0; i < threshold - 2; i++) {
+  for (let i = 0; i < limit - 2; i++) {
     const avgRangeStart = Math.floor((i + 1) * bucketSize) + 1;
     const avgRangeEnd = Math.min(Math.floor((i + 2) * bucketSize) + 1, data.length);
 

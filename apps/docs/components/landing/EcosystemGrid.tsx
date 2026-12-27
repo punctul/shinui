@@ -4,7 +4,8 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@punctul/c
 import { List, ListItem } from "@punctul/core/list";
 import { Sparkline } from "@punctul/core/sparkline";
 import { Stat } from "@punctul/core/stat";
-import { Heading, InlineCode, Text } from "@punctul/core/typography";
+import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, BarChart3, Boxes, Code2 } from "lucide-react";
 import { SITE_STATS } from "@/content/site-stats";
 
@@ -57,19 +58,19 @@ export function EcosystemGrid() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<Boxes size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Boxes size={ICONS.xs} />}>
               Components
             </Badge>
-            <Heading level={3} size="h4">
+            <Text as="span" variant="semibold">
               {SITE_STATS.componentCount}
-            </Heading>
+            </Text>
           </div>
           <CardTitle>The interface layer</CardTitle>
         </CardHeader>
         <CardContent className="space-y-md">
           <Text variant="muted">
             Form controls, overlays, navigation, layout surfaces, and the data UI family — built on
-            the same tokens and accessibility contract.
+            one token system and accessibility contract.
           </Text>
           <SampleList items={COMPONENT_SAMPLES} />
           <Stat density="compact">
@@ -83,7 +84,7 @@ export function EcosystemGrid() {
             href="/docs/components"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             Browse components
           </Button>
@@ -93,12 +94,12 @@ export function EcosystemGrid() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<Code2 size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Code2 size={ICONS.xs} />}>
               Headless hooks
             </Badge>
-            <Heading level={3} size="h4">
+            <Text as="span" variant="semibold">
               {SITE_STATS.hookCount}
-            </Heading>
+            </Text>
           </div>
           <CardTitle>The behavior layer</CardTitle>
         </CardHeader>
@@ -117,7 +118,7 @@ export function EcosystemGrid() {
             href="/docs/hooks"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             Browse hooks
           </Button>
@@ -127,12 +128,12 @@ export function EcosystemGrid() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<BarChart3 size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<BarChart3 size={ICONS.xs} />}>
               Charts
             </Badge>
-            <Heading level={3} size="h4">
+            <Text as="span" variant="semibold">
               {SITE_STATS.chartFamilyCount}
-            </Heading>
+            </Text>
           </div>
           <CardTitle>The data layer</CardTitle>
         </CardHeader>
@@ -157,7 +158,7 @@ export function EcosystemGrid() {
             href="/docs/components#charts"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             Explore charts
           </Button>

@@ -4,7 +4,7 @@
 
 > Headless utility hook · [Live documentation](/docs/hooks/use-media-query)
 
-SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia with zero hydration lag.
+SSR-safe responsive media query hook using useSyncExternalStore and window.matchMedia.
 
 ## Installation
 

@@ -4,8 +4,8 @@ export const doc = {
   slug: "form",
   title: "Form & Validation",
   description:
-    "Web Platform-First, progressively enhanced compound form suite with HTML5 balloon suppression, Standard Schema (Zod/Valibot) validation, and React 19 Server Actions integration.",
-  rsc: true,
+    "Progressive form suite with HTML5 constraint validation, Standard Schema (Zod/Valibot) support, and React 19 Server Action integration.",
+  rsc: false,
   npmImport:
     'import { Form, FormField, FormLabel, FormControl, FormDescription, FormMessage, FormSubmit } from "@punctul/core/form";',
   props: [

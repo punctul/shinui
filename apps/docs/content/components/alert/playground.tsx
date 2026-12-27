@@ -2,13 +2,14 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@punctul/core/alert";
 import { Button } from "@punctul/core/button";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { X } from "lucide-react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface AlertPlaygroundProps {
   variant: "soft" | "solid" | "outline";
   density: "compact" | "default" | "ultra";
-  color: "default" | "success" | "warning" | "danger" | "primary" | "secondary" | "accent";
+  color: "default" | "info" | "success" | "warning" | "danger" | "primary" | "secondary" | "accent";
   leftSlot: string;
   title: string;
   description: string;
@@ -29,8 +30,8 @@ export const Playground = definePlayground<AlertPlaygroundProps>({
     },
     color: {
       kind: "color",
-      options: ["success", "warning", "danger", "primary", "secondary", "accent"],
-      default: "accent",
+      options: ["info", "success", "warning", "danger", "primary", "secondary", "accent"],
+      default: "info",
     },
     leftSlot: {
       kind: "slot",
@@ -65,7 +66,7 @@ export const Playground = definePlayground<AlertPlaygroundProps>({
               density="compact"
               aria-label="Dismiss alert"
             >
-              <X size={14} />
+              <X size={ICONS.sm} />
             </Button>
           ) : undefined
         }

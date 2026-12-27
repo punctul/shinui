@@ -39,8 +39,56 @@ describe("SankeyChart", () => {
     expect(container.querySelector(".shin-chart-state")).toBeDefined();
   });
 
+  it("overlays CVD patterns on patterned node bars without touching links", () => {
+    const { container } = render(
+      <SankeyChart
+        nodes={[
+          { id: "ads", label: "Ads", pattern: 1 },
+          { id: "signup", label: "Signup", pattern: 4 },
+          { id: "paid", label: "Paid" },
+        ]}
+        links={links}
+      />,
+    );
+    const hatches = container.querySelectorAll(".shin-chart-rect-hatch");
+    expect(hatches).toHaveLength(2);
+    expect(hatches[0]?.getAttribute("data-pattern")).toBe("1");
+    expect(hatches[1]?.getAttribute("data-pattern-kind")).toBe("dots");
+    expect(container.querySelector(".shin-sankey-chart-node[data-color]")).not.toBeNull();
+  });
+
   it("renders the loading state", () => {
     const { container } = render(<SankeyChart nodes={nodes} links={links} loading />);
     expect(container.querySelector('.shin-chart-state[data-state="loading"]')).toBeDefined();
+  });
+
+  it("defaults to plain string values and honors formatValue", () => {
+    const bigNodes = [
+      { id: "a", label: "A" },
+      { id: "b", label: "B" },
+    ];
+    const bigLinks = [{ source: "a", target: "b", value: 1200 }];
+    const plain = render(<SankeyChart nodes={bigNodes} links={bigLinks} showDataTable />);
+    expect(plain.container.querySelector(".shin-sankey-chart-link title")?.textContent).toBe(
+      "A → B: 1200",
+    );
+    const plainTable = plain.container.querySelector(".shin-chart-data-table")?.textContent ?? "";
+    expect(plainTable).toContain("1200");
+    expect(plainTable).not.toContain("1,200");
+
+    const custom = render(
+      <SankeyChart
+        nodes={bigNodes}
+        links={bigLinks}
+        formatValue={(value) => `${value} users`}
+        showDataTable
+      />,
+    );
+    expect(custom.container.querySelector(".shin-sankey-chart-link title")?.textContent).toBe(
+      "A → B: 1200 users",
+    );
+    expect(custom.container.querySelector(".shin-chart-data-table")?.textContent).toContain(
+      "1200 users",
+    );
   });
 });

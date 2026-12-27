@@ -10,12 +10,12 @@ import { definePlayground } from "@/components/playground/define-playground";
 import { chartCommonControls } from "../../common-controls";
 
 const ACQUISITION_NODES: readonly SankeyChartNode[] = [
-  { id: "organic", label: "Organic" },
-  { id: "paid", label: "Paid ads" },
-  { id: "referral", label: "Referral" },
-  { id: "signup", label: "Signup" },
-  { id: "active", label: "Activated" },
-  { id: "churn", label: "Churned", color: "danger" },
+  { id: "organic", label: "Organic", pattern: 1 },
+  { id: "paid", label: "Paid ads", pattern: 2 },
+  { id: "referral", label: "Referral", pattern: 3 },
+  { id: "signup", label: "Signup", pattern: 4 },
+  { id: "active", label: "Activated", pattern: 1 },
+  { id: "churn", label: "Churned", color: "danger", pattern: 2 },
 ];
 
 const ACQUISITION_LINKS: readonly SankeyChartLink[] = [
@@ -59,6 +59,7 @@ interface SankeyChartPlaygroundProps {
   nodePadding: number;
   showLabels: boolean;
   showDataTable: boolean;
+  valueFormat: "number" | "currency";
 }
 
 export const Playground = definePlayground<SankeyChartPlaygroundProps>({
@@ -95,6 +96,11 @@ export const Playground = definePlayground<SankeyChartPlaygroundProps>({
       default: false,
       description: "Render the accessible flow table visibly below the chart",
     },
+    valueFormat: {
+      options: ["number", "currency"],
+      default: "number",
+      description: "Value formatter used by flow titles and the data table",
+    },
   },
   snippet: (values) => `<SankeyChart
   nodes={${values.dataset === "acquisition" ? "acquisitionNodes" : "budgetNodes"}}
@@ -106,7 +112,7 @@ export const Playground = definePlayground<SankeyChartPlaygroundProps>({
     values.fullWidth ? "\n  fullWidth" : ""
   }${values.accessibleData ? "" : "\n  accessibleData={false}"}${
     values.animate ? "" : "\n  animate={false}"
-  }${values.showDataTable ? "\n  showDataTable" : ""}
+  }${values.showDataTable ? "\n  showDataTable" : ""}${values.valueFormat === "currency" ? '\n  formatValue={(value) => "$" + value}' : ""}
 />`,
   render: (values) => {
     const nodes = values.dataset === "acquisition" ? ACQUISITION_NODES : BUDGET_NODES;
@@ -135,6 +141,9 @@ export const Playground = definePlayground<SankeyChartPlaygroundProps>({
           accessibleData={values.accessibleData}
           animate={values.animate}
           showDataTable={values.showDataTable}
+          formatValue={
+            values.valueFormat === "currency" ? (value: number) => `$${value}` : undefined
+          }
           ariaLabel={
             values.dataset === "acquisition" ? "Acquisition flow" : "Budget allocation flow"
           }

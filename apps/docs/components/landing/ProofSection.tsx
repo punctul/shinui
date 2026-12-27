@@ -3,6 +3,7 @@ import { Button } from "@punctul/core/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@punctul/core/card";
 import { Stat } from "@punctul/core/stat";
 import { Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, Gauge, Timer, Zap } from "lucide-react";
 import { SITE_STATS } from "@/content/site-stats";
 
@@ -10,20 +11,20 @@ const METRICS = [
   {
     label: "VirtualList",
     value: "100K+",
-    help: "rows virtualized in the stress suite",
-    icon: <Zap size={14} />,
+    help: "rows in the live stress suite",
+    icon: <Zap size={ICONS.sm} />,
   },
   {
     label: "DataTable",
     value: "5K",
-    help: "virtual rows with sorting and filtering",
-    icon: <Gauge size={14} />,
+    help: "virtual rows in the live suite",
+    icon: <Gauge size={ICONS.sm} />,
   },
   {
     label: "Chart families",
     value: SITE_STATS.chartFamilyCount,
     help: "SVG and Canvas",
-    icon: <Timer size={14} />,
+    icon: <Timer size={ICONS.sm} />,
   },
 ] as const;
 
@@ -35,13 +36,12 @@ export function ProofSection() {
           <Badge variant="soft" density="compact">
             Performance proof
           </Badge>
-          <CardTitle>The data UI is in the library, not in your diff</CardTitle>
+          <CardTitle>Data UI included, not bolted on</CardTitle>
         </CardHeader>
         <CardContent className="space-y-md">
           <Text variant="muted">
             The same primitives power the live benchmarks: 100,000 log rows, a 5,000-row virtual
-            table, and interactive SVG charts. These are runtime measurements, not a marketing
-            spreadsheet.
+            table, and interactive SVG charts. These are runtime measurements from the stress suite.
           </Text>
           <div className="grid grid-cols-1 gap-sm sm:grid-cols-3">
             {METRICS.map((metric) => (
@@ -58,8 +58,8 @@ export function ProofSection() {
             href="/docs/benchmarks"
             variant="solid"
             density="compact"
-            leftSlot={<Gauge size={14} />}
-            rightSlot={<ArrowRight size={14} />}
+            leftSlot={<Gauge size={ICONS.sm} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             Run the stress suite
           </Button>
@@ -89,8 +89,8 @@ export function ProofSection() {
             </Stat>
           </div>
           <Text variant="muted">
-            The surface is deliberately broad enough for a dashboard, but every entry is still
-            imported through a granular subpath. You never pay for the catalog you do not render.
+            The catalog is broad enough for a dashboard, but every entry is still imported through a
+            granular subpath. You never pay for the components you do not render.
           </Text>
         </CardContent>
         <CardFooter>
@@ -98,7 +98,7 @@ export function ProofSection() {
             href="/docs/architecture"
             variant="ghost"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             See the architecture
           </Button>

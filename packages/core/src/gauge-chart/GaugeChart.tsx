@@ -35,12 +35,16 @@ export interface GaugeChartProps extends ComponentProps<"svg">, ChartFitProps, C
   thresholdTickOverhang?: number | undefined;
   /** Optional custom content rendered in gauge center */
   centerContent?: ReactNode;
+  /** Value formatter for numeric values in the aria-label, caption, and accessible data table (default: String(value)). */
+  formatValue?: ((value: number) => string) | undefined;
   /** Accessible label */
   ariaLabel?: string;
   /** Animate the arc sweeping in on mount (default: true; disabled under prefers-reduced-motion) */
   animate?: boolean;
   /** Render a visually hidden data table mirroring the chart data (default: true) */
   accessibleData?: boolean;
+  /** Render the accessible data table visibly below the chart (default: false) */
+  showDataTable?: boolean;
   /** Forwarded ref for the underlying SVG element */
   ref?: Ref<SVGSVGElement>;
 }
@@ -72,9 +76,11 @@ export function GaugeChart({
   showThresholdTicks = true,
   thresholdTickOverhang = 2,
   centerContent,
+  formatValue,
   ariaLabel,
   animate = true,
   accessibleData = true,
+  showDataTable = false,
   fullWidth = false,
   loading = false,
   error,
@@ -111,7 +117,8 @@ export function GaugeChart({
 
   const trackPath = createArc(cx, cy, radius, startRad, endRad);
 
-  const ratio = clamp((safeValue - safeMin) / (safeMax - safeMin || 1), 0, 1);
+  const span = safeMax - safeMin;
+  const ratio = span > 0 ? clamp((safeValue - safeMin) / span, 0, 1) : 0;
 
   let activeColor = color;
   if (thresholds && thresholds.length > 0) {
@@ -123,100 +130,102 @@ export function GaugeChart({
     }
   }
 
+  const format = (raw: number) => (formatValue ? formatValue(raw) : raw);
+  const gaugeLabel = ariaLabel ?? `Gauge value: ${format(safeValue)} of ${format(safeMax)}`;
+
   return (
     <div
       className={cn("shin-gauge-chart-container", className)}
       data-animate={animate ? "true" : undefined}
       data-fit={fullWidth ? "full" : undefined}
-      style={
-        fullWidth
-          ? { width: "100%", position: "relative" }
-          : { width: size, height: size, position: "relative" }
-      }
+      style={fullWidth ? { width: "100%" } : undefined}
     >
-      <svg
-        viewBox={`0 0 ${size} ${size}`}
-        width={size}
-        height={size}
-        role="img"
-        aria-label={ariaLabel ?? `Gauge value: ${safeValue} of ${safeMax}`}
-        className="shin-chart-svg"
-        ref={ref}
-        {...props}
+      <div
+        className="shin-gauge-chart-stage"
+        style={fullWidth ? { width: "100%" } : { width: size, height: size }}
       >
-        <path
-          d={trackPath}
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          className="shin-gauge-chart-track shin-arc-track"
-        />
-
-        {/* Threshold ticks make the color bands legible instead of only
-            changing the arc color after the fact. */}
-        {showThresholdTicks &&
-          thresholds?.map((threshold, index) => {
-            const thresholdRatio = clamp(
-              (toFiniteNumber(threshold.value) - safeMin) / (safeMax - safeMin || 1),
-              0,
-              1,
-            );
-            // Polar helpers expect radians; using degrees here rotated every
-            // tick away from the arc. Keep the outer edge inside the SVG box
-            // (the chart SVG uses overflow: visible for labels) and let the
-            // overhang grow inward.
-            const angle = startRad + degreesToRadians(thresholdRatio * safeSweep);
-            const innerRadius = Math.max(0, radius - strokeWidth / 2 - thresholdTickOverhang);
-            const outerRadius = Math.max(
-              innerRadius,
-              Math.min(size / 2 - 2, radius + strokeWidth / 2 + thresholdTickOverhang),
-            );
-            const [x1, y1] = getPolarCoordinates(cx, cy, innerRadius, angle);
-            const [x2, y2] = getPolarCoordinates(cx, cy, outerRadius, angle);
-            return (
-              <line
-                key={`gauge-threshold-${index}`}
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                className="shin-gauge-chart-threshold-tick"
-                {...getColorProps(threshold.color)}
-              />
-            );
-          })}
-
-        {ratio > 0.001 && (
+        <svg
+          viewBox={`0 0 ${size} ${size}`}
+          width={size}
+          height={size}
+          role="img"
+          aria-label={gaugeLabel}
+          className="shin-chart-svg"
+          ref={ref}
+          {...props}
+        >
           <path
             d={trackPath}
-            pathLength={1}
-            strokeDasharray={1}
-            strokeDashoffset={1 - ratio}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
-            className="shin-gauge-chart-fill shin-arc-fill"
-            {...getColorProps(activeColor)}
+            className="shin-gauge-chart-track shin-arc-track"
           />
-        )}
-      </svg>
 
-      {centerContent && <div className="shin-gauge-chart-content">{centerContent}</div>}
+          {/* Threshold ticks make the color bands legible instead of only
+              changing the arc color after the fact. */}
+          {showThresholdTicks &&
+            thresholds?.map((threshold, index) => {
+              const thresholdRatio =
+                span > 0 ? clamp((toFiniteNumber(threshold.value) - safeMin) / span, 0, 1) : 0;
+              // Polar helpers expect radians; using degrees here rotated every
+              // tick away from the arc. Keep the outer edge inside the SVG box
+              // (the chart SVG uses overflow: visible for labels) and let the
+              // overhang grow inward.
+              const angle = startRad + degreesToRadians(thresholdRatio * safeSweep);
+              const innerRadius = Math.max(0, radius - strokeWidth / 2 - thresholdTickOverhang);
+              const outerRadius = Math.max(
+                innerRadius,
+                Math.min(size / 2 - 2, radius + strokeWidth / 2 + thresholdTickOverhang),
+              );
+              const [x1, y1] = getPolarCoordinates(cx, cy, innerRadius, angle);
+              const [x2, y2] = getPolarCoordinates(cx, cy, outerRadius, angle);
+              return (
+                <line
+                  key={`gauge-threshold-${index}`}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  className="shin-gauge-chart-threshold-tick"
+                  {...getColorProps(threshold.color)}
+                />
+              );
+            })}
+
+          {ratio > 0.001 && (
+            <path
+              d={trackPath}
+              pathLength={1}
+              strokeDasharray={1}
+              strokeDashoffset={1 - ratio}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              className="shin-gauge-chart-fill shin-arc-fill"
+              {...getColorProps(activeColor)}
+            />
+          )}
+        </svg>
+
+        {centerContent && <div className="shin-gauge-chart-content">{centerContent}</div>}
+      </div>
 
       {accessibleData && (
         <ChartDataTable
+          visible={showDataTable}
           columns={["Metric", "Value"]}
           rows={[
-            ["Value", safeValue],
-            ["Min", safeMin],
-            ["Max", safeMax],
+            ["Value", format(safeValue)],
+            ["Min", format(safeMin)],
+            ["Max", format(safeMax)],
             ...(thresholds?.map((threshold, index) => [
               `Threshold ${index + 1}`,
-              toFiniteNumber(threshold.value),
+              format(toFiniteNumber(threshold.value)),
             ]) ?? []),
           ]}
-          caption={ariaLabel ?? `Gauge value: ${safeValue} of ${safeMax}`}
+          caption={gaugeLabel}
         />
       )}
     </div>

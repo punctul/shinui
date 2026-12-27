@@ -1,9 +1,11 @@
 import { Badge } from "@punctul/core/badge";
+import { List, ListItem } from "@punctul/core/list";
 import { InlineCode, Text } from "@punctul/core/typography";
 import { type ReactNode, ViewTransition } from "react";
 import { COMPONENT_PAGER_ITEMS, HOOK_PAGER_ITEMS } from "@/content/nav-index";
 import type { DocItemView } from "@/content/types";
 import { loadPlayground } from "../playground/generated-playgrounds";
+import { PlaygroundCliProvider } from "../playground/playground-cli-context";
 import { DocPageActions } from "./DocPageActions";
 import { DocPager } from "./DocPager";
 import { DocSection } from "./DocSection";
@@ -31,14 +33,12 @@ function buildToc(
 
   return [
     { id: "overview", label: "Overview" },
-    {
-      id: "playground",
-      label: isHook ? "Interactive Live Playground" : "Interactive Playground",
-    },
+    { id: "playground", label: "Playground" },
     ...(extraToc ?? []),
+    ...(doc.notes && doc.notes.length > 0 ? [{ id: "notes", label: "Usage notes" }] : []),
+    { id: "props", label: isHook ? "Parameters" : "Props" },
+    ...(hasReturns ? [{ id: "returns", label: "Returns" }] : []),
     { id: "installation", label: "Installation" },
-    { id: "props", label: isHook ? "Parameters & Options" : "Props API" },
-    ...(hasReturns ? [{ id: "returns", label: "Return Value" }] : []),
   ];
 }
 
@@ -73,42 +73,34 @@ export async function DocArticle({ doc, kind, extraToc, children }: DocArticlePr
           breadcrumbHref={isHook ? "/docs/hooks" : "/docs/components"}
           badges={
             isHook ? (
-              <Badge variant="ghost">Headless Utility Hook</Badge>
+              <Badge variant="ghost">Headless utility hook</Badge>
             ) : doc.rsc ? (
-              <Badge variant="ghost">React Server Component (RSC)</Badge>
+              <Badge variant="ghost">RSC-safe component</Badge>
             ) : (
-              <Badge variant="outline">Client Component</Badge>
+              <Badge variant="outline">Client component</Badge>
             )
           }
           actions={<DocPageActions markdownPath={markdownPath} />}
         >
-          <DocSection
-            id="playground"
-            title={isHook ? "Interactive Live Playground" : "Interactive Playground"}
-          >
-            {Playground ? <Playground /> : null}
+          <DocSection id="playground" title="Playground">
+            <PlaygroundCliProvider cliEject={doc.cliEject}>
+              {Playground ? <Playground /> : null}
+            </PlaygroundCliProvider>
           </DocSection>
 
           {children}
 
-          <DocSection id="installation" title="Installation">
-            <Text variant="muted">
-              {isHook ? (
-                <>
-                  ShinUI supports both distribution models: ejecting hook source code directly into
-                  your project or importing from <InlineCode>@punctul/primitives</InlineCode>:
-                </>
-              ) : (
-                <>
-                  ShinUI supports both distribution models: ejecting component code directly into
-                  your project (shadcn-style) or importing from package subpaths:
-                </>
-              )}
-            </Text>
-            <InstallTabs cliEject={doc.cliEject} npmImport={doc.npmImport} />
-          </DocSection>
+          {doc.notes && doc.notes.length > 0 && (
+            <DocSection id="notes" title="Usage notes">
+              <List>
+                {doc.notes.map((note) => (
+                  <ListItem key={note}>{note}</ListItem>
+                ))}
+              </List>
+            </DocSection>
+          )}
 
-          <DocSection id="props" title={isHook ? "Parameters & Options" : "Props API"}>
+          <DocSection id="props" title={isHook ? "Parameters" : "Props"}>
             <PropsTable
               props={doc.props}
               emptyMessage={
@@ -118,7 +110,7 @@ export async function DocArticle({ doc, kind, extraToc, children }: DocArticlePr
           </DocSection>
 
           {(isHook || (doc.returns?.length ?? 0) > 0) && (
-            <DocSection id="returns" title="Return Value">
+            <DocSection id="returns" title="Returns">
               {doc.returnType && (
                 <div className="mb-lg flex items-center gap-sm">
                   <Text as="span" variant="muted">
@@ -134,6 +126,20 @@ export async function DocArticle({ doc, kind, extraToc, children }: DocArticlePr
               />
             </DocSection>
           )}
+
+          <DocSection id="installation" title="Installation">
+            <Text variant="muted">
+              {isHook ? (
+                <>
+                  Import from <InlineCode>@punctul/primitives</InlineCode>, or eject the hook source
+                  with the CLI.
+                </>
+              ) : (
+                <>Import from the package subpath, or eject the source with the CLI.</>
+              )}
+            </Text>
+            <InstallTabs cliEject={doc.cliEject} npmImport={doc.npmImport} />
+          </DocSection>
 
           <DocPager
             items={isHook ? HOOK_PAGER_ITEMS : COMPONENT_PAGER_ITEMS}

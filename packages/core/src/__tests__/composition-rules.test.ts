@@ -51,12 +51,18 @@ describe("ShinUI composition rules (React 19 idioms)", () => {
     expect(missing).toEqual([]);
   });
 
+  test("components never discard a children prop with an ignored destructuring binding", () => {
+    const offenders = filesMatching(/\bchildren\s*:\s*_[A-Za-z0-9_$]*/);
+    expect(offenders).toEqual([]);
+  });
+
   test("server subpaths keep client islands in their own nested entry", () => {
     // A component entry must not relatively import a module chain that ends in
     // a "use client" file — client islands belong in `<comp>/<name>/index.ts`
     // and are imported through a self-package specifier instead.
     const serverEntries = [
       "accordion/index.ts",
+      "alert-dialog/slots/index.ts",
       "avatar/index.ts",
       "button/index.ts",
       "chart/index.ts",
@@ -69,7 +75,6 @@ describe("ShinUI composition rules (React 19 idioms)", () => {
       "select/native/index.ts",
       "table/index.ts",
       "textarea/index.ts",
-      "time-picker/index.ts",
     ];
     const offenders: string[] = [];
     const contextOffenders: string[] = [];

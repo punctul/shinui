@@ -1,6 +1,7 @@
 "use client";
 
 import { Calendar } from "@punctul/core/calendar";
+import { useFormReset } from "@punctul/primitives/form";
 import { useMounted } from "@punctul/primitives/sensors";
 import { useControllableState } from "@punctul/primitives/state";
 import {
@@ -24,7 +25,7 @@ import {
   useCalendarAutoFocus,
   useDatePickerPopup,
 } from "../date-picker/DatePickerPopup";
-import { TimePicker } from "../time-picker";
+import { Input } from "../input";
 import { renderHasOwnChildren } from "../utils/render";
 import type { DateTimePickerProps } from "./types";
 
@@ -67,15 +68,16 @@ function clampDateTime(
   includeSeconds: boolean,
 ): Date {
   if (minDate && date.getTime() < minDate.getTime()) {
-    const clamped = new Date(minDate);
-    if (!includeSeconds && clamped.getSeconds() === 0 && clamped.getMilliseconds() === 0) {
-      clamped.setSeconds(0, 0);
-    }
-    return clamped;
+    return new Date(minDate);
   }
   if (maxDate && date.getTime() > maxDate.getTime()) {
     const clamped = new Date(maxDate);
-    if (!includeSeconds) clamped.setSeconds(0, 0);
+    if (!includeSeconds) {
+      clamped.setSeconds(0, 0);
+      if (minDate && clamped.getTime() < minDate.getTime()) {
+        return new Date(minDate);
+      }
+    }
     return clamped;
   }
   return date;
@@ -90,7 +92,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
   const isValueControlled = Object.hasOwn(props, "value");
   const isOpenControlled = Object.hasOwn(props, "open");
   const {
-    density = "default",
+    density,
     variant = "default",
     locale = "default",
     placeholder = "Select date and time...",
@@ -120,6 +122,9 @@ export function DateTimePicker(props: DateTimePickerProps) {
     children,
     id,
     required,
+    label,
+    description,
+    error,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     "aria-invalid": ariaInvalid,
@@ -149,6 +154,17 @@ export function DateTimePicker(props: DateTimePickerProps) {
     onChange: onValueChange,
   });
   const [pendingTime, setPendingTime] = useState<TimeParts | undefined>(undefined);
+  const resetAnchorRef = useRef<HTMLDivElement | null>(null);
+  useFormReset(
+    resetAnchorRef,
+    () => {
+      if (!isValueControlled) {
+        setSelectedDate(defaultValue);
+        setPendingTime(undefined);
+      }
+    },
+    !isValueControlled,
+  );
   const [mountedTime, setMountedTime] = useState<TimeParts | undefined>(undefined);
   const prevOpenRef = useRef(false);
   const mounted = useMounted();
@@ -159,39 +175,43 @@ export function DateTimePicker(props: DateTimePickerProps) {
     () => resolveCalendar(locale, calendar).formatId,
     [locale, calendar],
   );
+  const validSelectedDate =
+    selectedDate instanceof Date && !Number.isNaN(selectedDate.getTime())
+      ? selectedDate
+      : undefined;
 
   useEffect(() => {
     const justOpened = open && !prevOpenRef.current;
     prevOpenRef.current = open;
-    if (!mounted || defaultTime || selectedDate || pendingTime) return;
+    if (!mounted || defaultTime || validSelectedDate || pendingTime) return;
     if (!mountedTime || justOpened) {
       setMountedTime(roundTimeToStep(getTimeParts(new Date()), safeStep));
     }
-  }, [mounted, open, defaultTime, selectedDate, pendingTime, safeStep, mountedTime]);
+  }, [mounted, open, defaultTime, validSelectedDate, pendingTime, safeStep, mountedTime]);
 
   const fallbackTime: TimeParts = defaultTime
     ? roundTimeToStep(normalizeTime(defaultTime, showSeconds), safeStep)
     : (mountedTime ?? { hours: 0, minutes: 0, seconds: 0 });
   const effectiveTime = normalizeTime(
-    selectedDate ? getTimeParts(selectedDate) : (pendingTime ?? fallbackTime),
+    validSelectedDate ? getTimeParts(validSelectedDate) : (pendingTime ?? fallbackTime),
     showSeconds,
   );
   const timeValue = formatTimeInput(withTime(TIME_REFERENCE_DATE, effectiveTime), showSeconds);
 
   const displayText =
-    mounted && selectedDate
+    mounted && validSelectedDate
       ? formatDateTime
-        ? formatDateTime(selectedDate, locale, formatCalendar)
-        : defaultFormatDateTime(selectedDate, locale, formatCalendar, showSeconds)
+        ? formatDateTime(validSelectedDate, locale, formatCalendar)
+        : defaultFormatDateTime(validSelectedDate, locale, formatCalendar, showSeconds)
       : "";
-  const showClear = !children && !isDisabled && Boolean(selectedDate);
+  const showClear = !children && !isDisabled && Boolean(validSelectedDate);
 
   const minTime =
-    selectedDate && minDate && isSameDay(selectedDate, minDate)
+    validSelectedDate && minDate && isSameDay(validSelectedDate, minDate)
       ? formatTimeInput(minDate, showSeconds)
       : undefined;
   const maxTime =
-    selectedDate && maxDate && isSameDay(selectedDate, maxDate)
+    validSelectedDate && maxDate && isSameDay(validSelectedDate, maxDate)
       ? formatTimeInput(maxDate, showSeconds)
       : undefined;
 
@@ -211,8 +231,10 @@ export function DateTimePicker(props: DateTimePickerProps) {
     const next = parseTimeInput(event.currentTarget.value);
     if (!next) return;
 
-    if (selectedDate) {
-      setSelectedDate(clampDateTime(withTime(selectedDate, next), minDate, maxDate, showSeconds));
+    if (validSelectedDate) {
+      setSelectedDate(
+        clampDateTime(withTime(validSelectedDate, next), minDate, maxDate, showSeconds),
+      );
     } else {
       setPendingTime(next);
     }
@@ -227,6 +249,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
   return (
     <DatePickerFieldShell
       {...restProps}
+      rootRef={resetAnchorRef}
       density={density}
       variant={variant}
       wrapperClassName="shin-date-time-picker"
@@ -239,6 +262,9 @@ export function DateTimePicker(props: DateTimePickerProps) {
       render={render}
       triggerId={id}
       required={required}
+      label={label}
+      description={description}
+      error={error}
       ariaLabel={ariaLabel && !children ? `${ariaLabel}: ${displayText || placeholder}` : ariaLabel}
       ariaLabelledBy={ariaLabelledBy}
       ariaInvalid={ariaInvalid}
@@ -269,7 +295,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
             type="hidden"
             name={name}
             disabled={isDisabled || undefined}
-            value={selectedDate ? formatDateTimeInput(selectedDate, showSeconds) : ""}
+            value={validSelectedDate ? formatDateTimeInput(validSelectedDate, showSeconds) : ""}
           />
         ) : null
       }
@@ -288,12 +314,13 @@ export function DateTimePicker(props: DateTimePickerProps) {
         minDate={minDate}
         maxDate={maxDate}
         disabled={isDisabled ? () => true : dateDisabledFunc}
-        selected={selectedDate}
+        selected={validSelectedDate}
         onSelect={handleDateSelect}
       />
 
       <div className="shin-date-time-picker-time">
-        <TimePicker
+        <Input
+          type="time"
           label={timeLabel}
           density={density}
           variant={variant}
@@ -309,7 +336,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
           type="button"
           variant="solid"
           density={density}
-          disabled={isDisabled}
+          disabled={isDisabled || (!selectedDate && Boolean(pendingTime))}
           onClick={closePopup}
         >
           {doneLabel}

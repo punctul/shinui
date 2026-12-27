@@ -21,6 +21,12 @@
     pointer-events: none;
   }
 
+  .shin-switch-field {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+  }
+
   .shin-switch-input {
     position: absolute;
     width: 1px;
@@ -55,7 +61,7 @@
     height: var(--shin-switch-thumb-size);
     border-radius: var(--shin-radius-full);
     background-color: var(--shin-fg-muted);
-    box-shadow: var(--shin-shadow-sm);
+    box-shadow: var(--shin-elevation-1);
     transition:
       transform var(--shin-duration-fast) var(--shin-ease-spring),
       scale var(--shin-duration-fast) var(--shin-ease-spring),
@@ -113,24 +119,34 @@
     + .shin-switch-track
     .shin-switch-thumb {
     transform: translateX(
-        calc(
-          (
-            var(--shin-switch-track-width) -
-            var(--shin-switch-thumb-size) -
-            2 *
-            var(--shin-space-3xs) -
-            2px
-          ) *
-          var(--shin-switch-direction, 1)
-        )
+      calc(
+        (
+          var(--shin-switch-track-width) -
+          var(--shin-switch-thumb-size) -
+          2 *
+          var(--shin-space-3xs) -
+          2px
+        ) *
+        var(--shin-switch-direction, 1)
       )
-      scale(0.92);
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shin-switch-track,
+    .shin-switch-thumb {
+      transition: none;
+    }
+
+    :where(.shin-switch:not([data-disabled="true"]):active) .shin-switch-thumb {
+      scale: 1;
+    }
   }
 
   /* Focus Visible */
   .shin-switch-input:focus-visible + .shin-switch-track {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   .shin-switch[data-invalid="true"] .shin-switch-track {

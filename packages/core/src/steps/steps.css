@@ -57,9 +57,11 @@
       [data-state="complete"],
       [data-state="success"],
       [data-state="warning"],
-      [data-state="error"]
+      [data-state="error"],
+      [data-custom-marker="true"]
     )
-    .shin-step-marker::before {
+    .shin-step-marker::before,
+  .shin-step-marker:not(:empty)::before {
     content: none;
   }
 
@@ -118,7 +120,7 @@
     background-color: var(--shin-primary);
     border-color: var(--shin-primary);
     color: var(--shin-primary-fg);
-    box-shadow: 0 0 0 4px color-mix(in oklch, var(--shin-primary) 18%, transparent);
+    box-shadow: 0 0 0 4px var(--shin-primary-subtle);
   }
 
   .shin-step:is([data-state="complete"], [data-state="success"]) .shin-step-marker {
@@ -150,14 +152,14 @@
   }
 
   .shin-step[data-state="error"] .shin-step-marker {
-    background-color: var(--shin-danger);
-    border-color: var(--shin-danger);
+    background-color: var(--shin-danger-text);
+    border-color: var(--shin-danger-text);
     color: var(--shin-danger-fg);
     box-shadow: 0 0 0 4px color-mix(in oklch, var(--shin-danger) 18%, transparent);
   }
 
   .shin-step[data-state="error"] .shin-step-title {
-    color: var(--shin-danger);
+    color: var(--shin-danger-text);
   }
 
   .shin-step[data-state="error"]:not(:last-child) .shin-step-marker::after {

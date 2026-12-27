@@ -4,7 +4,7 @@ export const doc = {
   slug: "date-picker",
   title: "DatePicker",
   description:
-    "Anchored popover date picker with formatted input display, clear button, and single/range date selection. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+    "Anchored popover date picker with formatted input display, clear button, single/range date selection, and built-in label, description, and error field props.",
   rsc: false,
   npmImport: 'import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";',
   props: [
@@ -35,6 +35,26 @@ export const doc = {
     },
     {
       component: "DatePicker",
+      name: "label",
+      type: "ReactNode",
+      description:
+        "Visible field label rendered above the trigger and wired via aria-labelledby; shows a required indicator when required",
+    },
+    {
+      component: "DatePicker",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text shown below the trigger when there is no error",
+    },
+    {
+      component: "DatePicker",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid",
+    },
+    {
+      component: "DatePicker",
       name: "placeholder",
       type: "string",
       defaultValue: "'Select date...'",
@@ -45,6 +65,34 @@ export const doc = {
       name: "formatDate",
       type: "(date: Date, locale?: string, calendar?: string) => string",
       description: "Custom date formatting function",
+    },
+    {
+      component: "DatePicker",
+      name: "editable",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "Single mode only: render a text input instead of the trigger button so a date can be typed. Enter/blur commit valid dates, invalid text marks the field invalid while keeping the draft, Escape reverts, and empty text clears the selection. Custom render/children trigger overrides are ignored while editable",
+    },
+    {
+      component: "DatePicker",
+      name: "formatInput",
+      type: "(date: Date) => string",
+      description: "Formats the editable input value (defaults to local YYYY-MM-DD)",
+    },
+    {
+      component: "DatePicker",
+      name: "parseInput",
+      type: "(text: string) => Date | null",
+      description:
+        "Parses typed editable input; return null for invalid text (defaults to strict local YYYY-MM-DD with calendar round-trip validation)",
+    },
+    {
+      component: "DatePicker",
+      name: "openCalendarLabel",
+      type: "string",
+      defaultValue: "'Open calendar'",
+      description: "Accessible label for the calendar toggle button in editable mode",
     },
     {
       component: "DatePicker",
@@ -202,6 +250,26 @@ export const doc = {
       name: "onValueChange",
       type: "(range: DateRange | undefined) => void",
       description: "Callback fired when range selection changes",
+    },
+    {
+      component: "RangeDatePicker",
+      name: "label",
+      type: "ReactNode",
+      description:
+        "Visible field label rendered above the trigger and wired via aria-labelledby; shows a required indicator when required",
+    },
+    {
+      component: "RangeDatePicker",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text shown below the trigger when there is no error",
+    },
+    {
+      component: "RangeDatePicker",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid",
     },
     {
       component: "RangeDatePicker",

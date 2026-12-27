@@ -27,5 +27,7 @@ export interface StepProps extends Omit<ComponentProps<"li">, "title"> {
   state?: StepState | undefined;
   /** Shows a marker spinner and sets `data-state="loading"`, `data-loading="true"`, and `aria-busy="true"`, overriding the visual `state` while true without discarding it. */
   loading?: boolean | undefined;
+  /** Replaces the default state marker glyph (decorative; `state` still drives data attributes and SR text). */
+  marker?: ReactNode | undefined;
   children?: ReactNode;
 }

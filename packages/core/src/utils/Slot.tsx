@@ -7,8 +7,37 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
+  type RefCallback,
   type SyntheticEvent,
 } from "react";
+
+// Two-level WeakMap ref cache keeps Slot 100% RSC-safe (zero hooks) while
+// preserving merged callback identity across renders for stable ref pairs.
+const mergedRefCache = new WeakMap<object, WeakMap<object, RefCallback<Element>>>();
+
+function getCachedMergedRef(
+  slotRef: Ref<Element | null>,
+  childRef: Ref<Element | null>,
+): RefCallback<Element> {
+  if (
+    slotRef !== null &&
+    childRef !== null &&
+    (typeof slotRef === "function" || typeof slotRef === "object") &&
+    (typeof childRef === "function" || typeof childRef === "object")
+  ) {
+    let byChild = mergedRefCache.get(slotRef);
+    if (!byChild) {
+      byChild = new WeakMap();
+      mergedRefCache.set(slotRef, byChild);
+    }
+    const existing = byChild.get(childRef);
+    if (existing) return existing;
+    const merged = mergeRefs(slotRef, childRef);
+    byChild.set(childRef, merged);
+    return merged;
+  }
+  return mergeRefs(slotRef, childRef);
+}
 
 interface SlotProps<T extends Element = Element> {
   /** The single element the behavior props are merged onto. */
@@ -120,7 +149,10 @@ export function Slot<T extends Element = Element>({
   }
 
   if (slotRef != null && childRef != null) {
-    merged.ref = mergeRefs(slotRef as Ref<Element | null>, childRef as Ref<Element | null>);
+    merged.ref = getCachedMergedRef(
+      slotRef as Ref<Element | null>,
+      childRef as Ref<Element | null>,
+    );
   } else if (slotRef !== undefined || childRef !== undefined) {
     merged.ref = slotRef ?? childRef;
   }

@@ -4,6 +4,14 @@
    * Modern Data-Attribute Hybrid Architecture
    */
 
+  .shin-radio-group-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+    min-inline-size: 0;
+  }
+
   .shin-radio-group {
     display: flex;
     gap: var(--shin-space-md);
@@ -76,8 +84,8 @@
   }
 
   .shin-radio-input:focus-visible + .shin-radio-circle {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   /* Inner Dot */
@@ -97,25 +105,25 @@
     display: inline-flex;
     align-items: center;
     gap: var(--shin-space-xs);
+    font-size: var(--shin-text-md);
     font-weight: var(--shin-weight-medium);
+    line-height: var(--shin-leading-normal);
     color: var(--shin-fg);
   }
 
   /* Density typography (circle/dot sizes come from --shin-choice-* tokens) */
-  .shin-radio-group[data-density="default"] .shin-radio-label,
-  .shin-radio-item[data-density="default"] .shin-radio-label {
-    font-size: var(--shin-text-md);
-    line-height: var(--shin-leading-normal);
-  }
-
   .shin-radio-group[data-density="compact"] .shin-radio-label,
-  .shin-radio-item[data-density="compact"] .shin-radio-label {
+  .shin-radio-item[data-density="compact"] .shin-radio-label,
+  [data-density="compact"] .shin-radio-group:not([data-density]) .shin-radio-label,
+  [data-density="compact"] .shin-radio-item:not([data-density]) .shin-radio-label {
     font-size: var(--shin-text-base);
     line-height: var(--shin-leading-normal);
   }
 
   .shin-radio-group[data-density="ultra"] .shin-radio-label,
-  .shin-radio-item[data-density="ultra"] .shin-radio-label {
+  .shin-radio-item[data-density="ultra"] .shin-radio-label,
+  [data-density="ultra"] .shin-radio-group:not([data-density]) .shin-radio-label,
+  [data-density="ultra"] .shin-radio-item:not([data-density]) .shin-radio-label {
     font-size: var(--shin-text-sm);
     line-height: var(--shin-leading-compact);
   }
@@ -136,9 +144,12 @@
   .shin-radio-group[data-variant="soft"] {
     position: relative;
     display: inline-flex;
+    align-items: center;
     isolation: isolate;
     gap: var(--shin-space-2xs);
     padding: var(--shin-space-2xs);
+    min-height: var(--shin-control-height);
+    box-sizing: border-box;
     border: 1px solid var(--shin-border-subtle);
     border-radius: var(--shin-radius-md);
     background-color: var(--shin-surface-secondary);
@@ -147,8 +158,11 @@
   .shin-radio-group[data-variant="outline"] {
     position: relative;
     display: inline-flex;
+    align-items: center;
     isolation: isolate;
     gap: 0;
+    min-height: var(--shin-control-height);
+    box-sizing: border-box;
     overflow: clip;
     overflow-clip-margin: var(--shin-space-xs);
     border: 1px solid var(--shin-border-control);
@@ -169,7 +183,7 @@
     opacity: 0;
     border-radius: var(--shin-radius-sm);
     background-color: var(--shin-surface);
-    box-shadow: var(--shin-shadow-sm);
+    box-shadow: var(--shin-elevation-1);
     /* motion-contract-allow: single absolutely-positioned indicator overlay */
     transition:
       transform var(--shin-duration-normal) var(--shin-ease-spring),
@@ -182,12 +196,16 @@
     position: relative;
     z-index: var(--shin-z-raised);
     align-items: center;
-    min-height: var(--shin-control-height);
+    min-height: calc(var(--shin-control-height) - 2 * var(--shin-space-2xs) - 2px);
     padding-inline: var(--shin-control-padding-x);
     color: var(--shin-fg-muted);
     transition:
       color var(--shin-transition-fast),
       background-color var(--shin-transition-fast);
+  }
+
+  .shin-radio-group[data-variant="outline"] .shin-radio-item {
+    min-height: calc(var(--shin-control-height) - 2px);
   }
 
   .shin-radio-group[data-variant="soft"] .shin-radio-item {
@@ -238,8 +256,8 @@
 
   .shin-radio-group:is([data-variant="soft"], [data-variant="outline"])
     .shin-radio-item:has(.shin-radio-input:focus-visible) {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   .shin-radio-group:is([data-variant="soft"], [data-variant="outline"])
@@ -262,15 +280,20 @@
      moving the radio circle or the label text. Matches the group gap so
      adjacent items only meet, never overlap. */
   @media (pointer: coarse) {
-    .shin-radio-item {
+    .shin-radio-group:not([data-variant="soft"]):not([data-variant="outline"]) .shin-radio-item {
       position: relative;
     }
 
-    .shin-radio-item::after {
+    .shin-radio-group:not([data-variant="soft"]):not([data-variant="outline"])
+      .shin-radio-item::after {
       content: "";
       position: absolute;
       inset-block: calc(-1 * var(--shin-space-md));
       inset-inline: 0;
+    }
+
+    .shin-radio-group:is([data-variant="soft"], [data-variant="outline"]) .shin-radio-item {
+      min-height: var(--shin-touch-target);
     }
   }
 }

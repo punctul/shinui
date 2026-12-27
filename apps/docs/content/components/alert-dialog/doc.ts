@@ -7,7 +7,7 @@ export const doc = {
     'Interrupting confirmation dialog built on the native <dialog> modal: role="alertdialog", no backdrop light-dismiss, and focus defaulting to the least destructive action.',
   rsc: false,
   npmImport:
-    'import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogAction, AlertDialogCancel } from "@punctul/core/alert-dialog";',
+    'import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from "@punctul/core/alert-dialog";\nimport { AlertDialogHeader, AlertDialogFooter } from "@punctul/core/alert-dialog/slots";',
   props: [
     {
       component: "AlertDialog",
@@ -24,10 +24,10 @@ export const doc = {
     },
     {
       component: "AlertDialogContent",
-      name: "role",
-      type: '"alertdialog"',
-      defaultValue: '"alertdialog"',
-      description: "Backdrop clicks never dismiss; Escape still cancels",
+      name: "initialFocus",
+      type: 'RefObject<HTMLElement | null> | "none"',
+      description:
+        'Overrides initial focus when the dialog opens (defaults to [data-autofocus="true"], e.g. AlertDialogCancel)',
     },
     {
       component: "AlertDialogCancel",
@@ -36,5 +36,8 @@ export const doc = {
       defaultValue: "true",
       description: "Focus starts on the least destructive action",
     },
+  ],
+  notes: [
+    'AlertDialogContent always sets role="alertdialog" and disables backdrop click dismissal; Escape still cancels.',
   ],
 } satisfies DocItem;

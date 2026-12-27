@@ -4,7 +4,7 @@ export const doc = {
   slug: "color-picker",
   title: "ColorPicker",
   description:
-    "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. It has no required/error/helper props — validate colors through a Form schema when needed.",
+    "Controlled or uncontrolled color selection with native radio swatches and an optional native color input for custom values. Supports `description` and `error` props wired to the fieldset; it has no required prop — validate colors through a Form schema when needed.",
   rsc: false,
   npmImport: 'import { ColorPicker } from "@punctul/core/color-picker";',
   props: [
@@ -13,6 +13,19 @@ export const doc = {
       name: "label",
       type: "ReactNode",
       description: "Fieldset legend labelling the swatch group",
+    },
+    {
+      component: "ColorPicker",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text rendered below the label when there is no error",
+    },
+    {
+      component: "ColorPicker",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation message rendered below the picker with `role='alert'`; sets `aria-invalid` and invalid styling",
     },
     {
       component: "ColorPicker",

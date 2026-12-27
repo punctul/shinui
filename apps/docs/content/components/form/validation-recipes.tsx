@@ -27,16 +27,16 @@ export function ValidationRecipes() {
 
       <Tabs defaultValue="html5" variant="line" density="default">
         <TabsList>
-          <TabsTrigger value="html5">1. Native HTML5 (0 KB JS)</TabsTrigger>
-          <TabsTrigger value="valibot">2. Valibot (Recommended ~500B)</TabsTrigger>
-          <TabsTrigger value="zod">3. Zod v3.24+ (Industry Standard)</TabsTrigger>
+          <TabsTrigger value="html5">1. Native HTML5</TabsTrigger>
+          <TabsTrigger value="valibot">2. Valibot (~500 B)</TabsTrigger>
+          <TabsTrigger value="zod">3. Zod v3.24+</TabsTrigger>
           <TabsTrigger value="server-action">4. React 19 Server Actions</TabsTrigger>
           <TabsTrigger value="custom-controls">5. Trigger & Choice Controls</TabsTrigger>
         </TabsList>
 
         <TabsContent value="html5">
-          <Alert variant="soft" color="accent" className="mb-xl">
-            <AlertTitle>⚡ Web Platform-First Pillar (0 Dependencies)</AlertTitle>
+          <Alert variant="soft" color="info" className="mb-xl">
+            <AlertTitle>Web platform-first validation</AlertTitle>
             <AlertDescription>
               Maximizes browser native capabilities with <InlineCode>required</InlineCode>,{" "}
               <InlineCode>type=&quot;email&quot;</InlineCode>, <InlineCode>minLength</InlineCode>,
@@ -83,7 +83,7 @@ export function Html5Form() {
         </TabsContent>
 
         <TabsContent value="valibot">
-          <Alert variant="soft" color="accent" className="mb-xl">
+          <Alert variant="soft" color="info" className="mb-xl">
             <AlertTitle>🌿 Valibot: Ultra-Lightweight Match for ShinUI</AlertTitle>
             <AlertDescription>
               Valibot is modular, tree-shakeable, and natively adheres to{" "}
@@ -140,7 +140,7 @@ export function ValibotForm() {
         </TabsContent>
 
         <TabsContent value="zod">
-          <Alert variant="soft" color="accent" className="mb-xl">
+          <Alert variant="soft" color="info" className="mb-xl">
             <AlertTitle>🛡️ Zod v3.24+: TypeScript Ecosystem Standard</AlertTitle>
             <AlertDescription>
               Starting in version 3.24, Zod natively implements <strong>Standard Schema</strong>.
@@ -194,8 +194,8 @@ export function ZodForm() {
         </TabsContent>
 
         <TabsContent value="server-action">
-          <Alert variant="soft" color="accent" className="mb-xl">
-            <AlertTitle>🚀 React 19 Server Actions & Progressive Enhancement</AlertTitle>
+          <Alert variant="soft" color="info" className="mb-xl">
+            <AlertTitle>React 19 Server Actions & progressive enhancement</AlertTitle>
             <AlertDescription>
               Validates directly on the server (App Router / Server Actions). Server errors
               automatically map to each <InlineCode>FormField</InlineCode> through{" "}
@@ -248,17 +248,16 @@ export function ServerActionForm() {
         </TabsContent>
 
         <TabsContent value="custom-controls">
-          <Alert variant="soft" color="accent" className="mb-xl">
+          <Alert variant="soft" color="info" className="mb-xl">
             <AlertTitle>🧩 Trigger & Choice Controls Compose Through FormField</AlertTitle>
             <AlertDescription>
               Select, Combobox, DatePicker, DateTimePicker, RadioGroup, Checkbox, Switch, and Slider
               get their label, description, error state, and native <InlineCode>name</InlineCode>{" "}
               from <InlineCode>FormField</InlineCode> + <InlineCode>FormControl</InlineCode>. Only{" "}
               <InlineCode>Input</InlineCode>, <InlineCode>Textarea</InlineCode>,{" "}
-              <InlineCode>NativeSelect</InlineCode>, <InlineCode>NumberField</InlineCode>,{" "}
-              <InlineCode>TimePicker</InlineCode>, and <InlineCode>OtpInput</InlineCode> also have
-              built-in <InlineCode>label</InlineCode>/<InlineCode>error</InlineCode>/
-              <InlineCode>helperText</InlineCode> props.
+              <InlineCode>NativeSelect</InlineCode>, <InlineCode>NumberField</InlineCode>, and{" "}
+              <InlineCode>OtpInput</InlineCode> also have built-in <InlineCode>label</InlineCode>/
+              <InlineCode>error</InlineCode>/<InlineCode>helperText</InlineCode> props.
             </AlertDescription>
           </Alert>
           <CodeBlock
@@ -316,7 +315,7 @@ export function AccessForm() {
           <TableHeader>
             <TableRow>
               <TableHead>Technical Criteria</TableHead>
-              <TableHead className="text-primary font-bold">⚡ ShinUI Form</TableHead>
+              <TableHead className="text-primary font-bold">ShinUI form</TableHead>
               <TableHead>shadcn/ui (RHF + Zod)</TableHead>
               <TableHead>Mantine Form</TableHead>
             </TableRow>
@@ -324,7 +323,9 @@ export function AccessForm() {
           <TableBody>
             <TableRow>
               <TableCell className="font-semibold">External Dependencies</TableCell>
-              <TableCell className="text-primary font-bold">0 KB (Zero External Libs)</TableCell>
+              <TableCell className="text-primary font-bold">
+                In-house (no extra libraries)
+              </TableCell>
               <TableCell className="text-foreground-muted">
                 react-hook-form, @hookform/resolvers, zod
               </TableCell>
@@ -333,13 +334,11 @@ export function AccessForm() {
             <TableRow>
               <TableCell className="font-semibold">Standard Schema (~standard)</TableCell>
               <TableCell className="text-primary font-bold">
-                ✅ Native Support (Zod, Valibot, ArkType)
+                Native Support (Zod, Valibot, ArkType)
               </TableCell>
+              <TableCell className="text-foreground-muted">Requires @hookform/resolvers</TableCell>
               <TableCell className="text-foreground-muted">
-                ❌ Requires @hookform/resolvers
-              </TableCell>
-              <TableCell className="text-foreground-muted">
-                ❌ Requires manual zodResolver adapter
+                Requires manual zodResolver adapter
               </TableCell>
             </TableRow>
             <TableRow>
@@ -353,25 +352,25 @@ export function AccessForm() {
             <TableRow>
               <TableCell className="font-semibold">Browser Balloon Suppression</TableCell>
               <TableCell className="text-primary font-bold">
-                ✅ Automatically suppressed & accessible inline render
+                Automatically suppressed & accessible inline render
               </TableCell>
               <TableCell className="text-foreground-muted">
-                ⚠️ Disables HTML5 validation completely
+                Disables HTML5 validation completely
               </TableCell>
               <TableCell className="text-foreground-muted">
-                ⚠️ Bypasses HTML5 constraint validation
+                Bypasses HTML5 constraint validation
               </TableCell>
             </TableRow>
             <TableRow>
               <TableCell className="font-semibold">React 19 Server Actions</TableCell>
               <TableCell className="text-primary font-bold">
-                ✅ useActionState & useFormStatus
+                useActionState & useFormStatus
               </TableCell>
               <TableCell className="text-foreground-muted">
-                ⚠️ Requires custom startTransition glue code
+                Requires custom startTransition glue code
               </TableCell>
               <TableCell className="text-foreground-muted">
-                ⚠️ Manual client submission handling
+                Manual client submission handling
               </TableCell>
             </TableRow>
           </TableBody>

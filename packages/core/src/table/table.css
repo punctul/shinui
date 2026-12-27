@@ -15,6 +15,33 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  .shin-table-container:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(-1 * var(--shin-focus-width));
+  }
+
+  .shin-table[data-loading="true"] .shin-table-body {
+    opacity: 0.6;
+    transition: opacity var(--shin-transition-fast);
+  }
+
+  .shin-table-selection-checkbox {
+    accent-color: var(--shin-primary);
+    cursor: pointer;
+  }
+
+  .shin-table-selection-checkbox:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
+  }
+
+  @media (pointer: coarse) {
+    .shin-table-selection-checkbox {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
   .shin-table {
     width: 100%;
     caption-side: bottom;
@@ -54,6 +81,7 @@
     font-weight: var(--shin-weight-semibold);
     color: var(--shin-fg-muted);
     user-select: none;
+    text-align: start;
     border-bottom: 1px solid var(--shin-border);
     white-space: nowrap;
   }
@@ -83,16 +111,17 @@
 
   @media (hover: hover) and (pointer: fine) {
     .shin-table-row:hover {
-      --shin-table-row-bg: color-mix(in oklch, var(--shin-primary) 4%, var(--shin-surface));
+      --shin-table-row-bg: var(--shin-surface-hover);
     }
   }
 
   .shin-table-row[data-selected="true"] {
-    --shin-table-row-bg: color-mix(in oklch, var(--shin-primary) 10%, var(--shin-surface));
+    --shin-table-row-bg: var(--shin-surface-selected);
   }
 
   .shin-table-cell {
     vertical-align: middle;
+    text-align: start;
     border-bottom: 1px solid var(--shin-border);
   }
 
@@ -150,8 +179,9 @@
   }
 
   /* A pinned header cell is both a sticky header (10) and a sticky column (5).
-     It must win over the rest of the header row while scrolling horizontally. */
-  .shin-table-head[data-sticky="start"] {
+     Match container specificity so it wins over non-sticky headers while scrolling. */
+  .shin-table-head[data-sticky="start"],
+  .shin-table-container[data-sticky-header="true"] .shin-table-head[data-sticky="start"] {
     z-index: var(--shin-z-sticky-corner);
   }
 
@@ -169,7 +199,8 @@
     z-index: var(--shin-z-cell);
   }
 
-  .shin-table-head[data-sticky="end"] {
+  .shin-table-head[data-sticky="end"],
+  .shin-table-container[data-sticky-header="true"] .shin-table-head[data-sticky="end"] {
     z-index: var(--shin-z-sticky-corner);
   }
 
@@ -203,8 +234,8 @@
   }
 
   .shin-table-sort-trigger:focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
     border-radius: var(--shin-radius-sm);
   }
 
@@ -230,7 +261,7 @@
     height: 1rem;
     padding-inline: var(--shin-space-3xs);
     border-radius: var(--shin-radius-full);
-    background-color: color-mix(in oklch, var(--shin-primary) 14%, transparent);
+    background-color: var(--shin-surface-selected);
     color: var(--shin-primary);
     font-size: var(--shin-text-2xs);
     font-weight: var(--shin-weight-semibold);
@@ -295,8 +326,8 @@
 
   .shin-table-resizer:focus-visible {
     opacity: 1;
-    outline: 2px solid var(--shin-ring);
-    outline-offset: -2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(-1 * var(--shin-focus-width));
   }
 
   /* Toolbar & Pagination */
@@ -338,9 +369,10 @@
 
   .shin-table-pagination {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--shin-space-lg);
+    gap: var(--shin-space-sm) var(--shin-space-lg);
     padding: var(--shin-space-md) var(--shin-space-lg);
     border-top: 1px solid var(--shin-border);
     font-size: var(--shin-text-md);
@@ -348,8 +380,41 @@
     color: var(--shin-fg-muted);
   }
 
-  .shin-table-pagination-nav {
+  .shin-table-pagination-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--shin-space-sm) var(--shin-space-md);
+    margin-inline-start: auto;
+  }
+
+  .shin-table-pagination-size {
+    display: flex;
+    align-items: center;
+  }
+
+  .shin-table-pagination-size .shin-select-container {
     width: auto;
+  }
+
+  .shin-table-pagination-size .shin-select-native {
+    width: auto;
+    min-width: var(--shin-touch-target);
+  }
+
+  .shin-table-pagination-pages {
+    width: auto;
+  }
+
+  @media (max-width: 639px) {
+    .shin-table-pagination {
+      justify-content: center;
+    }
+
+    .shin-table-pagination-controls {
+      justify-content: center;
+      margin-inline-start: 0;
+    }
   }
 
   /* Row expansion */
@@ -370,6 +435,8 @@
   .shin-table-expand-trigger:focus-visible {
     background-color: var(--shin-surface-secondary);
     color: var(--shin-fg);
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -491,18 +558,54 @@
     text-align: center;
   }
 
+  .shin-table-selection-target {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .shin-table-head[data-align="center"],
+  .shin-table-cell[data-align="center"] {
+    text-align: center;
+  }
+
+  .shin-table-head[data-align="end"],
+  .shin-table-cell[data-align="end"] {
+    text-align: end;
+  }
+
+  .shin-table-head[data-align="start"],
+  .shin-table-cell[data-align="start"] {
+    text-align: start;
+  }
+
+  .shin-table-head[data-numeric="true"],
+  .shin-table-cell[data-numeric="true"] {
+    font-variant-numeric: tabular-nums;
+  }
+
   .shin-table-head-content {
     display: flex;
     align-items: center;
     gap: var(--shin-space-3xs);
   }
 
-  .shin-table-head-content[data-align="right"] {
+  .shin-table-head-content[data-align="start"],
+  .shin-table-head-content[data-align="left"] {
+    justify-content: flex-start;
+  }
+
+  .shin-table-head-content[data-align="end"] {
     justify-content: flex-end;
   }
 
   .shin-table-head-content[data-align="center"] {
     justify-content: center;
+  }
+
+  .shin-table-head-content[data-align="right"] {
+    justify-content: flex-end;
   }
 
   .shin-table-empty-cell {

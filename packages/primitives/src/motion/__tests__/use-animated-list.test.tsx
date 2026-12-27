@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { act, render } from "@testing-library/react";
+import { StrictMode } from "react";
 import { useAnimatedList } from "..";
 
 function List({ items }: { items: { id: string }[] }) {
@@ -40,7 +41,36 @@ function SlowList({ items }: { items: { id: string }[] }) {
   );
 }
 
+function InlineList({ label }: { label: string }) {
+  const entries = useAnimatedList(
+    [
+      { id: "a", label },
+      { id: "b", label },
+    ],
+    (item) => item.id,
+  );
+  return (
+    <div>
+      {entries.map((entry) => (
+        <div key={entry.key} data-key={entry.key} data-open={entry.open ? "true" : "false"}>
+          {entry.key}:{entry.item.label}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 describe("useAnimatedList", () => {
+  test("renders fresh item objects without looping and reflects live items", () => {
+    const { container, rerender } = render(<InlineList label="first" />);
+    expect(container.querySelector("[data-key='a']")?.textContent).toBe("a:first");
+
+    rerender(<InlineList label="second" />);
+
+    expect(container.querySelector("[data-key='a']")?.textContent).toBe("a:second");
+    expect(container.querySelector("[data-key='b']")?.textContent).toBe("b:second");
+  });
+
   test("renders entries for current items", () => {
     const { container } = render(<List items={[{ id: "a" }, { id: "b" }]} />);
     expect(container.querySelectorAll("[data-open='true']").length).toBe(2);
@@ -133,5 +163,47 @@ describe("useAnimatedList", () => {
       await new Promise((resolve) => setTimeout(resolve, 120));
     });
     expect(container.querySelector("[data-key='a']")).toBeNull();
+  });
+
+  test("keeps the latest updated item content during exit under StrictMode", () => {
+    function PayloadList({ items }: { items: { id: string; text: string }[] }) {
+      const entries = useAnimatedList(items, (item) => item.id);
+      return (
+        <div>
+          {entries.map((entry) => (
+            <div
+              key={entry.key}
+              ref={(node) => {
+                entry.ref.current = node;
+              }}
+              data-key={entry.key}
+              data-open={entry.open ? "true" : "false"}
+            >
+              {entry.item.text}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    const { container, rerender } = render(
+      <StrictMode>
+        <PayloadList items={[{ id: "a", text: "v1" }]} />
+      </StrictMode>,
+    );
+    rerender(
+      <StrictMode>
+        <PayloadList items={[{ id: "a", text: "v2" }]} />
+      </StrictMode>,
+    );
+    rerender(
+      <StrictMode>
+        <PayloadList items={[]} />
+      </StrictMode>,
+    );
+
+    const exiting = container.querySelector("[data-key='a']");
+    expect(exiting?.getAttribute("data-open")).toBe("false");
+    expect(exiting?.textContent).toBe("v2");
   });
 });

@@ -1,4 +1,5 @@
-import { type RefObject, useCallback, useRef } from "react";
+import { observeWhenReady } from "@punctul/shared/dom";
+import { type RefObject, useCallback, useRef, useState } from "react";
 import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 export interface SlidingIndicatorBox {
@@ -64,6 +65,8 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
   const containerRef = useRef<TContainer | null>(null);
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
   const placedRef = useRef(false);
+  const transitionFrameRef = useRef<number | null>(null);
+  const [container, setContainer] = useState<TContainer | null>(null);
 
   // Keep the latest callbacks without re-creating `measure` (the resize and
   // ResizeObserver subscriptions stay stable across renders). Updated in a
@@ -108,15 +111,17 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
     indicator.style.width = `${box.width}px`;
     indicator.style.height = `${box.height}px`;
     indicator.style.transform = `translate(${box.x}px, ${box.y}px)`;
-    if (box.width > 0 || box.height > 0) {
+    const hasSize = box.width > 0 || box.height > 0;
+    if (hasSize) {
       container.setAttribute("data-indicator-ready", "true");
     } else {
       container.removeAttribute("data-indicator-ready");
     }
 
-    if (!placedRef.current) {
+    if (!placedRef.current && hasSize) {
       placedRef.current = true;
-      requestAnimationFrame(() => {
+      transitionFrameRef.current = requestAnimationFrame(() => {
+        transitionFrameRef.current = null;
         if (indicatorRef.current) indicatorRef.current.style.transition = "";
       });
     }
@@ -124,14 +129,32 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
 
   const { updateKey, enabled = true } = options;
 
+  // Track the container node so the observer effect re-binds when it mounts
+  // after the first render or is swapped for another node.
+  useIsomorphicLayoutEffect(() => {
+    const node = containerRef.current;
+    if (node) {
+      setContainer((prev) => (prev === node ? prev : node));
+      return undefined;
+    }
+    return observeWhenReady<TContainer>(
+      containerRef,
+      (target) => target as TContainer,
+      (target) => {
+        if (!target.isConnected) return;
+        setContainer((prev) => (prev === target ? prev : target));
+      },
+      () => {},
+    );
+  });
+
   useIsomorphicLayoutEffect(() => {
     measure();
-    if (!enabled) return;
+    if (!enabled || !container) return;
     window.addEventListener("resize", measure);
 
-    const container = containerRef.current;
     let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined" && container) {
+    if (typeof ResizeObserver !== "undefined") {
       observer = new ResizeObserver(() => {
         measure();
       });
@@ -143,10 +166,14 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
     }
 
     return () => {
+      if (transitionFrameRef.current !== null) {
+        cancelAnimationFrame(transitionFrameRef.current);
+        transitionFrameRef.current = null;
+      }
       window.removeEventListener("resize", measure);
       observer?.disconnect();
     };
-  }, [measure, updateKey, enabled]);
+  }, [measure, updateKey, enabled, container]);
 
   return { containerRef, indicatorRef, measure };
 }

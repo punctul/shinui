@@ -1,11 +1,13 @@
 import type { SankeyLinkInput, SankeyNodeInput } from "@punctul/shared/math";
 import type { ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, Ref } from "react";
-import type { ChartFitProps, ChartStateProps } from "../chart/types";
+import type { ChartFitProps, ChartPattern, ChartStateProps } from "../chart/types";
 
 export interface SankeyChartNode extends SankeyNodeInput {
   /** Optional node tint; defaults to the chart series palette. */
   color?: ShinColorProp | undefined;
+  /** Optional CVD hatch overlay for the node bar (1-4). */
+  pattern?: ChartPattern | undefined;
 }
 
 export type SankeyChartLink = SankeyLinkInput;
@@ -25,7 +27,7 @@ export interface SankeyChartProps extends ComponentProps<"svg">, ChartFitProps, 
   nodePadding?: number | undefined;
   /** Fallback node/link color; per-node `color` wins. */
   color?: ShinColorProp | undefined;
-  /** Locale-independent value formatter (default: en-US grouping). */
+  /** Value formatter for flow titles and the accessible data table (default: String(value)). */
   formatValue?: ((value: number) => string) | undefined;
   /** Render node labels (default: true). */
   showLabels?: boolean | undefined;

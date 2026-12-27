@@ -3,6 +3,7 @@ import { Button } from "@punctul/core/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@punctul/core/card";
 import { CodeBlock } from "@punctul/core/codeblock";
 import { InlineCode, Text } from "@punctul/core/typography";
+import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { ArrowRight, Package, Terminal } from "lucide-react";
 import { CLI_QUICKSTART, INSTALL_PACKAGES } from "@/content/snippets";
 
@@ -14,7 +15,7 @@ export function DistributionSection() {
       <Card className="h-full">
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<Package size={12} />}>
+            <Badge variant="soft" density="compact" leftSlot={<Package size={ICONS.xs} />}>
               Package subpaths
             </Badge>
             <Text as="span" variant="caption">
@@ -34,6 +35,20 @@ export function DistributionSection() {
             variant="terminal"
             filename="terminal"
           />
+          <div className="flex flex-wrap items-center gap-sm">
+            <Text as="p" variant="caption" className="grow">
+              Packages are hosted on GitHub Packages and require a GitHub token with{" "}
+              <InlineCode>read:packages</InlineCode> before installing.
+            </Text>
+            <Button
+              href="/docs/getting-started#install"
+              variant="ghost"
+              density="compact"
+              rightSlot={<ArrowRight size={ICONS.sm} />}
+            >
+              Setup steps
+            </Button>
+          </div>
           <CodeBlock
             code={PACKAGE_IMPORT_CODE}
             language="tsx"
@@ -46,7 +61,7 @@ export function DistributionSection() {
             href="/docs/getting-started"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             Install guide
           </Button>
@@ -56,7 +71,7 @@ export function DistributionSection() {
       <Card className="h-full">
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="outline" density="compact" leftSlot={<Terminal size={12} />}>
+            <Badge variant="outline" density="compact" leftSlot={<Terminal size={ICONS.xs} />}>
               CLI ejection
             </Badge>
             <Text as="span" variant="caption">
@@ -78,7 +93,7 @@ export function DistributionSection() {
             href="/docs/cli"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={14} />}
+            rightSlot={<ArrowRight size={ICONS.sm} />}
           >
             CLI &amp; distribution
           </Button>

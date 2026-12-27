@@ -1,13 +1,14 @@
 "use client";
 
 import { getColorProps, resolveColor } from "@punctul/tokens";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { CartesianAxes } from "../chart/CartesianAxes";
+import { ChartPatternDefs, chartHatchUrl, resolveSeriesDash } from "../chart/ChartPattern";
 import { ChartReferenceAreas } from "../chart/ChartReferenceAreas";
 import { renderChartState } from "../chart/ChartState";
 import { ChartSurface } from "../chart/ChartSurface";
 import { ChartTooltip } from "../chart/ChartTooltip";
-import { getSampledIndices } from "../chart/chart-utils";
+import { getSampledIndices, toFiniteNumber } from "../chart/chart-utils";
 import { useCartesianChrome } from "../chart/use-cartesian-chrome";
 import { useChartInteraction } from "../chart/use-chart-interaction";
 import { useChartLayout } from "../chart/use-chart-layout";
@@ -36,6 +37,7 @@ export function LineChartBase({
   xTicksCount = 6,
   formatTickX,
   formatTickY,
+  formatValue,
   legend = false,
   interactive = true,
   mode = "line",
@@ -65,6 +67,7 @@ export function LineChartBase({
 }: LineChartBaseProps) {
   const isArea = mode === "area";
   const baseGradientId = useId();
+  const hatchId = `${baseGradientId}-hatch`;
   const [hoveredSeries, setHoveredSeries] = useState<string | null>(null);
   const { computedSeries, visibleData, handleToggleSeries } = useSeriesToggle({
     series,
@@ -85,6 +88,8 @@ export function LineChartBase({
       xKey,
     );
 
+  const resolvedFormatValue = formatValue ?? formatTickY;
+
   const interaction = useChartInteraction({
     normalized,
     scaleX,
@@ -94,7 +99,7 @@ export function LineChartBase({
     series: computedSeries,
     tooltipLabel: tooltipValueLabel,
     pointLabelPrefix,
-    formatValue: formatTickY,
+    formatValue: resolvedFormatValue,
   });
   const { tooltip } = interaction;
 
@@ -130,6 +135,7 @@ export function LineChartBase({
     scaleForBrush: scaleX,
     xDomain,
     onBrushChange,
+    formatValue,
   });
 
   const stateNode = renderChartState({
@@ -183,6 +189,15 @@ export function LineChartBase({
 
         {isArea && (
           <defs>
+            {seriesPaths.map((sPath, idx) =>
+              sPath.pattern !== undefined ? (
+                <ChartPatternDefs
+                  key={`hatch-${sPath.key}`}
+                  idPrefix={`${hatchId}-s${idx}`}
+                  color={resolveColor(sPath.color) ?? String(sPath.color)}
+                />
+              ) : null,
+            )}
             {seriesPaths.map((sPath, idx) => {
               // Index-based id: series keys with spaces/specials would break url(#…).
               const gradId = `${baseGradientId}-s${idx}`;
@@ -210,7 +225,7 @@ export function LineChartBase({
           indexCount={normalized.length}
           minValue={minVal}
           maxValue={maxVal}
-          formatValue={formatTickY}
+          formatValue={resolvedFormatValue}
         />
 
         <CartesianAxes
@@ -226,6 +241,7 @@ export function LineChartBase({
           showLabels={showLabels}
           formatTickX={formatTickX}
           formatTickY={formatTickY}
+          formatValue={resolvedFormatValue}
           xAxisLabel={xAxisLabel}
           yAxisLabel={yAxisLabel}
           referenceLines={referenceLines}
@@ -244,15 +260,26 @@ export function LineChartBase({
             const gradId = `${baseGradientId}-s${idx}`;
 
             return (
-              <path
-                key={`area-${sPath.key}`}
-                d={areaPath}
-                fill={`url(#${gradId})`}
-                className="shin-chart-area"
-                data-dimmed={
-                  hoveredSeries !== null && hoveredSeries !== sPath.key ? "true" : undefined
-                }
-              />
+              <Fragment key={`area-${sPath.key}`}>
+                <path
+                  d={areaPath}
+                  fill={`url(#${gradId})`}
+                  className="shin-chart-area"
+                  data-dimmed={
+                    hoveredSeries !== null && hoveredSeries !== sPath.key ? "true" : undefined
+                  }
+                />
+                {sPath.pattern !== undefined && (
+                  <path
+                    d={areaPath}
+                    fill={chartHatchUrl(`${hatchId}-s${idx}`, sPath.pattern)}
+                    className="shin-chart-area shin-chart-area-pattern"
+                    data-dimmed={
+                      hoveredSeries !== null && hoveredSeries !== sPath.key ? "true" : undefined
+                    }
+                  />
+                )}
+              </Fragment>
             );
           })}
 
@@ -271,9 +298,16 @@ export function LineChartBase({
 
         {/* Spline Paths & Point Dots (unified per-series group for cohesive hover/dimming) */}
         {seriesPaths.map((sPath) => {
+          const dash = resolveSeriesDash(sPath.dash, sPath.pattern);
+          const hoveredDatum = activeHoverIndex !== null ? normalized[activeHoverIndex] : undefined;
           const hoveredPoint =
-            activeHoverIndex !== null && sPath.points.length === normalized.length
-              ? sPath.points[activeHoverIndex]
+            activeHoverIndex !== null && hoveredDatum
+              ? sPath.points.length === normalized.length
+                ? sPath.points[activeHoverIndex]
+                : ([
+                    scaleX(activeHoverIndex),
+                    scaleY(toFiniteNumber(hoveredDatum[sPath.key])),
+                  ] as const)
               : undefined;
 
           return (
@@ -287,11 +321,13 @@ export function LineChartBase({
             >
               <path
                 d={sPath.linePath}
-                pathLength={1}
+                pathLength={dash === undefined ? 1 : undefined}
                 strokeWidth={strokeWidth}
+                strokeDasharray={dash}
+                data-dashed={dash !== undefined ? "true" : undefined}
                 className="shin-chart-line"
               />
-              {showDots && normalized.length <= 60
+              {(showDots || sPath.points.length === 1) && normalized.length <= 60
                 ? sPath.points.map(([px, py], pIdx) => {
                     const isHovered =
                       sPath.points.length === normalized.length && activeHoverIndex === pIdx;

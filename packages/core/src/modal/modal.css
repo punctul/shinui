@@ -60,8 +60,8 @@
   .shin-modal[data-variant="dialog"] .shin-modal-body {
     border: 1px solid var(--shin-border);
     border-radius: var(--shin-radius-lg);
-    box-shadow: var(--shin-shadow-xl);
-    padding: var(--shin-space-xl);
+    box-shadow: var(--shin-elevation-4);
+    padding: var(--shin-panel-padding);
     max-height: 85vh;
     animation: shin-modal-scale-in var(--shin-duration-normal) var(--shin-ease-spring);
     opacity: 1;
@@ -78,8 +78,15 @@
       opacity: 0;
       transition:
         opacity var(--shin-duration-fast) var(--shin-ease-out),
-        display var(--shin-duration-normal) var(--shin-ease-smooth) allow-discrete,
-        overlay var(--shin-duration-normal) var(--shin-ease-smooth) allow-discrete;
+        display var(--shin-duration-fast) var(--shin-ease-out) allow-discrete,
+        overlay var(--shin-duration-fast) var(--shin-ease-out) allow-discrete;
+    }
+
+    .shin-modal[data-variant="drawer"]::backdrop {
+      transition:
+        opacity var(--shin-duration-slow) var(--shin-ease-smooth),
+        display var(--shin-duration-slow) var(--shin-ease-smooth) allow-discrete,
+        overlay var(--shin-duration-slow) var(--shin-ease-smooth) allow-discrete;
     }
 
     .shin-modal[open]::backdrop {
@@ -146,7 +153,7 @@
     padding: var(--shin-panel-padding);
     width: 100%;
     height: 100%;
-    box-shadow: var(--shin-shadow-xl);
+    box-shadow: var(--shin-elevation-4);
   }
 
   .shin-modal[data-variant="drawer"][data-side="right"] .shin-modal-body {
@@ -274,7 +281,11 @@
     }
 
     .shin-modal[data-variant="drawer"][open] {
-      translate: 0 0;
+      translate: none;
+    }
+
+    .shin-modal[data-variant="drawer"][data-drag-dismissed="true"] {
+      transition: none;
     }
 
     @starting-style {

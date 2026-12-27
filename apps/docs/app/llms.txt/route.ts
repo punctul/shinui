@@ -1,7 +1,7 @@
 import { getAllComponents, getAllHooks } from "@/content/docs";
 import { OVERVIEW_GROUPS } from "@/content/nav";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 const PLAIN_HEADERS = {
   "Content-Type": "text/plain; charset=utf-8",
@@ -20,7 +20,7 @@ export async function GET() {
   const lines: string[] = [
     "# ShinUI",
     "",
-    "> Server-first React 19 UI for data-dense applications: RSC-safe components, virtualized data UI, zero-dependency charts, and headless hooks.",
+    "> Server-first React 19 UI for data-dense applications: RSC-safe components, virtualized data UI, in-house SVG/Canvas charts, and headless hooks.",
     "",
     "## Agent setup",
     "",

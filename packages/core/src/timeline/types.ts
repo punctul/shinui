@@ -12,4 +12,6 @@ export interface TimelineItemProps extends Omit<ComponentProps<"li">, "title"> {
   time?: ReactNode;
   status?: TimelineStatus;
   icon?: ReactNode;
+  /** Replaces the default title/time header row. */
+  headerSlot?: ReactNode;
 }

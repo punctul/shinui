@@ -16,14 +16,14 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     dimension: "Server rendering",
     shinui:
-      "RSC-first; static components stay server-safe and interactions live in explicit client subpaths.",
+      "Server by default; static components stay RSC-safe and interactions live in explicit client subpaths.",
     typical: "Client-first component runtime, with framework-specific server wrappers.",
-    note: "ShinUI treats the server/client split as an API boundary, not an afterthought.",
+    note: "ShinUI treats the server/client split as an import boundary, not an afterthought.",
   },
   {
     dimension: "Web platform",
     shinui:
-      "Native <dialog>, <details name>, popover positioning, and HTML5 constraint validation before JavaScript.",
+      "Native <dialog>, <details name>, and HTML5 constraint validation; anchored overlays use @floating-ui/dom.",
     typical: "Custom portals, focus-trap layers, and JavaScript state machines.",
     note: "@floating-ui/dom is the only external positioning primitive.",
   },
@@ -54,7 +54,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     dimension: "Maturity",
     shinui:
-      "Pre-1.0 (0.x); focused surface, fast iteration, and a deliberately small dependency policy.",
+      "Pre-1.0 (0.x); focused component set, active iteration, and a deliberately small dependency policy.",
     typical: "Mature ecosystems with broader component catalogs and third-party add-ons.",
     note: "Choose a larger suite if breadth and ecosystem age matter more than the constraints ShinUI optimizes for.",
   },
@@ -62,6 +62,7 @@ export const COMPARISON_ROWS: readonly ComparisonRow[] = [
 
 interface FitCard {
   title: string;
+  heading: string;
   body: string;
   tone: "positive" | "negative";
 }
@@ -69,11 +70,13 @@ interface FitCard {
 export const FIT_CARDS: readonly FitCard[] = [
   {
     title: "Choose ShinUI if…",
+    heading: "You optimize for lean, native React 19 data UIs",
     body: "You are building a React 19 data product — dashboards, admin consoles, analytics, internal tools — and care about client JavaScript, native behavior, and owning the source.",
     tone: "positive",
   },
   {
     title: "Choose something else if…",
+    heading: "You need legacy React or a broad prebuilt ecosystem",
     body: "You need React 18 support, a very broad prebuilt marketing catalog, deep third-party add-on ecosystems, or a CSS-in-JS theming model. ShinUI is intentionally narrower.",
     tone: "negative",
   },

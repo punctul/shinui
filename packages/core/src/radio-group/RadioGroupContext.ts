@@ -3,12 +3,12 @@ import { createContext, use } from "react";
 import type { RadioGroupDensity } from "./types";
 
 export interface RadioGroupContextValue {
-  value?: string;
+  value?: string | undefined;
   onValueChange: (val: string) => void;
   name: string;
   disabled?: boolean;
   required?: boolean | undefined;
-  density: RadioGroupDensity;
+  density: RadioGroupDensity | undefined;
   color?: ShinColorProp | undefined;
 }
 

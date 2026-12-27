@@ -4,7 +4,7 @@ export const doc = {
   slug: "description-list",
   title: "DescriptionList",
   description:
-    "Semantic key/value metadata list backed by native <dl>/<dt>/<dd> markup, with horizontal or stacked rows, density scales, and optional dividers. Pure React Server Component.",
+    "Semantic key/value metadata list backed by native <dl>/<dt>/<dd> markup, with horizontal or stacked rows, density scales, and optional dividers.",
   rsc: true,
   npmImport: 'import { DescriptionList } from "@punctul/core/description-list";',
   props: [
@@ -20,7 +20,7 @@ export const doc = {
       component: "DescriptionList",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
-      defaultValue: "'default'",
+      defaultValue: "'compact'",
       description: "Row padding and term/description gap scale",
     },
     {

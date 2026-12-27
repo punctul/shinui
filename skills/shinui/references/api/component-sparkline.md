@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/sparkline)
 
-Ultra-compact React Server Component for inline metric trends, KPI cards, and data table cells with zero JavaScript runtime.
+RSC-safe sparkline for inline metric trends, KPI cards, and data table cells.
 
 ## Installation
 

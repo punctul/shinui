@@ -5,8 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useSlidingIndicator } from "@punctul/primitives/performance";
 import { useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import { DEMO_CAPTION_CLASS, DEMO_LABEL_CLASS, DEMO_ROW_CLASS } from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption } from "../demo-ui";
 
 interface SlidingIndicatorPlaygroundProps {
   enabled: boolean;
@@ -29,7 +31,7 @@ function SlidingIndicatorDemo({ enabled }: SlidingIndicatorPlaygroundProps) {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Segmented Control</span>
+        <Eyebrow>Segmented Control</Eyebrow>
         <div
           ref={containerRef}
           className="relative inline-flex items-center gap-2xs rounded-lg border border-border bg-surface-secondary p-2xs"
@@ -60,10 +62,10 @@ function SlidingIndicatorDemo({ enabled }: SlidingIndicatorPlaygroundProps) {
         <Badge variant="outline">enabled: {String(enabled)}</Badge>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         The indicator is a single absolutely-positioned <InlineCode>span</InlineCode>; the hook
         writes its width, height, and transform from the active item&apos;s measured box.
-      </div>
+      </DemoCaption>
     </>
   );
 }

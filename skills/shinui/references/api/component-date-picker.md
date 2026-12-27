@@ -4,7 +4,7 @@
 
 > Client component · [Live documentation](/docs/components/date-picker)
 
-Anchored popover date picker with formatted input display, clear button, and single/range date selection. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).
+Anchored popover date picker with formatted input display, clear button, single/range date selection, and built-in label, description, and error field props.
 
 ## Installation
 
@@ -30,8 +30,15 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | value | Date \| undefined | — | Controlled selected date |
 | defaultValue | Date \| undefined | — | Initial uncontrolled selected date |
 | onValueChange | (date: Date \| undefined) => void | — | Callback fired when date is picked |
+| label | ReactNode | — | Visible field label rendered above the trigger and wired via aria-labelledby; shows a required indicator when required |
+| description | ReactNode | — | Canonical helper text shown below the trigger when there is no error |
+| error | ReactNode | — | Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid |
 | placeholder | string | 'Select date...' | Trigger button placeholder text |
 | formatDate | (date: Date, locale?: string, calendar?: string) => string | — | Custom date formatting function |
+| editable | boolean | false | Single mode only: render a text input instead of the trigger button so a date can be typed. Enter/blur commit valid dates, invalid text marks the field invalid while keeping the draft, Escape reverts, and empty text clears the selection. Custom render/children trigger overrides are ignored while editable |
+| formatInput | (date: Date) => string | — | Formats the editable input value (defaults to local YYYY-MM-DD) |
+| parseInput | (text: string) => Date \| null | — | Parses typed editable input; return null for invalid text (defaults to strict local YYYY-MM-DD with calendar round-trip validation) |
+| openCalendarLabel | string | 'Open calendar' | Accessible label for the calendar toggle button in editable mode |
 | minDate | Date | — | Earliest selectable date |
 | maxDate | Date | — | Latest selectable date |
 | locale | string | 'default' | Localization locale tag |
@@ -60,6 +67,9 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger surface |
 | value | DateRange \| undefined | — | Controlled selected range |
 | onValueChange | (range: DateRange \| undefined) => void | — | Callback fired when range selection changes |
+| label | ReactNode | — | Visible field label rendered above the trigger and wired via aria-labelledby; shows a required indicator when required |
+| description | ReactNode | — | Canonical helper text shown below the trigger when there is no error |
+| error | ReactNode | — | Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid |
 | formatRange | (range: DateRange, locale?: string, calendar?: string) => string | — | Custom range text formatting function |
 | defaultValue | DateRange | — | Initial uncontrolled selected range |
 | placeholder | string | 'Select date range...' | Trigger button placeholder text for range mode |

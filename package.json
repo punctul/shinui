@@ -12,7 +12,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "bun run --filter '@punctul/tokens' build && bun run --filter '@punctul/shared' build && bun run --filter '@punctul/primitives' build && bun run --filter '@punctul/core' build && bun run --filter 'shinui' build",
+    "build": "bun run --filter '@punctul/tokens' build && bun run --filter '@punctul/shared' build && bun run --filter '@punctul/primitives' build && bun run --filter '@punctul/core' build && bun run --filter 'shinui' build && bun run scripts/lib/build-package.ts",
     "test": "bun test",
     "test:unit": "bun test",
     "test:unit:shared": "bun test packages/shared",
@@ -21,7 +21,8 @@
     "test:unit:cli": "bun test packages/cli",
     "test:unit:core": "bun test packages/core",
     "test:watch": "bun test --watch",
-    "typecheck": "tsc -b && tsc -p scripts/tsconfig.json --noEmit && tsc -p apps/docs/tsconfig.json --noEmit",
+    "build:types": "rm -f packages/*/tsconfig.build.tsbuildinfo && tsc -p packages/tokens/tsconfig.build.json && tsc -p packages/shared/tsconfig.build.json && tsc -p packages/primitives/tsconfig.build.json && tsc -p packages/core/tsconfig.build.json && tsc -p packages/cli/tsconfig.build.json && bun run scripts/lib/build-package.ts",
+    "typecheck": "bun run build:types && tsc -b && tsc -p scripts/tsconfig.json --noEmit && tsc -p apps/docs/tsconfig.json --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
@@ -41,7 +42,7 @@
     "check:dogfood": "bun run scripts/check-dogfood.ts",
     "check:rules": "bun run scripts/check-agent-rules.ts",
     "check:rules:strict": "bun run scripts/check-agent-rules.ts --strict",
-    "check:docs": "bun run scripts/check-docs.ts && bun run scripts/check-hook-docs.ts && bun run scripts/check-component-docs.ts --strict && bun run check:skill",
+    "check:docs": "bun run scripts/check-docs.ts && bun run scripts/check-hook-docs.ts && bun run scripts/check-component-docs.ts --strict && bun run check:skill && bun run check:skill:eval",
     "check:workflows": "for file in .github/workflows/*.yml; do action-validator \"$file\" || exit 1; done",
     "check:hook-docs": "bun run scripts/check-hook-docs.ts",
     "test:coverage": "rm -rf coverage && bun test --coverage --coverage-reporter=lcov --coverage-dir=coverage && bun run check:coverage",
@@ -63,7 +64,8 @@
     "check:component-docs": "bun run scripts/check-component-docs.ts",
     "check:component-docs:strict": "bun run scripts/check-component-docs.ts --strict",
     "build:skill": "bun run apps/docs/scripts/build-agent-skill.ts",
-    "check:skill": "bun run apps/docs/scripts/build-agent-skill.ts --check"
+    "check:skill": "bun run apps/docs/scripts/build-agent-skill.ts --check",
+    "check:skill:eval": "bun run scripts/check-skill-eval.ts"
   },
   "devDependencies": {
     "@action-validator/cli": "0.6.0",

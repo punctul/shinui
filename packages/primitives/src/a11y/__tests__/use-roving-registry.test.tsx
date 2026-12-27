@@ -144,4 +144,65 @@ describe("useRovingRegistry", () => {
     expect(result.current.focusedIndex).toBe(1);
     expect(document.activeElement).toBe(b);
   });
+
+  test("cycles matching items when the same typeahead character is pressed repeatedly", () => {
+    const [a, b, c] = mountButtons(3) as [HTMLButtonElement, HTMLButtonElement, HTMLButtonElement];
+    a.textContent = "Alpha";
+    b.textContent = "Apricot";
+    c.textContent = "Banana";
+    const { result } = renderHook(() => useRovingRegistry("vertical", true, { typeahead: true }));
+
+    act(() => {
+      result.current.registerItem("a", a, "Alpha");
+      result.current.registerItem("b", b, "Apricot");
+      result.current.registerItem("c", c, "Banana");
+    });
+    act(() => {
+      result.current.getItemProps("a")?.ref(a);
+      result.current.getItemProps("b")?.ref(b);
+      result.current.getItemProps("c")?.ref(c);
+    });
+
+    act(() => {
+      result.current.getItemProps("a")?.onKeyDown(keydown("a"));
+    });
+    expect(result.current.focusedIndex).toBe(1);
+    act(() => {
+      result.current.getItemProps("b")?.onKeyDown(keydown("a"));
+    });
+    expect(result.current.focusedIndex).toBe(0);
+  });
+
+  test("recovers typeahead after a non-matching character", () => {
+    const [a, b, c] = mountButtons(3) as [HTMLButtonElement, HTMLButtonElement, HTMLButtonElement];
+    a.textContent = "Cherry";
+    b.textContent = "Beta";
+    c.textContent = "Berry";
+    const { result } = renderHook(() => useRovingRegistry("vertical", true, { typeahead: true }));
+
+    act(() => {
+      result.current.registerItem("cherry", a, "Cherry");
+      result.current.registerItem("beta", b, "Beta");
+      result.current.registerItem("berry", c, "Berry");
+    });
+    act(() => {
+      result.current.getItemProps("cherry")?.ref(a);
+      result.current.getItemProps("beta")?.ref(b);
+      result.current.getItemProps("berry")?.ref(c);
+    });
+
+    act(() => {
+      result.current.getItemProps("cherry")?.onKeyDown(keydown("x"));
+    });
+    act(() => {
+      result.current.getItemProps("cherry")?.onKeyDown(keydown("a"));
+    });
+    expect(result.current.focusedIndex).toBe(0);
+
+    act(() => {
+      result.current.getItemProps("cherry")?.onKeyDown(keydown("b"));
+    });
+    expect(result.current.focusedIndex).toBe(1);
+    expect(document.activeElement).toBe(b);
+  });
 });

@@ -4,7 +4,7 @@
 
 > React Server Component (RSC) · [Live documentation](/docs/components/treemap-chart)
 
-Zero-bundle React Server Component (0 KB JS) calculating squarified 2D rectangular partitions for hierarchical asset and storage visualization.
+RSC-safe treemap with squarified rectangular partitions for hierarchical data.
 
 ## Installation
 
@@ -31,8 +31,9 @@ import { TreemapChart } from "@punctul/core/treemap-chart";
 | error | ReactNode | — | Error message; renders the shared chart error placeholder |
 | emptyContent | ReactNode | 'No data available' | Custom message for the empty-data placeholder |
 | accessibleData | boolean | true | Renders a visually hidden semantic data table mirroring the chart data |
+| showDataTable | boolean | false | Renders the semantic data table visibly below the chart |
 | animate | boolean | true | Draws the chart in on mount; automatically disabled under prefers-reduced-motion |
-| data * | readonly TreemapDataItem[] | — | Hierarchical data nodes: { label: string; value: number; color?: string; [key: string]: unknown } |
+| data * | readonly TreemapDataItem[] | — | Hierarchical data nodes: { label: string; value: number; color?: string; pattern?: 1\|2\|3\|4; [key: string]: unknown }; pattern adds a CVD hatch overlay |
 | width | number | 480 | SVG chart width |
 | height | number | 260 | SVG chart height |
 | gap | number | 3 | Pixel gap between nested squarified treemap cells |
@@ -40,7 +41,7 @@ import { TreemapChart } from "@punctul/core/treemap-chart";
 | showLabels | boolean | true | Renders label and percentage text inside tiles that fit |
 | color | string | — | Fallback tile color when data items omit color (falls back to the DEFAULT_TREEMAP_COLORS palette) |
 | ariaLabel | string | — | Accessible label for the chart SVG |
-| formatValue | (value: number) => string | — | Locale-independent value formatter for tile sublabels (default: en-US grouping) |
+| formatValue | (value: number) => string | — | Formats numeric values in tile titles, sublabels, and the accessible data table (default: String(value)) |
 
 ## Source
 

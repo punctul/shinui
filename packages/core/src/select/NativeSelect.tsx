@@ -1,6 +1,6 @@
-import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { useId } from "react";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
+import { ChevronDownIcon } from "../utils/icons";
 import type { NativeSelectProps } from "./types";
 
 /**
@@ -11,8 +11,9 @@ import type { NativeSelectProps } from "./types";
 export function NativeSelect({
   className,
   variant = "default",
-  density = "default",
+  density,
   label,
+  description,
   error,
   helperText,
   placeholder,
@@ -24,13 +25,24 @@ export function NativeSelect({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   ref,
+  defaultValue,
   ...props
 }: NativeSelectProps) {
-  const generatedId = useId();
-  const selectId = providedId || `shin-select-${generatedId}`;
-  const errorId = error ? `${selectId}-error` : undefined;
-  const helperId = helperText && !error ? `${selectId}-helper` : undefined;
-  const isInvalid = !!error || ariaInvalid === true || ariaInvalid === "true";
+  const effectiveHelper = description ?? helperText;
+  const {
+    fieldId: selectId,
+    errorId,
+    helperId,
+    isInvalid,
+    getDescribedBy,
+  } = useField({
+    id: providedId,
+    prefix: "select",
+    error,
+    helperText: effectiveHelper,
+    ariaInvalid,
+    ariaDescribedBy,
+  });
 
   return (
     <div
@@ -38,16 +50,7 @@ export function NativeSelect({
       data-density={density}
       data-invalid={isInvalid ? "true" : undefined}
     >
-      {label && (
-        <label htmlFor={selectId} className="shin-field-label">
-          {label}
-          {required && (
-            <span className="shin-field-required" aria-hidden="true">
-              *
-            </span>
-          )}
-        </label>
-      )}
+      <FieldLabel htmlFor={selectId} label={label} required={required} />
 
       <div
         className="shin-select-wrapper shin-control"
@@ -61,9 +64,14 @@ export function NativeSelect({
           disabled={disabled}
           required={required}
           aria-invalid={isInvalid ? "true" : undefined}
-          aria-describedby={describedBy(ariaDescribedBy, errorId, helperId)}
+          aria-describedby={getDescribedBy()}
           className="shin-select-native"
           {...props}
+          defaultValue={
+            props.value === undefined && defaultValue === undefined && placeholder
+              ? ""
+              : defaultValue
+          }
         >
           {placeholder && (
             <option value="" disabled hidden>
@@ -75,29 +83,15 @@ export function NativeSelect({
 
         {!hideChevron && (
           <span className="shin-select-chevron" aria-hidden="true">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
+            <ChevronDownIcon />
           </span>
         )}
       </div>
 
       {error ? (
-        <span id={errorId} className="shin-field-error" role="alert">
-          {error}
-        </span>
-      ) : helperText ? (
-        <span id={helperId} className="shin-field-helper">
-          {helperText}
-        </span>
+        <FieldError id={errorId}>{error}</FieldError>
+      ) : effectiveHelper ? (
+        <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
       ) : null}
     </div>
   );

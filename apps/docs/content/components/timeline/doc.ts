@@ -9,7 +9,7 @@ export const doc = {
   rsc: true,
   npmImport: 'import { Timeline, TimelineItem } from "@punctul/core/timeline";',
   props: [
-    densityProp({ component: "Timeline" }),
+    densityProp({ component: "Timeline", defaultValue: "'compact'" }),
     {
       component: "TimelineItem",
       name: "title",
@@ -34,6 +34,12 @@ export const doc = {
       name: "icon",
       type: "ReactNode",
       description: "Replaces the default dot marker; inherits the status color",
+    },
+    {
+      component: "TimelineItem",
+      name: "headerSlot",
+      type: "ReactNode",
+      description: "Replaces the default title/time header row",
     },
   ],
 } satisfies DocItem;

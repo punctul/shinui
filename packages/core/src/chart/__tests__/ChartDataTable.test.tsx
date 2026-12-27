@@ -42,9 +42,26 @@ describe("<ChartDataTable /> accessible mirror", () => {
       />,
     );
 
+    const scroll = container.querySelector(".shin-chart-data-table-scroll");
+    expect(scroll).not.toBeNull();
+    expect(scroll?.getAttribute("role")).toBe("region");
+    expect(scroll?.getAttribute("aria-label")).toBe("Visible data");
+    expect(scroll?.getAttribute("tabindex")).toBe("0");
+    expect(scroll?.querySelector("table")?.getAttribute("data-visible")).toBe("true");
     const table = container.querySelector("table");
     expect(table?.getAttribute("data-visible")).toBe("true");
     expect(table?.classList.contains("shin-sr-text")).toBe(false);
+    expect(table?.parentElement?.className).toContain("shin-chart-data-table-scroll");
+  });
+
+  test("hidden tables skip the scroll wrapper so screen-reader layout is unchanged", () => {
+    const { container } = render(
+      <ChartDataTable columns={["Index", "Value"]} rows={[[1, 10]]} caption="Hidden data" />,
+    );
+    expect(container.querySelector(".shin-chart-data-table-scroll")).toBeNull();
+    const table = container.querySelector("table");
+    expect(table?.parentElement).toBe(container);
+    expect(table?.classList.contains("shin-sr-text")).toBe(true);
   });
 
   test("records sampling even when the caller supplies no caption", () => {

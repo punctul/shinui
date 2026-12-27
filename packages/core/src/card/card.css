@@ -27,9 +27,9 @@
   }
 
   .shin-card[data-variant="elevated"] {
-    background-color: var(--shin-surface);
+    background-color: var(--shin-surface-elevated);
     border-color: var(--shin-border-subtle);
-    box-shadow: var(--shin-shadow-soft);
+    box-shadow: var(--shin-elevation-2);
   }
 
   .shin-card[data-variant="glass"] {
@@ -46,9 +46,9 @@
 
   @media (hover: hover) and (pointer: fine) {
     .shin-card[data-interactive="true"]:hover {
-      border-color: var(--shin-primary);
+      border-color: color-mix(in oklch, var(--shin-primary) 55%, var(--shin-border));
       transform: translateY(-2px);
-      box-shadow: var(--shin-shadow-md);
+      box-shadow: var(--shin-elevation-2);
     }
   }
 

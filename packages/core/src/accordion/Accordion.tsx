@@ -1,5 +1,6 @@
 import { cn } from "@punctul/shared/style";
 import { Children, type ComponentProps, isValidElement, useId } from "react";
+import { ChevronDownIcon } from "../utils/icons";
 import { Slot } from "../utils/Slot";
 import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "./types";
 
@@ -10,7 +11,7 @@ import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "
 export function Accordion({
   name,
   type = "single",
-  density = "default",
+  density,
   className,
   children,
   ...props
@@ -38,15 +39,14 @@ export function Accordion({
   );
 }
 
-export function AccordionItem({
-  value: _value,
-  name,
-  className,
-  children,
-  ...props
-}: AccordionItemProps) {
+export function AccordionItem({ value, name, className, children, ...props }: AccordionItemProps) {
   return (
-    <details name={name} className={cn("shin-accordion-item", className)} {...props}>
+    <details
+      name={name}
+      data-value={value}
+      className={cn("shin-accordion-item", className)}
+      {...props}
+    >
       {children}
     </details>
   );
@@ -61,21 +61,7 @@ export function AccordionTrigger({
   return (
     <summary className={cn("shin-accordion-trigger", className)} {...props}>
       <span>{children}</span>
-      {!hideChevron && (
-        <svg
-          className="shin-accordion-chevron"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      )}
+      {!hideChevron && <ChevronDownIcon className="shin-accordion-chevron" />}
     </summary>
   );
 }

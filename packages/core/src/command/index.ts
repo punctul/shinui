@@ -1,16 +1,14 @@
 export {
   Command,
-  CommandDialog,
   CommandEmpty,
   CommandGroup,
   CommandInput,
-  CommandItem,
-  CommandList,
   CommandSeparator,
-  CommandShortcut,
 } from "./Command";
-
 export { CommandContext, useCommandContext } from "./CommandContext";
+export { CommandDialog } from "./CommandDialog";
+export { CommandItem, CommandShortcut } from "./CommandItem";
+export { CommandList } from "./CommandList";
 
 export type {
   CommandContextValue,

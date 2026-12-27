@@ -64,9 +64,18 @@ export function useDataTable<TData extends Record<string, unknown>>({
           c.minWidth ?? "",
           c.maxWidth ?? "",
           c.resizeMode ?? "",
+          c.sticky ?? "",
+          c.align ?? "",
+          c.numeric ? "1" : "",
           c.enableSorting === undefined ? "" : String(c.enableSorting),
           c.enableResizing === undefined ? "" : String(c.enableResizing),
           c.accessorFn ? String(c.accessorFn) : "",
+          typeof c.header === "string"
+            ? c.header
+            : typeof c.header === "function"
+              ? String(c.header)
+              : "",
+          c.cell ? String(c.cell) : "",
         ].join("\u0000"),
       )
       .join("\u0001");
@@ -99,6 +108,7 @@ export function useDataTable<TData extends Record<string, unknown>>({
 
   const columnVisibility = useTableColumnVisibility({
     columns,
+    columnsSignature,
     hiddenColumns: controlledHiddenColumns,
     defaultHiddenColumns,
     onHiddenColumnsChange,

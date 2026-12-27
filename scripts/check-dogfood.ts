@@ -33,9 +33,9 @@ import { walkFiles } from "./lib/files";
  *   - padding overrides on the Card family → `CardHeader` / `CardContent`
  */
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dirname, "..");
 const APPS_DIR = resolve(ROOT, "apps");
-const APP_SOURCE_DIRS = ["app", "components", "src"] as const;
+const APP_SOURCE_DIRS = ["app", "components", "lib", "src"] as const;
 
 const SKIP_DIRS = [
   "node_modules",
@@ -57,7 +57,7 @@ const GENERATED_FILE = /generated-[a-z-]+\.tsx?$/;
 /** An inline `shinui-dogfood: allow` comment suppresses the rule for this line. */
 const ALLOW_TOKEN = "shinui-dogfood: allow";
 /** Lines an allow-token on a preceding comment line keeps covering. */
-const ALLOW_LOOKBACK = 3;
+const ALLOW_LOOKBACK = 2;
 
 interface LineRule {
   id: string;
@@ -241,15 +241,17 @@ for (const directory of scanDirectories) {
     const lines = source.split("\n");
     const location = relative(ROOT, file);
 
-    for (const [index, line] of lines.entries()) {
+    for (const [index, rawLine] of lines.entries()) {
       // Doc comments are prose, not JSX — a "<dialog>" mention in a comment is
-      // not an element. Only code lines are scanned for the rules below.
-      const trimmed = line.trimStart();
-      if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*")) {
+      // not an element. Strip inline block comments so `/* note */ <button />`
+      // is still scanned.
+      const trimmed = rawLine.trimStart();
+      if (trimmed.startsWith("//") || trimmed.startsWith("*")) {
         continue;
       }
-
-      if (line.includes(ALLOW_TOKEN)) continue;
+      if (rawLine.includes(ALLOW_TOKEN)) continue;
+      const line = rawLine.replace(/\/\*[\s\S]*?\*\//g, "");
+      if (line.trim().length === 0) continue;
 
       // The allow-token also covers the following few lines so multi-line JSX
       // attributes can carry the justification on a leading comment.

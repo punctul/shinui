@@ -58,11 +58,15 @@
   }
 
   .shin-empty-state-description {
-    margin: 0 0 var(--shin-space-xl) 0;
+    margin: 0;
     max-width: 28rem;
     font-size: var(--shin-text-md);
     line-height: var(--shin-leading-relaxed);
     color: var(--shin-fg-muted);
+  }
+
+  .shin-empty-state-description:not(:last-child) {
+    margin-bottom: var(--shin-space-xl);
   }
 
   .shin-empty-state-actions {

@@ -4,7 +4,7 @@ export const doc = {
   slug: "date-time-picker",
   title: "DateTimePicker",
   description:
-    "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. The trigger has no built-in label/error/helper props — compose it with FormField + FormControl (or pass aria-label).",
+    "Anchored calendar and native time field with a Done confirmation; commits a local Date in controlled and uncontrolled modes. Supports built-in label, description, and error field props.",
   rsc: false,
   npmImport: 'import { DateTimePicker } from "@punctul/core/date-time-picker";',
   props: [
@@ -31,6 +31,26 @@ export const doc = {
       name: "onValueChange",
       type: "(date: Date | undefined) => void",
       description: "Callback fired when the selected date or time changes",
+    },
+    {
+      component: "DateTimePicker",
+      name: "label",
+      type: "ReactNode",
+      description:
+        "Visible field label rendered above the trigger and wired via aria-labelledby; shows a required indicator when required",
+    },
+    {
+      component: "DateTimePicker",
+      name: "description",
+      type: "ReactNode",
+      description: "Canonical helper text shown below the trigger when there is no error",
+    },
+    {
+      component: "DateTimePicker",
+      name: "error",
+      type: "ReactNode",
+      description:
+        "Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid",
     },
     {
       component: "DateTimePicker",

@@ -89,20 +89,19 @@ export function VirtualGrid<T>({
 
   const rowCount = Math.ceil(data.length / columns);
 
-  // Stable size adapter (see VirtualList): prevents per-render prefix-sum
-  // rebuilds and item ref churn in the virtualizer.
-  const resolvedItemHeight = useMemo(
-    () => (index: number) => (index === rowCount - 1 ? rowHeight : rowHeight + gap),
-    [rowCount, rowHeight, gap],
-  );
-
-  const { virtualItems, totalSize, scrollToIndex } = useVirtualList({
+  // Keep the virtualizer on its O(1) fixed-height fast path by including `gap`
+  // in every row and subtracting the trailing gap from the track height below.
+  const {
+    virtualItems,
+    totalSize: rawTotalSize,
+    scrollToIndex,
+  } = useVirtualList({
     itemCount: rowCount,
-    // The last row carries no trailing gap, so the track never has dead scroll space.
-    itemHeight: resolvedItemHeight,
+    itemHeight: rowHeight + gap,
     containerRef,
     overscan,
   });
+  const totalSize = rowCount > 0 ? Math.max(0, rawTotalSize - gap) : 0;
 
   useImperativeHandle(
     ref,

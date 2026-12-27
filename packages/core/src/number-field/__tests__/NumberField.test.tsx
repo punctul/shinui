@@ -1,6 +1,7 @@
-import { describe, expect, it, mock } from "bun:test";
+import { describe, expect, it, mock, spyOn } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
+import { renderToString } from "react-dom/server";
 import { NumberField } from "..";
 
 describe("NumberField", () => {
@@ -263,5 +264,70 @@ describe("NumberField", () => {
     expect((screen.getByRole("button", { name: "Increment" }) as HTMLButtonElement).disabled).toBe(
       true,
     );
+  });
+
+  it("renders a deterministic en-US fallback during SSR when only format is provided", () => {
+    const RealNumberFormat = Intl.NumberFormat;
+    const spy = spyOn(Intl, "NumberFormat").mockImplementation(
+      ((locale?: string | Intl.Locale, options?: Intl.NumberFormatOptions) =>
+        new RealNumberFormat(locale ?? "de-DE", options)) as unknown as typeof Intl.NumberFormat,
+    );
+    try {
+      const html = renderToString(
+        <NumberField
+          label="Price"
+          defaultValue={1234.5}
+          format={{ style: "currency", currency: "USD" }}
+        />,
+      );
+      expect(html).toContain("$1,234.50");
+      expect(html).not.toContain("1.234,50");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("blocks stepping and arrow keys when readOnly is set", () => {
+    const onValueChange = mock();
+    render(<NumberField label="Count" defaultValue={5} readOnly onValueChange={onValueChange} />);
+
+    const input = screen.getByRole("spinbutton", { name: "Count" }) as HTMLInputElement;
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    fireEvent.click(screen.getByRole("button", { name: "Increment" }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(input.value).toBe("5");
+  });
+
+  it("wires description and keeps helperText as an alias with error precedence", () => {
+    const { rerender } = render(
+      <NumberField label="Amount" description="Whole dollars only" helperText="Legacy hint" />,
+    );
+    const input = screen.getByRole("spinbutton", { name: "Amount" });
+    const description = screen.getByText("Whole dollars only");
+    expect(input.getAttribute("aria-describedby")).toContain(description.id);
+    expect(screen.queryByText("Legacy hint")).toBeNull();
+
+    rerender(<NumberField label="Amount" helperText="Legacy hint" />);
+    expect(input.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
+
+    rerender(<NumberField label="Amount" description="Whole dollars only" error="Out of range" />);
+    const error = screen.getByRole("alert");
+    expect(error.textContent).toBe("Out of range");
+    expect(input.getAttribute("aria-describedby")).toBe(error.id);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.queryByText("Whole dollars only")).toBeNull();
+  });
+
+  it("restores formatted defaultValue on form reset even when focused", () => {
+    const { container } = render(
+      <form>
+        <NumberField label="Qty" defaultValue={42} />
+      </form>,
+    );
+    const input = screen.getByRole("spinbutton", { name: "Qty" }) as HTMLInputElement;
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "42abc" } });
+    fireEvent.reset(container.querySelector("form")!);
+    expect(input.value).toBe("42");
   });
 });

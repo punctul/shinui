@@ -95,7 +95,7 @@ const VirtualListPlayground = definePlayground<VirtualListPlaygroundProps>({
     },
     density: {
       options: ["compact", "default", "ultra"],
-      default: "default",
+      default: "compact",
       description: "Density scale inherited by VirtualListItem rows",
     },
     separator: {

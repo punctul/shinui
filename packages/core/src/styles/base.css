@@ -6,15 +6,34 @@
 
 /* Lock background scroll while a native modal dialog is open. Keep the gutter
    reserved so the page does not shift horizontally when the scrollbar leaves. */
-html:has(dialog[open]) {
+html:has(dialog:modal) {
+  overflow: hidden;
   scrollbar-gutter: stable;
 }
 
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-
 @layer base {
+  /* Document baseline (zero-specificity so app styles always win). */
+  :where(html) {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    accent-color: var(--shin-primary);
+  }
+
+  :where(body) {
+    background-color: var(--shin-bg);
+    color: var(--shin-fg);
+    font-family: var(--shin-font-sans);
+    line-height: var(--shin-leading-relaxed);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--shin-selection-bg);
+    color: var(--shin-selection-fg);
+  }
+
   /* Baseline keyboard affordance. Component styles in @layer components may
      replace it (box-shadow or inset ring), but nothing falls back to no ring. */
   :where(
@@ -26,8 +45,8 @@ body:has(dialog[open]) {
     summary,
     [tabindex]:not([tabindex="-1"])
   ):focus-visible {
-    outline: 2px solid var(--shin-ring);
-    outline-offset: 2px;
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 }
 
@@ -37,7 +56,7 @@ body:has(dialog[open]) {
 @media (forced-colors: active) {
   :focus-visible {
     outline: 2px solid Highlight;
-    outline-offset: 2px;
+    outline-offset: var(--shin-focus-offset);
   }
 
   :where(
@@ -70,9 +89,23 @@ body:has(dialog[open]) {
     .shin-progress-track,
     .shin-avatar,
     .shin-modal-body,
-    .shin-toast
+    .shin-toast,
+    .shin-transfer-panel,
+    .shin-tree-view,
+    .shin-stat,
+    .shin-timeline,
+    .shin-slider,
+    .shin-number-field,
+    .shin-dropzone,
+    .shin-otp-input-box,
+    .shin-color-picker
   ) {
     border: 1px solid CanvasText;
+  }
+
+  div.shin-control[data-variant="flush"]:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: var(--shin-focus-offset);
   }
 }
 

@@ -4,7 +4,7 @@ export const doc = {
   slug: "accordion",
   title: "Accordion",
   description:
-    "Pure HTML5 <details name='...'> accordion with CSS Grid 0fr -> 1fr smooth height animation and 0 KB JavaScript client footprint.",
+    "Native HTML5 <details name='...'> accordion with CSS Grid height animation and no client JavaScript.",
   rsc: true,
   npmImport:
     'import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@punctul/core/accordion";',
@@ -47,7 +47,8 @@ export const doc = {
       component: "AccordionItem",
       name: "value",
       type: "string",
-      description: "Optional item identifier forwarded to the underlying <details> element",
+      description:
+        "Optional item identifier rendered as data-value on the underlying <details> element",
     },
     {
       component: "AccordionTrigger",

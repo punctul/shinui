@@ -10,7 +10,7 @@
     color: var(--shin-fg);
     border-radius: var(--shin-radius-lg);
     overflow: hidden;
-    box-shadow: var(--shin-shadow-xl);
+    box-shadow: var(--shin-elevation-4);
     border: 1px solid var(--shin-border);
     font-family: inherit;
   }
@@ -46,6 +46,13 @@
     padding: var(--shin-space-md) var(--shin-space-lg);
     border-bottom: 1px solid var(--shin-border);
     background-color: transparent;
+    transition: border-color var(--shin-transition-fast);
+  }
+
+  .shin-command-input-wrapper:focus-within {
+    border-bottom-color: var(--shin-ring);
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(-1 * var(--shin-focus-width));
   }
 
   .shin-command-search-icon {
@@ -152,6 +159,12 @@
     display: none;
   }
 
+  /* Hide orphaned separators adjacent to empty groups or empty states. */
+  .shin-command-list:has(> .shin-command-empty) > .shin-menu-separator,
+  .shin-command-group:not(:has(.shin-command-item)) + .shin-menu-separator {
+    display: none;
+  }
+
   .shin-command-group-heading {
     padding: var(--shin-space-xs) var(--shin-space-sm);
     font-size: var(--shin-text-xs);
@@ -201,8 +214,8 @@
   }
 
   .shin-command-item[data-active="true"] .shin-command-shortcut {
-    background-color: color-mix(in oklch, var(--shin-primary-fg) 20%, transparent);
-    color: inherit;
+    background-color: var(--shin-primary-active);
+    color: var(--shin-primary-fg);
     border-color: transparent;
   }
 

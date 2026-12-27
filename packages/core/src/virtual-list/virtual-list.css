@@ -17,6 +17,11 @@
     border-radius: var(--shin-radius-md);
   }
 
+  .shin-virtual-list:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(-1 * var(--shin-focus-width));
+  }
+
   .shin-virtual-list[data-orientation="horizontal"] {
     display: flex;
     flex-direction: row;

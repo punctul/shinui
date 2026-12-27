@@ -44,46 +44,217 @@ export function useScrollSpy(
     // are replaced without changing their ids (client-side navigation).
     void updateKey;
     const currentIds = idsRef.current;
-    setActiveId(currentIds[0] ?? null);
+    setActiveId((previous) => {
+      if (previous !== null && currentIds.includes(previous)) return previous;
+      return currentIds[0] ?? null;
+    });
     // `idsKey` is the serialized form of `ids` — a deliberately stable
     // dependency so inline id arrays do not re-create the observer on render.
     if (idsKey.length === 0 || typeof window === "undefined") return;
-    if (typeof IntersectionObserver === "undefined") return;
 
+    const rawTopMargin = rootMargin.split(/\s+/)[0] ?? "-80px";
+    const parsedTop = Number.parseFloat(rawTopMargin);
+    const getReadingOffset = () => {
+      if (!Number.isFinite(parsedTop)) return 80;
+      if (rawTopMargin.endsWith("%")) {
+        return (Math.abs(parsedTop) / 100) * window.innerHeight;
+      }
+      return Math.abs(parsedTop);
+    };
+
+    const elements = new Map<string, HTMLElement>();
     const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            visible.add(entry.target.id);
+    let layoutDistinct: boolean | null = null;
+    let observer: IntersectionObserver | null = null;
+
+    const syncElements = () => {
+      let changed = false;
+      const next = new Map<string, HTMLElement>();
+      for (const id of idsRef.current) {
+        const element = document.getElementById(id);
+        if (!element?.isConnected || element.hidden) continue;
+        next.set(id, element);
+      }
+      for (const [id, element] of elements) {
+        if (next.get(id) === element) continue;
+        observer?.unobserve(element);
+        elements.delete(id);
+        visible.delete(id);
+        changed = true;
+      }
+      for (const [id, element] of next) {
+        if (elements.get(id) === element) continue;
+        elements.set(id, element);
+        observer?.observe(element);
+        changed = true;
+      }
+      if (changed) layoutDistinct = null;
+    };
+
+    const orderedElements = () => {
+      const list: HTMLElement[] = [];
+      for (const id of idsRef.current) {
+        const element = elements.get(id);
+        if (element?.isConnected && !element.hidden) list.push(element);
+      }
+      return list;
+    };
+
+    const hasDistinctLayout = () => {
+      if (layoutDistinct !== null) return layoutDistinct;
+      const current = orderedElements();
+      if (current.length < 2) {
+        layoutDistinct = false;
+        return false;
+      }
+      const firstTop = current[0]?.getBoundingClientRect().top ?? 0;
+      layoutDistinct = current.some((el) => el.getBoundingClientRect().top !== firstTop);
+      return layoutDistinct;
+    };
+
+    const resolveActive = () => {
+      syncElements();
+      const idsNow = idsRef.current;
+      if (idsNow.length === 0) return;
+
+      const scrollBottom = window.innerHeight + window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight > window.innerHeight && scrollBottom >= docHeight - 4) {
+        const current = orderedElements();
+        const lastElement = current[current.length - 1];
+        const lastMounted =
+          lastElement?.id ??
+          idsNow.toReversed().find((id) => {
+            const element = document.getElementById(id);
+            return element?.isConnected && !element.hidden;
+          });
+        if (lastMounted) {
+          setActiveId(lastMounted);
+          return;
+        }
+      }
+
+      if (hasDistinctLayout()) {
+        const ordered = orderedElements();
+        const readingOffset = getReadingOffset();
+        let active: string | null = null;
+        for (const el of ordered) {
+          if (el.getBoundingClientRect().top <= readingOffset + 4) {
+            active = el.id;
           } else {
-            visible.delete(entry.target.id);
+            break;
           }
         }
-        for (const id of idsRef.current) {
+        setActiveId(active ?? ordered[0]?.id ?? idsNow[0] ?? null);
+        return;
+      }
+
+      if (observer) {
+        for (const id of idsNow) {
           if (visible.has(id)) {
             setActiveId(id);
             return;
           }
         }
-      },
-      { rootMargin, threshold: 0 },
-    );
-
-    const elements: HTMLElement[] = [];
-    for (const id of currentIds) {
-      const element = document.getElementById(id);
-      if (element) {
-        elements.push(element);
-        observer.observe(element);
       }
+    };
+
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              visible.add(entry.target.id);
+            } else {
+              visible.delete(entry.target.id);
+            }
+          }
+          resolveActive();
+        },
+        { rootMargin, threshold: 0 },
+      );
+    }
+
+    syncElements();
+
+    let rafId: number | null = null;
+    const onScrollOrResize = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        resolveActive();
+      });
+    };
+    const onResize = () => {
+      layoutDistinct = null;
+      onScrollOrResize();
+    };
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+
+    let mutationFrame: number | null = null;
+    const mutationRoot = document.body ?? document.documentElement;
+    const touchesTrackedElement = (records: MutationRecord[]) => {
+      if (elements.size < idsRef.current.length) return true;
+      for (const record of records) {
+        if (record.type === "attributes" && record.target instanceof Element) {
+          if (elements.has(record.target.id) || idsRef.current.includes(record.target.id)) {
+            return true;
+          }
+          continue;
+        }
+        for (const el of elements.values()) {
+          if (
+            record.target === el ||
+            el.contains(record.target) ||
+            Array.from(record.removedNodes).some((n) => n === el || n.contains(el)) ||
+            Array.from(record.addedNodes).some((n) => n === el || n.contains(el))
+          ) {
+            return true;
+          }
+        }
+      }
+      return false;
+    };
+    const mutationObserver =
+      typeof MutationObserver === "undefined" || !mutationRoot
+        ? null
+        : new MutationObserver((records) => {
+            if (!touchesTrackedElement(records)) return;
+            if (mutationFrame !== null) return;
+            if (typeof requestAnimationFrame === "function") {
+              mutationFrame = requestAnimationFrame(() => {
+                mutationFrame = null;
+                resolveActive();
+              });
+            } else {
+              resolveActive();
+            }
+          });
+    mutationObserver?.observe(mutationRoot, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["hidden"],
+    });
+
+    if (hasDistinctLayout() || window.scrollY > 0) {
+      resolveActive();
     }
 
     return () => {
-      for (const element of elements) {
-        observer.unobserve(element);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (mutationFrame !== null) cancelAnimationFrame(mutationFrame);
+      mutationObserver?.disconnect();
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onResize);
+      if (observer) {
+        for (const element of elements.values()) {
+          observer.unobserve(element);
+        }
+        observer.disconnect();
       }
-      observer.disconnect();
     };
   }, [idsKey, rootMargin, updateKey]);
 

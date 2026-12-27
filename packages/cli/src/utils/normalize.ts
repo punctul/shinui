@@ -1,42 +1,10 @@
 import { listRegistryItems } from "../registry/registry";
+import { buildHookExportMap, CORE_UTIL_IMPORT_REWRITES } from "./core-utils-manifest";
 
-/**
- * Maps every export of the ejectable hook items to the ejected hook file it
- * lives in, using the export map (symbol -> registry file name) that
- * build-registry.ts emits into the registry JSON for every hook item. This is
- * the single source of truth for symbol -> file mapping; no source parsing
- * happens at runtime.
- */
-function buildHookExportMap(): Map<string, string> {
-  const map = new Map<string, string>();
-  const hooks = listRegistryItems().filter((item) => item.type === "hook" && item.exports);
-
-  // Pass 1: each hook's own canonical entry file claims its exports first so a
-  // sibling hook that bundles it as a helper never hijacks canonical imports.
-  for (const item of hooks) {
-    for (const [name, fileName] of Object.entries(item.exports!)) {
-      const fileStem = fileName.replace(/\.tsx?$/, "");
-      if (fileStem === item.name && !map.has(name)) {
-        map.set(name, fileStem);
-      }
-    }
-  }
-
-  // Pass 2: helper module exports (e.g. use-form-constraint-validation).
-  for (const item of hooks) {
-    for (const [name, fileName] of Object.entries(item.exports!)) {
-      if (!map.has(name)) {
-        map.set(name, fileName.replace(/\.tsx?$/, ""));
-      }
-    }
-  }
-  return map;
-}
-
-const hookExportMap = buildHookExportMap();
+const hookExportMap = buildHookExportMap(listRegistryItems(), true);
 
 const PRIMITIVES_IMPORT_RE =
-  /import\s+(type\s+)?\{([^}]*)\}\s+from\s+["']@punctul\/primitives(?:\/[a-z0-9-]+)*["'];?/g;
+  /(import|export)\s+(type\s+)?\{([^}]*)\}\s+from\s+["']@punctul\/primitives(?:\/[a-z0-9-]+)*["'];?/g;
 
 interface NormalizeAliases {
   /** Import alias for ejected hooks (e.g. "@/hooks/shinui"). */
@@ -59,7 +27,7 @@ const DEFAULT_ALIASES: NormalizeAliases = {
 function rewritePrimitivesImports(content: string, aliases: NormalizeAliases): string {
   return content.replace(
     PRIMITIVES_IMPORT_RE,
-    (match, typePrefix: string | undefined, rawNames: string) => {
+    (match, keyword: string, typePrefix: string | undefined, rawNames: string) => {
       const specs = rawNames
         .split(",")
         .map((spec) => spec.trim())
@@ -82,7 +50,7 @@ function rewritePrimitivesImports(content: string, aliases: NormalizeAliases): s
 
       const lines = [...grouped.entries()].map(
         ([targetFile, group]) =>
-          `import ${typePrefix ?? ""}{ ${group.join(", ")} } from "${aliases.hooks}/${targetFile}";`,
+          `${keyword} ${typePrefix ?? ""}{ ${group.join(", ")} } from "${aliases.hooks}/${targetFile}";`,
       );
       if (unresolved.length > 0) {
         throw new Error(
@@ -106,33 +74,33 @@ export function normalizeImports(
 ): string {
   const { lib, components } = aliases;
   const utilsAlias = aliases.utils ?? `${lib}/utils`;
-  return (
-    rewritePrimitivesImports(content, aliases)
-      // Self-package client entries (e.g. "@punctul/core/codeblock/copy") resolve
-      // to the ejected sibling subpath.
-      .replace(
-        /from\s+["']@punctul\/core\/([a-z0-9-]+(?:\/[a-z0-9-]+)?)["']/g,
-        (_match, subpath: string) => `from "${components}/${subpath}"`,
-      )
-      .replace(/from\s+["']\.\.\/utils\/cn["']/g, `from "${utilsAlias}"`)
-      .replace(/from\s+["']\.\.\/utils\/Slot["']/g, `from "${lib}/slot"`)
-      .replace(/from\s+["']\.\.\/utils\/render["']/g, `from "${lib}/render"`)
-      .replace(/from\s+["']\.\.\/utils\/renderTrigger["']/g, `from "${lib}/render-trigger"`)
-      .replace(
-        /from\s+["']\.\.\/utils\/renderButtonTrigger["']/g,
-        `from "${lib}/render-button-trigger"`,
-      )
-      .replace(/from\s+["']\.\/Slot["']/g, 'from "./slot"')
-      .replace(/from\s+["']\.\.\/utils\/Portal["']/g, `from "${lib}/portal"`)
-      .replace(/from\s+["']\.\.\/utils\/portal-context["']/g, `from "${lib}/portal-context"`)
-      .replace(/from\s+["']\.\.\/utils\/menu-core["']/g, `from "${lib}/menu-core"`)
-      .replace(/from\s+["']\.\.\/utils\/use-delayed-close["']/g, `from "${lib}/use-delayed-close"`)
-      .replace(/from\s+["']\.\.\/utils\/use-hover-surface["']/g, `from "${lib}/use-hover-surface"`)
-      .replace(/from\s+["']@punctul\/shared\/style["']/g, `from "${utilsAlias}"`)
-      .replace(/from\s+["']@punctul\/shared\/constants["']/g, `from "${lib}/constants"`)
-      .replace(/from\s+["']@punctul\/shared\/dom["']/g, `from "${lib}/dom"`)
-      .replace(/from\s+["']@punctul\/shared\/math["']/g, `from "${lib}/math"`)
-      .replace(/from\s+["']@punctul\/shared\/date["']/g, `from "${lib}/date"`)
-      .replace(/from\s+["']@punctul\/tokens["']/g, `from "${lib}/tokens"`)
-  );
+  let result = rewritePrimitivesImports(content, aliases)
+    // Self-package client entries (e.g. "@punctul/core/codeblock/copy") resolve
+    // to the ejected sibling subpath.
+    .replace(
+      /from\s+["']@punctul\/core\/([a-z0-9-]+(?:\/[a-z0-9-]+)?)["']/g,
+      (_match, subpath: string) => `from "${components}/${subpath}"`,
+    )
+    .replace(/from\s+["']\.\/Slot["']/g, 'from "./slot"');
+
+  for (const { sourceStem, targetStem } of CORE_UTIL_IMPORT_REWRITES) {
+    const pattern = new RegExp(`from\\s+["'](?:\\.\\.\\/)+utils\\/${sourceStem}["']`, "g");
+    result = result.replace(pattern, `from "${lib}/${targetStem}"`);
+  }
+
+  if (/from\s+["']@punctul\/shared["']/.test(result)) {
+    throw new Error(
+      'Cannot normalize root "@punctul/shared" barrel import; import a subpath like "@punctul/shared/math".',
+    );
+  }
+
+  return result
+    .replace(/from\s+["']@punctul\/shared\/style["']/g, `from "${utilsAlias}"`)
+    .replace(/from\s+["']@punctul\/shared\/constants["']/g, `from "${lib}/constants"`)
+    .replace(/from\s+["']@punctul\/shared\/dom["']/g, `from "${lib}/dom"`)
+    .replace(/from\s+["']@punctul\/shared\/math["']/g, `from "${lib}/math"`)
+    .replace(/from\s+["']@punctul\/shared\/date["']/g, `from "${lib}/date"`)
+    .replace(/from\s+["']@punctul\/shared\/ansi["']/g, `from "${lib}/ansi"`)
+    .replace(/from\s+["']@punctul\/shared\/diff["']/g, `from "${lib}/diff"`)
+    .replace(/from\s+["']@punctul\/tokens["']/g, `from "${lib}/tokens"`);
 }

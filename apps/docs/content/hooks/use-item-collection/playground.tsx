@@ -5,13 +5,10 @@ import { Button } from "@punctul/core/button";
 import { InlineCode } from "@punctul/core/typography";
 import { useItemCollection } from "@punctul/primitives/state";
 import { useEffect, useState } from "react";
+import { Eyebrow } from "@/components/docs/Eyebrow";
 import { definePlayground } from "@/components/playground/define-playground";
-import {
-  DEMO_CAPTION_CLASS,
-  DEMO_LABEL_CLASS,
-  DEMO_PANEL_CLASS,
-  DEMO_ROW_CLASS,
-} from "../demo-styles";
+import { DEMO_ROW_CLASS } from "../demo-styles";
+import { DemoCaption, DemoPanel } from "../demo-ui";
 
 interface UseItemCollectionPlaygroundProps {
   startCount: number;
@@ -41,14 +38,14 @@ function ItemCollectionDemo({ startCount }: UseItemCollectionPlaygroundProps) {
   return (
     <>
       <div className={DEMO_ROW_CLASS}>
-        <span className={DEMO_LABEL_CLASS}>Ordered, Id-Keyed Registry</span>
+        <Eyebrow>Ordered, Id-Keyed Registry</Eyebrow>
         <div className="flex items-center gap-xs">
           <Badge variant="outline">items: {collection.items.size}</Badge>
           <Badge variant="outline">orderedIds: {collection.orderedIds.length}</Badge>
         </div>
       </div>
 
-      <div className={DEMO_PANEL_CLASS}>
+      <DemoPanel>
         <div className="text-shin-sm text-foreground-muted">orderedIds</div>
         <div className="flex flex-wrap gap-2xs">
           {collection.orderedIds.map((id) => (
@@ -60,7 +57,7 @@ function ItemCollectionDemo({ startCount }: UseItemCollectionPlaygroundProps) {
             <span className="text-shin-sm text-foreground-muted">No items registered.</span>
           )}
         </div>
-      </div>
+      </DemoPanel>
 
       <div className="flex items-center gap-sm">
         <Button variant="outline" density="compact" onClick={handleAdd}>
@@ -79,12 +76,12 @@ function ItemCollectionDemo({ startCount }: UseItemCollectionPlaygroundProps) {
         </Button>
       </div>
 
-      <div className={DEMO_CAPTION_CLASS}>
+      <DemoCaption>
         <InlineCode>useItemCollection</InlineCode> keeps items in first-registration order when no
         node is provided; pass an element node to order by its document position at registration.
         Registration hands back an unregister cleanup, so conditionally rendered items never leave
         stale entries behind.
-      </div>
+      </DemoCaption>
     </>
   );
 }
