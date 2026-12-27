@@ -6,6 +6,7 @@ import {
   buildEsmEntry,
   fixDeclarationImports,
   prependUseClientWithSourcemap,
+  reexecWithoutSideEffectsIfNeeded,
   rewriteDeclarationSpecifiers,
   toCjsOutdir,
 } from "../lib/build-package";
@@ -182,5 +183,72 @@ describe("buildEsmEntry", () => {
     expect(existsSync(join(outdir, "index.js"))).toBe(true);
     expect(existsSync(join(outdir, "index.js.map"))).toBe(false);
     expect(readFileSync(join(outdir, "index.js"), "utf-8")).not.toContain("sourceMappingURL");
+  });
+});
+
+describe("reexecWithoutSideEffectsIfNeeded", () => {
+  test("is a no-op on Bun >= 1.4.1", () => {
+    const rawManifest = '{\n  "name": "fixture",\n  "sideEffects": false\n}\n';
+    const markerPath = join(tmpdir(), `shinui-marker-${Date.now()}.txt`);
+    const dir = makeTempDir();
+    const manifestPath = join(dir, "package.json");
+    const scriptPath = join(dir, "build.ts");
+    writeFileSync(manifestPath, rawManifest, "utf-8");
+    writeFileSync(
+      scriptPath,
+      `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(markerPath)}, "ran");`,
+      "utf-8",
+    );
+
+    const reexeced = reexecWithoutSideEffectsIfNeeded(dir, scriptPath, "1.4.5");
+    expect(reexeced).toBe(false);
+    expect(readFileSync(manifestPath, "utf-8")).toBe(rawManifest);
+  });
+
+  test("re-execs without sideEffects on Bun 1.3.14 and restores exact manifest bytes", () => {
+    const rawManifest =
+      '{\n  "name": "fixture",\n  "version": "1.0.0",\n  "sideEffects": [\n    "**/*.css"\n  ]\n}\n';
+    const observedPath = join(tmpdir(), `shinui-observed-${Date.now()}.json`);
+    const dir = makeTempDir();
+    const manifestPath = join(dir, "package.json");
+    const scriptPath = join(dir, "build.ts");
+    writeFileSync(manifestPath, rawManifest, "utf-8");
+    writeFileSync(
+      scriptPath,
+      [
+        'import { readFileSync, writeFileSync } from "node:fs";',
+        'const pkg = JSON.parse(readFileSync("package.json", "utf-8")) as Record<string, unknown>;',
+        `writeFileSync(${JSON.stringify(observedPath)}, JSON.stringify({ hasSideEffects: "sideEffects" in pkg, env: process.env.SHINUI_SKIP_SIDE_EFFECTS_WORKAROUND }));`,
+      ].join("\n"),
+      "utf-8",
+    );
+
+    try {
+      const reexeced = reexecWithoutSideEffectsIfNeeded(dir, scriptPath, "1.3.14");
+      expect(reexeced).toBe(true);
+      expect(readFileSync(manifestPath, "utf-8")).toBe(rawManifest);
+
+      const observed = JSON.parse(readFileSync(observedPath, "utf-8")) as {
+        hasSideEffects: boolean;
+        env: string;
+      };
+      expect(observed).toEqual({ hasSideEffects: false, env: "1" });
+    } finally {
+      rmSync(observedPath, { force: true });
+    }
+  });
+
+  test("restores exact manifest bytes even when child exits non-zero", () => {
+    const rawManifest = '{\n  "name": "fixture",\n  "sideEffects": false\n}\n';
+    const dir = makeTempDir();
+    const manifestPath = join(dir, "package.json");
+    const scriptPath = join(dir, "build.ts");
+    writeFileSync(manifestPath, rawManifest, "utf-8");
+    writeFileSync(scriptPath, "process.exit(2);", "utf-8");
+
+    expect(() => reexecWithoutSideEffectsIfNeeded(dir, scriptPath, "1.3.14")).toThrow(
+      /exit code 2/,
+    );
+    expect(readFileSync(manifestPath, "utf-8")).toBe(rawManifest);
   });
 });
