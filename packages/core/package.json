@@ -507,7 +507,7 @@
     "./*/style.css": "./dist/*/style.css"
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.8.0",
+    "@floating-ui/dom": "^1.8.1",
     "@punctul/primitives": "workspace:^",
     "@punctul/shared": "workspace:^",
     "@punctul/tokens": "workspace:^"

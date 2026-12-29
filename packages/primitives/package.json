@@ -78,7 +78,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "dependencies": {
-    "@floating-ui/dom": "^1.8.0",
+    "@floating-ui/dom": "^1.8.1",
     "@punctul/shared": "workspace:^"
   },
   "peerDependencies": {
