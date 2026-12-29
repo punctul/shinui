@@ -9,7 +9,7 @@ import {
   RECENT_DOCS_STORAGE_KEY,
   RECENT_DOCS_STORAGE_OPTIONS,
 } from "@/lib/recent-docs";
-import { isDocsRoute } from "@/lib/site";
+import { isDocsRoute } from "@/lib/site-nav";
 
 /**
  * Isolated leaf subscriber so `useLocalStorage` updates never re-render the

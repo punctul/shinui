@@ -3,7 +3,7 @@
 import { Navbar, NavbarInner } from "@punctul/core/navbar";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { isDocsRoute } from "@/lib/site";
+import { isDocsRoute } from "@/lib/site-nav";
 
 interface NavbarShellProps {
   menu: ReactNode;

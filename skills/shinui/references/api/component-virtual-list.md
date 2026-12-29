@@ -33,6 +33,7 @@ import { InfiniteList, VirtualList, VirtualListItem } from "@punctul/core/virtua
 | density | "compact" \| "default" \| "ultra" | compact | Density scale inherited by VirtualListItem rows |
 | initialScrollOffset | number | 0 | Initial scroll position in pixels |
 | defaultViewportSize | number | — | Initial viewport size in pixels used by the virtualizer before the container is measured (and as fallback when measurement is unavailable); never rendered to the DOM |
+| getKey | (item, index) => string \| number | — | Stable item id, so row state and measured heights stay with the item when data moves |
 | resetKey | unknown | — | Change to clear cached dynamic item heights when the size formula or item-to-row mapping changes (e.g. after a sort/filter or a new itemHeight function) |
 | emptyContent | ReactNode | — | Fallback UI rendered when data array is empty |
 | label | string | 'Scrollable list' | Accessible name for the focusable scroll region |

@@ -3,6 +3,7 @@
 import { Button } from "@punctul/core/button";
 import { ButtonInteractive } from "@punctul/core/button/interactive";
 import { definePlayground } from "@/components/playground/define-playground";
+import { sanitizePlaygroundHref } from "@/lib/playground-url";
 
 interface ButtonPlaygroundProps {
   variant: "solid" | "soft" | "outline" | "ghost";
@@ -16,15 +17,6 @@ interface ButtonPlaygroundProps {
   startSlot: string;
   endSlot: string;
   children: string;
-}
-
-function sanitizePlaygroundHref(href: string): string | undefined {
-  const trimmed = href.trim();
-  if (!trimmed || trimmed.includes("\\")) return undefined;
-  if ((trimmed.startsWith("/") && !trimmed.startsWith("//")) || trimmed.startsWith("#")) {
-    return trimmed;
-  }
-  return undefined;
 }
 
 export const Playground = definePlayground<ButtonPlaygroundProps>({

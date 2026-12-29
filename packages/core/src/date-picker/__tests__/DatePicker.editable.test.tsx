@@ -1,5 +1,6 @@
 import { describe, expect, it, mock } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { Form } from "../../form";
 import { DatePicker, RangeDatePicker } from "../index";
 
 function getInput(name = "Start date"): HTMLInputElement {
@@ -113,6 +114,35 @@ describe("DatePicker editable typed date entry", () => {
     expect(container.querySelector(".shin-date-picker-field")?.getAttribute("data-invalid")).toBe(
       "true",
     );
+  });
+
+  it("blocks form submission when an editable DatePicker has invalid draft text over an old value", () => {
+    const onSubmit = mock();
+    render(
+      <Form onSubmit={onSubmit}>
+        <DatePicker
+          editable
+          name="start"
+          defaultValue={new Date(2025, 5, 15)}
+          aria-label="Start date"
+        />
+        <button type="submit">Go</button>
+      </Form>,
+    );
+    const input = getInput();
+
+    fireEvent.change(input, { target: { value: "not-a-date" } });
+    fireEvent.blur(input);
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+
+    expect(input.validity.customError).toBe(true);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: "2025-07-04" } });
+    fireEvent.blur(input);
+    expect(input.validity.customError).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it("rejects malformed and impossible calendar dates with the default parser", () => {

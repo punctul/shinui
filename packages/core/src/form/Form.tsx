@@ -199,6 +199,21 @@ export function Form({
       }
       isSubmittingRef.current = true;
 
+      const submitNatively = () => {
+        if (!submitter) {
+          formEl.submit();
+          return;
+        }
+        // Resubmit through the same button so its name, value and
+        // `formaction` are kept (`form.submit()` drops all three).
+        nativeSubmitRef.current = true;
+        try {
+          formEl.requestSubmit(submitter);
+        } finally {
+          nativeSubmitRef.current = false;
+        }
+      };
+
       try {
         // A useForm instance owns its own engine; delegate instead of validating
         // twice and merging two error stores.
@@ -206,6 +221,9 @@ export function Form({
           await formInstance.handleSubmit(async () => {
             if (onSubmit) await onSubmit(event, data);
             if (runnable) await runFormAction(runnable, data);
+            if (!onSubmit && !runnable && hasNativeAction && prevented) {
+              submitNatively();
+            }
           })(event);
           return;
         }
@@ -265,18 +283,7 @@ export function Form({
             setIsPendingAction(false);
           }
         } else if (hasNativeAction && prevented) {
-          if (!submitter) {
-            formEl.submit();
-          } else {
-            // Resubmit through the same button so its name, value and
-            // `formaction` are kept (`form.submit()` drops all three).
-            nativeSubmitRef.current = true;
-            try {
-              formEl.requestSubmit(submitter);
-            } finally {
-              nativeSubmitRef.current = false;
-            }
-          }
+          submitNatively();
         }
       } finally {
         isSubmittingRef.current = false;

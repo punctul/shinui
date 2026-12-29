@@ -1,6 +1,13 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, relative, resolve, sep } from "node:path";
 import {
+  collectModuleSpecifiers,
+  MODULE_SPECIFIER_RE,
+  resolveModuleFile as resolveModulePath,
+  resolveSelfSpecifier,
+} from "../../../scripts/lib/module-graph";
+
+import {
   buildHookExportMap,
   CORE_UTILS_MANIFEST,
   findCoreUtilByFileName,
@@ -34,45 +41,6 @@ interface RegistryItem {
   exports?: Record<string, string>;
 }
 
-// ---------------------------------------------------------------------------
-// Shared import/export scanning helpers (used by both the component dependency
-// scan and the hook module collector).
-// ---------------------------------------------------------------------------
-
-/** Matches the module specifier of `import ... from "x"`, `export ... from "x"` and side-effect `import "x"` statements. */
-const MODULE_SPECIFIER_RE = /(\bfrom\s+|(?:^|[\s;}])import\s+)(["'])([^"']+)\2/g;
-
-/** Returns every module specifier of a source file, in source order. */
-function collectModuleSpecifiers(content: string): string[] {
-  const specs: string[] = [];
-  for (const match of content.matchAll(MODULE_SPECIFIER_RE)) {
-    const spec = match[3];
-    if (spec) specs.push(spec);
-  }
-  return specs;
-}
-
-function resolveModuleFile(specifier: string, baseDir: string): string | null {
-  const candidates = [
-    resolve(baseDir, specifier),
-    resolve(baseDir, `${specifier}.ts`),
-    resolve(baseDir, `${specifier}.tsx`),
-    resolve(baseDir, specifier, "index.ts"),
-    resolve(baseDir, specifier, "index.tsx"),
-  ];
-  for (const candidate of candidates) {
-    if (
-      existsSync(candidate) &&
-      statSync(candidate).isFile() &&
-      !candidate.includes("__tests__") &&
-      (candidate.endsWith(".ts") || candidate.endsWith(".tsx"))
-    ) {
-      return candidate;
-    }
-  }
-  return null;
-}
-
 /**
  * Resolves a module specifier to a real source file:
  * - relative specifiers resolve against the importing file's directory;
@@ -80,11 +48,10 @@ function resolveModuleFile(specifier: string, baseDir: string): string | null {
  *   source root (they are internal aliases, not npm dependencies).
  */
 function resolveSourceSpecifier(specifier: string, fromDir: string): string | null {
-  if (specifier.startsWith(".")) return resolveModuleFile(specifier, fromDir);
-  if (specifier.startsWith("@punctul/core/")) {
-    return resolveModuleFile(specifier.slice("@punctul/core/".length), CORE_SRC);
+  if (specifier.startsWith(".")) {
+    return resolveModulePath(resolve(fromDir, specifier), { excludeTests: true });
   }
-  return null;
+  return resolveSelfSpecifier(CORE_SRC, "@punctul/core/", specifier, { excludeTests: true });
 }
 
 type ResolvedTarget =
@@ -499,7 +466,7 @@ function collectModuleFiles(
   for (const match of content.matchAll(MODULE_SPECIFIER_RE)) {
     const specifier = match[3];
     if (!specifier?.startsWith(".")) continue;
-    const resolved = resolveModuleFile(specifier, baseDir);
+    const resolved = resolveModulePath(resolve(baseDir, specifier), { excludeTests: true });
     if (!resolved) continue;
     const linkedHook = resolved !== ownEntryPath ? hookEntryToName.get(resolved) : undefined;
     if (linkedHook) {
@@ -542,7 +509,9 @@ function rewriteRelativeImports(
     MODULE_SPECIFIER_RE,
     (match, prefix: string, quote: string, specifier: string) => {
       if (!specifier.startsWith(".")) return match;
-      const resolved = resolveModuleFile(specifier, dirname(sourcePath));
+      const resolved = resolveModulePath(resolve(dirname(sourcePath), specifier), {
+        excludeTests: true,
+      });
       if (!resolved) return match;
       const flat = flatNames.get(resolved);
       if (flat) {

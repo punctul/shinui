@@ -22,6 +22,8 @@ interface UseTableSortingOptions<TData> {
   onSortChange: ((descriptors: SortDescriptor[]) => void) | undefined;
   getCellValue: (row: TData, column: ColumnDef<TData>) => unknown;
   enableSorting: boolean;
+  /** Rows arrive already sorted: keep the state, skip the work. */
+  manual: boolean;
 }
 
 function isMissingSortValue(value: unknown): boolean {
@@ -41,6 +43,7 @@ export function useTableSorting<TData>({
   onSortChange,
   getCellValue,
   enableSorting,
+  manual,
 }: UseTableSortingOptions<TData>) {
   const [sortDescriptors, setSortDescriptors] = useControllableState<SortDescriptor[]>({
     value: controlledSortDescriptors,
@@ -55,7 +58,7 @@ export function useTableSorting<TData>({
   }, [columnsSignature, columnsRef]);
 
   const sortedData = useMemo(() => {
-    if (!enableSorting || sortDescriptors.length === 0) return rows;
+    if (manual || !enableSorting || sortDescriptors.length === 0) return rows;
 
     interface SortEntry {
       row: TData;
@@ -117,7 +120,7 @@ export function useTableSorting<TData>({
     });
 
     return decorated.map((entry) => entry.row);
-  }, [rows, sortDescriptors, columnMap, getCellValue, enableSorting]);
+  }, [rows, sortDescriptors, columnMap, getCellValue, enableSorting, manual]);
 
   const handleSortClick = useCallback(
     (columnId: string, isShiftPressed: boolean) => {

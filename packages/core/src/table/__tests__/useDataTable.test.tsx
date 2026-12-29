@@ -83,31 +83,23 @@ describe("useDataTable Headless Logic Hook", () => {
     expect(result.current.rows.map((row) => row.id)).toEqual([1, 2]);
   });
 
-  test("reuses visibleColumns for inline column arrays with the same shape", () => {
+  test("reuses visibleColumns until the columns array or hidden set changes", () => {
+    const stable = [{ id: "name", header: "Name", accessorKey: "name" as const }];
     const { result, rerender } = renderHook(
-      ({ id, tick }: { id: string; tick: number }) => {
-        void tick;
-        return useDataTable({
-          data: testUsers,
-          columns: [{ id, header: "Name", accessorKey: "name" }],
-        });
-      },
-      { initialProps: { id: "name", tick: 0 } },
+      ({ columns }) => useDataTable({ data: testUsers, columns }),
+      { initialProps: { columns: stable } },
     );
 
     const first = result.current.columnVisibility.visibleColumns;
-    rerender({ id: "name", tick: 1 });
+    rerender({ columns: stable });
     expect(result.current.columnVisibility.visibleColumns).toBe(first);
 
-    rerender({ id: "title", tick: 2 });
-    const renamed = result.current.columnVisibility.visibleColumns;
-    expect(renamed).not.toBe(first);
-    expect(renamed.map((column) => column.id)).toEqual(["title"]);
+    rerender({ columns: [...stable] });
+    expect(result.current.columnVisibility.visibleColumns).not.toBe(first);
 
     act(() => {
-      result.current.columnVisibility.toggleColumn("title");
+      result.current.columnVisibility.toggleColumn("name");
     });
-    expect(result.current.columnVisibility.visibleColumns).not.toBe(renamed);
     expect(result.current.columnVisibility.visibleColumns).toHaveLength(0);
   });
 

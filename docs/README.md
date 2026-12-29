@@ -33,6 +33,7 @@ benchmarks live in the docs app under [`apps/docs`](../apps/docs).
 
 | Decision | Status | Scope |
 | :--- | :--- | :--- |
+| [0002 — Server grid boundary](./adr/0002-server-grid-boundary.md) | Active | URL state, server-safe query parsing, `rowCount` server mode |
 | [0001 — Anchored floating surfaces](./adr/0001-floating-positioning.md) | Active | `@floating-ui/dom` + `useDismiss`/`usePresence` instead of the native Popover API |
 
 ### Reports (frozen snapshots)

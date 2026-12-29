@@ -87,6 +87,26 @@ export function getMissingDistEntrypoints(
   return missing;
 }
 
+/** Drops the `shinui` CLI events from Changesets NDJSON output; other lines stay intact. */
+export function filterCliChangesetEvents(raw: string): string {
+  const kept = raw.split("\n").filter((line) => {
+    const trimmed = line.trim();
+    if (trimmed.length === 0) return false;
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      return !(
+        typeof parsed === "object" &&
+        parsed !== null &&
+        "packageName" in parsed &&
+        parsed.packageName === "shinui"
+      );
+    } catch {
+      return true;
+    }
+  });
+  return kept.length > 0 ? `${kept.join("\n")}\n` : "";
+}
+
 async function main(): Promise<void> {
   const preFile = Bun.file(resolve(ROOT, ".changeset/pre.json"));
   const pre: PreState = (await preFile.exists()) ? await preFile.json() : {};
@@ -224,26 +244,7 @@ async function main(): Promise<void> {
       await cleanup.exited;
     }
     if (outputPath) {
-      const raw = await Bun.file(outputPath).text();
-      const kept = raw.split("\n").filter((line) => {
-        const trimmed = line.trim();
-        if (trimmed.length === 0) return false;
-        try {
-          const parsed: unknown = JSON.parse(trimmed);
-          if (
-            typeof parsed === "object" &&
-            parsed !== null &&
-            "packageName" in parsed &&
-            parsed.packageName === "shinui"
-          ) {
-            return false;
-          }
-        } catch {
-          // Keep non-JSON lines intact
-        }
-        return true;
-      });
-      await Bun.write(outputPath, kept.length > 0 ? `${kept.join("\n")}\n` : "");
+      await Bun.write(outputPath, filterCliChangesetEvents(await Bun.file(outputPath).text()));
     }
   }
 

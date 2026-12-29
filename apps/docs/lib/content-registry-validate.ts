@@ -82,11 +82,11 @@ export function validatePlaygroundControls(
 
   // Index both the exact documented name (`options.timeout`) and its bare
   // property key (`timeout`) so controls are validated regardless of whether
-  // the doc table uses an `options.` prefix.
+  // the doc table uses an `options.` prefix. First wins: root props precede subcomponent/hook props.
   const propByName = new Map<string, DocItem["props"][number]>();
   for (const prop of props) {
     for (const name of normalizeDocPropNames(prop.name)) {
-      propByName.set(name, prop);
+      if (!propByName.has(name)) propByName.set(name, prop);
     }
   }
 

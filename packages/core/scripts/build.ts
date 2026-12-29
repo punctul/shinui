@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import {
-  prependUseClientWithSourcemap,
+  prependUseClient,
   reexecWithoutSideEffectsIfNeeded,
   runWithConcurrency,
   SAFE_JSX,
@@ -53,6 +53,8 @@ const EXTERNALS = [
   "@punctul/shared/style",
   "@punctul/shared/date",
   "@punctul/shared/text",
+  "@punctul/shared/ansi",
+  "@punctul/shared/diff",
   "@punctul/tokens",
   "@floating-ui/dom",
   "clsx",
@@ -207,8 +209,8 @@ await runWithConcurrency(nonRootSubpaths, 8, async ({ entry, outdir }) => {
   );
 
   if (hasUseClient) {
-    prependUseClientWithSourcemap(resolve(outdir, "index.js"));
-    prependUseClientWithSourcemap(resolve(cjsOutdir, "index.cjs"));
+    prependUseClient(resolve(outdir, "index.js"));
+    prependUseClient(resolve(cjsOutdir, "index.cjs"));
   }
 });
 

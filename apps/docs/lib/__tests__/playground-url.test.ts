@@ -5,6 +5,7 @@ import {
   decodePlaygroundValues,
   encodePlaygroundSearch,
   hasPlaygroundParams,
+  sanitizePlaygroundHref,
 } from "../playground-url";
 
 const schema: Record<string, PropControlConfig> = {
@@ -129,5 +130,25 @@ describe("playground URL state", () => {
     expect(decodePlaygroundValues(openSchema, openDefaults, "?slot=nope")).toEqual({
       slot: "none",
     });
+  });
+});
+
+describe("sanitizePlaygroundHref", () => {
+  test("keeps same-origin paths and anchors", () => {
+    for (const href of ["/docs", "#section"]) expect(sanitizePlaygroundHref(href)).toBe(href);
+  });
+
+  test("rejects anything that can leave the origin", () => {
+    for (const href of [
+      "/\t/evil.com",
+      "/\n/evil.com",
+      "/\r/evil.com",
+      "//evil.com",
+      "/\\evil.com",
+      "javascript:alert(1)",
+      "https://evil.com",
+    ]) {
+      expect(sanitizePlaygroundHref(href)).toBeUndefined();
+    }
   });
 });

@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import type { ColumnDef, SelectionMode, SortDescriptor, TableDensity } from "./table-types";
+import type {
+  ColumnDef,
+  SelectionMode,
+  SortDescriptor,
+  TableDensity,
+  TableRange,
+} from "./table-types";
 
 export interface DataTableLabels {
   /** Accessible name for the search input (default: "Filter table"). */
@@ -19,7 +25,11 @@ export interface DataTableLabels {
   /** Accessible name for a column resizer. */
   resizeColumn?: (columnId: string) => string;
   /** Label for the expand/collapse row control. */
+  /** Text of a group row (default: `Column: value (count)`). */
+  group?: (columnLabel: string, value: string, count: number) => string;
   expandRow?: string;
+  /** Retry button in the error alert (default: "Retry"). */
+  retry?: string;
   collapseRow?: string;
   /** Accessible name for the pagination nav (default: "Table pagination"). */
   tablePagination?: string;
@@ -46,6 +56,33 @@ export interface DataTableProps<TData extends Record<string, unknown>> {
   data: readonly TData[];
   /** Column definitions */
   columns: ColumnDef<TData>[];
+  /**
+   * Total rows on the server. Passing it switches to server mode: `data` is the
+   * current page, already sorted and filtered, and the table does neither itself.
+   */
+  rowCount?: number;
+  /**
+   * Column ids to group rows by, outermost first. Grouping covers all rows, so it
+   * turns pagination and row expansion off. Ignored in server mode.
+   */
+  groupBy?: readonly string[];
+  /** Controlled set of collapsed group keys: each is a JSON array of grouped values. */
+  collapsedGroups?: ReadonlySet<string>;
+  /** Initially collapsed groups for uncontrolled mode. */
+  defaultCollapsedGroups?: ReadonlySet<string>;
+  /** Callback fired when a group is collapsed or expanded. */
+  onCollapsedGroupsChange?: (collapsed: ReadonlySet<string>) => void;
+  /** Shows this as an alert above the table, instead of skeletons or the empty message. */
+  error?: ReactNode;
+  /** Adds a retry button to the error alert. */
+  onRetry?: () => void;
+  /**
+   * Position of `data[0]` in the server's result, for `virtualized` server mode
+   * (default: 0). Rows outside `data` render as placeholders.
+   */
+  dataOffset?: number;
+  /** Fired in `virtualized` mode when the rendered row range changes. */
+  onVisibleRangeChange?: (range: TableRange) => void;
   /**
    * Change this when a column's accessor captures new values (e.g. the field it
    * reads). Column source text alone cannot detect closure changes.

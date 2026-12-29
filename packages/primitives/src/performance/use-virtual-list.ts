@@ -13,7 +13,7 @@ export interface VirtualItem {
   /** Absolute end position in pixels (start + size) */
   end: number;
   /** Unique key for React list rendering */
-  key: number;
+  key: string | number;
 }
 
 export type ScrollAlignment = "start" | "center" | "end" | "auto";
@@ -46,6 +46,11 @@ export interface UseVirtualListOptions {
    * or when switching the `itemHeight` function).
    */
   resetKey?: unknown;
+  /**
+   * Identifies the item at `index` (default: the index). Measurements and row keys follow it
+   * when items move. Pass a new function identity when the items change.
+   */
+  getItemKey?: ((index: number) => string | number) | undefined;
 }
 
 export interface UseVirtualListReturn {
@@ -69,8 +74,23 @@ export interface UseVirtualListReturn {
 /**
  * High-performance list virtualization hook.
  * Capable of maintaining 60/120 FPS over 100,000+ items with O(1) fixed-height
- * math, O(log N) binary search, and dynamic item size auto-measurement.
+ * math, O(log N) Fenwick tree prefix sums & binary lifting for dynamic sizes,
+ * and ResizeObserver auto-measurement.
  */
+function bitAdd(bit: Float64Array, index: number, delta: number): void {
+  for (let k = index + 1; k < bit.length; k += k & -k) {
+    bit[k] = (bit[k] ?? 0) + delta;
+  }
+}
+
+function bitPrefixSum(bit: Float64Array, count: number): number {
+  let sum = 0;
+  for (let k = Math.min(count, bit.length - 1); k > 0; k -= k & -k) {
+    sum += bit[k] ?? 0;
+  }
+  return sum;
+}
+
 export function useVirtualList({
   itemCount,
   itemHeight,
@@ -80,6 +100,7 @@ export function useVirtualList({
   initialScrollOffset = 0,
   defaultViewportSize = 400,
   resetKey,
+  getItemKey,
 }: UseVirtualListOptions): UseVirtualListReturn {
   const safeItemCount = Number.isFinite(itemCount) ? Math.max(0, Math.floor(itemCount)) : 0;
 
@@ -88,10 +109,16 @@ export function useVirtualList({
   const [measurementVersion, setMeasurementVersion] = useState<number>(0);
   const [element, setElement] = useState<HTMLElement | null>(null);
 
-  // Dynamic measurements cache: index -> measured pixel size
-  const measurementsRef = useRef<Map<number, number>>(new Map());
-  const offsetsRef = useRef<Float64Array | null>(null);
-  const dirtyFromRef = useRef<number>(0);
+  // Dynamic measurements cache: item key -> measured pixel size
+  const measurementsRef = useRef<Map<string | number, number>>(new Map());
+  const getItemKeyRef = useRef(getItemKey);
+  getItemKeyRef.current = getItemKey;
+  const prevGetItemKeyRef = useRef(getItemKey);
+  const keyOf = useCallback((index: number) => getItemKeyRef.current?.(index) ?? index, []);
+  const sizesRef = useRef<Float64Array | null>(null);
+  const bitRef = useRef<Float64Array | null>(null);
+  const treeTotalRef = useRef<number>(0);
+  const treeDirtyRef = useRef<boolean>(true);
   const mountedNodesRef = useRef<Set<HTMLElement>>(new Set());
   const itemCountRef = useRef(safeItemCount);
   itemCountRef.current = safeItemCount;
@@ -109,22 +136,52 @@ export function useVirtualList({
 
   if (prevHorizontalRef.current !== horizontal || !Object.is(prevResetKeyRef.current, resetKey)) {
     measurementsRef.current.clear();
-    dirtyFromRef.current = 0;
+    treeDirtyRef.current = true;
   } else if (prevNumericItemHeightRef.current !== numericItemHeight) {
-    dirtyFromRef.current = 0;
+    treeDirtyRef.current = true;
   }
   prevNumericItemHeightRef.current = numericItemHeight;
+  // Items may have moved, so every offset has to be summed again.
+  if (prevGetItemKeyRef.current !== getItemKey) {
+    prevGetItemKeyRef.current = getItemKey;
+    treeDirtyRef.current = true;
+  }
 
-  if (safeItemCount < prevItemCountRef.current && measurementsRef.current.size > 0) {
+  // Keyed caches forget removed items once they outnumber the live ones.
+  if (getItemKey && measurementsRef.current.size > safeItemCount * 2 + 100) {
+    const live = new Set(Array.from({ length: safeItemCount }, (_, index) => getItemKey(index)));
     for (const key of measurementsRef.current.keys()) {
-      if (key >= safeItemCount) measurementsRef.current.delete(key);
+      if (!live.has(key)) measurementsRef.current.delete(key);
     }
-    dirtyFromRef.current = Math.min(dirtyFromRef.current, safeItemCount);
+  }
+
+  if (safeItemCount !== prevItemCountRef.current) {
+    if (
+      safeItemCount < prevItemCountRef.current &&
+      measurementsRef.current.size > 0 &&
+      !getItemKey
+    ) {
+      for (const key of measurementsRef.current.keys()) {
+        if ((key as number) >= safeItemCount) measurementsRef.current.delete(key);
+      }
+    }
+    treeDirtyRef.current = true;
   }
   prevItemCountRef.current = safeItemCount;
 
-  const markDirtyFrom = useCallback((index: number) => {
-    if (index < dirtyFromRef.current) dirtyFromRef.current = index;
+  const updateMeasuredSize = useCallback((index: number, nextSize: number) => {
+    const sizes = sizesRef.current;
+    const bit = bitRef.current;
+    if (!sizes || !bit || index < 0 || index >= sizes.length) {
+      treeDirtyRef.current = true;
+      return;
+    }
+    const previousSize = sizes[index] ?? 0;
+    const delta = nextSize - previousSize;
+    if (delta === 0) return;
+    sizes[index] = nextSize;
+    bitAdd(bit, index, delta);
+    treeTotalRef.current += delta;
   }, []);
 
   // A single shared ResizeObserver for every item (dispatch by `data-index`)
@@ -162,9 +219,9 @@ export function useVirtualList({
     };
   }, []);
 
-  // Bind the container node into state so the observer/scroll effects re-run
-  // when the container mounts later (e.g. a `virtualized` toggle after first paint).
-  useEffect(() => {
+  // Bind the container node before paint so the viewport effect runs on mount
+  // without a first-frame flash at defaultViewportSize, and re-runs if mounted late.
+  useIsomorphicLayoutEffect(() => {
     if (containerRef.current !== element) {
       setElement(containerRef.current);
     }
@@ -172,13 +229,16 @@ export function useVirtualList({
 
   // Helper to get estimated or measured size of item (reads itemHeightRef so
   // inline size callbacks do not invalidate prefix sums every scroll frame).
-  const getItemSize = useCallback((index: number): number => {
-    const cached = measurementsRef.current.get(index);
-    if (cached !== undefined) return cached;
-    const current = itemHeightRef.current;
-    const raw = typeof current === "function" ? current(index) : current;
-    return Number.isFinite(raw) && raw > 0 ? raw : 0;
-  }, []);
+  const getItemSize = useCallback(
+    (index: number): number => {
+      const cached = measurementsRef.current.get(keyOf(index));
+      if (cached !== undefined) return cached;
+      const current = itemHeightRef.current;
+      const raw = typeof current === "function" ? current(index) : current;
+      return Number.isFinite(raw) && raw > 0 ? raw : 0;
+    },
+    [keyOf],
+  );
 
   // O(1) fixed-height fast path avoids allocating an 800 KB Float64Array on 100k-row lists
   // unless dynamic item sizes or measured overrides are present.
@@ -190,76 +250,92 @@ export function useVirtualList({
       ? itemHeight
       : null;
 
-  const { offsets, totalSize } = useMemo(() => {
+  const totalSize = useMemo(() => {
     void measurementVersion;
     void resetKey;
     void numericItemHeight;
+    void getItemKey;
     if (fixedSize !== null) {
-      offsetsRef.current = null;
-      dirtyFromRef.current = 0;
-      return { offsets: null, totalSize: safeItemCount * fixedSize };
-    }
-    const requiredLength = safeItemCount + 1;
-    let listOffsets = offsetsRef.current;
-    let startIndex = dirtyFromRef.current;
-    if (!listOffsets || listOffsets.length !== requiredLength) {
-      listOffsets = new Float64Array(requiredLength);
-      offsetsRef.current = listOffsets;
-      startIndex = 0;
-    } else if (startIndex < 0) {
-      startIndex = 0;
-    } else if (startIndex > safeItemCount) {
-      startIndex = safeItemCount;
+      sizesRef.current = null;
+      bitRef.current = null;
+      treeTotalRef.current = safeItemCount * fixedSize;
+      treeDirtyRef.current = true;
+      return treeTotalRef.current;
     }
 
-    let currentOffset = startIndex === 0 ? 0 : (listOffsets[startIndex] ?? 0);
-    for (let i = startIndex; i < safeItemCount; i++) {
-      listOffsets[i] = currentOffset;
-      currentOffset += getItemSize(i);
-    }
-    listOffsets[safeItemCount] = currentOffset;
-    dirtyFromRef.current = safeItemCount;
+    const needsBuild =
+      treeDirtyRef.current ||
+      !sizesRef.current ||
+      !bitRef.current ||
+      sizesRef.current.length !== safeItemCount;
 
-    return { offsets: listOffsets, totalSize: currentOffset };
-  }, [fixedSize, safeItemCount, getItemSize, measurementVersion, resetKey, numericItemHeight]);
+    if (needsBuild) {
+      const sizes = new Float64Array(safeItemCount);
+      const bit = new Float64Array(safeItemCount + 1);
+      let total = 0;
+      for (let i = 0; i < safeItemCount; i++) {
+        const size = getItemSize(i);
+        sizes[i] = size;
+        const k = i + 1;
+        bit[k] = (bit[k] ?? 0) + size;
+        const parent = k + (k & -k);
+        if (parent <= safeItemCount) {
+          bit[parent] = (bit[parent] ?? 0) + (bit[k] ?? 0);
+        }
+        total += size;
+      }
+      sizesRef.current = sizes;
+      bitRef.current = bit;
+      treeTotalRef.current = total;
+      treeDirtyRef.current = false;
+    }
+
+    return treeTotalRef.current;
+  }, [
+    fixedSize,
+    safeItemCount,
+    getItemSize,
+    measurementVersion,
+    resetKey,
+    numericItemHeight,
+    getItemKey,
+  ]);
 
   const getOffset = useCallback(
     (index: number): number => {
+      if (index <= 0) return 0;
       if (fixedSize !== null) return index * fixedSize;
-      return offsets?.[index] ?? 0;
+      const bit = bitRef.current;
+      if (!bit) return 0;
+      return bitPrefixSum(bit, index);
     },
-    [fixedSize, offsets],
+    [fixedSize],
   );
 
-  // Find start item index covering targetOffset (O(1) for fixed height, O(log N) otherwise)
+  // Find start item index covering targetOffset (O(1) for fixed height, O(log N) binary lifting otherwise)
   const findStartIndex = useCallback(
     (targetOffset: number): number => {
-      if (safeItemCount <= 1) return 0;
+      if (safeItemCount <= 1 || targetOffset <= 0) return 0;
       if (fixedSize !== null) {
         return clamp(Math.floor(targetOffset / fixedSize), 0, safeItemCount - 1);
       }
-      if (targetOffset <= 0) return 0;
+      const bit = bitRef.current;
+      if (!bit) return 0;
 
-      let low = 0;
-      let high = safeItemCount - 1;
-
-      while (low <= high) {
-        const mid = (low + high) >> 1;
-        const start = offsets?.[mid] ?? 0;
-        const end = offsets?.[mid + 1] ?? 0;
-
-        if (targetOffset >= start && targetOffset < end) {
-          return mid;
-        } else if (targetOffset < start) {
-          high = mid - 1;
-        } else {
-          low = mid + 1;
+      let idx = 0;
+      let sum = 0;
+      let step = 1;
+      while (step <= safeItemCount) step <<= 1;
+      for (step >>= 1; step > 0; step >>= 1) {
+        const next = idx + step;
+        if (next <= safeItemCount && sum + (bit[next] ?? 0) <= targetOffset) {
+          sum += bit[next] ?? 0;
+          idx = next;
         }
       }
-
-      return clamp(low, 0, safeItemCount - 1);
+      return clamp(idx, 0, safeItemCount - 1);
     },
-    [safeItemCount, fixedSize, offsets],
+    [safeItemCount, fixedSize],
   );
 
   // Measure container viewport on mount/resize and apply initialScrollOffset once.
@@ -270,7 +346,7 @@ export function useVirtualList({
       prevHorizontalRef.current = horizontal;
       prevResetKeyRef.current = resetKey;
       measurementsRef.current.clear();
-      dirtyFromRef.current = 0;
+      treeDirtyRef.current = true;
     }
 
     if (!element) return;
@@ -290,18 +366,20 @@ export function useVirtualList({
         // Skip sizes equal to the estimate so a fixed-height list keeps its O(1)
         // fast path after a resetKey/axis change (matches measureElement).
         if (measured > 0 && measured !== estimate) {
-          measurementsRef.current.set(index, measured);
+          measurementsRef.current.set(keyOf(index), measured);
         }
       }
       setMeasurementVersion((v) => v + 1);
     }
 
-    if (!appliedInitialScrollRef.current && initialScrollOffset > 0) {
+    if (!appliedInitialScrollRef.current && initialScrollOffset > 0 && safeItemCount > 0) {
       appliedInitialScrollRef.current = true;
       if (horizontal) {
         element.scrollLeft = initialScrollOffset;
+        setScrollOffset(element.scrollLeft);
       } else {
         element.scrollTop = initialScrollOffset;
+        setScrollOffset(element.scrollTop);
       }
     } else if (axisChanged) {
       setScrollOffset(horizontal ? element.scrollLeft : element.scrollTop);
@@ -327,7 +405,7 @@ export function useVirtualList({
     return () => {
       resizeObserver?.disconnect();
     };
-  }, [element, horizontal, initialScrollOffset, resetKey]);
+  }, [element, horizontal, initialScrollOffset, resetKey, keyOf, safeItemCount]);
 
   // Handle scroll events with requestAnimationFrame throttling
   useEffect(() => {
@@ -377,15 +455,15 @@ export function useVirtualList({
             : node.offsetHeight;
 
         if (measuredSize > 0) {
-          const previous = measurementsRef.current.get(index);
+          const previous = measurementsRef.current.get(keyOf(index));
           const currentItemHeight = itemHeightRef.current;
           const estimate =
             typeof currentItemHeight === "function" ? currentItemHeight(index) : currentItemHeight;
           if (previous === undefined && measuredSize === estimate) {
             // Matches the estimate: skip so fixed-height lists keep the fast path.
           } else if (previous !== measuredSize) {
-            measurementsRef.current.set(index, measuredSize);
-            markDirtyFrom(index);
+            measurementsRef.current.set(keyOf(index), measuredSize);
+            updateMeasuredSize(index, measuredSize);
             changed = true;
           }
         }
@@ -395,7 +473,7 @@ export function useVirtualList({
       }
     });
     return sharedObserverRef.current;
-  }, [markDirtyFrom, scheduleMeasurementCommit]);
+  }, [updateMeasuredSize, scheduleMeasurementCommit, keyOf]);
 
   // Dynamic element measurement callback with the shared ResizeObserver.
   const measureElement = useCallback(
@@ -418,14 +496,14 @@ export function useVirtualList({
       const rect = node.getBoundingClientRect();
       const initialSize = isHoriz ? rect.width : rect.height;
       if (initialSize > 0) {
-        const previous = measurementsRef.current.get(index);
+        const previous = measurementsRef.current.get(keyOf(index));
         // Skip sizes identical to the estimate: fixed-height lists then never
         // invalidate the prefix sums while scrolling.
         if (previous === undefined && initialSize === estimate) {
           // Matches the estimate; nothing to correct.
         } else if (previous !== initialSize) {
-          measurementsRef.current.set(index, initialSize);
-          markDirtyFrom(index);
+          measurementsRef.current.set(keyOf(index), initialSize);
+          updateMeasuredSize(index, initialSize);
           // Synchronous so a freshly measured item never causes a visible jump.
           setMeasurementVersion((v) => v + 1);
         }
@@ -449,7 +527,7 @@ export function useVirtualList({
         observer.unobserve(node);
       };
     },
-    [getSharedObserver, markDirtyFrom],
+    [getSharedObserver, updateMeasuredSize, keyOf],
   );
 
   // Disconnect the shared observer on unmount.
@@ -464,6 +542,7 @@ export function useVirtualList({
   const virtualItems = useMemo(() => {
     void measurementVersion;
     void resetKey;
+    void getItemKey;
     if (safeItemCount === 0 || viewportSize === 0 || totalSize <= 0) return [];
 
     const rawStartIndex = findStartIndex(scrollOffset);
@@ -485,7 +564,7 @@ export function useVirtualList({
         start,
         size,
         end: start + size,
-        key: i,
+        key: keyOf(i),
       });
     }
 
@@ -500,6 +579,8 @@ export function useVirtualList({
     totalSize,
     measurementVersion,
     resetKey,
+    keyOf,
+    getItemKey,
   ]);
 
   // Programmatic scrollToIndex
@@ -520,9 +601,10 @@ export function useVirtualList({
       } else if (align === "end") {
         targetOffset = itemStart - viewportSize + itemSize;
       } else if (align === "auto") {
-        if (itemStart < scrollOffset) {
+        const currentScroll = horizontal ? target.scrollLeft : target.scrollTop;
+        if (itemStart < currentScroll) {
           targetOffset = itemStart;
-        } else if (itemStart + itemSize > scrollOffset + viewportSize) {
+        } else if (itemStart + itemSize > currentScroll + viewportSize) {
           targetOffset = itemStart - viewportSize + itemSize;
         } else {
           return; // Already in full view
@@ -538,16 +620,7 @@ export function useVirtualList({
         target.scrollTo({ top: targetOffset, behavior });
       }
     },
-    [
-      element,
-      containerRef,
-      safeItemCount,
-      getOffset,
-      viewportSize,
-      scrollOffset,
-      totalSize,
-      horizontal,
-    ],
+    [element, containerRef, safeItemCount, getOffset, viewportSize, totalSize, horizontal],
   );
 
   return {

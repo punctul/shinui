@@ -71,6 +71,13 @@
     scroll-padding-top: var(--shin-control-height);
   }
 
+  /* Virtualized rows must keep one height: wrapping text would resize them mid-scroll. */
+  .shin-table-virtual-container .shin-table-cell:not(.shin-table-selection-cell) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .shin-table-header {
     background-color: var(--shin-surface);
     border-bottom: 1px solid var(--shin-border);
@@ -303,6 +310,12 @@
 
   /* While a drag is in flight the pointer travels over arbitrary cells; keep
      the cursor and suppress accidental text selection across the table. */
+  /* A wide table scrolls inside its own box instead of stretching a flex or grid parent. */
+  .shin-data-table-wrapper {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .shin-data-table-wrapper[data-resizing="true"] {
     cursor: col-resize;
     user-select: none;
@@ -415,6 +428,39 @@
       justify-content: center;
       margin-inline-start: 0;
     }
+  }
+
+  /* Grouping */
+  .shin-table-group-row {
+    --shin-table-row-bg: var(--shin-surface-secondary);
+    font-weight: var(--shin-weight-semibold);
+  }
+
+  .shin-table-group-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shin-space-xs);
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .shin-table-group-toggle[data-depth="1"] {
+    padding-inline-start: var(--shin-space-lg);
+  }
+
+  .shin-table-group-toggle[data-depth="2"],
+  .shin-table-group-toggle[data-depth="3"] {
+    padding-inline-start: var(--shin-space-2xl);
+  }
+
+  .shin-table-group-toggle:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
   }
 
   /* Row expansion */

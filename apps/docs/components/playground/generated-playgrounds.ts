@@ -43,6 +43,8 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
     import("../../content/components/date-time-picker/playground").then((m) => m.Playground),
   "description-list": () =>
     import("../../content/components/description-list/playground").then((m) => m.Playground),
+  "diff-viewer": () =>
+    import("../../content/components/diff-viewer/playground").then((m) => m.Playground),
   "donut-chart": () =>
     import("../../content/components/donut-chart/playground").then((m) => m.Playground),
   "dropdown-menu": () =>
@@ -66,6 +68,8 @@ const COMPONENT_PLAYGROUNDS: Record<ComponentSlug, () => Promise<ComponentType>>
   "line-chart": () =>
     import("../../content/components/line-chart/playground").then((m) => m.Playground),
   list: () => import("../../content/components/list/playground").then((m) => m.Playground),
+  "log-viewer": () =>
+    import("../../content/components/log-viewer/playground").then((m) => m.Playground),
   menubar: () => import("../../content/components/menubar/playground").then((m) => m.Playground),
   modal: () => import("../../content/components/modal/playground").then((m) => m.Playground),
   nav: () => import("../../content/components/nav/playground").then((m) => m.Playground),

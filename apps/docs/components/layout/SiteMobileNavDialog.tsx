@@ -4,7 +4,7 @@ import { Nav } from "@punctul/core/nav";
 import { NavLinkActive } from "@punctul/core/nav/interactive";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isDocsRoute, SITE_NAV } from "@/lib/site";
+import { isDocsRoute, SITE_NAV } from "@/lib/site-nav";
 import { DocsMobileNavDrawer } from "./DocsMobileNavDrawer";
 
 /**

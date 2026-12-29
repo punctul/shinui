@@ -1,5 +1,5 @@
 import { observeWhenReady } from "@punctul/shared/dom";
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect";
 
 export interface SlidingIndicatorBox {
@@ -133,10 +133,11 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
   // after the first render or is swapped for another node.
   useIsomorphicLayoutEffect(() => {
     const node = containerRef.current;
-    if (node) {
-      setContainer((prev) => (prev === node ? prev : node));
-      return undefined;
-    }
+    setContainer((prev) => (prev === node ? prev : node));
+  });
+
+  useEffect(() => {
+    if (!enabled || container) return undefined;
     return observeWhenReady<TContainer>(
       containerRef,
       (target) => target as TContainer,
@@ -146,7 +147,7 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
       },
       () => {},
     );
-  });
+  }, [container, enabled]);
 
   useIsomorphicLayoutEffect(() => {
     measure();
@@ -169,6 +170,7 @@ export function useSlidingIndicator<TContainer extends HTMLElement = HTMLElement
       if (transitionFrameRef.current !== null) {
         cancelAnimationFrame(transitionFrameRef.current);
         transitionFrameRef.current = null;
+        if (indicatorRef.current) indicatorRef.current.style.transition = "";
       }
       window.removeEventListener("resize", measure);
       observer?.disconnect();

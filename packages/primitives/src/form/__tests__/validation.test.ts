@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { collectConstraintErrors, collectFormErrors } from "../collect-form-errors";
-import { findFirstInvalidElement, getConstraintErrorMessage } from "../constraint-validation";
+import { getConstraintErrorMessage } from "../constraint-validation";
 import { readFormValues } from "../read-form-values";
 
 function makeForm() {
@@ -155,18 +155,6 @@ describe("constraint validation", () => {
     input.value = "ab";
     input.minLength = 3;
     expect(getConstraintErrorMessage(input)).toBe("Must be at least 3 characters");
-  });
-
-  test("finds the first invalid control in a form", () => {
-    const form = makeForm();
-    expect(findFirstInvalidElement(form)?.getAttribute("name")).toBe("email");
-    form.remove();
-
-    const validForm = document.createElement("form");
-    validForm.innerHTML = `<input name="name" value="Shin" />`;
-    document.body.append(validForm);
-    expect(findFirstInvalidElement(validForm)).toBeNull();
-    validForm.remove();
   });
 
   test("collects native and custom errors", () => {

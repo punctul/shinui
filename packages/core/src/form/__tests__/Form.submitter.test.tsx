@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+import { useForm } from "@punctul/primitives/form";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useActionState } from "react";
 import { Form } from "..";
@@ -137,5 +138,37 @@ describe("Form submit button and actions", () => {
     await act(async () => fireEvent.click(button));
     await waitFor(() => expect(requestSubmitSpy).toHaveBeenCalledTimes(1));
     expect(requestSubmitSpy.mock.calls[0]?.[0]).toBe(button);
+  });
+
+  test("resubmits natively when form={formInstance} has a string action or formAction", async () => {
+    function Demo({ valid }: { valid: boolean }) {
+      const formInstance = useForm({
+        schema: () => (valid ? {} : { title: "Required" }),
+      });
+      return (
+        <Form form={formInstance} action="/api/save">
+          <input name="title" defaultValue="Hello" />
+          <button type="submit">save</button>
+          <button type="submit" formAction="/api/alt">
+            alt
+          </button>
+        </Form>
+      );
+    }
+
+    const { rerender } = render(<Demo valid={false} />);
+    const form = document.querySelector("form")!;
+    // A click itself goes through requestSubmit, so the Form's resubmit is the second call.
+    const requestSubmit = form.requestSubmit.bind(form);
+    const requestSubmitSpy = mock((button?: HTMLElement | null) => requestSubmit(button));
+    form.requestSubmit = requestSubmitSpy;
+    await act(async () => fireEvent.click(screen.getByText("save")));
+    expect(requestSubmitSpy).toHaveBeenCalledTimes(1);
+    requestSubmitSpy.mockClear();
+
+    rerender(<Demo valid />);
+    await act(async () => fireEvent.click(screen.getByText("alt")));
+    await waitFor(() => expect(requestSubmitSpy).toHaveBeenCalledTimes(2));
+    expect(requestSubmitSpy.mock.calls[1]?.[0]).toBe(screen.getByText("alt"));
   });
 });

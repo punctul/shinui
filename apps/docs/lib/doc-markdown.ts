@@ -80,12 +80,11 @@ export function docToMarkdown(doc: DocItemView, kind: "component" | "hook"): str
     );
   }
 
-  if (doc.returnType !== undefined) {
-    blocks.push(`## Return value\n\nSignature: \`${doc.returnType}\``);
-  }
-
-  if ((doc.returns?.length ?? 0) > 0) {
-    blocks.push(renderPropSections(doc.returns ?? [], false));
+  const returns = doc.returns ?? [];
+  if (doc.returnType !== undefined || returns.length > 0) {
+    blocks.push("## Return value");
+    if (doc.returnType !== undefined) blocks.push(`Signature: \`${doc.returnType}\``);
+    if (returns.length > 0) blocks.push(renderPropSections(returns, false));
   }
 
   const notes = doc.notes ?? [];

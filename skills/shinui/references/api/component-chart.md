@@ -176,6 +176,8 @@ import { ChartTooltip, useChartLayout } from "@punctul/core/chart/interactive";
 | :--- | :--- | :--- | :--- |
 | syncId / ownerId / hoverIndex / pointCount | string \| undefined / string / number \| null / number | — | Publishes the local hover index (normalized by point count) onto the shared cross-chart sync bus |
 
+## Return value
+
 ### useChartLayout
 
 | Return key | Type | Description |

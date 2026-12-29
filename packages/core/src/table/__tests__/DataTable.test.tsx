@@ -25,6 +25,27 @@ const columns: ColumnDef<UserRecord>[] = [
 ];
 
 describe("DataTable Component", () => {
+  test("virtualized spacers follow the rendered row height, not the estimate", () => {
+    const rect = spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      height: 50,
+    } as DOMRect);
+    const data = Array.from({ length: 100 }, (_, id) => ({
+      id,
+      name: `User ${id}`,
+      role: "Developer",
+      age: 30,
+    }));
+    const { container } = render(
+      <DataTable data={data} columns={columns} virtualized virtualRowHeight={32} />,
+    );
+    const rows = container.querySelectorAll("tbody tr[data-row-id]");
+    const spacer = container.querySelector<HTMLElement>('tbody tr[role="presentation"]');
+    rect.mockRestore();
+
+    expect(spacer?.style.height).toBe(`${(100 - rows.length) * 50}px`);
+    expect(container.querySelector("table")?.style.minWidth).toBe("420px");
+  });
+
   test("renders tabular records accurately", () => {
     render(<DataTable data={testUsers} columns={columns} />);
 

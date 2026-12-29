@@ -3,7 +3,7 @@
 import { Nav } from "@punctul/core/nav";
 import { NavLinkActive } from "@punctul/core/nav/interactive";
 import Link from "next/link";
-import { SITE_NAV } from "@/lib/site";
+import { SITE_NAV } from "@/lib/site-nav";
 
 export function NavbarLinks() {
   return (

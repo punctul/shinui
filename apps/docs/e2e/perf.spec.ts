@@ -62,4 +62,46 @@ test.describe("virtualization performance", () => {
     expect(finalRows).toBeGreaterThan(0);
     expect(finalRows).toBeLessThan(60);
   });
+
+  test("virtual table rows do not jump while scrolling", async ({ page }) => {
+    await page.goto("/docs/components/data-table");
+    await waitForHydration(page);
+
+    const container = page.locator(".shin-table-virtual-container");
+    await container.scrollIntoViewIfNeeded();
+
+    // Distance of the first visible row from where a constant row height puts it.
+    const offsetAt = (scrollTop: number) =>
+      container.evaluate(async (element, top) => {
+        element.scrollTop = top;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const row = [...element.querySelectorAll<HTMLElement>("tbody tr[data-row-id]")].find(
+          (node) => node.getBoundingClientRect().bottom > element.getBoundingClientRect().top + 40,
+        );
+        if (!row) return Number.NaN;
+        const { top: rowTop, height } = row.getBoundingClientRect();
+        const index = Number(row.dataset.index);
+        return rowTop - element.getBoundingClientRect().top - (index * height - element.scrollTop);
+      }, scrollTop);
+
+    const baseline = await offsetAt(200);
+    for (const top of [400, 900, 1800, 900, 400]) {
+      expect(Math.abs((await offsetAt(top)) - baseline)).toBeLessThan(2);
+    }
+  });
+
+  test("a 250,000 row server grid keeps a bounded DOM and loads the end", async ({ page }) => {
+    await page.goto("/docs/recipes/server-grid");
+    await waitForHydration(page);
+
+    const container = page.getByRole("region", { name: "250,000 events" });
+    await container.scrollIntoViewIfNeeded();
+    await expect(container.getByRole("cell", { name: "1", exact: true })).toBeVisible();
+
+    await container.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect(container.getByRole("cell", { name: "250000", exact: true })).toBeVisible();
+    expect(await container.locator("tbody tr").count()).toBeLessThan(60);
+  });
 });

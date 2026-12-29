@@ -11,7 +11,7 @@ import {
   type Strategy,
   shift,
 } from "@floating-ui/dom";
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useIsomorphicLayoutEffect } from "../performance/use-isomorphic-layout-effect";
 
 export interface FloatingPosition {
@@ -83,6 +83,23 @@ export function useFloating({
   });
 
   const hasArrow = Boolean(arrowRef);
+  // Track live reference/content nodes so positioning re-binds when <Portal>
+  // swaps inline SSR markup for a portalled DOM node after hydration.
+  const [referenceNode, setReferenceNode] = useState<ReferenceElement | null>(null);
+  const [contentNode, setContentNode] = useState<HTMLElement | null>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open) {
+      setReferenceNode((prev) => (prev === null ? prev : null));
+      setContentNode((prev) => (prev === null ? prev : null));
+      return;
+    }
+    const nextReference = referenceRef.current;
+    const nextContent = contentRef.current;
+    setReferenceNode((prev) => (prev === nextReference ? prev : nextReference));
+    setContentNode((prev) => (prev === nextContent ? prev : nextContent));
+  });
+
   // Remember whether this hook owns the content's inherited dir/data-theme so
   // they can be refreshed on reopen without stripping them during exit.
   const inheritedDirRef = useRef(false);
@@ -91,17 +108,17 @@ export function useFloating({
   // Clear stale `data-positioned="true"` before paint when re-opening mid-exit
   // or with `forceMount`, preventing a single-frame flash at old coordinates.
   useIsomorphicLayoutEffect(() => {
-    const content = contentRef.current;
+    const content = contentNode ?? contentRef.current;
     if (!open || !content) return;
     content.setAttribute("data-positioned", "false");
-  }, [open, updateKey, contentRef]);
+  }, [open, updateKey, contentNode, contentRef]);
 
   useEffect(() => {
     // `updateKey` is an intentional trigger to re-run positioning when the
     // anchor changes while the overlay stays open (e.g. context menu pointer).
     void updateKey;
-    const reference = referenceRef.current;
-    const content = contentRef.current;
+    const reference = referenceNode ?? referenceRef.current;
+    const content = contentNode ?? contentRef.current;
     if (!open || !reference || !content) return;
 
     let disposed = false;
@@ -240,6 +257,8 @@ export function useFloating({
     padding,
     hasArrow,
     arrowPadding,
+    referenceNode,
+    contentNode,
     referenceRef,
     contentRef,
     updateKey,

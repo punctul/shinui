@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 /** Matches the module specifier of `import ... from "x"`, `export ... from "x"` and side-effect `import "x"` statements. */
-const MODULE_SPECIFIER_RE = /(\bfrom\s+|(?:^|[\s;}])import\s+)(["'])([^"']+)\2/g;
+export const MODULE_SPECIFIER_RE = /(\bfrom\s+|(?:^|[\s;}])import\s+)(["'])([^"']+)\2/g;
 
 /** Returns every module specifier in a source file, in source order. */
 export function collectModuleSpecifiers(content: string): string[] {

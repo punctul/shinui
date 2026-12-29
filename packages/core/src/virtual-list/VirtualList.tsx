@@ -56,6 +56,11 @@ export interface VirtualListProps<T> extends Omit<ComponentProps<"div">, "childr
    * filtering, or switching to a new `itemHeight` function).
    */
   resetKey?: unknown;
+  /**
+   * Stable id of an item (default: its index). Pass it when items are sorted, filtered or
+   * inserted, so row state and measured heights stay with their item.
+   */
+  getKey?: ((item: T, index: number) => string | number) | undefined;
   /** Render prop called for each visible virtual item */
   children: (item: T, index: number, virtualItem: VirtualItem) => ReactNode;
   /** Optional fallback content when data array is empty */
@@ -77,6 +82,7 @@ export function VirtualList<T>({
   initialScrollOffset = 0,
   defaultViewportSize = 400,
   resetKey,
+  getKey,
   children,
   emptyContent,
   label = "Scrollable list",
@@ -99,6 +105,15 @@ export function VirtualList<T>({
     [itemHeight, data],
   );
 
+  // New identity only when the data changes, even if `getKey` is written inline.
+  const getKeyRef = useRef(getKey);
+  getKeyRef.current = getKey;
+  const hasKey = getKey !== undefined;
+  const getItemKey = useMemo(
+    () => (hasKey ? (index: number) => getKeyRef.current!(data[index]!, index) : undefined),
+    [hasKey, data],
+  );
+
   const { virtualItems, totalSize, scrollOffset, viewportSize, scrollToIndex, measureElement } =
     useVirtualList({
       itemCount: data.length,
@@ -109,6 +124,7 @@ export function VirtualList<T>({
       initialScrollOffset,
       defaultViewportSize,
       resetKey,
+      getItemKey,
     });
 
   useImperativeHandle(

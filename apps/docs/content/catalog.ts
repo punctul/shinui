@@ -28,6 +28,7 @@ export type ComponentSlug =
   | "date-picker"
   | "date-time-picker"
   | "description-list"
+  | "diff-viewer"
   | "donut-chart"
   | "dropdown-menu"
   | "dropzone"
@@ -42,6 +43,7 @@ export type ComponentSlug =
   | "kbd"
   | "line-chart"
   | "list"
+  | "log-viewer"
   | "menubar"
   | "modal"
   | "nav"
@@ -145,6 +147,7 @@ import { doc as dataTableDoc } from "./components/data-table/doc";
 import { doc as datePickerDoc } from "./components/date-picker/doc";
 import { doc as dateTimePickerDoc } from "./components/date-time-picker/doc";
 import { doc as descriptionListDoc } from "./components/description-list/doc";
+import { doc as diffViewerDoc } from "./components/diff-viewer/doc";
 import { doc as donutChartDoc } from "./components/donut-chart/doc";
 import { doc as dropdownMenuDoc } from "./components/dropdown-menu/doc";
 import { doc as dropzoneDoc } from "./components/dropzone/doc";
@@ -159,6 +162,7 @@ import { doc as inputDoc } from "./components/input/doc";
 import { doc as kbdDoc } from "./components/kbd/doc";
 import { doc as lineChartDoc } from "./components/line-chart/doc";
 import { doc as listDoc } from "./components/list/doc";
+import { doc as logViewerDoc } from "./components/log-viewer/doc";
 import { doc as menubarDoc } from "./components/menubar/doc";
 import { doc as modalDoc } from "./components/modal/doc";
 import { doc as navDoc } from "./components/nav/doc";
@@ -261,6 +265,7 @@ export const COMPONENTS_DOCS: Record<ComponentSlug, DocItem> = {
   "date-picker": datePickerDoc,
   "date-time-picker": dateTimePickerDoc,
   "description-list": descriptionListDoc,
+  "diff-viewer": diffViewerDoc,
   "donut-chart": donutChartDoc,
   "dropdown-menu": dropdownMenuDoc,
   dropzone: dropzoneDoc,
@@ -275,6 +280,7 @@ export const COMPONENTS_DOCS: Record<ComponentSlug, DocItem> = {
   kbd: kbdDoc,
   "line-chart": lineChartDoc,
   list: listDoc,
+  "log-viewer": logViewerDoc,
   menubar: menubarDoc,
   modal: modalDoc,
   nav: navDoc,

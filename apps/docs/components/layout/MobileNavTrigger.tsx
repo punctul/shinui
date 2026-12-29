@@ -5,7 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@punctul/core/tooltip";
 import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
 import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { isDocsRoute } from "@/lib/site";
+import { isDocsRoute } from "@/lib/site-nav";
 import { useMobileNav } from "./MobileNavProvider";
 
 export function MobileNavTrigger() {

@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import {
   buildEsmEntry,
   fixDeclarationImports,
-  prependUseClientWithSourcemap,
+  prependUseClient,
   reexecWithoutSideEffectsIfNeeded,
   rewriteDeclarationSpecifiers,
   toCjsOutdir,
@@ -55,37 +55,25 @@ describe("toCjsOutdir", () => {
   });
 });
 
-describe("prependUseClientWithSourcemap", () => {
-  test("prepends directive and shifts sourcemap mappings by one line", () => {
+describe("prependUseClient", () => {
+  test("prepends directive when missing", () => {
     const dir = makeTempDir();
     const outPath = join(dir, "index.js");
-    const mapPath = `${outPath}.map`;
     writeFileSync(outPath, "export const x = 1;\n", "utf-8");
-    writeFileSync(mapPath, JSON.stringify({ version: 3, mappings: "AAAA" }), "utf-8");
 
-    prependUseClientWithSourcemap(outPath);
+    prependUseClient(outPath);
 
     expect(readFileSync(outPath, "utf-8")).toBe('"use client";\nexport const x = 1;\n');
-    expect(JSON.parse(readFileSync(mapPath, "utf-8"))).toEqual({
-      version: 3,
-      mappings: ";AAAA",
-    });
   });
 
   test("is idempotent when directive is already present", () => {
     const dir = makeTempDir();
     const outPath = join(dir, "index.js");
-    const mapPath = `${outPath}.map`;
     writeFileSync(outPath, '"use client";\nexport const x = 1;\n', "utf-8");
-    writeFileSync(mapPath, JSON.stringify({ version: 3, mappings: ";AAAA" }), "utf-8");
 
-    prependUseClientWithSourcemap(outPath);
+    prependUseClient(outPath);
 
     expect(readFileSync(outPath, "utf-8")).toBe('"use client";\nexport const x = 1;\n');
-    expect(JSON.parse(readFileSync(mapPath, "utf-8"))).toEqual({
-      version: 3,
-      mappings: ";AAAA",
-    });
   });
 });
 
@@ -93,8 +81,12 @@ describe("declaration specifier rewriting", () => {
   test("adds .js only to extensionless relative imports and exports", () => {
     const input = [
       'export * from "./dtcg";',
+      'export * from "..";',
+      'export * from ".";',
       'import type { X } from "../types";',
       'export declare const image: import("./nested").Image;',
+      'export declare const pattern: import("..").ChartPattern;',
+      'import "./foo.types";',
       'import "./side-effect";',
       'export * from "./styles.css";',
       'export * from "./data.json";',
@@ -106,8 +98,12 @@ describe("declaration specifier rewriting", () => {
     const output = rewriteDeclarationSpecifiers(input);
 
     expect(output).toContain('export * from "./dtcg.js";');
+    expect(output).toContain('export * from "../index.js";');
+    expect(output).toContain('export * from "./index.js";');
     expect(output).toContain('import type { X } from "../types.js";');
     expect(output).toContain('import("./nested.js").Image');
+    expect(output).toContain('import("../index.js").ChartPattern');
+    expect(output).toContain('import "./foo.types.js";');
     expect(output).toContain('import "./side-effect.js";');
     expect(output).toContain('export * from "./styles.css";');
     expect(output).toContain('export * from "./data.json";');
@@ -167,6 +163,55 @@ describe("declaration specifier rewriting", () => {
 
     expect(await runTsc(dir)).not.toBe(0);
     fixDeclarationImports(join(pkgDir, "dist"));
+    expect(await runTsc(dir)).toBe(0);
+  });
+
+  test("fixDeclarationImports rewrites bare parent imports for NodeNext", async () => {
+    const dir = makeTempDir();
+    const pkgDir = join(dir, "node_modules/fixture-pkg");
+    writeFile(join(dir, "package.json"), '{"name":"consumer","type":"module"}\n');
+    writeFile(
+      join(dir, "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2023",
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+        },
+        include: ["index.ts"],
+      }),
+    );
+    writeFile(
+      join(dir, "index.ts"),
+      'import { value, thing } from "fixture-pkg/sub";\nexport const out = { value, thing };\n',
+    );
+    writeFile(
+      join(pkgDir, "package.json"),
+      JSON.stringify({
+        name: "fixture-pkg",
+        type: "module",
+        exports: {
+          "./sub": { types: "./dist/sub/index.d.ts", import: "./dist/sub/index.js" },
+        },
+      }),
+    );
+    writeFile(
+      join(pkgDir, "dist/index.d.ts"),
+      "export declare const value: number;\nexport interface Thing { id: string; }\n",
+    );
+    writeFile(
+      join(pkgDir, "dist/sub/index.d.ts"),
+      'export * from "..";\nexport declare const thing: import("..").Thing;\n',
+    );
+
+    expect(await runTsc(dir)).not.toBe(0);
+    fixDeclarationImports(join(pkgDir, "dist"));
+    expect(readFileSync(join(pkgDir, "dist/sub/index.d.ts"), "utf-8")).toBe(
+      'export * from "../index.js";\nexport declare const thing: import("../index.js").Thing;\n',
+    );
     expect(await runTsc(dir)).toBe(0);
   });
 });

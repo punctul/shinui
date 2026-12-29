@@ -32,6 +32,11 @@ interface UseTableColumnResizingOptions<TData> {
   onColumnWidthsChange: ((widths: Map<string, number>) => void) | undefined;
 }
 
+/** True for a second concurrent pointer, which must not drive the drag. */
+function isOtherPointer(activeId: number | undefined, event: { pointerId: number }): boolean {
+  return activeId !== undefined && event.pointerId !== undefined && event.pointerId !== activeId;
+}
+
 /**
  * Column width state, reconciliation, and pointer/keyboard resize gestures for
  * `useDataTable`. Widths commit as whole pixels so `aria-valuenow`, persistence
@@ -358,20 +363,16 @@ export function useTableColumnResizing<TData>({
       // Fallback when pointer capture is unavailable (older engines / non-DOM
       // targets): keep tracking the drag on the window so it can't get stuck.
       if (!captured && typeof window !== "undefined") {
-        const isSamePointer = (ev: PointerEvent) =>
-          active.pointerId === undefined ||
-          ev.pointerId === undefined ||
-          ev.pointerId === active.pointerId;
         const onMove = (ev: PointerEvent) => {
-          if (!isSamePointer(ev)) return;
+          if (isOtherPointer(active.pointerId, ev)) return;
           moveResize(ev.clientX, target);
         };
         const onUp = (ev: PointerEvent) => {
-          if (!isSamePointer(ev)) return;
+          if (isOtherPointer(active.pointerId, ev)) return;
           finishResize(target, false);
         };
         const onCancel = (ev: PointerEvent) => {
-          if (!isSamePointer(ev)) return;
+          if (isOtherPointer(active.pointerId, ev)) return;
           finishResize(target, true);
         };
         const detach = () => {
@@ -396,13 +397,7 @@ export function useTableColumnResizing<TData>({
       const active = activeResizeRef.current;
       if (!active) return;
       // Ignore a second concurrent pointer driving the same drag.
-      if (
-        active.pointerId !== undefined &&
-        e.pointerId !== undefined &&
-        e.pointerId !== active.pointerId
-      ) {
-        return;
-      }
+      if (isOtherPointer(active.pointerId, e)) return;
       moveResize(e.clientX, e.currentTarget ?? (e.target as HTMLElement | null));
     },
     [moveResize],
@@ -412,13 +407,7 @@ export function useTableColumnResizing<TData>({
     (e: ReactPointerEvent<HTMLDivElement>) => {
       const active = activeResizeRef.current;
       if (!active) return;
-      if (
-        active.pointerId !== undefined &&
-        e.pointerId !== undefined &&
-        e.pointerId !== active.pointerId
-      ) {
-        return;
-      }
+      if (isOtherPointer(active.pointerId, e)) return;
       finishResize(e.currentTarget ?? (e.target as HTMLElement | null), false);
     },
     [finishResize],
@@ -428,13 +417,7 @@ export function useTableColumnResizing<TData>({
     (e: ReactPointerEvent<HTMLDivElement>) => {
       const active = activeResizeRef.current;
       if (!active) return;
-      if (
-        active.pointerId !== undefined &&
-        e.pointerId !== undefined &&
-        e.pointerId !== active.pointerId
-      ) {
-        return;
-      }
+      if (isOtherPointer(active.pointerId, e)) return;
       // Cancel reverts the preview instead of committing it.
       finishResize(e.currentTarget ?? (e.target as HTMLElement | null), true);
     },

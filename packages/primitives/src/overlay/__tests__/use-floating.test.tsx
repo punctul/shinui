@@ -164,4 +164,38 @@ describe("useFloating (shared anchored-floating engine)", () => {
 
     expect(content.getAttribute("dir")).toBeNull();
   });
+
+  test("re-positions when contentRef swaps to a new DOM node while open", async () => {
+    function SwappingFixture({ swapped }: { swapped: boolean }) {
+      const triggerRef = useRef<HTMLButtonElement>(null);
+      const contentRef = useRef<HTMLDivElement>(null);
+      useFloating({ open: true, referenceRef: triggerRef, contentRef });
+      return (
+        <>
+          <button ref={triggerRef} type="button">
+            trigger
+          </button>
+          {swapped ? (
+            <div key="b" ref={contentRef} data-testid="content-b">
+              B
+            </div>
+          ) : (
+            <div key="a" ref={contentRef} data-testid="content-a">
+              A
+            </div>
+          )}
+        </>
+      );
+    }
+
+    const { rerender } = render(<SwappingFixture swapped={false} />);
+    await flush();
+    expect(screen.getByTestId("content-a").getAttribute("data-positioned")).toBe("true");
+
+    rerender(<SwappingFixture swapped />);
+    await flush();
+    const contentB = screen.getByTestId("content-b");
+    expect(contentB.getAttribute("data-positioned")).toBe("true");
+    expect(contentB.style.position).toBe("absolute");
+  });
 });

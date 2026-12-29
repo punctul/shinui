@@ -2,6 +2,26 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { act, renderHook } from "@testing-library/react";
 import { useLocalStorage } from "..";
 
+// happy-dom caches bound Storage methods, so patching the instance or prototype is ignored.
+function breakStorage(method: "setItem" | "removeItem", error: DOMException): () => void {
+  const real = window.localStorage;
+  const descriptor = Object.getOwnPropertyDescriptor(window, "localStorage");
+  const fake = {
+    getItem: (key: string) => real.getItem(key),
+    setItem: (key: string, value: string) => real.setItem(key, value),
+    removeItem: (key: string) => real.removeItem(key),
+    clear: () => real.clear(),
+    [method]: () => {
+      throw error;
+    },
+  };
+  Object.defineProperty(window, "localStorage", { configurable: true, value: fake });
+  return () => {
+    if (descriptor) Object.defineProperty(window, "localStorage", descriptor);
+    else Reflect.deleteProperty(window, "localStorage");
+  };
+}
+
 describe("useLocalStorage", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -165,17 +185,18 @@ describe("useLocalStorage", () => {
   test("keeps the in-memory value when a write throws, then persists later writes", () => {
     const { result } = renderHook(() => useLocalStorage("quota-key", "initial"));
 
-    const originalSetItem = window.localStorage.setItem;
-    window.localStorage.setItem = () => {
-      throw new DOMException("Quota exceeded", "QuotaExceededError");
-    };
+    const restoreStorage = breakStorage(
+      "setItem",
+      new DOMException("Quota exceeded", "QuotaExceededError"),
+    );
     try {
       act(() => {
         result.current[1]("next");
       });
       expect(result.current[0]).toBe("next");
+      expect(window.localStorage.getItem("quota-key")).toBeNull();
     } finally {
-      window.localStorage.setItem = originalSetItem;
+      restoreStorage();
     }
 
     act(() => {
@@ -222,18 +243,19 @@ describe("useLocalStorage", () => {
     const hook1 = renderHook(() => useLocalStorage("recover-key", "initial"));
     const hook2 = renderHook(() => useLocalStorage("recover-key", "initial"));
 
-    const originalSetItem = window.localStorage.setItem;
-    window.localStorage.setItem = () => {
-      throw new DOMException("Quota exceeded", "QuotaExceededError");
-    };
+    const restoreStorage = breakStorage(
+      "setItem",
+      new DOMException("Quota exceeded", "QuotaExceededError"),
+    );
     try {
       act(() => {
         hook1.result.current[1]("unpersisted");
       });
       expect(hook1.result.current[0]).toBe("unpersisted");
       expect(hook2.result.current[0]).toBe("unpersisted");
+      expect(window.localStorage.getItem("recover-key")).toBeNull();
     } finally {
-      window.localStorage.setItem = originalSetItem;
+      restoreStorage();
     }
 
     act(() => {
@@ -241,6 +263,56 @@ describe("useLocalStorage", () => {
     });
     expect(hook1.result.current[0]).toBe("recovered");
     expect(hook2.result.current[0]).toBe("recovered");
+    expect(window.localStorage.getItem("recover-key")).toBe(JSON.stringify("recovered"));
+  });
+
+  test("keeps in-memory value with an inline deserializer after QuotaExceededError", () => {
+    const { result, rerender } = renderHook(
+      ({ tick }: { tick: number }) => {
+        void tick;
+        return useLocalStorage("inline-quota-key", "initial", {
+          serializer: (v) => JSON.stringify(v),
+          deserializer: (raw) => JSON.parse(raw) as string,
+        });
+      },
+      { initialProps: { tick: 0 } },
+    );
+
+    const restoreStorage = breakStorage(
+      "setItem",
+      new DOMException("Quota exceeded", "QuotaExceededError"),
+    );
+    try {
+      act(() => {
+        result.current[1]("in-memory");
+      });
+      expect(result.current[0]).toBe("in-memory");
+      expect(window.localStorage.getItem("inline-quota-key")).toBeNull();
+
+      rerender({ tick: 1 });
+      expect(result.current[0]).toBe("in-memory");
+    } finally {
+      restoreStorage();
+    }
+  });
+
+  test("syncs sibling hooks when removeItem throws", () => {
+    window.localStorage.setItem("remove-throw-key", JSON.stringify("saved"));
+    const hook1 = renderHook(() => useLocalStorage("remove-throw-key", "fallback"));
+    const hook2 = renderHook(() => useLocalStorage("remove-throw-key", "fallback"));
+    expect(hook1.result.current[0]).toBe("saved");
+    expect(hook2.result.current[0]).toBe("saved");
+
+    const restoreStorage = breakStorage("removeItem", new DOMException("Blocked", "SecurityError"));
+    try {
+      act(() => {
+        hook1.result.current[2]();
+      });
+      expect(hook1.result.current[0]).toBe("fallback");
+      expect(hook2.result.current[0]).toBe("fallback");
+    } finally {
+      restoreStorage();
+    }
   });
 
   test("keeps sibling hooks in sync when localStorage is blocked", () => {

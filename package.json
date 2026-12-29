@@ -34,6 +34,7 @@
     "check:coverage": "bun run scripts/check-coverage.ts",
     "ratchet:coverage": "bun run scripts/ratchet-coverage.ts",
     "check:exports": "bun run scripts/check-exports.ts",
+    "check:size": "bun run scripts/check-size.ts",
     "check:packages": "bun run scripts/check-packages.ts",
     "check:spacing": "bun run scripts/check-spacing-tokens.ts",
     "check:motion": "bun run scripts/check-motion.ts",

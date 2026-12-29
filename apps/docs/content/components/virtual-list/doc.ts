@@ -61,6 +61,13 @@ export const doc = {
     },
     {
       component: "VirtualList",
+      name: "getKey",
+      type: "(item, index) => string | number",
+      description:
+        "Stable item id, so row state and measured heights stay with the item when data moves",
+    },
+    {
+      component: "VirtualList",
       name: "resetKey",
       type: "unknown",
       description:

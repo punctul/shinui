@@ -19,6 +19,12 @@ export type SelectionMode = "none" | "single" | "multiple";
  */
 type ColumnResizeMode = "fit-content" | "declared";
 
+/** Rows the virtualizer wants, overscan included: `start` inclusive, `end` exclusive. */
+export interface TableRange {
+  start: number;
+  end: number;
+}
+
 export interface HeaderContext<TData> {
   column: ColumnDef<TData>;
   isSorted: boolean;
@@ -32,7 +38,18 @@ export interface CellContext<TData> {
   index: number;
 }
 
+/** Summary shown in a group row. The named ones skip empty and non-numeric cells. */
+export type Aggregate<TData> =
+  | "sum"
+  | "avg"
+  | "min"
+  | "max"
+  | "count"
+  | ((values: unknown[], rows: readonly TData[]) => ReactNode);
+
 export interface ColumnDef<TData> {
+  /** Value shown for this column in group rows (see `DataTable` `groupBy`). */
+  aggregate?: Aggregate<TData>;
   /** Unique column identifier */
   id: string;
   /** Header label or render function */

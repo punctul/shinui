@@ -1,7 +1,7 @@
 # ShinUI Roadmap
 
 > **Type:** Plan · **Status:** Active
-> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-24
+> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-29
 > **Applies to:** v0.4.x
 > **Canonical for:** delivery status, current priorities, candidate next work
 > **Related:** [Architecture](./architecture.md) · [Expansion Plan](./expansion-plan.md) · [Review gates](./review-gates.md) · [Reports](./reports/)
@@ -46,19 +46,35 @@ Release notes and the authoritative change history live in each package's `CHANG
 
 ## 3. Now
 
-- Stabilize the expanded API surface: triage regressions, keep the e2e/a11y/performance suites
-  green, and add production dogfooding for new controls and docs surfaces.
-- Keep documentation and generated inventories in sync (`check:docs`, registry freshness).
-- Keep the consumer Agent Skill references fresh with `bun run build:skill` / `check:skill`
-  (including `check:skill:eval`); see [Agent Skill](./agent-skill.md).
-- Keep internal document metadata (`Last reviewed`, `Applies to`, index tables) in sync with the
-  files they describe.
+**Server-first data grid** — a grid for React Server Components where the URL holds the state,
+the server does the heavy work, and the client handles interaction only. Implemented, unreleased:
+
+- Server mode for `DataTable` (`rowCount`).
+- URL state: `@punctul/core/table/query`, `useTableQuery`,
+  [ADR 0002](./adr/0002-server-grid-boundary.md), and a server-grid recipe.
+- Range loading while scrolling (`dataOffset`, `onVisibleRangeChange`).
+- Client-side grouping and aggregation (`groupBy`, `ColumnDef.aggregate`).
+- Evidence: the `check:size` gate, `apps/docs/scripts/measure-grid.ts`, and three engineering notes.
+
+Also implemented: an error state with retry, controllable groups, and the `LogViewer` and
+`DiffViewer` components with a deployments recipe.
+
+Next: release it, then measure it in Firefox and Safari.
+
+Alongside it: keep the e2e/a11y/performance suites green and docs, registries, and the Agent Skill
+in sync (`check:docs`, `check:skill`); see [Agent Skill](./agent-skill.md).
 
 ---
 
 ## 4. Next (candidates)
 
-These were evaluated during the hardening effort and remain reasonable follow-ups:
+After the data grid release, in this order:
+
+- A json-render catalog for tables and charts, once the generative UI formats settle.
+- A CSS Anchor Positioning spike; supersede [ADR 0001](./adr/0001-floating-positioning.md) with a
+  new ADR if it holds up.
+
+Smaller follow-ups from the hardening effort:
 
 1. **Chart interaction reuse.** Scatter and Candlestick only need `ChartGrid`/`useChartInteraction`
    reuse once a 2D closest-point strategy is required; Bar already shares both. Deferred until a
@@ -72,6 +88,10 @@ These were evaluated during the hardening effort and remain reasonable follow-up
    `RangeSlider`, Theme Studio, and the new hooks.
 
 **Evaluated and closed:**
+
+- **AI chat components** (`PromptComposer`, `Conversation`/`Message`, `ToolCall`/`ApprovalCard`,
+  `Citation`/`SourceList`). Closed: widely available in the shadcn ecosystem, so they would not set
+  ShinUI apart.
 
 - **Shared cartesian chart shell for Bar/Scatter/Candlestick.** Shared chrome already lives in
   `ChartSurface`, `useCartesianChrome`, `ChartGrid`, `CartesianAxes`, and `useChartLayout`; Bar

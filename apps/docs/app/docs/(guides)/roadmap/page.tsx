@@ -50,10 +50,9 @@ const SHIPPED = [
 ] as const;
 
 const NEXT = [
-  "Keep dependency policy and performance metrics current as public entrypoints are added.",
-  "Reduce duplication between Line and Area charts without increasing per-subpath cost.",
-  "Move static Modal/AlertDialog slots into server files for a small client-JS win.",
-  "Refine DataTable sticky columns, resize cleanup, and virtualized row measurement.",
+  "Measure the data grid in Firefox and Safari.",
+  "A json-render catalog for tables and charts, once generative UI formats settle.",
+  "A CSS Anchor Positioning spike for floating surfaces.",
   "Revisit chart interaction reuse for Scatter and Candlestick once a shared 2D closest-point strategy exists.",
 ] as const;
 
@@ -122,7 +121,7 @@ export default function RoadmapPage() {
         <DocSection
           id="shipped"
           title="Shipped"
-          description="The foundation is in place; the current focus is stabilization."
+          description="The foundation is in place; the current focus is the data grid."
         >
           <Table density="compact">
             <TableHeader>
@@ -148,12 +147,12 @@ export default function RoadmapPage() {
               <CardHeader>
                 <div className="flex items-center gap-sm">
                   <FlaskConical size={ICONS.md} aria-hidden="true" className="text-primary" />
-                  <CardTitle>Stabilize v0.1.x</CardTitle>
+                  <CardTitle>Server-first data grid</CardTitle>
                 </div>
               </CardHeader>
               <CardContent>
                 <Text variant="muted">
-                  Triage regressions and keep the e2e, accessibility, and performance suites green.
+                  Built and awaiting release: server mode, URL state, range loading, and grouping.
                 </Text>
               </CardContent>
             </Card>
