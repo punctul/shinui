@@ -16,7 +16,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Portal } from "../utils/Portal";
+import { Portal } from "../internal/components/Portal";
 import { ToastCard } from "./ToastCard";
 import { autoCloseToast, toast, toastStore } from "./toast-store";
 import type { ToasterProps, ToastItem, ToastPosition } from "./types";
@@ -74,6 +74,7 @@ export function Toaster({
   onFocus,
   onBlur,
   onKeyDown,
+  "aria-label": ariaLabel,
   ...props
 }: ToasterProps) {
   const toasts = useSyncExternalStore(
@@ -318,7 +319,7 @@ export function Toaster({
     <section
       ref={sectionRef}
       tabIndex={-1}
-      aria-label="Notifications"
+      aria-label={ariaLabel ?? (props["aria-labelledby"] ? undefined : "Notifications")}
       className={cn("shin-toaster", className)}
       data-position={resolvedPosition}
       data-expanded={isExpanded ? "true" : "false"}

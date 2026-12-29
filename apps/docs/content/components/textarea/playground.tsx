@@ -14,7 +14,6 @@ interface TextareaPlaygroundProps {
   label: string;
   placeholder: string;
   description: string;
-  helperText: string;
   defaultValue: string;
 }
 
@@ -38,7 +37,6 @@ function TextareaDemo({ values }: { values: TextareaPlaygroundProps }) {
       onChange={(event) => setText(event.target.value)}
       error={values.hasError ? "Project description is too short" : undefined}
       description={!values.hasError ? values.description || undefined : undefined}
-      helperText={!values.hasError ? values.helperText : undefined}
     />
   );
 }
@@ -76,10 +74,6 @@ export const Playground = definePlayground<TextareaPlaygroundProps>({
       default: "Enter multi-line details...",
     },
     description: {
-      default: "",
-      description: "Canonical helper text; overrides the deprecated helperText alias when set",
-    },
-    helperText: {
       default: "Maximum 200 characters",
     },
     defaultValue: {
@@ -107,7 +101,7 @@ export const Playground = definePlayground<TextareaPlaygroundProps>({
       ? '\n  error="Project description is too short"'
       : values.description
         ? `\n  description="${values.description}"`
-        : `\n  helperText="${values.helperText}"`
+        : ""
   }
 />`,
   render: (values) => <TextareaDemo values={values} />,

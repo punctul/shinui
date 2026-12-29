@@ -1,7 +1,7 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
 import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode, RefObject } from "react";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export interface PopoverProps {
   open?: boolean;

@@ -1,11 +1,11 @@
 import { getSankeyLayout } from "@punctul/shared/math";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { ChartRectPatternOverlay } from "../chart/ChartPattern";
-import { renderChartState } from "../chart/ChartState";
-import { ChartSurface } from "../chart/ChartSurface";
-import { defaultFormatValue, truncateSvgLabel } from "../chart/chart-utils";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { ChartRectPatternOverlay } from "../chart/parts/ChartPattern";
+import { renderChartState } from "../chart/parts/ChartState";
+import { ChartSurface } from "../chart/parts/ChartSurface";
 import { DEFAULT_SERIES_COLORS } from "../chart/types";
+import { defaultFormatValue, truncateSvgLabel } from "../chart/utils/chart-utils";
 import type { SankeyChartProps } from "./types";
 
 /**

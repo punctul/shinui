@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-11
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** human review checklist and gate commands
 > **Related:** [Architecture](./architecture.md) · [Agent Rules Index](./agent-rules.md) · [`.agents/rules/05_pr_review_guidelines.md`](../.agents/rules/05_pr_review_guidelines.md) · [`CONTRIBUTING.md`](../CONTRIBUTING.md)
 
@@ -44,20 +44,13 @@ bun run check:workflows
 bun run typecheck
 bun run test:unit            # or: bun run test:coverage
 bun run build
-bun run check:exports
-bun run check:deps
-bun run check:packages
-bun run check:spacing
-bun run check:motion
-bun run check:color
-bun run check:contrast
-bun run check:tokens
-bun run check:widths
-bun run check:css-deps
-bun run check:dogfood
-bun run check:rules
-bun run check:docs
+bun run check                # every repository gate below; run after the build
 ```
+
+`bun run check` runs the gates listed in [`scripts/check-all.ts`](../scripts/check-all.ts): generated
+manifests, agent rules, exports, packages, circular dependencies, Node interop, CSS dependencies,
+the token, color, contrast, motion, spacing and width contracts, dogfooding, and docs. CI and the
+pre-push hook call the same command. Run one gate with `bun run check:<name>`.
 
 For docs-app changes, also run:
 

@@ -4,12 +4,12 @@ import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { getFocusableElements } from "@punctul/shared/dom";
+import { composeEventHandlers, getFocusableElements } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { type MouseEvent, useCallback, useEffect, useId, useMemo, useRef } from "react";
-import { Portal } from "../utils/Portal";
-import { renderButtonTrigger } from "../utils/renderButtonTrigger";
-import { useInheritedDensity } from "../utils/use-inherited-density";
+import { useCallback, useEffect, useId, useMemo, useRef } from "react";
+import { Portal } from "../internal/components/Portal";
+import { useInheritedDensity } from "../internal/hooks/use-inherited-density";
+import { renderButtonTrigger } from "../internal/render/renderButtonTrigger";
 import { PopoverContext, usePopoverContext } from "./PopoverContext";
 import type {
   PopoverContentProps,
@@ -70,11 +70,6 @@ export function PopoverTrigger({
 }: PopoverTriggerProps) {
   const { open, setOpen, triggerRef, popoverId } = usePopoverContext();
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    setOpen(!open);
-    onClick?.(event);
-  };
-
   const setTriggerRef = useCallback(
     (element: HTMLButtonElement | null) => {
       triggerRef.current = element;
@@ -91,7 +86,7 @@ export function PopoverTrigger({
     "aria-expanded": open,
     "aria-controls": popoverId,
     "data-state": open ? "open" : "closed",
-    onClick: handleClick,
+    onClick: composeEventHandlers(onClick, () => setOpen(!open)),
     className,
     children,
   };
@@ -181,9 +176,8 @@ export function PopoverContent({
           ...style,
         }}
         {...props}
-        onKeyDown={(event) => {
-          props.onKeyDown?.(event);
-          if (event.defaultPrevented || event.key !== KEYS.Tab) return;
+        onKeyDown={composeEventHandlers(props.onKeyDown, (event) => {
+          if (event.key !== KEYS.Tab) return;
           const surface = contentRef.current;
           const trigger = triggerRef.current;
           if (!surface || !trigger) return;
@@ -201,7 +195,7 @@ export function PopoverContent({
             trigger.focus();
             setOpen(false);
           }
-        }}
+        })}
       >
         {children}
       </div>

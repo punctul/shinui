@@ -99,6 +99,12 @@
     .shin-control {
       min-height: var(--shin-touch-target);
     }
+
+    /* iOS Safari zooms the page when a focused text field is smaller than 16px. */
+    .shin-control :is(input, textarea, select),
+    .shin-control:is(input, textarea, select) {
+      font-size: max(var(--shin-text-xl), var(--shin-control-font-size));
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -208,6 +214,13 @@
   }
 
   /* Shared form-field scaffold (Input, Textarea, NativeSelect, OtpInput, Checkbox, RadioGroup). */
+  .shin-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    width: 100%;
+  }
+
   .shin-field-label {
     display: inline-flex;
     align-items: center;
@@ -238,11 +251,47 @@
   }
 
   /* Standalone field labels mirror the FormField invalid label color. */
+  .shin-field[data-invalid="true"] > .shin-field-label,
   .shin-input-container[data-invalid="true"] > .shin-field-label,
   .shin-textarea-container[data-invalid="true"] > .shin-field-label,
   .shin-select-container[data-invalid="true"] > .shin-field-label,
   .shin-otp-input-container[data-invalid="true"] > .shin-field-label {
     color: var(--shin-danger-text);
+  }
+
+  /* Shared clear control beside a trigger (Select, Combobox, DatePicker). */
+  .shin-field-clear {
+    position: absolute;
+    inset-inline-end: var(--shin-space-2xl);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: var(--shin-z-raised);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: none;
+    border-radius: var(--shin-radius-full);
+    background-color: var(--shin-surface-secondary);
+    color: var(--shin-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--shin-transition-fast),
+      color var(--shin-transition-fast);
+  }
+
+  .shin-field-clear:focus-visible {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: var(--shin-focus-offset);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shin-field-clear:hover {
+      background-color: var(--shin-border);
+      color: var(--shin-fg);
+    }
   }
 
   /* Shared anchored floating panel surface (Popover, HoverCard, Select, Combobox, DatePicker, ContextMenu). */
@@ -277,6 +326,14 @@
       color var(--shin-transition-fast);
   }
 
+  /* The keyboard cursor needs its own cue: selected options already own the background.
+     Virtual-focus lists also mark the hovered option active, which needs no ring. */
+  .shin-option-item:focus-visible,
+  .shin-option-item[data-active="true"]:not(:hover) {
+    outline: var(--shin-focus-width) solid var(--shin-focus-color);
+    outline-offset: calc(-1 * var(--shin-focus-width));
+  }
+
   .shin-option-item:active:where(
     :not([data-disabled="true"]):not([aria-disabled="true"]):not(:disabled)
   ) {
@@ -293,6 +350,30 @@
     .shin-option-item {
       min-height: var(--shin-touch-target);
     }
+  }
+
+  /* Shared listbox caption and loading/error/empty rows (Select, Combobox). */
+  .shin-option-label {
+    padding: var(--shin-space-xs) var(--shin-space-md) var(--shin-space-3xs) var(--shin-space-md);
+    font-size: var(--shin-text-xs);
+    font-weight: var(--shin-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--shin-tracking-wider);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-option-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shin-space-xl) var(--shin-space-md);
+    text-align: center;
+    font-size: var(--shin-text-sm);
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-option-state[role="alert"] {
+    color: var(--shin-danger-text);
   }
 
   /* Screen-reader-only content (live regions, chart summaries). */

@@ -15,7 +15,7 @@ export function DistributionSection() {
       <Card className="h-full">
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<Package size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Package size={ICONS.xs} />}>
               Package subpaths
             </Badge>
             <Text as="span" variant="caption">
@@ -44,7 +44,7 @@ export function DistributionSection() {
               href="/docs/getting-started#install"
               variant="ghost"
               density="compact"
-              rightSlot={<ArrowRight size={ICONS.sm} />}
+              endSlot={<ArrowRight size={ICONS.sm} />}
             >
               Setup steps
             </Button>
@@ -61,7 +61,7 @@ export function DistributionSection() {
             href="/docs/getting-started"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             Install guide
           </Button>
@@ -71,7 +71,7 @@ export function DistributionSection() {
       <Card className="h-full">
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="outline" density="compact" leftSlot={<Terminal size={ICONS.xs} />}>
+            <Badge variant="outline" density="compact" startSlot={<Terminal size={ICONS.xs} />}>
               CLI ejection
             </Badge>
             <Text as="span" variant="caption">
@@ -93,7 +93,7 @@ export function DistributionSection() {
             href="/docs/cli"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             CLI &amp; distribution
           </Button>

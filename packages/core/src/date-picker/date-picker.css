@@ -8,17 +8,6 @@
     font-family: inherit;
   }
 
-  .shin-date-picker-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--shin-space-xs);
-    width: 100%;
-  }
-
-  .shin-date-picker-field[data-invalid="true"] > .shin-field-label {
-    color: var(--shin-danger-text);
-  }
-
   .shin-date-picker-trigger {
     display: flex;
     align-items: center;
@@ -49,37 +38,14 @@
 
   /* Clear control is a sibling of the trigger (never nested inside the button). */
   .shin-date-picker-clear {
-    position: absolute;
     inset-inline-end: var(--shin-space-md);
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: var(--shin-z-raised);
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 1.125rem;
     height: 1.125rem;
-    padding: 0;
-    border: none;
-    border-radius: var(--shin-radius-full);
-    background-color: var(--shin-surface-secondary);
-    color: var(--shin-fg-muted);
     font-size: var(--shin-text-2xs);
-    cursor: pointer;
-    transition:
-      background-color var(--shin-transition-fast),
-      color var(--shin-transition-fast);
   }
 
   .shin-date-picker[data-has-clear="true"] .shin-date-picker-trigger {
     padding-inline-end: var(--shin-space-2xl);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .shin-date-picker-clear:hover {
-      background-color: var(--shin-border);
-      color: var(--shin-fg);
-    }
   }
 
   /* Editable typed-date control: same surface skin and density as the trigger. */
@@ -153,7 +119,7 @@
 
   /* Clear sits inline inside the editable control instead of overlaying it. */
   .shin-date-picker-input-control .shin-date-picker-clear {
-    position: static;
+    position: relative;
     inset-inline-end: auto;
     top: auto;
     transform: none;
@@ -174,29 +140,21 @@
   /* Densities via data-density */
   .shin-date-picker[data-density="compact"] .shin-date-picker-trigger,
   [data-density="compact"] .shin-date-picker:not([data-density]) .shin-date-picker-trigger {
-    min-height: var(--shin-control-height);
     padding: var(--shin-space-2xs) var(--shin-control-padding-x);
-    font-size: var(--shin-control-font-size);
   }
 
   .shin-date-picker[data-density="ultra"] .shin-date-picker-trigger,
   [data-density="ultra"] .shin-date-picker:not([data-density]) .shin-date-picker-trigger {
-    min-height: var(--shin-control-height);
     padding: var(--shin-space-3xs) var(--shin-control-padding-x);
-    font-size: var(--shin-control-font-size);
   }
 
   .shin-date-picker[data-density="compact"] .shin-date-picker-input-control,
   [data-density="compact"] .shin-date-picker:not([data-density]) .shin-date-picker-input-control {
-    min-height: var(--shin-control-height);
     padding-block: var(--shin-space-2xs);
-    font-size: var(--shin-control-font-size);
   }
 
   .shin-date-picker[data-density="ultra"] .shin-date-picker-input-control,
   [data-density="ultra"] .shin-date-picker:not([data-density]) .shin-date-picker-input-control {
-    min-height: var(--shin-control-height);
     padding-block: var(--shin-space-3xs);
-    font-size: var(--shin-control-font-size);
   }
 }

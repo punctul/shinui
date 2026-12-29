@@ -51,7 +51,7 @@ export default function HomePage() {
           }
           badges={
             <>
-              <Badge density="compact" leftSlot={<Zap size={ICONS.xs} aria-hidden="true" />}>
+              <Badge density="compact" startSlot={<Zap size={ICONS.xs} aria-hidden="true" />}>
                 React 19 RSC
               </Badge>
               <Badge variant="outline" density="compact">
@@ -70,8 +70,8 @@ export default function HomePage() {
               <Button
                 href="/docs/getting-started"
                 variant="solid"
-                leftSlot={<BookOpen size={ICONS.lg} />}
-                rightSlot={<ArrowRight size={ICONS.md} />}
+                startSlot={<BookOpen size={ICONS.lg} />}
+                endSlot={<ArrowRight size={ICONS.md} />}
               >
                 Start building
               </Button>

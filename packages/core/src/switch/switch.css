@@ -1,4 +1,25 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-switch-track-width: 2.75rem;
+    --shin-switch-track-height: 1.5rem;
+    --shin-switch-thumb-size: 1.125rem;
+  }
+
+  [data-density="compact"] {
+    --shin-switch-track-width: 2.25rem;
+    --shin-switch-track-height: 1.25rem;
+    --shin-switch-thumb-size: 0.875rem;
+  }
+
+  [data-density="ultra"] {
+    --shin-switch-track-width: 1.75rem;
+    --shin-switch-track-height: 1rem;
+    --shin-switch-thumb-size: 0.625rem;
+  }
+
   /* ==========================================================================
    ShinUI Core Switch Styles
    Native <input type="checkbox" role="switch">

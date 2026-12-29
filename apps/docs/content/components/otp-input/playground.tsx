@@ -33,8 +33,11 @@ function OtpPreview({ values }: { values: OtpInputPlaygroundProps }) {
         value={code}
         onValueChange={setCode}
         error={values.hasError ? "That code is not valid" : undefined}
-        description={values.hasError ? undefined : values.description || undefined}
-        helperText={values.hasError ? undefined : "Paste the full code or type it digit by digit."}
+        description={
+          values.hasError
+            ? undefined
+            : values.description || "Paste the full code or type it digit by digit."
+        }
       />
       <Text variant="muted">
         {complete ? "Code complete" : `${code.length} of ${length} digits`}

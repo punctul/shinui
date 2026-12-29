@@ -3,11 +3,10 @@ import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, CSSProperties, ReactNode, Ref } from "react";
 import { Fragment } from "react";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { ChartLegend } from "../chart/ChartLegend";
-import { CHART_PATTERN_ARC_DASH, chartArcPaths } from "../chart/ChartPattern";
-import { renderChartState } from "../chart/ChartState";
-import { toFiniteNumber } from "../chart/chart-utils";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { ChartLegend } from "../chart/parts/ChartLegend";
+import { CHART_PATTERN_ARC_DASH, chartArcPaths } from "../chart/parts/ChartPattern";
+import { renderChartState } from "../chart/parts/ChartState";
 import {
   type ChartFitProps,
   type ChartLegendItem,
@@ -15,6 +14,7 @@ import {
   type ChartStateProps,
   DEFAULT_SERIES_COLORS,
 } from "../chart/types";
+import { toFiniteNumber } from "../chart/utils/chart-utils";
 
 export interface DonutSegment {
   label: string;

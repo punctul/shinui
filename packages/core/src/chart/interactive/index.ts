@@ -2,34 +2,34 @@
 // layout and series toggling. Static SVG primitives remain available from
 // "@punctul/core/chart".
 export * from "..";
-export { ChartTooltip, type ChartTooltipProps } from "../ChartTooltip";
-export {
-  getSyncPosition,
-  publishSyncPosition,
-  useSyncChartIndex,
-} from "../chart-sync";
 export {
   type ChartBrushRect,
   type UseChartBrushOptions,
   type UseChartBrushReturn,
   useChartBrush,
-} from "../use-chart-brush";
+} from "../hooks/use-chart-brush";
 export {
   type UseChartInteractionOptions,
   useChartInteraction,
-} from "../use-chart-interaction";
+} from "../hooks/use-chart-interaction";
 export {
   type ChartLayoutResult,
   type SeriesPathResult,
   useChartLayout,
-} from "../use-chart-layout";
+} from "../hooks/use-chart-layout";
 export {
   type UseChartSyncPublisherOptions,
   useChartSyncPublisher,
-} from "../use-chart-sync-publisher";
+} from "../hooks/use-chart-sync-publisher";
 export {
   type ChartInputData,
   type UseSeriesToggleOptions,
   type UseSeriesToggleResult,
   useSeriesToggle,
-} from "../use-series-toggle";
+} from "../hooks/use-series-toggle";
+export { ChartTooltip, type ChartTooltipProps } from "../parts/ChartTooltip";
+export {
+  getSyncPosition,
+  publishSyncPosition,
+  useSyncChartIndex,
+} from "../utils/chart-sync";

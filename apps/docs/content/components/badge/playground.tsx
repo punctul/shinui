@@ -8,8 +8,8 @@ interface BadgePlaygroundProps {
   color: "default" | "primary" | "secondary" | "accent" | "success" | "warning" | "danger";
   density: "compact" | "default" | "ultra";
   dot: boolean;
-  leftSlot: string;
-  rightSlot: string;
+  startSlot: string;
+  endSlot: string;
   count: number;
   overflowCount: number;
   children: string;
@@ -35,12 +35,12 @@ export const Playground = definePlayground<BadgePlaygroundProps>({
     dot: {
       default: false,
     },
-    leftSlot: {
+    startSlot: {
       kind: "slot",
       options: ["sparkles", "clock", "star", "check", "rocket", "none"],
       default: "sparkles",
     },
-    rightSlot: {
+    endSlot: {
       kind: "slot",
       options: ["none", "arrow", "check", "star"],
       default: "none",
@@ -64,7 +64,7 @@ export const Playground = definePlayground<BadgePlaygroundProps>({
   },
   render: (values, { slotIcon, getSlotIcon }) => {
     const countVal = values.count > 0 ? values.count : undefined;
-    const rightSlotIcon = values.rightSlot === "none" ? undefined : getSlotIcon(values.rightSlot);
+    const endSlotIcon = values.endSlot === "none" ? undefined : getSlotIcon(values.endSlot);
 
     return (
       <Badge
@@ -72,8 +72,8 @@ export const Playground = definePlayground<BadgePlaygroundProps>({
         color={values.color === "default" ? undefined : values.color}
         density={values.density}
         dot={values.dot}
-        leftSlot={slotIcon}
-        rightSlot={rightSlotIcon}
+        startSlot={slotIcon}
+        endSlot={endSlotIcon}
         {...(countVal !== undefined ? { count: countVal } : {})}
         overflowCount={values.overflowCount}
       >

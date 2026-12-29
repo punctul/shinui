@@ -95,27 +95,13 @@ export const doc = {
       component: "TabsTrigger",
       name: "startSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-start slot before the tab label; preferred over the deprecated `leftSlot` alias",
+      description: "Logical inline-start slot before the tab label",
     },
     {
       component: "TabsTrigger",
       name: "endSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-end slot after the tab label; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "TabsTrigger",
-      name: "leftSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
-    },
-    {
-      component: "TabsTrigger",
-      name: "rightSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
+      description: "Logical inline-end slot after the tab label",
     },
     {
       component: "TabsContent",

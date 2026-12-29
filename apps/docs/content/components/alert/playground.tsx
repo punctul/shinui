@@ -10,7 +10,7 @@ interface AlertPlaygroundProps {
   variant: "soft" | "solid" | "outline";
   density: "compact" | "default" | "ultra";
   color: "default" | "info" | "success" | "warning" | "danger" | "primary" | "secondary" | "accent";
-  leftSlot: string;
+  startSlot: string;
   title: string;
   description: string;
   closable: boolean;
@@ -33,7 +33,7 @@ export const Playground = definePlayground<AlertPlaygroundProps>({
       options: ["info", "success", "warning", "danger", "primary", "secondary", "accent"],
       default: "info",
     },
-    leftSlot: {
+    startSlot: {
       kind: "slot",
       options: ["info", "warning", "check", "none"],
       default: "info",
@@ -56,8 +56,8 @@ export const Playground = definePlayground<AlertPlaygroundProps>({
         variant={values.variant}
         density={values.density}
         color={values.color === "default" ? undefined : values.color}
-        leftSlot={slotIcon}
-        rightSlot={
+        startSlot={slotIcon}
+        endSlot={
           values.closable ? (
             <Button
               type="button"

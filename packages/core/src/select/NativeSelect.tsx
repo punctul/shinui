@@ -1,6 +1,6 @@
 import { cn } from "@punctul/shared/style";
-import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
-import { ChevronDownIcon } from "../utils/icons";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../internal/components/field";
+import { ChevronDownIcon } from "../internal/components/icons";
 import type { NativeSelectProps } from "./types";
 
 /**
@@ -15,7 +15,6 @@ export function NativeSelect({
   label,
   description,
   error,
-  helperText,
   placeholder,
   hideChevron = false,
   id: providedId,
@@ -28,7 +27,6 @@ export function NativeSelect({
   defaultValue,
   ...props
 }: NativeSelectProps) {
-  const effectiveHelper = description ?? helperText;
   const {
     fieldId: selectId,
     errorId,
@@ -39,7 +37,7 @@ export function NativeSelect({
     id: providedId,
     prefix: "select",
     error,
-    helperText: effectiveHelper,
+    description,
     ariaInvalid,
     ariaDescribedBy,
   });
@@ -90,8 +88,8 @@ export function NativeSelect({
 
       {error ? (
         <FieldError id={errorId}>{error}</FieldError>
-      ) : effectiveHelper ? (
-        <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
+      ) : description ? (
+        <FieldHelper id={helperId}>{description}</FieldHelper>
       ) : null}
     </div>
   );

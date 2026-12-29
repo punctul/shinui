@@ -119,7 +119,6 @@
     max-height: 18rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    box-shadow: var(--shin-elevation-4);
     padding: var(--shin-space-2xs);
   }
 
@@ -135,7 +134,7 @@
   }
 
   .shin-select-item[data-selected="true"] {
-    font-weight: var(--shin-weight-semibold);
+    font-weight: var(--shin-weight-medium);
     color: var(--shin-primary);
     background-color: var(--shin-surface-selected);
   }
@@ -145,7 +144,7 @@
     text-align: start;
   }
 
-  .shin-select-item-slot-right {
+  .shin-select-item-slot-end {
     margin-inline-start: auto;
     color: var(--shin-fg-muted);
   }
@@ -160,26 +159,7 @@
     flex-shrink: 0;
   }
 
-  .shin-select-group-label {
-    padding: var(--shin-space-xs) var(--shin-space-md) var(--shin-space-3xs) var(--shin-space-md);
-    font-size: var(--shin-text-xs);
-    font-weight: var(--shin-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--shin-tracking-wider);
-    color: var(--shin-fg-muted);
-  }
-
-  /* Field wrapper, clear control, and async state rows */
-  .shin-select-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--shin-space-xs);
-    width: 100%;
-  }
-
-  .shin-select-field[data-invalid="true"] > .shin-field-label {
-    color: var(--shin-danger-text);
-  }
+  /* Trigger wrapper that reserves space for the shared clear button */
 
   .shin-select-control {
     position: relative;
@@ -189,53 +169,5 @@
 
   .shin-select-control[data-has-clear="true"] .shin-select-trigger {
     padding-inline-end: calc(var(--shin-space-2xl) + var(--shin-space-lg));
-  }
-
-  .shin-select-clear {
-    position: absolute;
-    inset-inline-end: var(--shin-space-2xl);
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: var(--shin-z-raised);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 1rem;
-    height: 1rem;
-    padding: 0;
-    border: none;
-    border-radius: var(--shin-radius-full);
-    background-color: var(--shin-surface-secondary);
-    color: var(--shin-fg-muted);
-    cursor: pointer;
-    transition:
-      background-color var(--shin-transition-fast),
-      color var(--shin-transition-fast);
-  }
-
-  .shin-select-clear:focus-visible {
-    outline: var(--shin-focus-width) solid var(--shin-focus-color);
-    outline-offset: var(--shin-focus-offset);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .shin-select-clear:hover {
-      background-color: var(--shin-border);
-      color: var(--shin-fg);
-    }
-  }
-
-  .shin-select-state {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--shin-space-xl) var(--shin-space-md);
-    text-align: center;
-    font-size: var(--shin-text-sm);
-    color: var(--shin-fg-muted);
-  }
-
-  .shin-select-state[role="alert"] {
-    color: var(--shin-danger-text);
   }
 }

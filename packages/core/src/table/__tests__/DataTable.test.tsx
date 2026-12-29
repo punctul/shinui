@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { getPageWindow, normalizePageSizeOptions } from "../DataTablePagination";
 import { type ColumnDef, DataTable } from "../data";
+import { getPageWindow, normalizePageSizeOptions } from "../parts/DataTablePagination";
 
 interface UserRecord extends Record<string, unknown> {
   id: number;

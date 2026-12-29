@@ -1,9 +1,9 @@
 import { describe, expect, mock, spyOn, test } from "bun:test";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { RefObject } from "react";
+import { useDataTable } from "../hooks/use-data-table";
+import { useTableFiltering } from "../hooks/use-table-filtering";
 import type { ColumnDef } from "../table-types";
-import { useDataTable } from "../use-data-table";
-import { useTableFiltering } from "../use-table-filtering";
 
 interface UserRecord extends Record<string, unknown> {
   id: number;

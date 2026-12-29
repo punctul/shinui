@@ -1,7 +1,7 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
 import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export type NativeSelectVariant = ShinFieldVariant;
 export type NativeSelectDensity = ShinDensity;
@@ -13,8 +13,6 @@ export interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"
   /** Canonical helper text shown below the field when there is no error. */
   description?: ReactNode;
   error?: ReactNode;
-  /** @deprecated Use `description` instead. `description` takes precedence when both are set. */
-  helperText?: ReactNode;
   placeholder?: string;
   hideChevron?: boolean;
 }
@@ -49,8 +47,6 @@ export interface SelectProps
   description?: ReactNode;
   /** Validation error shown below the trigger; takes precedence over description. */
   error?: ReactNode;
-  /** @deprecated Use `description` instead. `description` takes precedence when both are set. */
-  helperText?: ReactNode;
   /** Shows a clear button next to the trigger when a value is selected (default: false). */
   clearable?: boolean;
   /** Accessible label for the clear button (default: "Clear selection"). */
@@ -113,14 +109,10 @@ export interface SelectItemProps extends Omit<ComponentProps<"div">, "value"> {
    */
   label?: string;
   disabled?: boolean;
-  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  /** Logical inline-start slot. */
   startSlot?: ReactNode;
-  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  /** Logical inline-end slot. */
   endSlot?: ReactNode;
-  /** @deprecated Use `startSlot` instead. */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `endSlot` instead. */
-  rightSlot?: ReactNode;
   children?: ReactNode;
 }
 

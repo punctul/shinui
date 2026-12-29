@@ -298,17 +298,11 @@ describe("NumberField", () => {
     expect(input.value).toBe("5");
   });
 
-  it("wires description and keeps helperText as an alias with error precedence", () => {
-    const { rerender } = render(
-      <NumberField label="Amount" description="Whole dollars only" helperText="Legacy hint" />,
-    );
+  it("wires description with error precedence", () => {
+    const { rerender } = render(<NumberField label="Amount" description="Whole dollars only" />);
     const input = screen.getByRole("spinbutton", { name: "Amount" });
     const description = screen.getByText("Whole dollars only");
     expect(input.getAttribute("aria-describedby")).toContain(description.id);
-    expect(screen.queryByText("Legacy hint")).toBeNull();
-
-    rerender(<NumberField label="Amount" helperText="Legacy hint" />);
-    expect(input.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
 
     rerender(<NumberField label="Amount" description="Whole dollars only" error="Out of range" />);
     const error = screen.getByRole("alert");
@@ -329,5 +323,45 @@ describe("NumberField", () => {
     fireEvent.change(input, { target: { value: "42abc" } });
     fireEvent.reset(container.querySelector("form")!);
     expect(input.value).toBe("42");
+  });
+});
+
+describe("NumberField submission and locale", () => {
+  it("keeps a decimal value on focus+blur in a comma-decimal runtime locale", async () => {
+    const NativeFormat = Intl.NumberFormat;
+    const spy = spyOn(Intl, "NumberFormat").mockImplementation(
+      ((locale?: string, options?: Intl.NumberFormatOptions) =>
+        new NativeFormat(locale ?? "vi-VN", options)) as typeof Intl.NumberFormat,
+    );
+    try {
+      // Fresh module instance: the locale syntax cache is module-level.
+      const path = "../NumberField?comma";
+      const { NumberField: Fresh } = (await import(path)) as typeof import("../NumberField");
+      const onValueChange = mock();
+      render(<Fresh label="Weight" defaultValue={1.5} onValueChange={onValueChange} />);
+      const input = screen.getByRole("spinbutton", { name: "Weight" }) as HTMLInputElement;
+      fireEvent.focus(input);
+      expect(input.value).toBe("1,5");
+      fireEvent.blur(input);
+      expect(onValueChange).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("submits the raw number, not the formatted text", () => {
+    const { container } = render(
+      <form>
+        <NumberField
+          aria-label="Price"
+          name="price"
+          locale="en-US"
+          format={{ style: "currency", currency: "USD" }}
+          defaultValue={1234.5}
+        />
+      </form>,
+    );
+    const data = new FormData(container.querySelector("form") as HTMLFormElement);
+    expect(data.getAll("price")).toEqual(["1234.5"]);
   });
 });

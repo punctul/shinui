@@ -58,7 +58,7 @@ export function EcosystemGrid() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<Boxes size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Boxes size={ICONS.xs} />}>
               Components
             </Badge>
             <Text as="span" variant="semibold">
@@ -84,7 +84,7 @@ export function EcosystemGrid() {
             href="/docs/components"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             Browse components
           </Button>
@@ -94,7 +94,7 @@ export function EcosystemGrid() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<Code2 size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Code2 size={ICONS.xs} />}>
               Headless hooks
             </Badge>
             <Text as="span" variant="semibold">
@@ -118,7 +118,7 @@ export function EcosystemGrid() {
             href="/docs/hooks"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             Browse hooks
           </Button>
@@ -128,7 +128,7 @@ export function EcosystemGrid() {
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-sm">
-            <Badge variant="soft" density="compact" leftSlot={<BarChart3 size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<BarChart3 size={ICONS.xs} />}>
               Charts
             </Badge>
             <Text as="span" variant="semibold">
@@ -158,7 +158,7 @@ export function EcosystemGrid() {
             href="/docs/components#charts"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             Explore charts
           </Button>

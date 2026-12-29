@@ -815,9 +815,9 @@ describe("Combobox field contract", () => {
     );
   });
 
-  it("prefers description over the deprecated helperText alias", () => {
-    const { rerender } = render(
-      <Combobox description="Canonical hint" helperText="Legacy hint">
+  it("wires description to the trigger", () => {
+    render(
+      <Combobox description="Canonical hint">
         <ComboboxTrigger />
         <ComboboxContent>
           <ComboboxList>
@@ -828,22 +828,9 @@ describe("Combobox field contract", () => {
     );
     const trigger = screen.getByRole("combobox");
     expect(screen.getByText("Canonical hint")).toBeDefined();
-    expect(screen.queryByText("Legacy hint")).toBeNull();
     expect(trigger.getAttribute("aria-describedby")).toContain(
       screen.getByText("Canonical hint").id,
     );
-
-    rerender(
-      <Combobox helperText="Legacy hint">
-        <ComboboxTrigger />
-        <ComboboxContent>
-          <ComboboxList>
-            <ComboboxItem value="react">React</ComboboxItem>
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>,
-    );
-    expect(trigger.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
   });
 
   it("describes the multiple-selection removal shortcut when tags exist", () => {

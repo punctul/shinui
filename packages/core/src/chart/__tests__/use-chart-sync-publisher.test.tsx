@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { render } from "@testing-library/react";
-import { getSyncPosition } from "../chart-sync";
 import {
   type UseChartSyncPublisherOptions,
   useChartSyncPublisher,
-} from "../use-chart-sync-publisher";
+} from "../hooks/use-chart-sync-publisher";
+import { getSyncPosition } from "../utils/chart-sync";
 
 function PublisherHarness(options: UseChartSyncPublisherOptions) {
   useChartSyncPublisher(options);

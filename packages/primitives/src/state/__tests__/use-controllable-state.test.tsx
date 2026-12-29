@@ -151,4 +151,50 @@ describe("useControllableState", () => {
       console.warn = originalWarn;
     }
   });
+
+  test("composes same-tick updates while controlled", () => {
+    const onChange = mock();
+    const { result } = renderHook(() => useControllableState({ value: ["x"], onChange }));
+    act(() => {
+      result.current[1]((prev) => [...prev, "a"]);
+      result.current[1]((prev) => [...prev, "b"]);
+    });
+    expect(onChange).toHaveBeenLastCalledWith(["x", "a", "b"]);
+  });
+
+  test("reports a rejected controlled change again on the next tick", async () => {
+    const onChange = mock();
+    const { result } = renderHook(() => useControllableState({ value: 1, onChange }));
+    await act(async () => result.current[1](2));
+    await act(async () => result.current[1](2));
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  test("does not double-fire onChange on same-tick no-op controlled updates", () => {
+    const onChange = mock();
+    const { result } = renderHook(() => useControllableState({ value: 1, onChange }));
+    act(() => {
+      result.current[1]((prev) => prev + 1);
+      result.current[1]((prev) => prev);
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith(2);
+  });
+
+  test("restores latestValueRef when a controlled onChange throws", async () => {
+    let shouldThrow = true;
+    const onChange = mock((next: number) => {
+      if (shouldThrow) throw new Error("boom");
+      return next;
+    });
+    const { result } = renderHook(() => useControllableState({ value: 1, onChange }));
+    await act(async () => {
+      expect(() => result.current[1](2)).toThrow("boom");
+    });
+    shouldThrow = false;
+    await act(async () => {
+      result.current[1]((prev) => prev + 1);
+    });
+    expect(onChange).toHaveBeenLastCalledWith(2);
+  });
 });

@@ -54,7 +54,7 @@ export function DocPageActions({ markdownPath }: DocPageActionsProps) {
         title="Copy page as Markdown"
         disabled={isFetching}
         aria-busy={isFetching}
-        leftSlot={!error && hasCopied ? <Check size={ICONS.sm} /> : <FileText size={ICONS.sm} />}
+        startSlot={!error && hasCopied ? <Check size={ICONS.sm} /> : <FileText size={ICONS.sm} />}
         onClick={() => {
           void handleCopy();
         }}

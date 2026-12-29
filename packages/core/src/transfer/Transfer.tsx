@@ -4,6 +4,7 @@ import { useFormReset } from "@punctul/primitives/form";
 import { useControllableState } from "@punctul/primitives/state";
 import { getNodeText } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
+import { normalizeSearchText } from "@punctul/shared/text";
 import { useMemo, useRef, useState } from "react";
 import { Button } from "../button/Button";
 import { Checkbox } from "../checkbox/Checkbox";
@@ -24,10 +25,11 @@ function toggleKey(
 }
 
 function matchesQuery(item: TransferItem, query: string): boolean {
-  const normalized = query.trim().toLowerCase();
+  const normalized = normalizeSearchText(query.trim());
   if (!normalized) return true;
-  const text = getNodeText(item.label).toLowerCase();
-  return text.includes(normalized) || item.value.toLowerCase().includes(normalized);
+  return [getNodeText(item.label), item.value].some((text) =>
+    normalizeSearchText(text).includes(normalized),
+  );
 }
 
 /**
@@ -52,9 +54,13 @@ export function Transfer({
   ariaLabel = "Transfer",
   moveRightLabel = "Move selected right",
   moveLeftLabel = "Move selected left",
+  selectAllLabel = (title) => `Select all ${title}`,
+  filterLabel = (title) => `Filter ${title}`,
   emptyLeftLabel = "No items available",
   emptyRightLabel = "No items selected",
 }: TransferProps) {
+  const leftTitle = getNodeText(titles[0]) || "available";
+  const rightTitle = getNodeText(titles[1]) || "selected";
   const isControlled = valueProp !== undefined;
   const isInvalid = ariaInvalid === true || ariaInvalid === "true";
   const [value, setValue] = useControllableState<readonly string[]>({
@@ -218,7 +224,7 @@ export function Transfer({
               disabled={disabled || leftSelectable.length === 0}
               checked={leftSelectable.length > 0 && leftSelectedCount === leftSelectable.length}
               indeterminate={leftSelectedCount > 0 && leftSelectedCount < leftSelectable.length}
-              aria-label={`Select all ${typeof titles[0] === "string" ? titles[0] : "available"}`}
+              aria-label={selectAllLabel(leftTitle)}
               onCheckedChange={(checked) => toggleAll(leftSelectable, checked, setLeftChecked)}
             />
             <Title className="shin-transfer-title">{titles[0]}</Title>
@@ -232,7 +238,7 @@ export function Transfer({
             value={leftQuery}
             disabled={disabled}
             placeholder={searchPlaceholder}
-            aria-label={`Filter ${typeof titles[0] === "string" ? titles[0] : "available"}`}
+            aria-label={filterLabel(leftTitle)}
             onChange={(event) => setLeftQuery(event.target.value)}
           />
         )}
@@ -328,7 +334,7 @@ export function Transfer({
               disabled={disabled || rightSelectable.length === 0}
               checked={rightSelectable.length > 0 && rightSelectedCount === rightSelectable.length}
               indeterminate={rightSelectedCount > 0 && rightSelectedCount < rightSelectable.length}
-              aria-label={`Select all ${typeof titles[1] === "string" ? titles[1] : "selected"}`}
+              aria-label={selectAllLabel(rightTitle)}
               onCheckedChange={(checked) => toggleAll(rightSelectable, checked, setRightChecked)}
             />
             <Title className="shin-transfer-title">{titles[1]}</Title>
@@ -342,7 +348,7 @@ export function Transfer({
             value={rightQuery}
             disabled={disabled}
             placeholder={searchPlaceholder}
-            aria-label={`Filter ${typeof titles[1] === "string" ? titles[1] : "selected"}`}
+            aria-label={filterLabel(rightTitle)}
             onChange={(event) => setRightQuery(event.target.value)}
           />
         )}

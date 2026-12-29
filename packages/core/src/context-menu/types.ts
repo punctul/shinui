@@ -1,7 +1,7 @@
 import type { ReferenceElement } from "@floating-ui/dom";
 import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ReactNode, RefObject } from "react";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export interface ContextMenuProps {
   open?: boolean;
@@ -45,14 +45,10 @@ export type ContextMenuContentProps = ComponentProps<"div">;
 export interface ContextMenuItemProps extends ComponentProps<"button"> {
   onSelect?: () => void;
   disabled?: boolean;
-  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  /** Logical inline-start slot. */
   startSlot?: ReactNode;
-  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  /** Logical inline-end slot. */
   endSlot?: ReactNode;
-  /** @deprecated Use `startSlot` instead. */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `endSlot` instead. */
-  rightSlot?: ReactNode;
   /** Close the menu after selection (default: true). */
   closeOnSelect?: boolean;
 }

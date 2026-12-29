@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ShinUI CLI configuration",
+  "description": "Schema for shinui.json, read by the shinui CLI.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "style": {
+      "description": "Component style preset.",
+      "const": "default",
+      "default": "default"
+    },
+    "tailwind": {
+      "type": "object",
+      "properties": {
+        "css": {
+          "type": "string",
+          "description": "Path to the global stylesheet that receives the ShinUI imports, relative to the project root.",
+          "default": "app/globals.css"
+        }
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "description": "Import aliases for ejected files. A leading @/ or ~/ follows tsconfig.json/jsconfig.json paths, falling back to the project root.",
+      "properties": {
+        "components": {
+          "type": "string",
+          "description": "Import alias of the ejected components directory.",
+          "default": "@/components/shinui"
+        },
+        "hooks": {
+          "type": "string",
+          "description": "Import alias of the ejected hooks directory.",
+          "default": "@/hooks/shinui"
+        },
+        "utils": {
+          "type": "string",
+          "description": "Import alias of the cn helper file, without extension. Shared helpers are written to a shinui/ subfolder beside it.",
+          "default": "@/lib/utils"
+        }
+      }
+    }
+  },
+  "required": ["style", "aliases"]
+}

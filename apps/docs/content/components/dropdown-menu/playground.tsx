@@ -42,27 +42,24 @@ export const Playground = definePlayground<DropdownMenuPlaygroundProps>({
     },
   },
   snippet: (values) =>
-    `<DropdownMenu placement="${values.placement}">\n  <DropdownMenuTrigger render={<Button variant="outline">${values.triggerText}</Button>} />\n  <DropdownMenuContent offsetValue={${values.offsetValue}}>\n    <DropdownMenuItem leftSlot={<Copy size={14} />}>Copy link</DropdownMenuItem>\n    <DropdownMenuItem${values.disabledItem ? " disabled" : ""} leftSlot={<Edit size={14} />}>Edit item</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem leftSlot={<Trash2 size={14} />}>Delete</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>`,
+    `<DropdownMenu placement="${values.placement}">\n  <DropdownMenuTrigger render={<Button variant="outline">${values.triggerText}</Button>} />\n  <DropdownMenuContent offsetValue={${values.offsetValue}}>\n    <DropdownMenuItem startSlot={<Copy size={14} />}>Copy link</DropdownMenuItem>\n    <DropdownMenuItem${values.disabledItem ? " disabled" : ""} startSlot={<Edit size={14} />}>Edit item</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem startSlot={<Trash2 size={14} />}>Delete</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>`,
   render: (values) => {
     return (
       <DropdownMenu placement={values.placement}>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="outline"
-              rightSlot={<ChevronDown size={ICONS.sm} aria-hidden="true" />}
-            >
+            <Button variant="outline" endSlot={<ChevronDown size={ICONS.sm} aria-hidden="true" />}>
               {values.triggerText}
             </Button>
           }
         />
         <DropdownMenuContent offsetValue={values.offsetValue}>
-          <DropdownMenuItem leftSlot={<Copy size={ICONS.sm} />}>Copy link</DropdownMenuItem>
-          <DropdownMenuItem disabled={values.disabledItem} leftSlot={<Edit size={ICONS.sm} />}>
+          <DropdownMenuItem startSlot={<Copy size={ICONS.sm} />}>Copy link</DropdownMenuItem>
+          <DropdownMenuItem disabled={values.disabledItem} startSlot={<Edit size={ICONS.sm} />}>
             Edit project
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem leftSlot={<Trash2 size={ICONS.sm} />}>Delete item</DropdownMenuItem>
+          <DropdownMenuItem startSlot={<Trash2 size={ICONS.sm} />}>Delete item</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );

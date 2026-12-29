@@ -1,7 +1,7 @@
 import { cn } from "@punctul/shared/style";
 import { Children, type ComponentProps, isValidElement, useId } from "react";
-import { ChevronDownIcon } from "../utils/icons";
-import { Slot } from "../utils/Slot";
+import { ChevronDownIcon } from "../internal/components/icons";
+import { Slot } from "../internal/render/Slot";
 import type { AccordionItemProps, AccordionProps, AccordionTriggerProps } from "./types";
 
 /**

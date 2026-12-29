@@ -17,8 +17,8 @@ import {
   useState,
 } from "react";
 import { Input } from "../input/Input";
+import { FieldError, FieldHelper } from "../internal/components/field";
 import { Slider } from "../slider/Slider";
-import { FieldError, FieldHelper } from "../utils/field";
 import { colorsEqual, formatHex, parseColor, toNativeHex } from "./color";
 import type { ColorPickerProps } from "./types";
 

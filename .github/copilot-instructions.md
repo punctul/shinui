@@ -45,6 +45,7 @@ if anything here disagrees with `AGENTS.md`, `AGENTS.md` wins. File-scoped guida
 | Math, scales, chart paths | `@punctul/shared/math` |
 | Calendar and date utilities | `@punctul/shared/date` |
 | DOM utilities and `isBrowser` | `@punctul/shared/dom` |
+| Accent-insensitive search text | `@punctul/shared/text` |
 | Controlled/uncontrolled state | `@punctul/primitives/state` |
 | `useDismiss`, `useRovingFocus` | `@punctul/primitives/a11y` |
 | `useMeasure`, `useDebounce`, `useVirtualList` | `@punctul/primitives/performance` |
@@ -61,29 +62,23 @@ Import the primary domain subpath directly. Never create or import proxy files
 | Unit tests | `bun test` or `bun test packages/core/src/<component>` |
 | Lint | `bun run lint` (`bun run lint:fix` applies fixes) |
 | Build | `bun run build` |
-| Agent-rule drift | `bun run check:rules` |
-| Dogfooding and component-first CSS | `bun run check:dogfood` |
-| Docs parity | `bun run check:docs` |
-| Tokens, widths, spacing, motion, color | `bun run check:tokens`, `check:widths`, `check:spacing`, `check:motion`, `check:color`, `check:contrast` |
-| Per-component CSS deps | `bun run check:css-deps` |
-| Exports, packages, deps, interop | `bun run check:exports`, `check:packages`, `check:deps`, `check:node-interop` |
+| Every repository gate (after a build) | `bun run check` (one gate: `bun run check:<name>`) |
+| Regenerate exports, CSS manifest, registries, skill | `bun run gen` |
 | E2E (docs app) | `bun run test:e2e:smoke` (also `:a11y`, `:interactions`, `:perf`) |
 
 ## Public component change checklist
 
 When adding a component or changing a public API, default, or visual state:
 
-1. Register the subpath export in `packages/core/package.json`.
-2. Add `@import "../<component>/<component>.css";` to `packages/core/src/styles/index.css`.
-3. Rebuild the CLI registry: `bun run --filter shinui build:registry`.
-4. Update `apps/docs/content/components/<slug>/playground.tsx` and `doc.ts`, then run
+1. Run `bun run gen` (exports map, CSS manifest, registries, agent skill); never edit the first two by hand.
+2. Export the component from `src/index.ts` or list it in `SUBPATH_ONLY` (`scripts/gen-core-manifests.ts`).
+3. Update `apps/docs/content/components/<slug>/playground.tsx` and `doc.ts`, then run
    `bun run --cwd apps/docs build:content-registry`.
-5. Regenerate the agent skill with `bun run build:skill`, then run `bun run check:docs` (which
-   includes `check:skill`).
+4. After editing `doc.ts`, run `bun run gen` again, then `bun run check:docs`.
 
 ## Definition of done
 
-- `bun run lint`, `bun run typecheck`, `bun test`, `bun run build`, and `bun run check:rules`
+- `bun run lint`, `bun run typecheck`, `bun test`, `bun run build`, and `bun run check`
   pass.
 - Docs and examples are updated when behavior, architecture, commands, or package boundaries
   change.

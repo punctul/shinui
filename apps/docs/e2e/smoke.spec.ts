@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { COMPONENT_REGISTRY, HOOK_REGISTRY } from "../content/registry";
+import { SITE_URL } from "../lib/site";
 import { waitForHydration } from "./helpers";
 
 const PAGES = [
@@ -141,15 +142,15 @@ test.describe("docs smoke", () => {
 
     const robots = await request.get("/robots.txt");
     expect(robots.ok()).toBe(true);
-    expect(await robots.text()).toContain("Sitemap: https://shinui.dev/sitemap.xml");
+    expect(await robots.text()).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.ok()).toBe(true);
     const sitemapBody = await sitemap.text();
-    expect(sitemapBody).toContain("https://shinui.dev/");
-    expect(sitemapBody).toContain("https://shinui.dev/docs/theme-studio");
-    expect(sitemapBody).toContain("https://shinui.dev/docs/components/button");
-    expect(sitemapBody).toContain("https://shinui.dev/docs/hooks/use-debounce");
+    expect(sitemapBody).toContain(`${SITE_URL}/`);
+    expect(sitemapBody).toContain(`${SITE_URL}/docs/theme-studio`);
+    expect(sitemapBody).toContain(`${SITE_URL}/docs/components/button`);
+    expect(sitemapBody).toContain(`${SITE_URL}/docs/hooks/use-debounce`);
   });
 
   test("serves brand icons, manifest, and metadata links", async ({ page, request }) => {

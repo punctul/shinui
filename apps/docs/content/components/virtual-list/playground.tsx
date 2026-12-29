@@ -130,7 +130,7 @@ const VirtualListPlayground = definePlayground<VirtualListPlaygroundProps>({
   style={{ ${values.horizontal ? "width: 320, height: 120" : "height: 260"} }}
 >
   {(item) => (
-    <VirtualListItem${values.separator ? "" : " separator={false}"} rightSlot={<Badge variant="soft">{item.status}</Badge>}>
+    <VirtualListItem${values.separator ? "" : " separator={false}"} endSlot={<Badge variant="soft">{item.status}</Badge>}>
       {item.name}
     </VirtualListItem>
   )}
@@ -159,7 +159,7 @@ const VirtualListPlayground = definePlayground<VirtualListPlaygroundProps>({
         {(item) => (
           <VirtualListItem
             separator={values.separator}
-            rightSlot={
+            endSlot={
               <Badge variant="soft" density="ultra" color={STATUS_COLOR[item.status]}>
                 {item.status}
               </Badge>

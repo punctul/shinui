@@ -3,8 +3,8 @@ import { cleanup, render, within } from "@testing-library/react";
 import { AreaChart } from "../../area-chart";
 import { BarChart } from "../../bar-chart";
 import { LineChart } from "../../line-chart";
-import { ChartGrid } from "../ChartGrid";
-import { getSampledIndices, normalizeData } from "../chart-utils";
+import { ChartGrid } from "../parts/ChartGrid";
+import { getSampledIndices, normalizeData } from "../utils/chart-utils";
 
 afterEach(() => {
   cleanup();

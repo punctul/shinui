@@ -28,7 +28,7 @@ import { NumberField } from "../number-field";
 import { RadioGroup, RadioGroupItem } from "../radio-group";
 import { SplitPanes } from "../resizable";
 import { RangeSlider } from "../slider";
-import { measureColumnFitWidth } from "../table/fit-content";
+import { measureColumnFitWidth } from "../table/utils/fit-content";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip";
 import { Transfer } from "../transfer";
 import { TreeView } from "../tree-view";

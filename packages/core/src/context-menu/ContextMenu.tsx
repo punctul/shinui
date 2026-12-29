@@ -5,6 +5,7 @@ import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
+import { composeEventHandlers } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import {
   type KeyboardEvent,
@@ -15,6 +16,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { Portal } from "../internal/components/Portal";
+import { useInheritedDensity } from "../internal/hooks/use-inherited-density";
 import {
   MenuCheckboxItem,
   MenuCoreProvider,
@@ -26,10 +29,8 @@ import {
   useMenuContentRef,
   useMenuCore,
   useMenuRoving,
-} from "../utils/menu-core";
-import { Portal } from "../utils/Portal";
-import { renderTrigger } from "../utils/renderTrigger";
-import { useInheritedDensity } from "../utils/use-inherited-density";
+} from "../internal/menu/menu-core";
+import { renderTrigger } from "../internal/render/renderTrigger";
 import { ContextMenuContext, useContextMenuContext } from "./ContextMenuContext";
 import type {
   ContextMenuContentProps,
@@ -134,23 +135,20 @@ export function ContextMenuTrigger({
     // Shift+F10 handler would never fire without an explicit tab stop.
     tabIndex: props.tabIndex ?? 0,
     "data-state": open ? "open" : "closed",
-    onContextMenu: (event: MouseEvent<HTMLDivElement>) => {
+    onContextMenu: composeEventHandlers(onContextMenu, (event: MouseEvent<HTMLDivElement>) => {
       event.preventDefault();
       invokerRef.current = event.currentTarget;
       menuCore.triggerRef.current = event.currentTarget;
       referenceRef.current = createPointerReference(event.clientX, event.clientY);
       bumpPosition();
       setOpen(true);
-      onContextMenu?.(event);
-    },
-    onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
-      onKeyDown?.(event);
-      if (event.defaultPrevented) return;
+    }),
+    onKeyDown: composeEventHandlers(onKeyDown, (event: KeyboardEvent<HTMLDivElement>) => {
       if (event.key === KEYS.ContextMenu || (event.shiftKey && event.key === KEYS.F10)) {
         event.preventDefault();
         openAtElement(event.currentTarget);
       }
-    },
+    }),
     className,
     children,
   };

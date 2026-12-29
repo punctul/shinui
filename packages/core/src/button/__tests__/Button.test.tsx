@@ -56,72 +56,39 @@ describe("Button (Server Component)", () => {
     expect(handleClick).not.toHaveBeenCalled();
   });
 
-  test("renders leftSlot and rightSlot correctly", () => {
+  test("renders startSlot and endSlot correctly", () => {
     render(
       <Button
-        leftSlot={<span data-testid="left-slot">👈</span>}
-        rightSlot={<span data-testid="right-slot">👉</span>}
+        startSlot={<span data-testid="left-slot">👈</span>}
+        endSlot={<span data-testid="right-slot">👉</span>}
       >
         With Slots
       </Button>,
     );
 
     const btn = screen.getByRole("button", { name: /With Slots/ });
-    expect(btn.querySelector(".shin-button-slot-left")).not.toBeNull();
-    expect(btn.querySelector(".shin-button-slot-right")).not.toBeNull();
+    expect(btn.querySelector(".shin-button-slot-start")).not.toBeNull();
+    expect(btn.querySelector(".shin-button-slot-end")).not.toBeNull();
     expect(screen.getByTestId("left-slot")).toBeDefined();
     expect(screen.getByTestId("right-slot")).toBeDefined();
   });
 
-  test("renders leftSlot and rightSlot in anchor mode", () => {
+  test("renders startSlot and endSlot in anchor mode", () => {
     render(
       <Button
         href="/link"
-        leftSlot={<span data-testid="link-left">🔗</span>}
-        rightSlot={<span data-testid="link-right">↗</span>}
+        startSlot={<span data-testid="link-left">🔗</span>}
+        endSlot={<span data-testid="link-right">↗</span>}
       >
         Link With Slots
       </Button>,
     );
 
     const link = screen.getByRole("link", { name: /Link With Slots/ });
-    expect(link.querySelector(".shin-button-slot-left")).not.toBeNull();
-    expect(link.querySelector(".shin-button-slot-right")).not.toBeNull();
+    expect(link.querySelector(".shin-button-slot-start")).not.toBeNull();
+    expect(link.querySelector(".shin-button-slot-end")).not.toBeNull();
     expect(screen.getByTestId("link-left")).toBeDefined();
     expect(screen.getByTestId("link-right")).toBeDefined();
-  });
-
-  test("supports logical startSlot/endSlot aliases and prefers them over leftSlot/rightSlot", () => {
-    const { rerender } = render(
-      <Button
-        startSlot={<span data-testid="start-slot">S</span>}
-        endSlot={<span data-testid="end-slot">E</span>}
-      >
-        Logical Slots
-      </Button>,
-    );
-
-    const btn = screen.getByRole("button", { name: /Logical Slots/ });
-    expect(btn.querySelector(".shin-button-slot-left")).not.toBeNull();
-    expect(btn.querySelector(".shin-button-slot-right")).not.toBeNull();
-    expect(screen.getByTestId("start-slot")).toBeDefined();
-    expect(screen.getByTestId("end-slot")).toBeDefined();
-
-    rerender(
-      <Button
-        startSlot={<span data-testid="start-slot">S</span>}
-        endSlot={<span data-testid="end-slot">E</span>}
-        leftSlot={<span data-testid="legacy-start">L</span>}
-        rightSlot={<span data-testid="legacy-end">R</span>}
-      >
-        Logical Slots
-      </Button>,
-    );
-
-    expect(screen.getByTestId("start-slot")).toBeDefined();
-    expect(screen.getByTestId("end-slot")).toBeDefined();
-    expect(screen.queryByTestId("legacy-start")).toBeNull();
-    expect(screen.queryByTestId("legacy-end")).toBeNull();
   });
 
   test("renders iconOnly button with square aspect-ratio attribute and accessible aria-label", () => {
@@ -186,12 +153,12 @@ describe("ButtonInteractive (Client Component)", () => {
     expect(spinner).not.toBeNull();
   });
 
-  test("swaps leftSlot with spinner when loading is true", () => {
+  test("swaps startSlot with spinner when loading is true", () => {
     const { rerender } = render(
       <ButtonInteractive
         loading={false}
-        leftSlot={<span data-testid="idle-icon">⚡</span>}
-        rightSlot={<span data-testid="right-arrow">➡️</span>}
+        startSlot={<span data-testid="idle-icon">⚡</span>}
+        endSlot={<span data-testid="right-arrow">➡️</span>}
       >
         Action
       </ButtonInteractive>,
@@ -203,8 +170,8 @@ describe("ButtonInteractive (Client Component)", () => {
     rerender(
       <ButtonInteractive
         loading={true}
-        leftSlot={<span data-testid="idle-icon">⚡</span>}
-        rightSlot={<span data-testid="right-arrow">➡️</span>}
+        startSlot={<span data-testid="idle-icon">⚡</span>}
+        endSlot={<span data-testid="right-arrow">➡️</span>}
       >
         Action
       </ButtonInteractive>,
@@ -237,13 +204,11 @@ describe("ButtonInteractive (Client Component)", () => {
     expect(spinner).not.toBeNull();
   });
 
-  test("honors startSlot/endSlot aliases and swaps startSlot for the loading spinner", () => {
+  test("honors startSlot/endSlot and swaps startSlot for the loading spinner", () => {
     const { rerender } = render(
       <ButtonInteractive
         startSlot={<span data-testid="start-icon">⚡</span>}
         endSlot={<span data-testid="end-icon">➡️</span>}
-        leftSlot={<span data-testid="legacy-start">L</span>}
-        rightSlot={<span data-testid="legacy-end">R</span>}
       >
         Action
       </ButtonInteractive>,
@@ -251,8 +216,6 @@ describe("ButtonInteractive (Client Component)", () => {
 
     expect(screen.getByTestId("start-icon")).toBeDefined();
     expect(screen.getByTestId("end-icon")).toBeDefined();
-    expect(screen.queryByTestId("legacy-start")).toBeNull();
-    expect(screen.queryByTestId("legacy-end")).toBeNull();
 
     rerender(
       <ButtonInteractive

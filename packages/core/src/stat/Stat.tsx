@@ -1,7 +1,7 @@
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import type { Ref } from "react";
-import { ChevronDownIcon } from "../utils/icons";
+import { ChevronDownIcon } from "../internal/components/icons";
 import type {
   StatChartProps,
   StatHelpTextProps,

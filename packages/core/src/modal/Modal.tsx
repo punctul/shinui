@@ -3,11 +3,12 @@
 import { useModalMeta, useNativeDialog } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
+import { composeEventHandlers } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { type ComponentProps, type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
-import { PortalTargetContext } from "../utils/portal-context";
-import { renderButtonTrigger } from "../utils/renderButtonTrigger";
-import { useSwipeDismiss } from "../utils/use-swipe-dismiss";
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
+import { PortalTargetContext } from "../internal/components/portal-context";
+import { useSwipeDismiss } from "../internal/hooks/use-swipe-dismiss";
+import { renderButtonTrigger } from "../internal/render/renderButtonTrigger";
 import { ModalContext, useModalContext } from "./ModalContext";
 import { ModalFooter, ModalHeader } from "./ModalSlots";
 import type {
@@ -108,11 +109,6 @@ export function ModalTrigger({
 }: ModalTriggerProps) {
   const { open, setOpen, modalId } = useModalContext();
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    setOpen(true);
-    onClick?.(event);
-  };
-
   const triggerProps: ModalTriggerRenderProps = {
     ...props,
     type: "button",
@@ -120,7 +116,7 @@ export function ModalTrigger({
     "aria-expanded": open,
     "aria-controls": modalId,
     "data-state": open ? "open" : "closed",
-    onClick: handleClick,
+    onClick: composeEventHandlers(onClick, () => setOpen(true)),
     className,
     children,
   };
@@ -236,12 +232,13 @@ export function ModalContent({
         onPointerDown?.(e);
       }}
       onClick={(e) => {
+        onClick?.(e);
         const downTarget = pointerDownTargetRef.current;
         pointerDownTargetRef.current = null;
+        if (e.defaultPrevented) return;
         if (closeOnBackdropClick && downTarget !== "inside" && e.target === dialogRef.current) {
           setOpen(false);
         }
-        onClick?.(e);
       }}
       {...props}
     >
@@ -303,19 +300,12 @@ export function ModalDescription({ className, children, ...props }: ComponentPro
 export function ModalClose({ render, className, onClick, children, ...props }: ModalCloseProps) {
   const { setOpen } = useModalContext();
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    onClick?.(event);
-    if (!event.defaultPrevented) {
-      setOpen(false);
-    }
-  };
-
   const content = render ? children : children || "Close";
 
   const closeProps: ModalCloseRenderProps = {
     ...props,
     type: "button",
-    onClick: handleClick,
+    onClick: composeEventHandlers(onClick, () => setOpen(false)),
     className,
     children: content,
   };

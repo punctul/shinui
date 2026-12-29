@@ -31,10 +31,8 @@ import { ButtonInteractive } from "@punctul/core/button/interactive";
 | color | ShinColorProp | — | Semantic intent token (primary, secondary, accent, success, warning, danger) or a custom CSS color. |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Size and padding density scale |
 | href | string | undefined | Renders as an accessible anchor <a> when href is specified |
-| startSlot | ReactNode | undefined | Logical inline-start content or icon; preferred over the deprecated `leftSlot` alias |
-| endSlot | ReactNode | undefined | Logical inline-end content or icon; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | undefined | Deprecated alias for `startSlot` (leading content or icon); `startSlot` takes precedence |
-| rightSlot | ReactNode | undefined | Deprecated alias for `endSlot` (trailing content or icon); `endSlot` takes precedence |
+| startSlot | ReactNode | undefined | Logical inline-start content or icon |
+| endSlot | ReactNode | undefined | Logical inline-end content or icon |
 | iconOnly | boolean | false | Renders button as an equal 1:1 aspect-ratio square for standalone icons |
 | disabled | boolean | false | Disables interaction and triggers visual muted state |
 | type | 'button' \| 'submit' \| 'reset' | — | Native HTML button type attribute |

@@ -1,4 +1,5 @@
 import { cn } from "@punctul/shared/style";
+import { CheckIcon } from "../internal/components/icons";
 import type { StepProps, StepState, StepsProps } from "./types";
 
 const STEP_SR_LABELS: Partial<Record<StepState, string>> = {
@@ -16,20 +17,7 @@ function renderStepMarkerGlyph(state: StepState | undefined) {
   }
 
   if (state === "complete" || state === "success") {
-    return (
-      <svg
-        className="shin-step-icon shin-step-check"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <polyline points="20 6 9 17 4 12" pathLength={1} />
-      </svg>
-    );
+    return <CheckIcon className="shin-step-icon shin-step-check" strokeWidth={2.5} />;
   }
 
   if (state === "warning") {

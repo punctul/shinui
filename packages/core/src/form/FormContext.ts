@@ -94,25 +94,52 @@ export function resolveFormControlElement(
     typeof value === "object" &&
     typeof (value as { focus?: unknown }).focus === "function";
 
-  const candidate: HTMLElement | null = hasFocus(named)
+  const formElements = Array.from(form.elements);
+  const findByDataShinName = (visibleOnly: boolean): HTMLElement | null => {
+    for (const el of formElements) {
+      if (el.getAttribute("data-shin-name") !== name) continue;
+      const isHidden = el.tagName === "INPUT" && (el as HTMLInputElement).type === "hidden";
+      if (visibleOnly) {
+        if (!isHidden && !(el as { disabled?: boolean }).disabled && !el.matches?.(":disabled")) {
+          if (hasFocus(el)) return el;
+        }
+      } else if (hasFocus(el)) {
+        return el;
+      }
+    }
+    return null;
+  };
+
+  let candidate: HTMLElement | null = hasFocus(named)
     ? named
     : named && typeof named === "object" && "length" in named
       ? (((named as ArrayLike<unknown>)[0] as HTMLElement | null) ?? null)
       : null;
+
+  if (!candidate) {
+    candidate = findByDataShinName(true) ?? findByDataShinName(false);
+  }
 
   if (
     candidate &&
     candidate.tagName === "INPUT" &&
     (candidate as HTMLInputElement).type === "hidden"
   ) {
+    const controlId = candidate.getAttribute("data-shin-control-id");
     const visible =
+      (controlId ? document.getElementById(controlId) : null) ??
+      findByDataShinName(true) ??
       (fallbackId ? document.getElementById(fallbackId) : null) ??
       candidate
         .closest(".shin-form-control")
         ?.querySelector<HTMLElement>(
           'button:not(:disabled), [tabindex="0"], input:not([type="hidden"]):not(:disabled)',
         ) ??
-      candidate.parentElement?.querySelector<HTMLElement>('button:not(:disabled), [tabindex="0"]');
+      (candidate.parentElement && candidate.parentElement !== form
+        ? candidate.parentElement.querySelector<HTMLElement>(
+            'button:not(:disabled), [tabindex="0"]',
+          )
+        : null);
     if (hasFocus(visible)) return visible;
   }
 

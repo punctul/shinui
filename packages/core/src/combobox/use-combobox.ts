@@ -3,6 +3,7 @@
 import { getRovingKeyMove } from "@punctul/primitives/a11y";
 import { useControllableState, useItemCollection } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
+import { normalizeSearchText } from "@punctul/shared/text";
 import {
   type ChangeEvent,
   type Dispatch,
@@ -24,8 +25,8 @@ export interface RegisteredItem {
 }
 
 export function defaultComboboxFilter(label: string, search: string): boolean {
-  if (!search.trim()) return true;
-  return label.toLowerCase().includes(search.trim().toLowerCase());
+  const query = normalizeSearchText(search.trim());
+  return !query || normalizeSearchText(label).includes(query);
 }
 
 export interface UseComboboxOptions {
@@ -77,6 +78,11 @@ export interface UseComboboxSelectionSlice {
 export interface UseComboboxNavigationSlice {
   activeIndex: number;
   setActiveIndex: Dispatch<SetStateAction<number>>;
+  /**
+   * Option to activate once the popup's items register: the selected one (default when
+   * opening) or the last one (ArrowUp on a closed trigger).
+   */
+  initialActiveRef: RefObject<"selected" | "last" | null>;
   handleKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
 }
 
@@ -154,6 +160,7 @@ export function useCombobox({
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   activeIndexRef.current = activeIndex;
+  const initialActiveRef = useRef<"selected" | "last" | null>(null);
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -269,10 +276,12 @@ export function useCombobox({
     return map;
   }, [filteredValues]);
 
+  const prevQueryRef = useRef(query);
   useEffect(() => {
-    // Reset the active option whenever the query changes. `void query` keeps the
-    // dependency intentional (the body only writes state).
-    void query;
+    // Reset the active option whenever the query changes.
+    if (prevQueryRef.current === query) return;
+    prevQueryRef.current = query;
+    initialActiveRef.current = null;
     activeIndexRef.current = 0;
     setActiveIndex(0);
   }, [query]);
@@ -286,18 +295,40 @@ export function useCombobox({
     setActiveIndex(0);
   }, [open, resetSearchOnClose]);
 
-  // Keep the active option on a selectable item as the option set changes.
+  // Must run before the effect below, which consumes the request.
+  useEffect(() => {
+    initialActiveRef.current = open ? (initialActiveRef.current ?? "selected") : null;
+  }, [open]);
+
+  // Keep the active option on a selectable item as the option set changes. Opening starts on
+  // the selected option; items register after the popup mounts (or loads), so the request
+  // stays pending until there is something to activate.
   useEffect(() => {
     if (enabledIndices.length === 0) {
       activeIndexRef.current = -1;
       setActiveIndex(-1);
       return;
     }
+    const request = open ? initialActiveRef.current : null;
+    if (request) {
+      initialActiveRef.current = null;
+      const current = valueRef.current;
+      const isCurrent = (val: string | undefined) =>
+        val !== undefined && (Array.isArray(current) ? current.includes(val) : current === val);
+      const next =
+        request === "last"
+          ? enabledIndices.at(-1)!
+          : (enabledIndices.find((index) => isCurrent(filteredValues[index])) ??
+            enabledIndices[0]!);
+      activeIndexRef.current = next;
+      setActiveIndex(next);
+      return;
+    }
     if (enabledIndices.includes(activeIndexRef.current)) return;
     const next = enabledIndices[0]!;
     activeIndexRef.current = next;
     setActiveIndex(next);
-  }, [enabledIndices]);
+  }, [enabledIndices, filteredValues, open]);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
@@ -394,6 +425,7 @@ export function useCombobox({
       navigation: {
         activeIndex,
         setActiveIndex,
+        initialActiveRef,
         handleKeyDown,
       },
       popup: {

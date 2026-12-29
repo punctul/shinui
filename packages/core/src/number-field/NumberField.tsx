@@ -9,7 +9,7 @@ import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { useRef, useState } from "react";
 import { Input } from "../input/Input";
-import { ChevronDownIcon } from "../utils/icons";
+import { ChevronDownIcon } from "../internal/components/icons";
 import type { NumberFieldProps } from "./types";
 
 const NUMBER_CACHE_LIMIT = 64;
@@ -107,7 +107,6 @@ export function NumberField({
   label,
   error,
   description,
-  helperText,
   density,
   variant = "default",
   disabled,
@@ -115,6 +114,7 @@ export function NumberField({
   onFocus,
   onBlur,
   ref,
+  name,
   ...props
 }: NumberFieldProps) {
   const isControlled = controlledValue !== undefined;
@@ -153,7 +153,10 @@ export function NumberField({
 
   const formatValue = (next: number | null): string => {
     if (next === null) return "";
-    return formatter ? formatter.format(next) : String(next);
+    if (formatter) return formatter.format(next);
+    // Without a formatter, show the decimal separator that `parseValue` reads:
+    // "1.5" parsed with a comma-decimal locale would turn into 15.
+    return String(next).replace(".", getNumberSyntax(effectiveLocale).decimal);
   };
 
   const parseValue = (raw: string): number | null => {
@@ -262,7 +265,7 @@ export function NumberField({
 
   // Placed before `{...props}` so consumers can override `inputMode` (e.g.
   // `inputMode="text"` for negative input on iOS decimal keypads).
-  return (
+  const field = (
     <Input
       inputMode="decimal"
       {...props}
@@ -272,6 +275,7 @@ export function NumberField({
       role="spinbutton"
       placeholder={isMixed ? mixedLabel : props.placeholder}
       value={displayValue}
+      data-shin-name={name}
       data-mixed={isMixed ? "true" : undefined}
       onChange={(event) => {
         const raw = event.target.value;
@@ -349,12 +353,26 @@ export function NumberField({
       label={label}
       error={error}
       description={description}
-      helperText={helperText}
-      rightSlot={stepperSlot}
+      endSlot={stepperSlot}
       aria-valuenow={isMixed ? undefined : (value ?? undefined)}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuetext={isMixed ? mixedLabel : value === null ? undefined : formattedValue}
     />
+  );
+
+  if (!name) return field;
+  // The visible input holds formatted text ("$1,234.50"); submit the number.
+  return (
+    <>
+      {field}
+      <input
+        type="hidden"
+        name={name}
+        form={props.form}
+        disabled={disabled || undefined}
+        value={isMixed || value === null ? "" : String(value)}
+      />
+    </>
   );
 }

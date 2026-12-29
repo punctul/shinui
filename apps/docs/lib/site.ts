@@ -9,8 +9,13 @@ import corePkg from "../../../packages/core/package.json";
 
 export const SHINUI_VERSION = `v${corePkg.version}`;
 
-/** Public docs origin; used for canonical URLs, Open Graph, robots, and sitemap. */
-export const SITE_URL = "https://shinui.dev";
+const DEFAULT_SITE_URL = "https://shinui.dev";
+
+/**
+ * Public docs origin without a trailing slash; used for canonical URLs, Open Graph, robots, and
+ * sitemap. Set `NEXT_PUBLIC_SITE_URL` at build time when deploying to another domain.
+ */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
 
 /** Project repository URL shared by the navbar, footer, and docs links. */
 export const GITHUB_URL: string | null = "https://github.com/punctul/shinui";

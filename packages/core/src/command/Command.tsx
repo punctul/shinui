@@ -6,6 +6,7 @@ import { useControllableState, useItemCollection } from "@punctul/primitives/sta
 import { KEYS } from "@punctul/shared/constants";
 import { composeEventHandlers, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
+import { normalizeSearchText } from "@punctul/shared/text";
 import {
   type KeyboardEvent,
   use,
@@ -16,8 +17,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { CloseIcon } from "../utils/icons";
-import { MenuSeparatorBase } from "../utils/menu-core";
+import { CloseIcon, SearchIcon } from "../internal/components/icons";
+import { MenuSeparatorBase } from "../internal/menu/menu-core";
 import {
   CommandContext,
   CommandDialogCloseContext,
@@ -51,10 +52,10 @@ interface ItemRegistration {
  * one of its keywords, so queries like "virtual list" match "VirtualList".
  */
 function defaultFilter(text: string, search: string, keywords?: string[]): boolean {
-  const query = search.trim().toLowerCase();
+  const query = normalizeSearchText(search.trim());
   if (!query) return true;
 
-  const haystack = [text.toLowerCase(), ...(keywords ?? []).map((k) => k.toLowerCase())];
+  const haystack = [text, ...(keywords ?? [])].map(normalizeSearchText);
   return query.split(/\s+/).every((token) => haystack.some((value) => value.includes(token)));
 }
 
@@ -196,10 +197,7 @@ export function Command(props: CommandProps) {
         id: internalId,
         text: item.value,
         keywords: item.keywords,
-        searchHaystack: [
-          item.value.toLowerCase(),
-          ...(item.keywords ?? []).map((k) => k.toLowerCase()),
-        ],
+        searchHaystack: [item.value, ...(item.keywords ?? [])].map(normalizeSearchText),
         disabled: item.disabled,
         onSelect: item.onSelect,
         data: item,
@@ -216,7 +214,7 @@ export function Command(props: CommandProps) {
   // Compute visible items based on current search query
   const filteredItemIds = useMemo(() => {
     const visible = new Set<string>();
-    const trimmedQuery = query.trim().toLowerCase();
+    const trimmedQuery = normalizeSearchText(query.trim());
     const skipFilter = !effectiveShouldFilter || trimmedQuery.length === 0;
     const isDefaultFilter = filter === defaultFilter;
     const tokens = isDefaultFilter && !skipFilter ? trimmedQuery.split(/\s+/) : null;
@@ -443,19 +441,7 @@ export function CommandInput({
 
   return (
     <div className="shin-command-input-wrapper">
-      <svg
-        className="shin-command-search-icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </svg>
+      <SearchIcon className="shin-command-search-icon" />
       <input
         ref={mergedRef}
         type="text"

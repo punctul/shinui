@@ -16,8 +16,6 @@ export interface OtpInputProps
   error?: ReactNode;
   /** Canonical helper text shown below the slots when there is no error. */
   description?: ReactNode;
-  /** @deprecated Use `description` instead. */
-  helperText?: ReactNode;
   density?: ShinDensity;
   variant?: ShinFieldVariant;
 }

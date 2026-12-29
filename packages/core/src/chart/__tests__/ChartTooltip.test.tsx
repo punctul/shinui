@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { act, render, screen } from "@testing-library/react";
-import { ChartTooltip } from "../ChartTooltip";
+import { ChartTooltip } from "../parts/ChartTooltip";
 
 describe("ChartTooltip", () => {
   test("keeps the live region empty when there is no data", () => {

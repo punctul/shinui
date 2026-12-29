@@ -1,6 +1,6 @@
 import type { ShinDensity } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode, RefObject } from "react";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export type ModalVariant = "dialog" | "drawer";
 export type ModalSide = "top" | "right" | "bottom" | "left";

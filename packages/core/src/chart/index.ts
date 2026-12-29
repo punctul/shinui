@@ -4,9 +4,9 @@
 export {
   ChartDataTable,
   type ChartDataTableProps,
-} from "./ChartDataTable";
-export { ChartGrid, type ChartGridProps } from "./ChartGrid";
-export { ChartLegend, type ChartLegendProps } from "./ChartLegend";
+} from "./parts/ChartDataTable";
+export { ChartGrid, type ChartGridProps } from "./parts/ChartGrid";
+export { ChartLegend, type ChartLegendProps } from "./parts/ChartLegend";
 export {
   ChartPatternDefs,
   ChartRectPatternOverlay,
@@ -14,26 +14,20 @@ export {
   chartHatchUrl,
   chartSeriesHatchUrl,
   resolveSeriesDash,
-} from "./ChartPattern";
+} from "./parts/ChartPattern";
 export {
   type ChartReferenceArea,
   type ChartReferenceAreaAxis,
   ChartReferenceAreas,
   type ChartReferenceAreasProps,
-} from "./ChartReferenceAreas";
+} from "./parts/ChartReferenceAreas";
 export {
   type ChartReferenceLine,
   ChartReferenceLines,
   type ChartReferenceLinesProps,
-} from "./ChartReferenceLines";
-export {
-  buildChartDataTable,
-  type ChartDataTableModel,
-  DEFAULT_CHART_COLORS,
-  getSampledIndices,
-  normalizeData,
-} from "./chart-utils";
+} from "./parts/ChartReferenceLines";
 export type {
+  ChartBrushLabels,
   ChartDataPoint,
   ChartFitProps,
   ChartGridConfig,
@@ -47,3 +41,10 @@ export type {
   ChartTooltipItem,
 } from "./types";
 export { DEFAULT_SERIES_COLORS } from "./types";
+export {
+  buildChartDataTable,
+  type ChartDataTableModel,
+  DEFAULT_CHART_COLORS,
+  getSampledIndices,
+  normalizeData,
+} from "./utils/chart-utils";

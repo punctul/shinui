@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @shinui/maintainers · **Last reviewed:** 2026-12-09
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** GitHub Packages registry configuration, release workflow, and consumer authentication
 > **Related:** [Architecture](./architecture.md) · [Review Gates](./review-gates.md) · [Contributing](../CONTRIBUTING.md)
 

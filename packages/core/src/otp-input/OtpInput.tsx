@@ -5,7 +5,7 @@ import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { cn } from "@punctul/shared/style";
 import { type SyntheticEvent, useRef, useState } from "react";
-import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../internal/components/field";
 import type { OtpInputProps } from "./types";
 
 /**
@@ -24,7 +24,6 @@ export function OtpInput({
   label,
   error,
   description,
-  helperText,
   density,
   variant = "default",
   id: providedId,
@@ -84,7 +83,6 @@ export function OtpInput({
       )
     : -1;
 
-  const effectiveHelper = description ?? helperText;
   const {
     fieldId: inputId,
     errorId,
@@ -95,7 +93,7 @@ export function OtpInput({
     id: providedId,
     prefix: "otp-input",
     error,
-    helperText: effectiveHelper,
+    description,
     ariaInvalid,
     ariaDescribedBy,
   });
@@ -236,7 +234,7 @@ export function OtpInput({
 
       {error && <FieldError id={errorId}>{error}</FieldError>}
 
-      {!error && effectiveHelper && <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>}
+      {!error && description && <FieldHelper id={helperId}>{description}</FieldHelper>}
     </div>
   );
 }

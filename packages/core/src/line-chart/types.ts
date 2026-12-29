@@ -1,9 +1,10 @@
 import type { ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, Ref } from "react";
-import type { ChartLegendProps } from "../chart/ChartLegend";
-import type { ChartReferenceArea } from "../chart/ChartReferenceAreas";
-import type { ChartReferenceLine } from "../chart/ChartReferenceLines";
+import type { ChartLegendProps } from "../chart/parts/ChartLegend";
+import type { ChartReferenceArea } from "../chart/parts/ChartReferenceAreas";
+import type { ChartReferenceLine } from "../chart/parts/ChartReferenceLines";
 import type {
+  ChartBrushLabels,
   ChartDataPoint,
   ChartFitProps,
   ChartGridConfig,
@@ -76,6 +77,8 @@ export interface LineChartProps extends ComponentProps<"svg">, ChartFitProps, Ch
   xDomain?: readonly [number, number] | undefined;
   /** Called with the brushed absolute source-index range; a plain click clears it (null). */
   onBrushChange?: ((domain: [number, number] | null) => void) | undefined;
+  /** Localized brush instructions and range announcement. */
+  brushLabels?: ChartBrushLabels | undefined;
   /** Draw the series in on mount (default: true; disabled under prefers-reduced-motion) */
   animate?: boolean | undefined;
   /** Render a visually hidden data table mirroring the chart data (default: true) */

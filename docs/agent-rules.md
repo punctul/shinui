@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-10-31
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** navigation to the agent rules (not the rules themselves)
 > **Related:** [Architecture](./architecture.md) · [Review gates](./review-gates.md) · [Documentation Index](./README.md)
 

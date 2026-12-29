@@ -27,9 +27,12 @@ export interface FormProps extends Omit<ComponentProps<"form">, "onSubmit"> {
    */
   messages?: ConstraintValidationMessages | undefined;
   /**
-   * Client-side submit callback.
+   * Client-side submit callback. `data` is the submitted `FormData`, captured
+   * before validation: `event.currentTarget` is already cleared after a `schema`.
    */
-  onSubmit?: ((event: SubmitEvent<HTMLFormElement>) => void | Promise<void>) | undefined;
+  onSubmit?:
+    | ((event: SubmitEvent<HTMLFormElement>, data: FormData) => void | Promise<void>)
+    | undefined;
   /**
    * Automatically scroll and focus the first invalid field upon error.
    * @default true

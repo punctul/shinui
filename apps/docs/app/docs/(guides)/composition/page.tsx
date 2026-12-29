@@ -88,13 +88,13 @@ export default function CompositionPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Layers size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Layers size={ICONS.xs} />}>
               children first
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Boxes size={ICONS.xs} />}>
+            <Badge variant="outline" density="compact" startSlot={<Boxes size={ICONS.xs} />}>
               slots &amp; render props
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<ShieldCheck size={ICONS.xs} />}>
+            <Badge variant="outline" density="compact" startSlot={<ShieldCheck size={ICONS.xs} />}>
               no hidden children
             </Badge>
           </>

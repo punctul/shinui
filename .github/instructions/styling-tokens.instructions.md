@@ -29,8 +29,8 @@ Canonical sources: [`docs/tokens.md`](../../docs/tokens.md),
   `[data-density="compact|default|ultra"]`, `[data-orientation]`, `[data-state]`, plus
   native and ARIA states (`:disabled`, `[aria-selected="true"]`).
 - Never build state class names dynamically. Never use `!important`.
-- Component CSS lives beside the component and is registered in
-  `packages/core/src/styles/index.css` and the package export map.
+- Component CSS lives beside the component. `bun run gen` registers it in
+  `packages/core/src/styles/index.css`; do not edit that file by hand.
 - Respect layer order: tokens → base → component.
 
 ## Accessibility

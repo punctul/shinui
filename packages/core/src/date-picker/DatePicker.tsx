@@ -15,7 +15,7 @@ import {
 } from "@punctul/shared/date";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { resolveCalendar } from "../calendar/resolve-calendar";
-import { renderHasOwnChildren } from "../utils/render";
+import { renderHasOwnChildren } from "../internal/render/render";
 import {
   DatePickerFieldShell,
   DatePickerTriggerContent,
@@ -82,6 +82,8 @@ function DatePickerBase(props: AnyDatePickerProps) {
     variant = "default",
     locale = "default",
     placeholder = isRange ? "Select date range..." : "Select date...",
+    clearLabel = isRange ? "Clear date range" : "Clear date",
+    dialogLabel = isRange ? "Choose date range" : "Choose date",
     placement = "bottom-start",
     strategy = "absolute",
     minDate,
@@ -145,8 +147,6 @@ function DatePickerBase(props: AnyDatePickerProps) {
     anchorRef: isEditable ? editableControlRef : undefined,
   });
   useCalendarAutoFocus(open, contentId);
-  // Keep the popup mounted while its exit transition plays.
-
   const handleValueChange = (next: DatePickerSelection) => {
     if (!onValueChange) return;
     if (rangeProps) {
@@ -321,7 +321,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
       className={className}
       isInvalid={effectiveInvalid}
       showClear={showClear}
-      clearLabel={isRange ? "Clear date range" : "Clear date"}
+      clearLabel={clearLabel}
       onClear={() => {
         setSelection(undefined);
         setDraftState(undefined);
@@ -354,6 +354,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
       editable={
         isEditable
           ? {
+              name,
               value: inputValue,
               placeholder,
               openCalendarLabel,
@@ -379,6 +380,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
                 name={name}
                 disabled={isDisabled || undefined}
                 value={validRange?.from ? formatDateInput(validRange.from) : ""}
+                data-shin-required={required || undefined}
               />
               <input
                 type="hidden"
@@ -386,6 +388,14 @@ function DatePickerBase(props: AnyDatePickerProps) {
                 disabled={isDisabled || undefined}
                 value={validRange?.to ? formatDateInput(validRange.to) : ""}
               />
+              {required && validRange?.from && !validRange?.to ? (
+                <input
+                  type="hidden"
+                  data-shin-name={name}
+                  data-shin-required
+                  disabled={isDisabled || undefined}
+                />
+              ) : null}
             </>
           ) : (
             <input
@@ -393,6 +403,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
               name={name}
               disabled={isDisabled || undefined}
               value={validSelectedDate ? formatDateInput(validSelectedDate) : ""}
+              data-shin-required={required || undefined}
             />
           )
         ) : null
@@ -400,7 +411,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
       present={present}
       surfaceRef={surfaceRef}
       state={state}
-      dialogLabel={isRange ? "Choose date range" : "Choose date"}
+      dialogLabel={dialogLabel}
     >
       {isRange ? (
         <Calendar

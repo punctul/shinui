@@ -79,7 +79,7 @@ describe("@punctul/tokens - Token Parity & CSS Sync", () => {
     const ultra = tokensFor("ultra");
     expect([...compact].toSorted()).toEqual([...def].toSorted());
     expect([...ultra].toSorted()).toEqual([...def].toSorted());
-    expect(def.size).toBeGreaterThan(25);
+    expect(def.size).toBeGreaterThan(15);
   });
 
   test("SHIN_TABLE_ROW_HEIGHTS matches --shin-table-cell-height density tokens", () => {

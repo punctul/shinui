@@ -52,6 +52,7 @@ const EXTERNALS = [
   "@punctul/shared/math",
   "@punctul/shared/style",
   "@punctul/shared/date",
+  "@punctul/shared/text",
   "@punctul/tokens",
   "@floating-ui/dom",
   "clsx",
@@ -64,7 +65,7 @@ const components = readdirSync(SRC_DIR).filter((dir) => {
   return (
     statSync(fullPath).isDirectory() &&
     dir !== "styles" &&
-    dir !== "utils" &&
+    dir !== "internal" &&
     readdirSync(fullPath).includes("index.ts")
   );
 });
@@ -277,7 +278,7 @@ for (const comp of components) {
     const rel = relative(SRC_DIR, file);
     const [owner] = rel.split(/[\\/]/);
     if (!owner) continue;
-    if (owner === "utils") {
+    if (owner === "internal") {
       if (rel.includes("menu-core")) usesMenuCore = true;
       continue;
     }
@@ -293,7 +294,7 @@ for (const comp of components) {
 
   const chunks = [`/** ShinUI Core ${comp} styles - base.css must be imported first */`];
   if (usesMenuCore) {
-    chunks.push(readFileSync(resolve(SRC_DIR, "utils/menu.css"), "utf-8"));
+    chunks.push(readFileSync(resolve(SRC_DIR, "internal/menu/menu.css"), "utf-8"));
   }
   for (const dep of orderedDeps) {
     const depCss = resolve(SRC_DIR, dep, `${dep}.css`);

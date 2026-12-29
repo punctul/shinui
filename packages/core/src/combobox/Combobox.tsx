@@ -1,36 +1,20 @@
 "use client";
 
 import { useFormReset } from "@punctul/primitives/form";
-import { useMergedRefs } from "@punctul/primitives/performance";
-import { KEYS } from "@punctul/shared/constants";
-import { describedBy, mergeRefs } from "@punctul/shared/dom";
+import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { FieldError, FieldHelper, useField } from "../utils/field";
-import { ChevronDownIcon, CloseIcon } from "../utils/icons";
-import { MenuSeparatorBase } from "../utils/menu-core";
-import { OptionGroup, OptionLabel } from "../utils/OptionGroup";
-import { renderHasOwnChildren } from "../utils/render";
-import { renderTrigger } from "../utils/renderTrigger";
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
+import { FieldShell, useField } from "../internal/components/field";
+import { OptionGroup, OptionLabel } from "../internal/components/OptionGroup";
+import { MenuSeparatorBase } from "../internal/menu/menu-core";
 import { ComboboxContext, useComboboxContext } from "./ComboboxContext";
 import type {
   ComboboxEmptyProps,
   ComboboxGroupProps,
-  ComboboxInputProps,
   ComboboxLabelProps,
   ComboboxListProps,
   ComboboxProps,
   ComboboxSeparatorProps,
-  ComboboxTriggerProps,
-  ComboboxTriggerRenderProps,
 } from "./types";
 import { defaultComboboxFilter, useCombobox } from "./use-combobox";
 
@@ -56,9 +40,9 @@ export function Combobox(props: ComboboxProps) {
     label,
     description,
     error,
-    helperText,
     clearable = false,
     clearLabel = "Clear selection",
+    removeHint = "Press Backspace or Delete to remove the last selected value.",
     loading = false,
     loadingContent = "Loading…",
     errorContent,
@@ -94,12 +78,11 @@ export function Combobox(props: ComboboxProps) {
     isOpenControlled,
   });
 
-  const effectiveHelper = description ?? helperText;
   const { errorId, helperId, isInvalid, getDescribedBy } = useField({
     id: combobox.comboboxId,
     prefix: "combobox",
     error,
-    helperText: effectiveHelper,
+    description,
     ariaInvalid,
     ariaDescribedBy,
   });
@@ -161,6 +144,7 @@ export function Combobox(props: ComboboxProps) {
       strategy,
       activeIndex: combobox.navigation.activeIndex,
       setActiveIndex: combobox.navigation.setActiveIndex,
+      initialActiveRef: combobox.navigation.initialActiveRef,
       registerItem: combobox.registerItem,
       registerNode: combobox.registerNode,
       filteredValues: combobox.filteredValues,
@@ -193,7 +177,7 @@ export function Combobox(props: ComboboxProps) {
     ],
   );
 
-  const hasField = Boolean(label || error || effectiveHelper);
+  const hasField = Boolean(label || error || description);
   const root = (
     <div
       ref={rootRef}
@@ -205,26 +189,40 @@ export function Combobox(props: ComboboxProps) {
       {children}
       {hintId && (
         <span id={hintId} className="shin-sr-text">
-          Press Backspace or Delete to remove the last selected value.
+          {removeHint}
         </span>
       )}
       {name ? (
         multiple ? (
-          (Array.isArray(combobox.selection.value) ? combobox.selection.value : []).map((entry) => (
-            <input
-              key={entry}
-              type="hidden"
-              name={name}
-              value={entry}
-              data-shin-value-type="array"
-              disabled={disabled || undefined}
-            />
-          ))
+          <>
+            {required && !combobox.selection.value?.length ? (
+              // Nothing to submit, but the form still has to know it is missing.
+              <input
+                type="hidden"
+                data-shin-name={name}
+                data-shin-required
+                disabled={disabled || undefined}
+              />
+            ) : null}
+            {(Array.isArray(combobox.selection.value) ? combobox.selection.value : []).map(
+              (entry) => (
+                <input
+                  key={entry}
+                  type="hidden"
+                  name={name}
+                  value={entry}
+                  data-shin-value-type="array"
+                  disabled={disabled || undefined}
+                />
+              ),
+            )}
+          </>
         ) : (
           <input
             type="hidden"
             name={name}
             value={typeof combobox.selection.value === "string" ? combobox.selection.value : ""}
+            data-shin-required={required || undefined}
             disabled={disabled || undefined}
           />
         )
@@ -235,377 +233,23 @@ export function Combobox(props: ComboboxProps) {
   return (
     <ComboboxContext value={contextValue}>
       {hasField ? (
-        <div className="shin-combobox-field" data-invalid={isInvalid ? "true" : undefined}>
-          {label && (
-            <span id={labelId} className="shin-field-label">
-              {label}
-              {required && (
-                <span className="shin-field-required" aria-hidden="true">
-                  *
-                </span>
-              )}
-            </span>
-          )}
+        <FieldShell
+          className="shin-combobox-field"
+          id={labelId}
+          label={label}
+          required={required}
+          isInvalid={isInvalid}
+          error={error}
+          errorId={errorId}
+          description={description}
+          helperId={helperId}
+        >
           {root}
-          {error ? (
-            <FieldError id={errorId}>{error}</FieldError>
-          ) : effectiveHelper ? (
-            <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
-          ) : null}
-        </div>
+        </FieldShell>
       ) : (
         root
       )}
     </ComboboxContext>
-  );
-}
-
-/**
- * ShinUI ComboboxTrigger.
- * Button that toggles the dropdown, displaying current single or multi selected values.
- */
-export function ComboboxTrigger({
-  render,
-  className,
-  placeholder = "Select an option...",
-  onClick,
-  onKeyDown,
-  disabled: triggerDisabled,
-  ref: forwardedRef,
-  children,
-  ...props
-}: ComboboxTriggerProps) {
-  const {
-    open,
-    setOpen,
-    disabled,
-    value,
-    toggleValue,
-    clearValue,
-    multiple,
-    triggerRef,
-    triggerId,
-    required,
-    isInvalid,
-    ariaDescribedBy,
-    ariaLabelledBy,
-    ariaRequired,
-    ariaErrormessage,
-    clearable,
-    clearLabel = "Clear selection",
-    loading,
-    listId,
-    density,
-    variant,
-    getItemLabel,
-    hasInput,
-    handleKeyDown,
-    activeIndex,
-    filteredValues,
-  } = useComboboxContext();
-  const isDisabled = triggerDisabled || disabled;
-  const triggerInvalid =
-    props["aria-invalid"] === true || props["aria-invalid"] === "true" || isInvalid;
-  const mergedDescribedBy = describedBy(props["aria-describedby"], ariaDescribedBy);
-  const resolvedAriaRequired =
-    props["aria-required"] ?? ariaRequired ?? (required ? "true" : undefined);
-  const resolvedErrormessage = props["aria-errormessage"] ?? ariaErrormessage;
-  const activeOptionId =
-    open && activeIndex >= 0 && filteredValues[activeIndex] !== undefined
-      ? `${listId}-option-${activeIndex}`
-      : undefined;
-
-  const autoDisplay = (() => {
-    if (multiple) {
-      const arr = Array.isArray(value) ? value : [];
-      if (arr.length === 0) {
-        return <span className="shin-combobox-placeholder">{placeholder}</span>;
-      }
-      return (
-        <span className="shin-combobox-tags">
-          {arr.map((val) => (
-            <span key={val} className="shin-combobox-tag">
-              <span>{getItemLabel(val)}</span>
-              {!isDisabled && (
-                // Pointer-only convenience: a focusable remove control cannot be
-                // nested inside the trigger <button>. Keyboard users remove the
-                // last tag with Backspace/Delete and any tag from the listbox.
-                <span
-                  className="shin-combobox-tag-remove shin-touch-target"
-                  aria-hidden="true"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleValue(val);
-                  }}
-                >
-                  <CloseIcon width={12} height={12} strokeWidth={2.5} />
-                </span>
-              )}
-            </span>
-          ))}
-        </span>
-      );
-    }
-
-    if (!value || typeof value !== "string") {
-      return <span className="shin-combobox-placeholder">{placeholder}</span>;
-    }
-
-    return <span className="shin-combobox-value">{getItemLabel(value)}</span>;
-  })();
-
-  const hasExplicitChildren = children !== undefined && children !== null;
-  const content = (
-    <>
-      <span className="shin-combobox-trigger-text">{children ?? autoDisplay}</span>
-      <ChevronDownIcon className="shin-combobox-arrow" />
-    </>
-  );
-  const triggerContent = !hasExplicitChildren && renderHasOwnChildren(render) ? undefined : content;
-
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (isDisabled) return;
-    setOpen((prev) => !prev);
-    onClick?.(event);
-  };
-
-  const setTriggerRef = useCallback(
-    (element: HTMLButtonElement | null) => {
-      triggerRef.current = element;
-    },
-    [triggerRef],
-  );
-  const mergedTriggerRef = useMergedRefs(forwardedRef, setTriggerRef);
-
-  const triggerProps: ComboboxTriggerRenderProps = {
-    ...props,
-    id: props.id ?? triggerId,
-    ref: mergedTriggerRef,
-    type: "button",
-    // The input (when present) is the combobox; otherwise the trigger is.
-    role: hasInput ? undefined : "combobox",
-    "aria-haspopup": "listbox",
-    "aria-expanded": open,
-    "aria-controls": open ? listId : undefined,
-    "aria-activedescendant": hasInput ? undefined : activeOptionId,
-    "aria-invalid": triggerInvalid ? "true" : props["aria-invalid"],
-    "aria-describedby": mergedDescribedBy,
-    "aria-labelledby": describedBy(props["aria-labelledby"], ariaLabelledBy),
-    "aria-required": resolvedAriaRequired,
-    "aria-errormessage": resolvedErrormessage,
-    "aria-keyshortcuts": multiple ? "Backspace Delete" : undefined,
-    "aria-busy": loading ? "true" : undefined,
-    disabled: isDisabled || undefined,
-    "data-state": open ? "open" : "closed",
-    "data-density": density,
-    "data-variant": variant,
-    "data-invalid": triggerInvalid ? "true" : undefined,
-    onClick: handleClick,
-    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
-      if (isDisabled) return;
-      if (
-        multiple &&
-        !open &&
-        (event.key === KEYS.Backspace || event.key === KEYS.Delete) &&
-        Array.isArray(value) &&
-        value.length > 0
-      ) {
-        event.preventDefault();
-        toggleValue(value[value.length - 1]!);
-      } else if (
-        event.key === KEYS.ArrowDown ||
-        event.key === KEYS.ArrowUp ||
-        event.key === KEYS.Enter ||
-        event.key === KEYS.Space
-      ) {
-        event.preventDefault();
-        if (!open) {
-          setOpen(true);
-        } else {
-          handleKeyDown(event);
-        }
-      } else if (
-        open &&
-        !hasInput &&
-        (event.key === KEYS.Home ||
-          event.key === KEYS.End ||
-          event.key === KEYS.PageUp ||
-          event.key === KEYS.PageDown)
-      ) {
-        handleKeyDown(event);
-      }
-      onKeyDown?.(event);
-    },
-    className,
-    children: triggerContent,
-  };
-
-  const trigger = renderTrigger(render, triggerProps, triggerContent, "button", {
-    className: "shin-combobox-trigger shin-control",
-  });
-
-  if (!clearable) return trigger;
-
-  const hasValue = multiple ? Array.isArray(value) && value.length > 0 : Boolean(value);
-  const showClear = !isDisabled && hasValue;
-  return (
-    <div className="shin-combobox-control" data-has-clear={showClear ? "true" : undefined}>
-      {trigger}
-      {showClear && (
-        <button
-          type="button"
-          className="shin-combobox-clear shin-touch-target"
-          aria-label={clearLabel}
-          title={clearLabel}
-          onClick={() => {
-            clearValue();
-            triggerRef.current?.focus();
-          }}
-        >
-          <CloseIcon width={10} height={10} strokeWidth={2.5} />
-        </button>
-      )}
-    </div>
-  );
-}
-
-/**
- * ShinUI ComboboxInput.
- * Search filter input rendered inside ComboboxContent.
- */
-export function ComboboxInput({
-  className,
-  placeholder = "Search options...",
-  onValueChange,
-  onKeyDown,
-  disabled: inputDisabled,
-  ref: forwardedRef,
-  "aria-invalid": ownAriaInvalid,
-  "aria-describedby": ownAriaDescribedBy,
-  "aria-labelledby": ownAriaLabelledBy,
-  "aria-required": ownAriaRequired,
-  "aria-errormessage": ownAriaErrormessage,
-  ...props
-}: ComboboxInputProps) {
-  const {
-    query,
-    setQuery,
-    listId,
-    open,
-    setOpen,
-    triggerRef,
-    filteredValues,
-    activeIndex,
-    setHasInput,
-    disabled,
-    multiple,
-    value,
-    toggleValue,
-    ariaLabelledBy,
-    ariaDescribedBy,
-    ariaRequired,
-    ariaErrormessage,
-    isInvalid,
-    loading,
-    required,
-  } = useComboboxContext();
-  const resolvedInvalid = ownAriaInvalid ?? (isInvalid ? "true" : undefined);
-  const mergedDescribedBy = describedBy(ownAriaDescribedBy, ariaDescribedBy);
-  const mergedLabelledBy = describedBy(ownAriaLabelledBy, ariaLabelledBy);
-  const resolvedAriaRequired = ownAriaRequired ?? ariaRequired ?? (required ? "true" : undefined);
-  const resolvedErrormessage = ownAriaErrormessage ?? ariaErrormessage;
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const mergedRef = useMemo(() => mergeRefs(inputRef, forwardedRef), [forwardedRef]);
-
-  // While mounted, this input owns `role="combobox"` (see ComboboxTrigger).
-  useEffect(() => {
-    setHasInput(true);
-    return () => setHasInput(false);
-  }, [setHasInput]);
-
-  // Focus without scrolling: until floating-ui resolves the popup coordinates,
-  // the portalled surface still sits in normal flow at the end of <body>, so a
-  // plain `autoFocus` makes the browser jump to the bottom of the page.
-  useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus({ preventScroll: true });
-  }, [open]);
-
-  // Virtual focus: the input keeps DOM focus and announces the active option
-  // through aria-activedescendant.
-  const activeOptionId =
-    open && activeIndex >= 0 && filteredValues[activeIndex] !== undefined
-      ? `${listId}-option-${activeIndex}`
-      : undefined;
-
-  // Keep the keyboard-active option inside the popup's scroll viewport.
-  useEffect(() => {
-    if (!open || !activeOptionId) return;
-    document.getElementById(activeOptionId)?.scrollIntoView?.({ block: "nearest" });
-  }, [activeOptionId, open]);
-
-  return (
-    <div className="shin-combobox-input-wrapper">
-      <svg
-        className="shin-combobox-search-icon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </svg>
-      <input
-        type="text"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-labelledby={mergedLabelledBy}
-        aria-invalid={resolvedInvalid}
-        aria-describedby={mergedDescribedBy}
-        aria-required={resolvedAriaRequired}
-        aria-errormessage={resolvedErrormessage}
-        aria-autocomplete="list"
-        aria-activedescendant={activeOptionId}
-        aria-keyshortcuts={multiple ? "Backspace Delete" : undefined}
-        aria-busy={loading ? "true" : undefined}
-        className={cn("shin-combobox-input", className)}
-        placeholder={placeholder}
-        disabled={disabled || inputDisabled}
-        value={query}
-        onChange={(e) => {
-          const val = e.target.value;
-          setQuery(val);
-          onValueChange?.(val);
-        }}
-        onKeyDown={(e) => {
-          onKeyDown?.(e);
-          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-          if (!e.defaultPrevented && e.key === KEYS.Tab) {
-            triggerRef.current?.focus();
-            setOpen(false);
-            return;
-          }
-          if (
-            !e.defaultPrevented &&
-            multiple &&
-            (e.key === KEYS.Backspace || e.key === KEYS.Delete) &&
-            query === "" &&
-            Array.isArray(value) &&
-            value.length > 0
-          ) {
-            e.preventDefault();
-            toggleValue(value[value.length - 1]!);
-          }
-        }}
-        {...props}
-        ref={mergedRef}
-      />
-    </div>
   );
 }
 
@@ -620,8 +264,11 @@ export function ComboboxList({ className, children, ...props }: ComboboxListProp
     loading,
     loadingContent = "Loading…",
     errorContent,
+    filteredValues,
   } = useComboboxContext();
   const hasError = !loading && errorContent != null;
+  // A listbox may only own options, so it drops the role while it shows `ComboboxEmpty`.
+  const hasOptions = filteredValues.length > 0;
   const showState = Boolean(loading || hasError);
 
   if (showState) {
@@ -634,11 +281,16 @@ export function ComboboxList({ className, children, ...props }: ComboboxListProp
         {...props}
       >
         {loading ? (
-          <div className="shin-combobox-state" role="status" aria-live="polite" aria-busy="true">
+          <div
+            className="shin-option-state shin-combobox-state"
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+          >
             {loadingContent}
           </div>
         ) : (
-          <div className="shin-combobox-state" role="alert">
+          <div className="shin-option-state shin-combobox-state" role="alert">
             {errorContent}
           </div>
         )}
@@ -646,11 +298,15 @@ export function ComboboxList({ className, children, ...props }: ComboboxListProp
     );
   }
 
+  // A listbox must own options, so the empty state is exposed as plain content.
+  const listboxProps: ComponentProps<"div"> = hasOptions
+    ? { role: "listbox", "aria-multiselectable": multiple || undefined }
+    : {};
+
   return (
     <div
       id={listId}
-      role="listbox"
-      aria-multiselectable={multiple || undefined}
+      {...listboxProps}
       className={cn("shin-combobox-list", className)}
       tabIndex={-1}
       {...props}
@@ -690,12 +346,29 @@ export function ComboboxEmpty({
   children = "No options found.",
   ...props
 }: ComboboxEmptyProps) {
-  const { filteredValues } = useComboboxContext();
+  const { filteredValues, query, loading, errorContent } = useComboboxContext();
+  const [settled, setSettled] = useState(false);
 
-  if (filteredValues.length > 0) return null;
+  // Items register one effect cycle after mount; until then the list only looks empty.
+  useEffect(() => {
+    setSettled(true);
+  }, []);
+
+  if (
+    loading ||
+    errorContent != null ||
+    filteredValues.length > 0 ||
+    (!settled && query.length === 0)
+  )
+    return null;
 
   return (
-    <div className={cn("shin-combobox-empty", className)} role="presentation" {...props}>
+    <div
+      className={cn("shin-combobox-empty", className)}
+      role="status"
+      aria-live="polite"
+      {...props}
+    >
       {children}
     </div>
   );

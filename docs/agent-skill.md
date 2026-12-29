@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-11
-> **Applies to:** v0.3.x
+> **Applies to:** v0.4.x
 > **Canonical for:** consumer-facing Agent Skill source, generation, distribution, and deferred agent tooling
 > **Related:** [Architecture](./architecture.md) · [Roadmap](./roadmap.md) · [Review Gates](./review-gates.md) · [Content catalog](../apps/docs/content/README.md)
 

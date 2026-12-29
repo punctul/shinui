@@ -1,10 +1,10 @@
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { CSSProperties } from "react";
 import { memo } from "react";
-import { chartSeriesHatchUrl } from "../chart/ChartPattern";
-import { toFiniteNumber } from "../chart/chart-utils";
+import { chartSeriesHatchUrl } from "../chart/parts/ChartPattern";
 import type { ChartDataPoint, ChartSeries } from "../chart/types";
 import { DEFAULT_SERIES_COLORS } from "../chart/types";
+import { toFiniteNumber } from "../chart/utils/chart-utils";
 
 interface BarMarksProps {
   hasSeries: boolean;

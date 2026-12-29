@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { act, fireEvent, render } from "@testing-library/react";
-import { ChartDataTable } from "../../chart/ChartDataTable";
-import { getSampledIndices } from "../../chart/chart-utils";
+import { ChartDataTable } from "../../chart/parts/ChartDataTable";
+import { getSampledIndices } from "../../chart/utils/chart-utils";
 import { CandlestickChart } from "..";
 
 describe("CandlestickChart Component", () => {

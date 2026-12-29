@@ -23,7 +23,7 @@ export function LandingFaq() {
           href="/docs/faq"
           variant="outline"
           density="compact"
-          rightSlot={<ArrowRight size={ICONS.sm} />}
+          endSlot={<ArrowRight size={ICONS.sm} />}
         >
           Read the full FAQ
         </Button>

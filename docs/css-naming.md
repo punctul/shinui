@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-10-21
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** CSS class naming, data attributes, density values, keyframes
 > **Scope:** `@punctul/tokens`, `@punctul/core`, and consuming applications
 > **Related:** [Theme Tokens](./tokens.md) · [Architecture](./architecture.md) · [Review Gates](./review-gates.md)
@@ -74,9 +74,12 @@ A small set of structural classes is intentionally shared across components that
 - `.shin-touch-target` — invisible coarse-pointer hit area for small icon controls.
 - `.shin-field-label`, `.shin-field-required`, `.shin-field-description`, `.shin-field-helper`, `.shin-field-error` — shared form-field text scaffold used by `Input`, `Textarea`, `NativeSelect`, `OtpInput`, `Checkbox`, and `RadioGroup`.
 - `.shin-control` — shared form-control surface (borders, height, hover, focus ring, invalid, disabled, and the `default` / `filled` / `flush` variants) used by `Input`, `Textarea`, `NativeSelect`, `Select`, `Combobox`, `DatePicker`, `DateTimePicker`, and `NumberField`. All of them expose the shared `ShinFieldVariant` prop; `OtpInput` uses field tokens directly on its digit tiles so no outer border wraps the row.
+- `.shin-field` — shared field column (label, control, error/description) used by `Select`, `Combobox`, `DatePicker`, `DateTimePicker`, and `RadioGroup` next to their own `.shin-*-field` class.
+- `.shin-field-clear` — shared clear button beside a trigger, used by `Select`, `Combobox`, and the date pickers.
 - `.shin-floating-panel` — shared anchored popup surface (positioning layer, surface, border, radius, elevation) used by `Popover`, `HoverCard`, `Select`, `Combobox`, `DatePicker`, `DateTimePicker`, and `ContextMenu`.
 - `.shin-option-item` — shared listbox/command option row (padding, radius, disabled state, coarse-pointer target) used by `Select`, `Combobox`, and `Command`.
-- `.shin-menu-item`, `.shin-menu-item-text`, `.shin-menu-item-slot-left/right`, `.shin-menu-separator`, `.shin-menu-label` — the single menu item/separator/label skin used by `DropdownMenu`, `ContextMenu`, and `Menubar`.
+- `.shin-option-label`, `.shin-option-state` — shared group caption and loading/error/empty rows used by `Select` and `Combobox`.
+- `.shin-menu-item`, `.shin-menu-item-text`, `.shin-menu-item-slot-start/end`, `.shin-menu-separator`, `.shin-menu-label` — the single menu item/separator/label skin used by `DropdownMenu`, `ContextMenu`, and `Menubar`.
 - `.shin-chart-*` primitives shared by the chart engine and chart families.
 
 Shared primitives own the structural skin; component-specific classes own only roots, triggers, content positioning, and component-only decorations. Do not fork a shared primitive back into per-component copies.
@@ -91,7 +94,7 @@ A public component owns its skin. Other components must compose that component i
 | Native select | `@punctul/core/select/native` | Calendar month/year captions |
 | Popover surface + light dismiss | `@punctul/core/popover` | `DataTableColumnToggle`, `DropdownMenu` |
 | Checkbox | `@punctul/core/checkbox` | `DataTableColumnToggle` |
-| Menu item / separator / label | `utils/menu-core` | DropdownMenu, ContextMenu, Menubar, Select, Command |
+| Menu item / separator / label | `internal/menu/menu-core` | DropdownMenu, ContextMenu, Menubar, Select, Command |
 
 - **Never** write `className="shin-button"` in a component's TSX; render `<Button variant density color>` and let it own the class and CSS dependency.
 - When a component composes another, its per-component stylesheet must receive the dependency CSS through the build graph (relative or `@punctul/core/<component>` imports). `bun run check:css-deps` fails the build when an emitted `shin-*` class is missing from `dist/<component>/style.css`.
@@ -102,9 +105,9 @@ A public component owns its skin. Other components must compose that component i
 - The outermost wrapper of a component carries the main component class name:
   - ✅ `<div className="shin-combobox">` (NOT `.shin-combobox-root`)
   - ✅ `<div className="shin-date-picker">` (NOT `.shin-datepicker-root`)
-  - ✅ `<div className="shin-input">` or container `<div className="shin-input-container">`
+  - ✅ `<div className="shin-input-container">`
 - Inner native elements are named semantically:
-  - `.shin-input-control` (the native `<input>`)
+  - `.shin-input` (the native `<input>`)
   - `.shin-select-native` (the native `<select>`)
   - `.shin-table` (the native `<table>` within `.shin-table-container`)
 
@@ -158,7 +161,7 @@ Components should inherit spacing and heights from CSS variables declared in `to
 |---|---|---|---|---|---|---|---|---|---|
 | px | 2 | 4 | 6 | 8 | 12 | 16 | 24 | 32 | 48 |
 
-**Tier 2 — Semantic density tokens** (re-declared per `[data-density]` in `tokens.css`, referencing Tier 1 wherever the value is on-scale):
+**Tier 2 — Semantic density tokens** (re-declared per `[data-density]`, referencing Tier 1 wherever the value is on-scale). Tokens read by more than one component live in `tokens.css`; `form`, `tab`, `switch`, `card-title`, `calendar`, `slider`, `dropzone`, and `timeline` tokens live in the owning component's stylesheet (see [Theme Tokens](./tokens.md)):
 - Controls: `--shin-control-height`, `--shin-control-padding-x`, `--shin-control-gap`, `--shin-control-font-size`
 - Data & forms: `--shin-table-cell-padding-y`, `--shin-table-cell-height`, `--shin-form-gap`
 - Surfaces & lists: `--shin-surface-padding`, `--shin-panel-padding`, `--shin-list-item-padding-{x,y}`, `--shin-list-item-font-size`
@@ -183,7 +186,23 @@ Enforced by `bun run check:spacing` ([scripts/check-spacing-tokens.ts](../script
 
 ---
 
-## 5. Banned Patterns & Quality Gates
+## 5. Breakpoints
+
+Viewport media queries use one scale. CSS variables cannot be read inside `@media`, so write the
+literal value:
+
+| Step | `min-width` | `max-width` |
+| :--- | :--- | :--- |
+| Small | `40rem` | `39.999rem` |
+| Medium | `48rem` | `47.999rem` |
+| Large | `64rem` | `63.999rem` |
+
+A component whose own content dictates a narrower threshold may keep it (`transfer` at `36rem`,
+`date-time-picker` at `30rem`). Do not add a new one without such a reason.
+
+---
+
+## 6. Banned Patterns & Quality Gates
 
 1. ❌ **NO `!important`:** The UI library never uses `!important` in any CSS file.
 2. ❌ **NO Class String State Duplication:** Do not concatenate `item-selected`, `item-active`, or `is-open` classes when the element already exposes `aria-selected`, `data-state`, or `aria-expanded`.
@@ -192,7 +211,7 @@ Enforced by `bun run check:spacing` ([scripts/check-spacing-tokens.ts](../script
 
 ---
 
-## 6. Related Documentation
+## 7. Related Documentation
 
 - [Theme Tokens](./tokens.md)
 - [Architecture](./architecture.md)

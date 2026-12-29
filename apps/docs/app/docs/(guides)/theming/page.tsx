@@ -196,10 +196,10 @@ export default function ThemingPage() {
                 context.
               </Text>
               <div className="flex flex-wrap gap-sm">
-                <Badge variant="soft" density="compact" leftSlot={<Sun size={ICONS.xs} />}>
+                <Badge variant="soft" density="compact" startSlot={<Sun size={ICONS.xs} />}>
                   :root
                 </Badge>
-                <Badge variant="outline" density="compact" leftSlot={<Moon size={ICONS.xs} />}>
+                <Badge variant="outline" density="compact" startSlot={<Moon size={ICONS.xs} />}>
                   .dark
                 </Badge>
               </div>

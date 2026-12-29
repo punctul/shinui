@@ -3,7 +3,7 @@
 import { useClipboard } from "@punctul/primitives/a11y";
 import type { MouseEvent } from "react";
 import { Button } from "../button";
-import { CheckIcon, CloseIcon, CopyIcon } from "../utils/icons";
+import { CheckIcon, CloseIcon, CopyIcon } from "../internal/components/icons";
 import type { CopyButtonProps } from "./types";
 
 /**

@@ -57,6 +57,7 @@ import { BarChart } from "@punctul/core/bar-chart";
 | referenceAreas | readonly ChartReferenceArea[] | — | Shaded bands with optional labels; axis='y' is the value band and axis='x' the category index in vertical layouts, swapped in horizontal layouts |
 | xDomain | readonly [number, number] | — | Controlled absolute source-index range (brush zoom) |
 | onBrushChange | (domain: [number, number] \| null) => void | — | Drag-to-select absolute index range; a plain click clears the domain. Enables the brush overlay |
+| brushLabels | { instructions?: string; visibleRange?: (from: number, to: number) => string } | — | Localized screen-reader instructions and range announcement for the brush |
 | syncId | string | — | Shares the hover crosshair/index across charts with the same id |
 
 ## Source

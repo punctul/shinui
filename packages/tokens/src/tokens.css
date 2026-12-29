@@ -298,40 +298,6 @@
   --shin-motion-expand: var(--shin-duration-normal) var(--shin-ease-smooth);
   --shin-backdrop-blur-radius: 12px;
   --shin-backdrop-blur: blur(var(--shin-backdrop-blur-radius));
-
-  /* Semantic Spacing & Default Density (scale: default) */
-  --shin-control-height: 2.5rem;
-  --shin-control-padding-x: 0.875rem;
-  --shin-control-gap: var(--shin-space-sm);
-  --shin-control-font-size: 0.875rem;
-  --shin-table-cell-padding-y: var(--shin-space-md);
-  --shin-table-cell-height: 2.75rem;
-  --shin-form-gap: 1.25rem;
-  --shin-surface-padding: var(--shin-space-lg);
-  --shin-panel-padding: var(--shin-space-xl);
-  --shin-list-item-padding-y: var(--shin-space-sm);
-  --shin-list-item-padding-x: var(--shin-space-md);
-  --shin-list-item-font-size: var(--shin-text-md);
-  --shin-chip-padding-x: var(--shin-space-sm);
-  --shin-chip-height: 1.5rem;
-  --shin-chip-font-size: 0.75rem;
-  --shin-chip-dot-size: 0.375rem;
-  --shin-tab-height: 2.25rem;
-  --shin-tab-padding-x: var(--shin-space-lg);
-  --shin-switch-track-width: 2.75rem;
-  --shin-switch-track-height: 1.5rem;
-  --shin-switch-thumb-size: 1.125rem;
-  --shin-card-title-font-size: 1.125rem;
-  --shin-calendar-cell-size: 2.25rem;
-  --shin-calendar-level-min-width: 19.5rem;
-  --shin-calendar-level-cell-height: 2.25rem;
-  --shin-choice-size: 1.125rem;
-  --shin-choice-dot-size: 0.5rem;
-  --shin-slider-track-height: 0.375rem;
-  --shin-slider-thumb-size: 1.125rem;
-  --shin-dropzone-min-height: 10rem;
-  --shin-dropzone-icon-size: 2.25rem;
-  --shin-timeline-marker-size: 1.25rem;
 }
 
 /* ==========================================================================
@@ -476,41 +442,9 @@
 /* ==========================================================================
    3. DENSITY SCALES (Compact, Default, Ultra)
    ========================================================================== */
-[data-density="compact"] {
-  --shin-control-height: 2rem;
-  --shin-control-padding-x: 0.625rem;
-  --shin-control-gap: var(--shin-space-xs);
-  --shin-control-font-size: 0.8125rem;
-  --shin-table-cell-padding-y: var(--shin-space-xs);
-  --shin-table-cell-height: 2rem;
-  --shin-form-gap: var(--shin-space-md);
-  --shin-surface-padding: var(--shin-space-md);
-  --shin-panel-padding: var(--shin-space-lg);
-  --shin-list-item-padding-y: var(--shin-space-xs);
-  --shin-list-item-padding-x: var(--shin-space-sm);
-  --shin-list-item-font-size: var(--shin-text-base);
-  --shin-chip-padding-x: var(--shin-space-xs);
-  --shin-chip-height: 1.25rem;
-  --shin-chip-font-size: 0.6875rem;
-  --shin-chip-dot-size: 0.375rem;
-  --shin-tab-height: 1.875rem;
-  --shin-tab-padding-x: var(--shin-space-md);
-  --shin-switch-track-width: 2.25rem;
-  --shin-switch-track-height: 1.25rem;
-  --shin-switch-thumb-size: 0.875rem;
-  --shin-card-title-font-size: 1rem;
-  --shin-calendar-cell-size: 1.875rem;
-  --shin-calendar-level-min-width: 16.875rem;
-  --shin-calendar-level-cell-height: 1.875rem;
-  --shin-choice-size: 1rem;
-  --shin-choice-dot-size: 0.4375rem;
-  --shin-slider-track-height: 0.25rem;
-  --shin-slider-thumb-size: 0.875rem;
-  --shin-dropzone-min-height: 6.875rem;
-  --shin-dropzone-icon-size: 1.75rem;
-  --shin-timeline-marker-size: 1rem;
-}
-
+/* Default tier doubles as the :root fallback. It must stay above compact/ultra:
+   the selectors tie on specificity, so a later tier has to win on <html>. */
+:root,
 [data-density="default"] {
   --shin-control-height: 2.5rem;
   --shin-control-padding-x: 0.875rem;
@@ -518,7 +452,6 @@
   --shin-control-font-size: 0.875rem;
   --shin-table-cell-padding-y: var(--shin-space-md);
   --shin-table-cell-height: 2.75rem;
-  --shin-form-gap: 1.25rem;
   --shin-surface-padding: var(--shin-space-lg);
   --shin-panel-padding: var(--shin-space-xl);
   --shin-list-item-padding-y: var(--shin-space-sm);
@@ -528,22 +461,28 @@
   --shin-chip-height: 1.5rem;
   --shin-chip-font-size: 0.75rem;
   --shin-chip-dot-size: 0.375rem;
-  --shin-tab-height: 2.25rem;
-  --shin-tab-padding-x: var(--shin-space-lg);
-  --shin-switch-track-width: 2.75rem;
-  --shin-switch-track-height: 1.5rem;
-  --shin-switch-thumb-size: 1.125rem;
-  --shin-card-title-font-size: 1.125rem;
-  --shin-calendar-cell-size: 2.25rem;
-  --shin-calendar-level-min-width: 19.5rem;
-  --shin-calendar-level-cell-height: 2.25rem;
   --shin-choice-size: 1.125rem;
   --shin-choice-dot-size: 0.5rem;
-  --shin-slider-track-height: 0.375rem;
-  --shin-slider-thumb-size: 1.125rem;
-  --shin-dropzone-min-height: 10rem;
-  --shin-dropzone-icon-size: 2.25rem;
-  --shin-timeline-marker-size: 1.25rem;
+}
+
+[data-density="compact"] {
+  --shin-control-height: 2rem;
+  --shin-control-padding-x: 0.625rem;
+  --shin-control-gap: var(--shin-space-xs);
+  --shin-control-font-size: 0.8125rem;
+  --shin-table-cell-padding-y: var(--shin-space-xs);
+  --shin-table-cell-height: 2rem;
+  --shin-surface-padding: var(--shin-space-md);
+  --shin-panel-padding: var(--shin-space-lg);
+  --shin-list-item-padding-y: var(--shin-space-xs);
+  --shin-list-item-padding-x: var(--shin-space-sm);
+  --shin-list-item-font-size: var(--shin-text-base);
+  --shin-chip-padding-x: var(--shin-space-xs);
+  --shin-chip-height: 1.25rem;
+  --shin-chip-font-size: 0.6875rem;
+  --shin-chip-dot-size: 0.375rem;
+  --shin-choice-size: 1rem;
+  --shin-choice-dot-size: 0.4375rem;
 }
 
 [data-density="ultra"] {
@@ -553,7 +492,6 @@
   --shin-control-font-size: 0.75rem;
   --shin-table-cell-padding-y: 0.1875rem;
   --shin-table-cell-height: 1.5rem;
-  --shin-form-gap: var(--shin-space-sm);
   --shin-surface-padding: var(--shin-space-sm);
   --shin-panel-padding: var(--shin-space-md);
   --shin-list-item-padding-y: var(--shin-space-2xs);
@@ -563,22 +501,8 @@
   --shin-chip-height: 1rem;
   --shin-chip-font-size: 0.6875rem;
   --shin-chip-dot-size: 0.25rem;
-  --shin-tab-height: 1.5rem;
-  --shin-tab-padding-x: var(--shin-space-sm);
-  --shin-switch-track-width: 1.75rem;
-  --shin-switch-track-height: 1rem;
-  --shin-switch-thumb-size: 0.625rem;
-  --shin-card-title-font-size: 0.875rem;
-  --shin-calendar-cell-size: 1.625rem;
-  --shin-calendar-level-min-width: 15.125rem;
-  --shin-calendar-level-cell-height: 1.625rem;
   --shin-choice-size: 0.875rem;
   --shin-choice-dot-size: 0.375rem;
-  --shin-slider-track-height: 0.1875rem;
-  --shin-slider-thumb-size: 0.75rem;
-  --shin-dropzone-min-height: 5rem;
-  --shin-dropzone-icon-size: 1.5rem;
-  --shin-timeline-marker-size: 0.875rem;
 }
 
 /* ==========================================================================
@@ -699,16 +623,6 @@
    white ink, L >= 0.58 gets black ink — every shipped chart color clears 4.5:1. */
 :where([data-color="custom"], [data-color^="chart-"]) {
   --shin-c-fg: oklch(from var(--shin-c) clamp(0, (0.58 - l) * 1000, 1) 0 0);
-}
-
-/* Coarse pointers need 44px calendar targets regardless of density. */
-@media (pointer: coarse) {
-  :root,
-  [data-density] {
-    --shin-calendar-cell-size: var(--shin-touch-target);
-    --shin-calendar-level-min-width: 20.75rem;
-    --shin-calendar-level-cell-height: var(--shin-touch-target);
-  }
 }
 
 /* High contrast preference: strengthen text, borders, and focus ring. */

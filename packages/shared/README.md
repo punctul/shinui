@@ -16,6 +16,7 @@ import { KEYS } from "@punctul/shared/constants";      // keyboard, ARIA, timing
 import { mergeRefs, isBrowser } from "@punctul/shared/dom";
 import { getLinearScale, downsampleLTTB, getMonotoneSplinePath } from "@punctul/shared/math";
 import { getCalendarGrid, isSameDay } from "@punctul/shared/date";
+import { normalizeSearchText } from "@punctul/shared/text"; // "Đà Nẵng" → "da nang"
 ```
 
 | Subpath | Contents |
@@ -25,6 +26,7 @@ import { getCalendarGrid, isSameDay } from "@punctul/shared/date";
 | `dom` | `mergeRefs`, event composition, focus helpers, SSR-safe environment checks |
 | `math` | Chart algorithms: linear scales, LTTB downsampling, monotone splines, polar coordinates, squarified treemaps |
 | `date` | Zero-dependency calendar grids, calendar systems (Gregorian/solar/Temporal), and date comparisons |
+| `text` | `normalizeSearchText`: case- and accent-insensitive folding for search filters |
 
 ## License
 

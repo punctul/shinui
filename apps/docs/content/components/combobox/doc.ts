@@ -81,7 +81,7 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Forwards aria-required to the trigger/input and shows a required indicator on the label",
+        "Forwards aria-required to the trigger/input and shows a required indicator on the label. With `name`, an empty value also blocks `Form` / `useForm` submission",
     },
     {
       component: "Combobox",
@@ -105,12 +105,6 @@ export const doc = {
     },
     {
       component: "Combobox",
-      name: "helperText",
-      type: "ReactNode",
-      description: "Deprecated alias for `description`; `description` takes precedence",
-    },
-    {
-      component: "Combobox",
       name: "clearable",
       type: "boolean",
       defaultValue: "false",
@@ -122,6 +116,13 @@ export const doc = {
       type: "string",
       defaultValue: "'Clear selection'",
       description: "Accessible label for the clear button",
+    },
+    {
+      component: "Combobox",
+      name: "removeHint",
+      type: "string",
+      defaultValue: "'Press Backspace or Delete to remove the last selected value.'",
+      description: "Screen-reader hint for removing tags in multiple mode",
     },
     {
       component: "Combobox",
@@ -170,7 +171,7 @@ export const doc = {
       component: "Combobox",
       name: "filter",
       type: "(label: string, search: string) => boolean",
-      description: "Custom filter predicate function",
+      description: "Custom filter predicate; the default ignores case and Latin diacritics",
     },
     {
       component: "Combobox",

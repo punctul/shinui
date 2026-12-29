@@ -3,7 +3,7 @@
 import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { isValidElement } from "react";
-import { Slot } from "../utils/Slot";
+import { Slot } from "../internal/render/Slot";
 import { useFormFieldContext } from "./FormContext";
 import type { FormControlFieldProps, FormControlProps } from "./types";
 

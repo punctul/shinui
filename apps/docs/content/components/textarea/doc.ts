@@ -54,11 +54,5 @@ export const doc = {
       type: "ReactNode",
       description: "Canonical guidance text below the textarea when there is no error",
     },
-    {
-      component: "Textarea",
-      name: "helperText",
-      type: "ReactNode",
-      description: "Deprecated alias for `description`; `description` takes precedence",
-    },
   ],
 } satisfies DocItem;

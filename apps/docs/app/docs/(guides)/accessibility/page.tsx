@@ -70,13 +70,13 @@ export default function AccessibilityPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Accessibility size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Accessibility size={ICONS.xs} />}>
               WCAG 2.1 AA
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Keyboard size={ICONS.xs} />}>
+            <Badge variant="outline" density="compact" startSlot={<Keyboard size={ICONS.xs} />}>
               keyboard first
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Eye size={ICONS.xs} />}>
+            <Badge variant="outline" density="compact" startSlot={<Eye size={ICONS.xs} />}>
               visible focus
             </Badge>
           </>

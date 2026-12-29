@@ -1,10 +1,10 @@
 import { getBoxPlotStats, getLinearScale } from "@punctul/shared/math";
 import { getColorProps } from "@punctul/tokens";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { ChartGrid } from "../chart/ChartGrid";
-import { renderChartState } from "../chart/ChartState";
-import { ChartSurface } from "../chart/ChartSurface";
-import { defaultFormatValue, truncateSvgLabel } from "../chart/chart-utils";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { ChartGrid } from "../chart/parts/ChartGrid";
+import { renderChartState } from "../chart/parts/ChartState";
+import { ChartSurface } from "../chart/parts/ChartSurface";
+import { defaultFormatValue, truncateSvgLabel } from "../chart/utils/chart-utils";
 import type { BoxPlotChartProps } from "./types";
 
 /**

@@ -32,11 +32,11 @@ button/
   ```tsx
   // ✅ DO: Modern React 19 - accept ref directly as a prop
   export interface ButtonProps extends ComponentProps<"button"> {
-    variant?: "primary" | "secondary";
+    variant?: "solid" | "soft" | "outline" | "ghost";
   }
 
   export function Button({ ref, className, ...props }: ButtonProps) {
-    return <button ref={ref} className={cn("shin-btn", className)} {...props} />;
+    return <button ref={ref} className={cn("shin-button", className)} {...props} />;
   }
   ```
   ```tsx

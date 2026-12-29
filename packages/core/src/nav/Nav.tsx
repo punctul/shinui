@@ -1,5 +1,5 @@
 import { cn } from "@punctul/shared/style";
-import { renderTrigger } from "../utils/renderTrigger";
+import { renderTrigger } from "../internal/render/renderTrigger";
 import type {
   NavLabelProps,
   NavLinkProps,

@@ -11,9 +11,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChartTooltip } from "../../chart/ChartTooltip";
-import { defaultFormatValue } from "../../chart/chart-utils";
+import { ChartTooltip } from "../../chart/parts/ChartTooltip";
 import type { ChartTooltipData } from "../../chart/types";
+import { defaultFormatValue } from "../../chart/utils/chart-utils";
 import { HeatmapChart, type HeatmapChartProps } from "../HeatmapChart";
 
 export interface HeatmapChartInteractiveProps extends HeatmapChartProps {

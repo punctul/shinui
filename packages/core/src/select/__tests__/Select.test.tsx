@@ -153,7 +153,7 @@ describe("Custom Floating Select Primitive", () => {
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   });
 
-  it("renders leftSlot and rightSlot on SelectItem", () => {
+  it("renders startSlot and endSlot on SelectItem", () => {
     render(
       <Select defaultOpen>
         <SelectTrigger>
@@ -162,8 +162,8 @@ describe("Custom Floating Select Primitive", () => {
         <SelectContent>
           <SelectItem
             value="profile"
-            leftSlot={<span data-testid="avatar-icon">👤</span>}
-            rightSlot={<span data-testid="status-dot">🟢</span>}
+            startSlot={<span data-testid="avatar-icon">👤</span>}
+            endSlot={<span data-testid="status-dot">🟢</span>}
           >
             Profile
           </SelectItem>
@@ -174,37 +174,8 @@ describe("Custom Floating Select Primitive", () => {
     expect(screen.getByTestId("avatar-icon")).toBeDefined();
     expect(screen.getByTestId("status-dot")).toBeDefined();
     const option = screen.getByRole("option");
-    expect(option.querySelector(".shin-select-item-slot-left")).not.toBeNull();
-    expect(option.querySelector(".shin-select-item-slot-right")).not.toBeNull();
-  });
-
-  it("supports startSlot/endSlot on SelectItem with precedence over leftSlot/rightSlot", () => {
-    render(
-      <Select defaultOpen>
-        <SelectTrigger>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem
-            value="profile"
-            startSlot={<span data-testid="item-start">S</span>}
-            endSlot={<span data-testid="item-end">E</span>}
-            leftSlot={<span data-testid="item-legacy-left">L</span>}
-            rightSlot={<span data-testid="item-legacy-right">R</span>}
-          >
-            Profile
-          </SelectItem>
-        </SelectContent>
-      </Select>,
-    );
-
-    expect(screen.getByTestId("item-start")).toBeDefined();
-    expect(screen.getByTestId("item-end")).toBeDefined();
-    expect(screen.queryByTestId("item-legacy-left")).toBeNull();
-    expect(screen.queryByTestId("item-legacy-right")).toBeNull();
-    const option = screen.getByRole("option");
-    expect(option.querySelector(".shin-select-item-slot-left")).not.toBeNull();
-    expect(option.querySelector(".shin-select-item-slot-right")).not.toBeNull();
+    expect(option.querySelector(".shin-select-item-slot-start")).not.toBeNull();
+    expect(option.querySelector(".shin-select-item-slot-end")).not.toBeNull();
   });
 
   it("render (element form) forwards default content into the custom trigger", () => {
@@ -597,9 +568,9 @@ describe("Select field contract", () => {
     );
   });
 
-  it("prefers description over the deprecated helperText alias", () => {
-    const { rerender } = render(
-      <Select description="Canonical hint" helperText="Legacy hint">
+  it("wires description to the trigger", () => {
+    render(
+      <Select description="Canonical hint">
         <SelectTrigger>
           <SelectValue />
         </SelectTrigger>
@@ -610,22 +581,9 @@ describe("Select field contract", () => {
     );
     const trigger = screen.getByRole("combobox");
     expect(screen.getByText("Canonical hint")).toBeDefined();
-    expect(screen.queryByText("Legacy hint")).toBeNull();
     expect(trigger.getAttribute("aria-describedby")).toContain(
       screen.getByText("Canonical hint").id,
     );
-
-    rerender(
-      <Select helperText="Legacy hint">
-        <SelectTrigger>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="apple">Apple</SelectItem>
-        </SelectContent>
-      </Select>,
-    );
-    expect(trigger.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
   });
 
   it("keeps the DOM unchanged when no field props are passed", () => {

@@ -1,6 +1,6 @@
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import { type CSSProperties, memo } from "react";
-import { chartSeriesHatchUrl } from "../chart/ChartPattern";
+import { chartSeriesHatchUrl } from "../chart/parts/ChartPattern";
 import type { ChartPattern } from "../chart/types";
 import type { ScatterMarkerShape } from "./use-scatter-chart-layout";
 

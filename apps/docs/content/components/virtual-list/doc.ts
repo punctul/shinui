@@ -133,26 +133,14 @@ export const doc = {
       name: "startSlot",
       type: "ReactNode",
       description:
-        "Logical inline-start content rendered before the main text, such as an icon or row identifier; preferred over the deprecated `leftSlot` alias",
+        "Logical inline-start content rendered before the main text, such as an icon or row identifier",
     },
     {
       component: "VirtualListItem",
       name: "endSlot",
       type: "ReactNode",
       description:
-        "Logical inline-end content rendered after the main text, such as a badge or timestamp; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "VirtualListItem",
-      name: "leftSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
-    },
-    {
-      component: "VirtualListItem",
-      name: "rightSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
+        "Logical inline-end content rendered after the main text, such as a badge or timestamp",
     },
     {
       component: "InfiniteList",

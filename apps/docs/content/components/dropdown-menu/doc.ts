@@ -78,27 +78,13 @@ export const doc = {
       component: "DropdownMenuItem",
       name: "startSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-start icon or shortcut decorator; preferred over the deprecated `leftSlot` alias",
+      description: "Logical inline-start icon or shortcut decorator",
     },
     {
       component: "DropdownMenuItem",
       name: "endSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-end accelerator text (e.g. ⌘K) or badge; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "DropdownMenuItem",
-      name: "leftSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
-    },
-    {
-      component: "DropdownMenuItem",
-      name: "rightSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
+      description: "Logical inline-end accelerator text (e.g. ⌘K) or badge",
     },
     {
       component: "DropdownMenuItem",

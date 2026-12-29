@@ -123,12 +123,6 @@ export const doc = {
     },
     {
       component: "NumberField",
-      name: "helperText",
-      type: "ReactNode",
-      description: "Deprecated alias for `description`; `description` takes precedence",
-    },
-    {
-      component: "NumberField",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
       defaultValue: "'default'",

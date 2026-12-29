@@ -33,11 +33,11 @@ describe("Alert (RSC Callout Primitive)", () => {
     expect(alert.getAttribute("data-color")).toBe("danger");
   });
 
-  it("renders leftSlot and rightSlot properly", () => {
+  it("renders startSlot and endSlot properly", () => {
     const { container } = render(
       <Alert
-        leftSlot={<span data-testid="custom-icon">⚠️</span>}
-        rightSlot={
+        startSlot={<span data-testid="custom-icon">⚠️</span>}
+        endSlot={
           <button type="button" data-testid="dismiss-btn">
             ✕
           </button>
@@ -49,40 +49,8 @@ describe("Alert (RSC Callout Primitive)", () => {
 
     expect(screen.getByTestId("custom-icon")).toBeDefined();
     expect(screen.getByTestId("dismiss-btn")).toBeDefined();
-    expect(container.querySelector(".shin-alert-slot-left")).not.toBeNull();
-    expect(container.querySelector(".shin-alert-slot-right")).not.toBeNull();
-  });
-
-  it("supports startSlot/endSlot aliases with precedence over leftSlot/rightSlot", () => {
-    const { container, rerender } = render(
-      <Alert
-        startSlot={<span data-testid="alert-start">S</span>}
-        endSlot={<span data-testid="alert-end">E</span>}
-      >
-        <AlertTitle>Logical Slots</AlertTitle>
-      </Alert>,
-    );
-
-    expect(screen.getByTestId("alert-start")).toBeDefined();
-    expect(screen.getByTestId("alert-end")).toBeDefined();
-    expect(container.querySelector(".shin-alert-slot-left")).not.toBeNull();
-    expect(container.querySelector(".shin-alert-slot-right")).not.toBeNull();
-
-    rerender(
-      <Alert
-        startSlot={<span data-testid="alert-start">S</span>}
-        endSlot={<span data-testid="alert-end">E</span>}
-        leftSlot={<span data-testid="alert-legacy-left">L</span>}
-        rightSlot={<span data-testid="alert-legacy-right">R</span>}
-      >
-        <AlertTitle>Logical Slots</AlertTitle>
-      </Alert>,
-    );
-
-    expect(screen.getByTestId("alert-start")).toBeDefined();
-    expect(screen.getByTestId("alert-end")).toBeDefined();
-    expect(screen.queryByTestId("alert-legacy-left")).toBeNull();
-    expect(screen.queryByTestId("alert-legacy-right")).toBeNull();
+    expect(container.querySelector(".shin-alert-slot-start")).not.toBeNull();
+    expect(container.querySelector(".shin-alert-slot-end")).not.toBeNull();
   });
 
   it("supports token and custom color via Intent Channel color prop", () => {

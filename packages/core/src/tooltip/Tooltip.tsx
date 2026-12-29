@@ -5,10 +5,10 @@ import { useMergedRefs } from "@punctul/primitives/performance";
 import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { type CSSProperties, useCallback, useEffect, useId, useMemo, useRef } from "react";
-import { Portal } from "../utils/Portal";
-import { renderTrigger } from "../utils/renderTrigger";
-import { useHoverSurface } from "../utils/use-hover-surface";
-import { useInheritedDensity } from "../utils/use-inherited-density";
+import { Portal } from "../internal/components/Portal";
+import { useHoverSurface } from "../internal/hooks/use-hover-surface";
+import { useInheritedDensity } from "../internal/hooks/use-inherited-density";
+import { renderTrigger } from "../internal/render/renderTrigger";
 import { TooltipContext, useTooltipContext } from "./TooltipContext";
 import type {
   TooltipContentProps,

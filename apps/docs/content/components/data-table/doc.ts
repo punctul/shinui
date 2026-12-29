@@ -102,7 +102,8 @@ export const doc = {
       component: "DataTable",
       name: "getRowId",
       type: "(row: TData, index: number) => string | number",
-      description: "Unique key extractor per row (falls back to row.id ?? row.key ?? index)",
+      description:
+        "Unique key extractor per row (falls back to row.id ?? row.key ?? the position in data)",
     },
     {
       component: "DataTable",
@@ -396,7 +397,8 @@ export const doc = {
       component: "useDataTable",
       name: "getRowId",
       type: "(row: TData, index: number) => string | number",
-      description: "Stable row identity resolver; defaults to the row index",
+      description:
+        "Stable row identity resolver; defaults to row.id ?? row.key ?? the position in data",
     },
     {
       component: "useDataTable",

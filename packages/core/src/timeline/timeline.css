@@ -1,4 +1,19 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-timeline-marker-size: 1.25rem;
+  }
+
+  [data-density="compact"] {
+    --shin-timeline-marker-size: 1rem;
+  }
+
+  [data-density="ultra"] {
+    --shin-timeline-marker-size: 0.875rem;
+  }
+
   /**
    * ShinUI Timeline Stylesheet
    * Status-colored markers connected by a single CSS rail.

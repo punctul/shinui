@@ -196,7 +196,7 @@ ${buildPresetCss({ hue, chroma, radius })}`;
           type="button"
           variant="ghost"
           density="compact"
-          leftSlot={<RotateCcw size={ICONS.sm} aria-hidden="true" />}
+          startSlot={<RotateCcw size={ICONS.sm} aria-hidden="true" />}
           onClick={resetToDefault}
         >
           Reset

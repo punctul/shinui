@@ -1,4 +1,35 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-calendar-cell-size: 2.25rem;
+    --shin-calendar-level-min-width: 19.5rem;
+    --shin-calendar-level-cell-height: 2.25rem;
+  }
+
+  [data-density="compact"] {
+    --shin-calendar-cell-size: 1.875rem;
+    --shin-calendar-level-min-width: 16.875rem;
+    --shin-calendar-level-cell-height: 1.875rem;
+  }
+
+  [data-density="ultra"] {
+    --shin-calendar-cell-size: 1.625rem;
+    --shin-calendar-level-min-width: 15.125rem;
+    --shin-calendar-level-cell-height: 1.625rem;
+  }
+
+  /* Coarse pointers need 44px calendar targets regardless of density. */
+  @media (pointer: coarse) {
+    :root,
+    [data-density] {
+      --shin-calendar-cell-size: var(--shin-touch-target);
+      --shin-calendar-level-min-width: 20.75rem;
+      --shin-calendar-level-cell-height: var(--shin-touch-target);
+    }
+  }
+
   /* ShinUI Calendar Styles */
 
   .shin-calendar {

@@ -10,14 +10,10 @@ export interface VirtualListItemProps extends ComponentProps<"div"> {
   selected?: boolean | undefined;
   /** Dim the row and mark it aria-disabled (default: false). */
   disabled?: boolean | undefined;
-  /** Logical inline-start content rendered before the main text; preferred over `leftSlot`. */
+  /** Logical inline-start content rendered before the main text. */
   startSlot?: ReactNode;
-  /** Logical inline-end content rendered after the main text; preferred over `rightSlot`. */
+  /** Logical inline-end content rendered after the main text. */
   endSlot?: ReactNode;
-  /** @deprecated Use `startSlot` instead. */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `endSlot` instead. */
-  rightSlot?: ReactNode;
 }
 
 /**
@@ -35,15 +31,10 @@ export function VirtualListItem({
   disabled = false,
   startSlot,
   endSlot,
-  leftSlot,
-  rightSlot,
   className,
   children,
   ...props
 }: VirtualListItemProps) {
-  const leadingSlot = startSlot ?? leftSlot;
-  const trailingSlot = endSlot ?? rightSlot;
-
   return (
     <div
       data-separator={separator ? "true" : undefined}
@@ -54,17 +45,17 @@ export function VirtualListItem({
       className={cn("shin-virtual-list-item", className)}
       {...props}
     >
-      {leadingSlot ? (
-        <span className="shin-slot shin-virtual-list-item-slot shin-virtual-list-item-slot-left">
-          {leadingSlot}
+      {startSlot ? (
+        <span className="shin-slot shin-virtual-list-item-slot shin-virtual-list-item-slot-start">
+          {startSlot}
         </span>
       ) : null}
 
       <div className="shin-virtual-list-item-text">{children}</div>
 
-      {trailingSlot ? (
-        <span className="shin-slot shin-virtual-list-item-slot shin-virtual-list-item-slot-right">
-          {trailingSlot}
+      {endSlot ? (
+        <span className="shin-slot shin-virtual-list-item-slot shin-virtual-list-item-slot-end">
+          {endSlot}
         </span>
       ) : null}
     </div>

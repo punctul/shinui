@@ -14,7 +14,7 @@ const PACKAGES: SubpathPackage[] = [
   {
     name: "@punctul/core",
     dir: "packages/core",
-    nonSubpathDirs: ["styles", "utils", "__tests__"],
+    nonSubpathDirs: ["styles", "internal", "__tests__"],
   },
   {
     name: "@punctul/primitives",

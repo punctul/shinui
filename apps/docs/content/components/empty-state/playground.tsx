@@ -51,7 +51,7 @@ export const Playground = definePlayground<EmptyStatePlaygroundProps>({
         <EmptyState.Description>{values.description}</EmptyState.Description>
         {values.hasAction && (
           <EmptyState.Actions>
-            <Button variant="solid" density="compact" leftSlot={<Plus size={ICONS.sm} />}>
+            <Button variant="solid" density="compact" startSlot={<Plus size={ICONS.sm} />}>
               Create Project
             </Button>
           </EmptyState.Actions>

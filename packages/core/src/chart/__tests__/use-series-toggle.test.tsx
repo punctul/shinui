@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { type ChartInputData, useSeriesToggle } from "../hooks/use-series-toggle";
 import type { ChartDataPoint, ChartSeries } from "../types";
-import { type ChartInputData, useSeriesToggle } from "../use-series-toggle";
 
 interface HarnessProps {
   series: readonly ChartSeries[] | undefined;

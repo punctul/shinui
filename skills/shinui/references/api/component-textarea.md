@@ -33,7 +33,6 @@ import { Textarea } from "@punctul/core/textarea";
 | label | ReactNode | — | Textarea title label |
 | error | ReactNode | — | Error flag or message string |
 | description | ReactNode | — | Canonical guidance text below the textarea when there is no error |
-| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
 
 ## Source
 

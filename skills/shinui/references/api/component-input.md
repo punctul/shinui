@@ -32,11 +32,8 @@ import { InputInteractive } from "@punctul/core/input/interactive";
 | label | ReactNode | — | Field label text rendered above the input |
 | error | ReactNode | — | Displays error styling and renders validation error message |
 | description | ReactNode | — | Canonical helper text shown below the input when there is no error |
-| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
-| startSlot | ReactNode | — | Logical inline-start icon, prefix string, or currency symbol; preferred over the deprecated `leftSlot` alias |
-| endSlot | ReactNode | — | Logical inline-end icon or action; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | — | Deprecated alias for `startSlot` (leading icon, prefix, or currency symbol); `startSlot` takes precedence |
-| rightSlot | ReactNode | — | Deprecated alias for `endSlot` (trailing icon or action); `endSlot` takes precedence |
+| startSlot | ReactNode | — | Logical inline-start icon, prefix string, or currency symbol |
+| endSlot | ReactNode | — | Logical inline-end icon or action |
 | disabled | boolean | false | Disables field and prevents user input |
 
 ### InputInteractive

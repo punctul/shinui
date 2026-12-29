@@ -36,12 +36,12 @@ export function FinalCta() {
             <Button
               href="/docs/getting-started"
               variant="solid"
-              leftSlot={<BookOpen size={ICONS.md} />}
-              rightSlot={<ArrowRight size={ICONS.md} />}
+              startSlot={<BookOpen size={ICONS.md} />}
+              endSlot={<ArrowRight size={ICONS.md} />}
             >
               Start building
             </Button>
-            <Button href="/docs/benchmarks" variant="outline" leftSlot={<Gauge size={ICONS.md} />}>
+            <Button href="/docs/benchmarks" variant="outline" startSlot={<Gauge size={ICONS.md} />}>
               See the benchmarks
             </Button>
           </div>
@@ -63,7 +63,7 @@ export function FinalCta() {
               href="/docs/getting-started#install"
               variant="ghost"
               density="compact"
-              rightSlot={<ArrowRight size={ICONS.sm} />}
+              endSlot={<ArrowRight size={ICONS.sm} />}
             >
               Setup steps
             </Button>

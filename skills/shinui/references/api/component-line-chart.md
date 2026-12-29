@@ -62,6 +62,7 @@ import { LineChart } from "@punctul/core/line-chart";
 | syncId | string | — | Shares the hover crosshair with other charts using the same id |
 | xDomain | readonly [number, number] | — | Controlled absolute source-index range used for zoom and brushing |
 | onBrushChange | (domain: [number, number] \| null) => void | — | Fired with the brushed absolute source-index range; a plain click clears it (null) |
+| brushLabels | { instructions?: string; visibleRange?: (from: number, to: number) => string } | — | Localized screen-reader instructions and range announcement for the brush |
 
 ### LineChart | AreaChart | BarChart
 

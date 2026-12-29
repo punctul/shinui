@@ -42,25 +42,6 @@ pre-push:
       run: bun run typecheck
     test:
       run: bun test
-    exports:
-      run: bun run check:exports
-    packages:
-      run: bun run check:packages
-    deps:
-      run: bun run check:deps
-    node-interop:
-      run: bun run check:node-interop
-    spacing:
-      run: bun run check:spacing
-    motion:
-      run: bun run check:motion
-    color:
-      run: bun run check:color
-    contrast:
-      run: bun run check:contrast
-    widths:
-      run: bun run check:widths
-    tokens:
-      run: bun run check:tokens
-    rules:
-      run: bun run check:rules:strict
+    # Every other gate; the list lives in scripts/check-all.ts.
+    check:
+      run: bun run check

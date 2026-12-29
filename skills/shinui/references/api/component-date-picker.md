@@ -34,6 +34,8 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | description | ReactNode | — | Canonical helper text shown below the trigger when there is no error |
 | error | ReactNode | — | Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid |
 | placeholder | string | 'Select date...' | Trigger button placeholder text |
+| clearLabel | string | 'Clear date' | Accessible label for the clear button |
+| dialogLabel | string | 'Choose date' | Accessible label for the calendar popup |
 | formatDate | (date: Date, locale?: string, calendar?: string) => string | — | Custom date formatting function |
 | editable | boolean | false | Single mode only: render a text input instead of the trigger button so a date can be typed. Enter/blur commit valid dates, invalid text marks the field invalid while keeping the draft, Escape reverts, and empty text clears the selection. Custom render/children trigger overrides are ignored while editable |
 | formatInput | (date: Date) => string | — | Formats the editable input value (defaults to local YYYY-MM-DD) |
@@ -55,7 +57,7 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | defaultOpen | boolean | false | Initial popover open state (also available on RangeDatePicker) |
 | onOpenChange | (open: boolean) => void | — | Callback fired when the popover opens or closes (also on RangeDatePicker) |
 | disabled | boolean \| ((date: Date) => boolean) | false | Disables the trigger (boolean) or individual calendar dates (predicate) (also on RangeDatePicker) |
-| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl |
+| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl. With `name`, an empty value also blocks `Form` / `useForm` submission |
 | name | string | — | Form field name. Single mode renders a hidden ISO date input; range mode renders `name` (from) and a `name-end` (to) hidden input. |
 | strategy | 'absolute' \| 'fixed' | 'absolute' | CSS positioning strategy for the floating popover (also on RangeDatePicker) |
 
@@ -73,10 +75,12 @@ import { DatePicker, RangeDatePicker } from "@punctul/core/date-picker";
 | formatRange | (range: DateRange, locale?: string, calendar?: string) => string | — | Custom range text formatting function |
 | defaultValue | DateRange | — | Initial uncontrolled selected range |
 | placeholder | string | 'Select date range...' | Trigger button placeholder text for range mode |
+| clearLabel | string | 'Clear date range' | Accessible label for the clear button |
+| dialogLabel | string | 'Choose date range' | Accessible label for the calendar popup |
 | minDate | Date | — | Earliest selectable date |
 | maxDate | Date | — | Latest selectable date |
 | disabled | boolean \| ((date: Date) => boolean) | false | Disables the trigger (boolean) or individual calendar dates (predicate) |
-| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl |
+| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl. With `name`, an empty value also blocks `Form` / `useForm` submission |
 | locale | string | 'default' | BCP 47 locale for month and weekday labels |
 | calendar | string | 'gregory' | Calendar system identifier; 'auto' follows the locale |
 | captionLayout | 'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years' \| 'level' | 'label' | Calendar header layout |

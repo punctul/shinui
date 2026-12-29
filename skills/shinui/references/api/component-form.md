@@ -33,7 +33,7 @@ import { Form, FormField, FormLabel, FormControl, FormDescription, FormMessage, 
 | scrollOnError | boolean | true | Automatically smooth scroll and focus the first invalid field upon error |
 | form | UseFormReturn<Record<string, unknown>> | — | Optional headless form instance from useForm(); its errors, setFieldError and formRef are wired in |
 | messages | ConstraintValidationMessages | — | Custom HTML5 constraint-validation error messages (valueMissing, typeMismatch, …) |
-| onSubmit | (event: SubmitEvent<HTMLFormElement>) => void \| Promise<void> | — | Client-side submit callback invoked after schema and HTML5 validation pass |
+| onSubmit | (event: SubmitEvent<HTMLFormElement>, data: FormData) => void \| Promise<void> | — | Client-side submit callback invoked after schema and HTML5 validation pass. Read `data` rather than `event.currentTarget`, which is cleared after a schema runs |
 
 ### FormField
 

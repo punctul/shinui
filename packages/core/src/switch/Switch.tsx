@@ -6,7 +6,7 @@ import { useControllableState } from "@punctul/primitives/state";
 import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp, type ShinDensity } from "@punctul/tokens";
 import { type ComponentProps, type ReactNode, useRef } from "react";
-import { FieldError, FieldHelper, useField } from "../utils/field";
+import { FieldError, FieldHelper, useField } from "../internal/components/field";
 
 export interface SwitchProps extends Omit<ComponentProps<"input">, "type" | "role" | "size"> {
   density?: ShinDensity;
@@ -58,7 +58,7 @@ export function Switch({
     id: providedId,
     prefix: "switch",
     error,
-    helperText: description,
+    description,
     ariaInvalid,
     ariaDescribedBy,
   });

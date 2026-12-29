@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-25
-> **Applies to:** v0.3.x
+> **Applies to:** v0.4.x
 > **Canonical for:** children/subcomponent/slot/render-prop conventions, escape hatches, and overlap decisions
 > **Related:** [Architecture](./architecture.md) · [Component & Hook Guidelines](./component-hooks.md) · [CSS Naming](./css-naming.md)
 
@@ -28,6 +28,10 @@ component or forking its source.
    fixed by design, omit `children` from the type and document the slots instead.
 6. **Data arrays are for data-shaped widgets.** Charts, calendars, and tables take data;
    layout and chrome widgets (`Transfer`) must keep a composition path.
+7. **Consumer event handlers run first.** Wrap built-in behavior with `composeEventHandlers`
+   (`@punctul/shared/dom`) so `event.preventDefault()` in a consumer handler cancels it.
+8. **User-facing text is a prop.** Every built-in string, including screen-reader text, has a
+   `*Label` prop or a `labels` object with an English default.
 
 ---
 

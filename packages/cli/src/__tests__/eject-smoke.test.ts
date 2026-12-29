@@ -72,7 +72,7 @@ describe("ejection smoke", () => {
   test("ejects button together with its nested interactive entry and base utils", () => {
     for (const file of [
       "Button.tsx",
-      "ButtonInteractive.tsx",
+      "interactive/ButtonInteractive.tsx",
       "button.css",
       "index.ts",
       "interactive/index.ts",
@@ -85,7 +85,7 @@ describe("ejection smoke", () => {
     expect(existsSync(join(fixture, "styles/shared.css"))).toBe(true);
     expect(existsSync(join(fixture, "styles/tokens.css"))).toBe(true);
     expect(existsSync(join(fixture, "lib/utils.ts"))).toBe(true);
-    expect(existsSync(join(fixture, "lib/tokens.ts"))).toBe(true);
+    expect(existsSync(join(fixture, "lib/shinui/tokens.ts"))).toBe(true);
   });
 
   test("ejects use-form as flattened, namespaced hook modules", () => {
@@ -119,7 +119,7 @@ describe("ejection smoke", () => {
       false,
     );
 
-    const menuCore = readFileSync(join(fixture, "lib/menu-core.tsx"), "utf-8");
+    const menuCore = readFileSync(join(fixture, "lib/shinui/menu-core.tsx"), "utf-8");
     expect(menuCore).toContain('from "@/hooks/shinui/use-roving-registry"');
 
     const roving = readFileSync(join(fixture, "hooks/shinui/use-roving-registry.ts"), "utf-8");

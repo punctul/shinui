@@ -43,7 +43,6 @@ import { NumberField } from "@punctul/core/number-field";
 | label | ReactNode | — | Field label rendered above the input |
 | error | ReactNode | — | Invalid state and validation message |
 | description | ReactNode | — | Canonical guidance rendered below the input when there is no error |
-| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Field height and padding scale |
 | variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual border and background style |
 

@@ -1,5 +1,5 @@
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export type NavOrientation = "horizontal" | "vertical";
 export type NavVariant = "ghost" | "pill";

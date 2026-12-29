@@ -2,17 +2,17 @@
 
 import { getColorProps, resolveColor } from "@punctul/tokens";
 import { Fragment, useId, useState } from "react";
-import { CartesianAxes } from "../chart/CartesianAxes";
-import { ChartPatternDefs, chartHatchUrl, resolveSeriesDash } from "../chart/ChartPattern";
-import { ChartReferenceAreas } from "../chart/ChartReferenceAreas";
-import { renderChartState } from "../chart/ChartState";
-import { ChartSurface } from "../chart/ChartSurface";
-import { ChartTooltip } from "../chart/ChartTooltip";
-import { getSampledIndices, toFiniteNumber } from "../chart/chart-utils";
-import { useCartesianChrome } from "../chart/use-cartesian-chrome";
-import { useChartInteraction } from "../chart/use-chart-interaction";
-import { useChartLayout } from "../chart/use-chart-layout";
-import { useSeriesToggle } from "../chart/use-series-toggle";
+import { useCartesianChrome } from "../chart/hooks/use-cartesian-chrome";
+import { useChartInteraction } from "../chart/hooks/use-chart-interaction";
+import { useChartLayout } from "../chart/hooks/use-chart-layout";
+import { useSeriesToggle } from "../chart/hooks/use-series-toggle";
+import { CartesianAxes } from "../chart/parts/CartesianAxes";
+import { ChartPatternDefs, chartHatchUrl, resolveSeriesDash } from "../chart/parts/ChartPattern";
+import { ChartReferenceAreas } from "../chart/parts/ChartReferenceAreas";
+import { renderChartState } from "../chart/parts/ChartState";
+import { ChartSurface } from "../chart/parts/ChartSurface";
+import { ChartTooltip } from "../chart/parts/ChartTooltip";
+import { getSampledIndices, toFiniteNumber } from "../chart/utils/chart-utils";
 import type { LineChartProps } from "./types";
 
 interface LineChartBaseProps extends LineChartProps {
@@ -57,6 +57,7 @@ export function LineChartBase({
   syncId,
   xDomain,
   onBrushChange,
+  brushLabels,
   animate = true,
   accessibleData = true,
   showDataTable = false,
@@ -135,6 +136,7 @@ export function LineChartBase({
     scaleForBrush: scaleX,
     xDomain,
     onBrushChange,
+    brushLabels,
     formatValue,
   });
 

@@ -3,13 +3,13 @@
 import { clamp, getLinearScale } from "@punctul/shared/math";
 import type { ShinColorProp } from "@punctul/tokens";
 import { useMemo } from "react";
-import { clampChartPadding, getSampledIndices, toFiniteNumber } from "../chart/chart-utils";
 import {
   type ChartMarkerShape,
   type ChartPadding,
   type ChartPattern,
   DEFAULT_SERIES_COLORS,
 } from "../chart/types";
+import { clampChartPadding, getSampledIndices, toFiniteNumber } from "../chart/utils/chart-utils";
 
 export type ScatterMarkerShape = ChartMarkerShape;
 

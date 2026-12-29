@@ -38,6 +38,7 @@ import { Toaster, toast } from "@punctul/core/toast";
 | hotkey | string \| false | 'alt+t' | Hotkey that moves focus into the toast region; false disables it |
 | portal | boolean | false | Portals the stack into document.body to escape ancestor clipping |
 | closeLabel | string | 'Close notification' | Localized close-button label prefix. Defaults to 'Close notification', with string toast titles appended (`"<label>: <title>"`) |
+| aria-label | string | 'Notifications' | Accessible name of the toast region |
 
 ### toast()
 

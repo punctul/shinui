@@ -1,6 +1,9 @@
 import type { Placement, Strategy } from "@floating-ui/dom";
 import { createContext, type RefObject, use } from "react";
-import type { HoverContentHandlers, HoverTriggerHandlers } from "../utils/use-hover-surface";
+import type {
+  HoverContentHandlers,
+  HoverTriggerHandlers,
+} from "../internal/hooks/use-hover-surface";
 
 export interface HoverCardContextValue {
   open: boolean;

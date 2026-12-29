@@ -29,7 +29,7 @@ export const Playground = definePlayground<ContextMenuPlaygroundProps>({
     },
   },
   snippet: (values) =>
-    `<ContextMenu>\n  <ContextMenuTrigger className="interactive-drop-surface">\n    ${values.triggerText}\n  </ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuLabel>Context Actions</ContextMenuLabel>\n    <ContextMenuItem leftSlot={<Copy size={14} />}>Duplicate</ContextMenuItem>\n    <ContextMenuItem${values.disabledItem ? " disabled" : ""} leftSlot={<Edit3 size={14} />}>Rename</ContextMenuItem>\n    <ContextMenuSeparator />\n    <ContextMenuItem leftSlot={<Trash2 size={14} />}>Delete</ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>`,
+    `<ContextMenu>\n  <ContextMenuTrigger className="interactive-drop-surface">\n    ${values.triggerText}\n  </ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuLabel>Context Actions</ContextMenuLabel>\n    <ContextMenuItem startSlot={<Copy size={14} />}>Duplicate</ContextMenuItem>\n    <ContextMenuItem${values.disabledItem ? " disabled" : ""} startSlot={<Edit3 size={14} />}>Rename</ContextMenuItem>\n    <ContextMenuSeparator />\n    <ContextMenuItem startSlot={<Trash2 size={14} />}>Delete</ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>`,
   render: (values) => {
     return (
       <ContextMenu>
@@ -38,12 +38,12 @@ export const Playground = definePlayground<ContextMenuPlaygroundProps>({
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuLabel>Context Actions</ContextMenuLabel>
-          <ContextMenuItem leftSlot={<Copy size={ICONS.sm} />}>Duplicate</ContextMenuItem>
-          <ContextMenuItem disabled={values.disabledItem} leftSlot={<Edit3 size={ICONS.sm} />}>
+          <ContextMenuItem startSlot={<Copy size={ICONS.sm} />}>Duplicate</ContextMenuItem>
+          <ContextMenuItem disabled={values.disabledItem} startSlot={<Edit3 size={ICONS.sm} />}>
             Rename…
           </ContextMenuItem>
           <ContextMenuSeparator />
-          <ContextMenuItem leftSlot={<Trash2 size={ICONS.sm} />}>Delete</ContextMenuItem>
+          <ContextMenuItem startSlot={<Trash2 size={ICONS.sm} />}>Delete</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     );

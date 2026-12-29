@@ -62,6 +62,20 @@ export const doc = {
     },
     {
       component: "DatePicker",
+      name: "clearLabel",
+      type: "string",
+      defaultValue: "'Clear date'",
+      description: "Accessible label for the clear button",
+    },
+    {
+      component: "DatePicker",
+      name: "dialogLabel",
+      type: "string",
+      defaultValue: "'Choose date'",
+      description: "Accessible label for the calendar popup",
+    },
+    {
+      component: "DatePicker",
       name: "formatDate",
       type: "(date: Date, locale?: string, calendar?: string) => string",
       description: "Custom date formatting function",
@@ -209,7 +223,7 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Forwards aria-required to the trigger button when used standalone or inside FormControl",
+        "Forwards aria-required to the trigger button when used standalone or inside FormControl. With `name`, an empty value also blocks `Form` / `useForm` submission",
     },
     {
       component: "DatePicker",
@@ -292,6 +306,20 @@ export const doc = {
     },
     {
       component: "RangeDatePicker",
+      name: "clearLabel",
+      type: "string",
+      defaultValue: "'Clear date range'",
+      description: "Accessible label for the clear button",
+    },
+    {
+      component: "RangeDatePicker",
+      name: "dialogLabel",
+      type: "string",
+      defaultValue: "'Choose date range'",
+      description: "Accessible label for the calendar popup",
+    },
+    {
+      component: "RangeDatePicker",
       name: "minDate",
       type: "Date",
       description: "Earliest selectable date",
@@ -315,7 +343,7 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Forwards aria-required to the trigger button when used standalone or inside FormControl",
+        "Forwards aria-required to the trigger button when used standalone or inside FormControl. With `name`, an empty value also blocks `Form` / `useForm` submission",
     },
     {
       component: "RangeDatePicker",

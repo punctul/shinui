@@ -107,8 +107,8 @@ export function SearchLauncher() {
         aria-label={`Search docs... ${shortcutLabel}`}
         aria-haspopup="dialog"
         density="compact"
-        leftSlot={<Search size={ICONS.sm} />}
-        rightSlot={
+        startSlot={<Search size={ICONS.sm} />}
+        endSlot={
           <Kbd aria-hidden="true" className="hidden lg:inline-flex">
             {shortcutLabel}
           </Kbd>

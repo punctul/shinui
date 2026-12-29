@@ -45,6 +45,10 @@ export interface TransferProps {
   moveRightLabel?: string | undefined;
   /** Accessible label for the move-left button (default: "Move selected left"). */
   moveLeftLabel?: string | undefined;
+  /** Accessible label for each panel's select-all checkbox (default: "Select all {title}"). */
+  selectAllLabel?: ((title: string) => string) | undefined;
+  /** Accessible label for each panel's filter input (default: "Filter {title}"). */
+  filterLabel?: ((title: string) => string) | undefined;
   /** Empty-state text for the source panel (default: "No items available"). */
   emptyLeftLabel?: string | undefined;
   /** Empty-state text for the selected panel (default: "No items selected"). */

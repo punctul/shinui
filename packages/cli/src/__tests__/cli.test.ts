@@ -350,22 +350,22 @@ describe("ShinUI CLI ejection fidelity", () => {
   });
 
   test("ejects the calendar with its calendar-system date utility", () => {
-    expect(existsSync(join(ejectDir, "lib/date.ts"))).toBe(true);
-    expect(existsSync(join(ejectDir, "lib/calendar-system.ts"))).toBe(true);
+    expect(existsSync(join(ejectDir, "lib/shinui/date.ts"))).toBe(true);
+    expect(existsSync(join(ejectDir, "lib/shinui/calendar-system.ts"))).toBe(true);
 
     const calendar = readFileSync(
       join(ejectDir, "components/shinui/calendar/Calendar.tsx"),
       "utf-8",
     );
-    expect(calendar).toContain('from "@/lib/date"');
+    expect(calendar).toContain('from "@/lib/shinui/date"');
     expect(calendar).not.toContain('from "@punctul/');
 
-    const date = readFileSync(join(ejectDir, "lib/date.ts"), "utf-8");
+    const date = readFileSync(join(ejectDir, "lib/shinui/date.ts"), "utf-8");
     expect(date).toContain('from "./calendar-system"');
   });
 
   test("ejects shared menu-core and render utils with rewritten imports", () => {
-    const menuCore = readFileSync(join(ejectDir, "lib/menu-core.tsx"), "utf-8");
+    const menuCore = readFileSync(join(ejectDir, "lib/shinui/menu-core.tsx"), "utf-8");
     expect(menuCore).toContain('from "@/hooks/shinui/use-roving-registry"');
     expect(menuCore).toContain('from "@/lib/utils"');
     expect(menuCore).not.toContain('from "@punctul/');
@@ -374,22 +374,22 @@ describe("ShinUI CLI ejection fidelity", () => {
     const roving = readFileSync(join(ejectDir, "hooks/shinui/use-roving-registry.ts"), "utf-8");
     expect(roving).toContain('from "./use-roving-focus"');
 
-    const renderTypes = readFileSync(join(ejectDir, "lib/render.ts"), "utf-8");
+    const renderTypes = readFileSync(join(ejectDir, "lib/shinui/render.ts"), "utf-8");
     expect(renderTypes).toContain("TriggerRender");
 
     const dropdown = readFileSync(
       join(ejectDir, "components/shinui/dropdown-menu/DropdownMenu.tsx"),
       "utf-8",
     );
-    expect(dropdown).toContain('from "@/lib/menu-core"');
-    expect(dropdown).toContain('from "@/lib/render-button-trigger"');
+    expect(dropdown).toContain('from "@/lib/shinui/menu-core"');
+    expect(dropdown).toContain('from "@/lib/shinui/render-button-trigger"');
 
-    const renderTrigger = readFileSync(join(ejectDir, "lib/render-trigger.tsx"), "utf-8");
+    const renderTrigger = readFileSync(join(ejectDir, "lib/shinui/render-trigger.tsx"), "utf-8");
     expect(renderTrigger).toContain('from "./slot"');
     expect(renderTrigger).not.toContain('from "@punctul/');
 
     const renderButtonTrigger = readFileSync(
-      join(ejectDir, "lib/render-button-trigger.tsx"),
+      join(ejectDir, "lib/shinui/render-button-trigger.tsx"),
       "utf-8",
     );
     expect(renderButtonTrigger).toContain('from "./slot"');
@@ -400,7 +400,7 @@ describe("ShinUI CLI ejection fidelity", () => {
       join(ejectDir, "components/shinui/dropdown-menu/types.ts"),
       "utf-8",
     );
-    expect(dropdownTypes).toContain('from "@/lib/render"');
+    expect(dropdownTypes).toContain('from "@/lib/shinui/render"');
     expect(existsSync(join(ejectDir, "hooks/shinui/use-roving-focus.ts"))).toBe(true);
     expect(existsSync(join(ejectDir, "hooks/shinui/use-roving-registry-use-roving-focus.ts"))).toBe(
       false,
@@ -408,22 +408,22 @@ describe("ShinUI CLI ejection fidelity", () => {
   });
 
   test("ejects the shared hover close timer and split DataTable modules", () => {
-    expect(existsSync(join(ejectDir, "lib/use-delayed-close.ts"))).toBe(true);
-    expect(existsSync(join(ejectDir, "lib/use-hover-surface.ts"))).toBe(true);
+    expect(existsSync(join(ejectDir, "lib/shinui/use-delayed-close.ts"))).toBe(true);
+    expect(existsSync(join(ejectDir, "lib/shinui/use-hover-surface.ts"))).toBe(true);
 
     const tooltip = readFileSync(join(ejectDir, "components/shinui/tooltip/Tooltip.tsx"), "utf-8");
-    expect(tooltip).toContain('from "@/lib/use-hover-surface"');
+    expect(tooltip).toContain('from "@/lib/shinui/use-hover-surface"');
     expect(tooltip).not.toContain('from "@punctul/');
 
-    expect(existsSync(join(ejectDir, "components/shinui/table/DataTableRow.tsx"))).toBe(true);
-    expect(existsSync(join(ejectDir, "components/shinui/table/VirtualizedTableBody.tsx"))).toBe(
-      true,
-    );
+    expect(existsSync(join(ejectDir, "components/shinui/table/parts/DataTableRow.tsx"))).toBe(true);
+    expect(
+      existsSync(join(ejectDir, "components/shinui/table/parts/VirtualizedTableBody.tsx")),
+    ).toBe(true);
     expect(existsSync(join(ejectDir, "components/shinui/table/data-table-types.ts"))).toBe(true);
 
     const table = readFileSync(join(ejectDir, "components/shinui/table/DataTable.tsx"), "utf-8");
-    expect(table).toContain('from "./DataTableRow"');
-    expect(table).toContain('from "./VirtualizedTableBody"');
+    expect(table).toContain('from "./parts/DataTableRow"');
+    expect(table).toContain('from "./parts/VirtualizedTableBody"');
     expect(table).toContain('from "./data-table-types"');
   });
 
@@ -441,14 +441,14 @@ describe("ShinUI CLI ejection fidelity", () => {
     expect(existsSync(join(ejectDir, "hooks/shinui/use-native-dialog.ts"))).toBe(true);
     const modal = readFileSync(join(ejectDir, "components/shinui/modal/Modal.tsx"), "utf-8");
     expect(modal).toContain('from "@/hooks/shinui/use-native-dialog"');
-    expect(modal).toContain('from "@/lib/render-button-trigger"');
+    expect(modal).toContain('from "@/lib/shinui/render-button-trigger"');
 
     // ContextMenu reuses the menu core and floating engine.
     const contextMenu = readFileSync(
       join(ejectDir, "components/shinui/context-menu/ContextMenu.tsx"),
       "utf-8",
     );
-    expect(contextMenu).toContain('from "@/lib/menu-core"');
+    expect(contextMenu).toContain('from "@/lib/shinui/menu-core"');
     expect(contextMenu).toContain('from "@/hooks/shinui/use-floating-overlay"');
     expect(contextMenu).not.toContain('from "@punctul/');
 
@@ -456,7 +456,7 @@ describe("ShinUI CLI ejection fidelity", () => {
     expect(existsSync(join(ejectDir, "components/shinui/popover/Popover.tsx"))).toBe(true);
     const menubar = readFileSync(join(ejectDir, "components/shinui/menubar/Menubar.tsx"), "utf-8");
     expect(menubar).toContain('from "../popover/Popover"');
-    expect(menubar).toContain('from "@/lib/menu-core"');
+    expect(menubar).toContain('from "@/lib/shinui/menu-core"');
     expect(menubar).not.toContain('from "@punctul/');
   });
 
@@ -483,7 +483,7 @@ describe("ShinUI CLI ejection fidelity", () => {
   });
 
   test("ejects chart family with no dangling relative imports", () => {
-    expect(existsSync(join(ejectDir, "components/shinui/chart/ChartGrid.tsx"))).toBe(true);
+    expect(existsSync(join(ejectDir, "components/shinui/chart/parts/ChartGrid.tsx"))).toBe(true);
     expect(existsSync(join(ejectDir, "components/shinui/line-chart/LineChart.tsx"))).toBe(true);
 
     const areaChart = readFileSync(
@@ -506,10 +506,10 @@ describe("ShinUI CLI ejection fidelity", () => {
     for (const file of walk(join(ejectDir, "components/shinui"))) {
       if (!/\.(ts|tsx)$/.test(file)) continue;
       const content = readFileSync(file, "utf-8");
-      for (const match of content.matchAll(/from\s+["']\.\.\/([^"']+)["']/g)) {
+      for (const match of content.matchAll(/from\s+["'](\.{1,2}\/[^"']+)["']/g)) {
         const specifier = match[1];
         if (!specifier) continue;
-        const base = resolve(dirname(file), `../${specifier}`);
+        const base = resolve(dirname(file), specifier);
         const candidates = [
           base,
           `${base}.ts`,
@@ -518,7 +518,7 @@ describe("ShinUI CLI ejection fidelity", () => {
           resolve(base, "index.tsx"),
         ];
         if (!candidates.some((candidate) => existsSync(candidate))) {
-          dangling.push(`${file.replace(ejectDir, "")} -> ../${specifier}`);
+          dangling.push(`${file.replace(ejectDir, "")} -> ${specifier}`);
         }
       }
     }

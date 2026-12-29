@@ -1,5 +1,5 @@
 import { prefersReducedMotion } from "../motion/prefers-reduced-motion";
-import { findFirstInvalidElement } from "./constraint-validation";
+import { isDisabledControl } from "./read-form-values";
 
 interface FocusableField {
   element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;
@@ -18,9 +18,59 @@ function focusAndReveal(element: HTMLElement): void {
   }
 }
 
+function resolveHiddenControlTarget(
+  hidden: Element,
+  form: HTMLFormElement,
+  elements: readonly Element[],
+): HTMLElement | null {
+  const controlId = hidden.getAttribute("data-shin-control-id");
+  const byControlId = controlId ? hidden.ownerDocument.getElementById(controlId) : null;
+  if (byControlId) return byControlId;
+
+  const name = hidden.getAttribute("name") || hidden.getAttribute("data-shin-name");
+  if (name) {
+    for (const el of elements) {
+      if (isDisabledControl(el)) continue;
+      if (el.getAttribute("data-shin-name") !== name) continue;
+      const isHidden = el.tagName === "INPUT" && (el as HTMLInputElement).type === "hidden";
+      if (!isHidden) return el as HTMLElement;
+    }
+  }
+
+  const fromFormControl = hidden
+    .closest?.(".shin-form-control")
+    ?.querySelector<HTMLElement>(
+      'button:not(:disabled), [tabindex="0"], input:not([type="hidden"]):not(:disabled)',
+    );
+  if (fromFormControl) return fromFormControl;
+
+  if (hidden.parentElement && hidden.parentElement !== form) {
+    return hidden.parentElement.querySelector<HTMLElement>('button:not(:disabled), [tabindex="0"]');
+  }
+
+  return null;
+}
+
+function findFirstInvalidFocusable(form: HTMLFormElement): HTMLElement | null {
+  const elements = Array.from(form.elements);
+  for (const el of elements) {
+    if (isDisabledControl(el)) continue;
+    if (el.getAttribute("data-shin-required") !== null && (el as HTMLInputElement).value === "") {
+      const target = resolveHiddenControlTarget(el, form, elements);
+      if (target) return target;
+      continue;
+    }
+    if ("checkValidity" in el && !(el as HTMLInputElement).checkValidity()) {
+      return el as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+    }
+  }
+  return null;
+}
+
 /**
  * Focuses and scrolls to the first invalid field, preferring the schema-reported
- * name and falling back to the first natively invalid element in the form.
+ * name and falling back to the first invalid element in the form (including
+ * hidden `data-shin-required` pickers).
  */
 export function focusFirstInvalidField(
   firstInvalidName: string | undefined,
@@ -33,6 +83,6 @@ export function focusFirstInvalidField(
     return;
   }
   if (!form) return;
-  const firstInvalid = findFirstInvalidElement(form);
+  const firstInvalid = findFirstInvalidFocusable(form);
   if (firstInvalid) focusAndReveal(firstInvalid);
 }

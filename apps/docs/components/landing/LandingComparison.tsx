@@ -35,7 +35,7 @@ export function LandingComparison() {
           href="/docs/comparison"
           variant="ghost"
           density="compact"
-          rightSlot={<ArrowRight size={ICONS.sm} />}
+          endSlot={<ArrowRight size={ICONS.sm} />}
         >
           Read the full comparison
         </Button>

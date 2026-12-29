@@ -4,7 +4,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@punctul/c
 import { Stat } from "@punctul/core/stat";
 import { Text } from "@punctul/core/typography";
 import { SHIN_ICON_SIZES as ICONS } from "@punctul/tokens";
-import { ArrowRight, Gauge, Timer, Zap } from "lucide-react";
+import { ArrowRight, Gauge } from "lucide-react";
 import { SITE_STATS } from "@/content/site-stats";
 
 const METRICS = [
@@ -12,19 +12,16 @@ const METRICS = [
     label: "VirtualList",
     value: "100K+",
     help: "rows in the live stress suite",
-    icon: <Zap size={ICONS.sm} />,
   },
   {
     label: "DataTable",
     value: "5K",
     help: "virtual rows in the live suite",
-    icon: <Gauge size={ICONS.sm} />,
   },
   {
     label: "Chart families",
     value: SITE_STATS.chartFamilyCount,
     help: "SVG and Canvas",
-    icon: <Timer size={ICONS.sm} />,
   },
 ] as const;
 
@@ -58,8 +55,8 @@ export function ProofSection() {
             href="/docs/benchmarks"
             variant="solid"
             density="compact"
-            leftSlot={<Gauge size={ICONS.sm} />}
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            startSlot={<Gauge size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             Run the stress suite
           </Button>
@@ -98,7 +95,7 @@ export function ProofSection() {
             href="/docs/architecture"
             variant="ghost"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             See the architecture
           </Button>

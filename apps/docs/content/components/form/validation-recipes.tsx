@@ -111,8 +111,8 @@ export function ValibotForm() {
   return (
     <Form
       schema={signupSchema}
-      onSubmit={(e) => {
-        const data = Object.fromEntries(new FormData(e.currentTarget));
+      onSubmit={(_event, formData) => {
+        const data = Object.fromEntries(formData);
         console.log("Valibot Validated Data:", data);
       }}
     >
@@ -165,8 +165,8 @@ export function ZodForm() {
   return (
     <Form
       schema={profileSchema}
-      onSubmit={(e) => {
-        const data = Object.fromEntries(new FormData(e.currentTarget));
+      onSubmit={(_event, formData) => {
+        const data = Object.fromEntries(formData);
         console.log("Zod Validated Data:", data);
       }}
     >
@@ -257,7 +257,7 @@ export function ServerActionForm() {
               <InlineCode>Input</InlineCode>, <InlineCode>Textarea</InlineCode>,{" "}
               <InlineCode>NativeSelect</InlineCode>, <InlineCode>NumberField</InlineCode>, and{" "}
               <InlineCode>OtpInput</InlineCode> also have built-in <InlineCode>label</InlineCode>/
-              <InlineCode>error</InlineCode>/<InlineCode>helperText</InlineCode> props.
+              <InlineCode>error</InlineCode>/<InlineCode>description</InlineCode> props.
             </AlertDescription>
           </Alert>
           <CodeBlock

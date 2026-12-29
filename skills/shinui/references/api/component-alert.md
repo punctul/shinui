@@ -31,10 +31,8 @@ import { Alert, AlertTitle, AlertDescription } from "@punctul/core/alert";
 | live | boolean | false | Announce the alert as a live region. Enable for alerts inserted after page load; leave off for static callouts so they do not announce on mount. |
 | animate | boolean | false | Play opt-in slide-in entrance animation (useful for runtime alerts) |
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and typography density scale |
-| startSlot | ReactNode | — | Logical inline-start slot rendered before the alert content; preferred over the deprecated `leftSlot` alias (used instead of a dedicated icon prop) |
-| endSlot | ReactNode | — | Logical inline-end slot rendered after the alert content; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
-| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
+| startSlot | ReactNode | — | Logical inline-start slot rendered before the alert content (used instead of a dedicated icon prop) |
+| endSlot | ReactNode | — | Logical inline-end slot rendered after the alert content |
 
 ### AlertTitle
 

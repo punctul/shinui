@@ -148,7 +148,7 @@ describe("normalizeImports re-exports and root shared imports", () => {
     expect(result).toContain('export { type UseFormReturn } from "@/hooks/shinui/use-form-types";');
     expect(result).toContain('export type { UseFormReturn } from "@/hooks/shinui/use-form-types";');
     expect(result).toContain('export * from "@/components/shinui/button";');
-    expect(result).toContain('export * from "@/lib/math";');
+    expect(result).toContain('export * from "@/lib/shinui/math";');
     expect(result).not.toContain("@punctul/");
   });
 

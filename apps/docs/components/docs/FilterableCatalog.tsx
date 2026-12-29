@@ -94,8 +94,8 @@ export function FilterableCatalog({
               value={query}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              leftSlot={<Search size={ICONS.sm} aria-hidden="true" />}
-              rightSlot={
+              startSlot={<Search size={ICONS.sm} aria-hidden="true" />}
+              endSlot={
                 query.length > 0 ? (
                   <Button
                     type="button"

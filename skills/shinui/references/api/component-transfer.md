@@ -38,6 +38,8 @@ import { Transfer } from "@punctul/core/transfer";
 | ariaLabel | string | 'Transfer' | Accessible name for the root group |
 | moveRightLabel | string | 'Move selected right' | Accessible label for the move-right button |
 | moveLeftLabel | string | 'Move selected left' | Accessible label for the move-left button |
+| selectAllLabel | (title: string) => string | (title) => "Select all " + title | Accessible label for each panel's select-all checkbox; receives the panel title |
+| filterLabel | (title: string) => string | (title) => "Filter " + title | Accessible label for each panel's filter input; receives the panel title |
 | emptyLeftLabel | string | 'No items available' | Empty-state text shown when the source panel has no items |
 | emptyRightLabel | string | 'No items selected' | Empty-state text shown when the selected panel has no items |
 | name | string | — | Form field name emitted as hidden array inputs for selected values |

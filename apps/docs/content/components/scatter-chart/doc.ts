@@ -145,6 +145,13 @@ export const doc = {
     },
     {
       component: "ScatterChart",
+      name: "sizeLegendLabel",
+      type: "string",
+      defaultValue: "'Bubble size'",
+      description: "Title and accessible name of the size legend",
+    },
+    {
+      component: "ScatterChart",
       name: "maxPoints",
       type: "number",
       defaultValue: "500",

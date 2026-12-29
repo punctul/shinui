@@ -43,37 +43,15 @@ export const doc = {
     },
     {
       component: "Input",
-      name: "helperText",
-      type: "ReactNode",
-      description: "Deprecated alias for `description`; `description` takes precedence",
-    },
-    {
-      component: "Input",
       name: "startSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-start icon, prefix string, or currency symbol; preferred over the deprecated `leftSlot` alias",
+      description: "Logical inline-start icon, prefix string, or currency symbol",
     },
     {
       component: "Input",
       name: "endSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-end icon or action; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "Input",
-      name: "leftSlot",
-      type: "ReactNode",
-      description:
-        "Deprecated alias for `startSlot` (leading icon, prefix, or currency symbol); `startSlot` takes precedence",
-    },
-    {
-      component: "Input",
-      name: "rightSlot",
-      type: "ReactNode",
-      description:
-        "Deprecated alias for `endSlot` (trailing icon or action); `endSlot` takes precedence",
+      description: "Logical inline-end icon or action",
     },
     {
       component: "Input",

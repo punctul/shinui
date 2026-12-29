@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ChartDataTable } from "../../chart/ChartDataTable";
+import { ChartDataTable } from "../../chart/parts/ChartDataTable";
 import { ScatterChart } from "..";
 
 describe("ScatterChart Component", () => {

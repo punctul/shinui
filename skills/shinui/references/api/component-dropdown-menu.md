@@ -51,10 +51,8 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 | :--- | :--- | :--- | :--- |
 | onSelect | () => void | — | Callback invoked when menu item is clicked or selected with Enter/Space |
 | disabled | boolean | false | Disables item interaction and bypasses roving keyboard focus |
-| startSlot | ReactNode | — | Logical inline-start icon or shortcut decorator; preferred over the deprecated `leftSlot` alias |
-| endSlot | ReactNode | — | Logical inline-end accelerator text (e.g. ⌘K) or badge; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
-| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
+| startSlot | ReactNode | — | Logical inline-start icon or shortcut decorator |
+| endSlot | ReactNode | — | Logical inline-end accelerator text (e.g. ⌘K) or badge |
 | closeOnSelect | boolean | true | Whether selecting the item closes the owning menu; set false to keep it open |
 
 ### DropdownMenuSeparator

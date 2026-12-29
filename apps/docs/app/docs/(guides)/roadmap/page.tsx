@@ -208,10 +208,10 @@ export default function RoadmapPage() {
             <ListItem>Write ADRs for decisions that are expensive to reverse.</ListItem>
           </List>
           <div className="mt-lg flex flex-wrap gap-sm">
-            <Button href="/docs/faq" variant="outline" rightSlot={<ArrowRight size={ICONS.sm} />}>
+            <Button href="/docs/faq" variant="outline" endSlot={<ArrowRight size={ICONS.sm} />}>
               Read the FAQ
             </Button>
-            <Button href="/docs/comparison" variant="ghost" leftSlot={<Compass size={ICONS.sm} />}>
+            <Button href="/docs/comparison" variant="ghost" startSlot={<Compass size={ICONS.sm} />}>
               Compare the tradeoffs
             </Button>
           </div>

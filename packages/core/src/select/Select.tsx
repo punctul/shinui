@@ -5,7 +5,7 @@ import { useFormReset } from "@punctul/primitives/form";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { describedBy, getNodeText } from "@punctul/shared/dom";
+import { composeEventHandlers, describedBy, getNodeText } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import {
   Children,
@@ -19,12 +19,12 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { FieldError, FieldHelper, useField } from "../utils/field";
-import { ChevronDownIcon, CloseIcon } from "../utils/icons";
-import { MenuSeparatorBase } from "../utils/menu-core";
-import { OptionGroup, OptionLabel } from "../utils/OptionGroup";
-import { renderHasOwnChildren } from "../utils/render";
-import { renderTrigger } from "../utils/renderTrigger";
+import { FieldClearButton, FieldShell, useField } from "../internal/components/field";
+import { ChevronDownIcon } from "../internal/components/icons";
+import { OptionGroup, OptionLabel } from "../internal/components/OptionGroup";
+import { MenuSeparatorBase } from "../internal/menu/menu-core";
+import { renderHasOwnChildren } from "../internal/render/render";
+import { renderTrigger } from "../internal/render/renderTrigger";
 import { SelectContext, useSelectContext } from "./SelectContext";
 import { SelectItem } from "./SelectItem";
 import type {
@@ -86,7 +86,6 @@ export function Select(props: SelectProps) {
     label,
     description,
     error,
-    helperText,
     clearable = false,
     clearLabel = "Clear selection",
     loading = false,
@@ -105,12 +104,11 @@ export function Select(props: SelectProps) {
     getOptionLabel,
     children,
   } = props;
-  const effectiveHelper = description ?? helperText;
   const { fieldId, errorId, helperId, isInvalid, getDescribedBy } = useField({
     id: triggerId,
     prefix: "select",
     error,
-    helperText: effectiveHelper,
+    description,
     ariaInvalid,
     ariaDescribedBy,
   });
@@ -280,29 +278,25 @@ export function Select(props: SelectProps) {
     ],
   );
 
-  const hasField = Boolean(label || error || effectiveHelper);
+  const hasField = Boolean(label || error || description);
 
   return (
     <SelectContext value={contextValue}>
       {hasField ? (
-        <div className="shin-select-field" data-invalid={isInvalid ? "true" : undefined}>
-          {label && (
-            <label id={labelId} htmlFor={fieldId} className="shin-field-label">
-              {label}
-              {required && (
-                <span className="shin-field-required" aria-hidden="true">
-                  *
-                </span>
-              )}
-            </label>
-          )}
+        <FieldShell
+          className="shin-select-field"
+          id={labelId}
+          htmlFor={fieldId}
+          label={label}
+          required={required}
+          isInvalid={isInvalid}
+          error={error}
+          errorId={errorId}
+          description={description}
+          helperId={helperId}
+        >
           {children}
-          {error ? (
-            <FieldError id={errorId}>{error}</FieldError>
-          ) : effectiveHelper ? (
-            <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
-          ) : null}
-        </div>
+        </FieldShell>
       ) : (
         children
       )}
@@ -312,6 +306,8 @@ export function Select(props: SelectProps) {
         type="hidden"
         name={name}
         value={value ?? ""}
+        data-shin-required={(name && required) || undefined}
+        data-shin-control-id={fieldId}
         disabled={disabled || undefined}
       />
     </SelectContext>
@@ -363,13 +359,13 @@ export function SelectTrigger({
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (isDisabled) return;
-    setOpen((prev) => !prev);
     onClick?.(event);
+    if (event.defaultPrevented) return;
+    setOpen((prev) => !prev);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    props.onKeyDown?.(event);
-    if (event.defaultPrevented || isDisabled || open) return;
+    if (isDisabled || open) return;
     if (event.key !== KEYS.ArrowDown && event.key !== KEYS.ArrowUp) return;
     event.preventDefault();
     pendingFocus.current = event.key === KEYS.ArrowUp ? "last" : "first";
@@ -417,7 +413,7 @@ export function SelectTrigger({
     "data-density": density,
     "data-variant": variant,
     onClick: handleClick,
-    onKeyDown: handleKeyDown,
+    onKeyDown: composeEventHandlers(props.onKeyDown, handleKeyDown),
     className,
     children: triggerContent,
   };
@@ -433,18 +429,14 @@ export function SelectTrigger({
     <div className="shin-select-control" data-has-clear={showClear ? "true" : undefined}>
       {trigger}
       {showClear && (
-        <button
-          type="button"
-          className="shin-select-clear shin-touch-target"
-          aria-label={clearLabel}
-          title={clearLabel}
-          onClick={() => {
+        <FieldClearButton
+          className="shin-select-clear"
+          label={clearLabel}
+          onClear={() => {
             setValue("");
             triggerRef.current?.focus();
           }}
-        >
-          <CloseIcon width={10} height={10} strokeWidth={2.5} />
-        </button>
+        />
       )}
     </div>
   );

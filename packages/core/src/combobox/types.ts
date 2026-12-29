@@ -7,7 +7,7 @@ import type {
   ReactNode,
   RefObject,
 } from "react";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export type ComboboxDensity = ShinDensity;
 
@@ -44,6 +44,8 @@ export interface ComboboxContextValue {
   strategy: Strategy;
   activeIndex: number;
   setActiveIndex: (index: number | ((prev: number) => number)) => void;
+  /** Option to activate when the popup opens; consumed once items register. */
+  initialActiveRef: RefObject<"selected" | "last" | null>;
   registerItem: (
     value: string,
     label: string,
@@ -91,12 +93,15 @@ export interface ComboboxProps
   description?: ReactNode;
   /** Validation error shown below the trigger; takes precedence over description. */
   error?: ReactNode;
-  /** @deprecated Use `description` instead. `description` takes precedence when both are set. */
-  helperText?: ReactNode;
   /** Shows a clear button next to the trigger when a selection exists (default: false). */
   clearable?: boolean;
   /** Accessible label for the clear button (default: "Clear selection"). */
   clearLabel?: string;
+  /**
+   * Screen-reader hint for removing tags in multiple mode
+   * (default: "Press Backspace or Delete to remove the last selected value.").
+   */
+  removeHint?: string;
   /** Shows a loading status row in the popup instead of options (default: false). */
   loading?: boolean;
   /** Content rendered in the loading state (default: "Loading…"). */

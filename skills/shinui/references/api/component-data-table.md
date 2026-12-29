@@ -40,7 +40,7 @@ import { DataTable } from "@punctul/core/table/data";
 | selectedKeys | Set<string \| number> | — | Controlled selected row keys |
 | defaultSelectedKeys | Set<string \| number> | — | Default selected row keys for uncontrolled selection mode |
 | onSelectionChange | (keys: Set<string \| number>) => void | — | Callback fired when row selection set changes |
-| getRowId | (row: TData, index: number) => string \| number | — | Unique key extractor per row (falls back to row.id ?? row.key ?? index) |
+| getRowId | (row: TData, index: number) => string \| number | — | Unique key extractor per row (falls back to row.id ?? row.key ?? the position in data) |
 | pageSize | number | — | Controlled rows per page for client-side pagination |
 | defaultPageSize | number | smallest pageSizeOptions entry, else 25 | Initial rows per page for uncontrolled pagination; also enables pagination on its own |
 | pageSizeOptions | readonly number[] | — | Rows-per-page choices; renders the built-in selector and enables pagination when pageSize is omitted (uncontrolled page size) |
@@ -108,7 +108,7 @@ import { DataTable } from "@punctul/core/table/data";
 | enableFiltering | boolean | false | Gates the global search filter pipeline (default: false — filtering only applies when enabled) |
 | selectionMode | 'none' \| 'single' \| 'multiple' | 'none' | Row selection behaviour |
 | selectedKeys / defaultSelectedKeys / onSelectionChange | Set<string \| number> / Set<string \| number> / (keys: Set<string \| number>) => void | — | Controlled and uncontrolled row selection state |
-| getRowId | (row: TData, index: number) => string \| number | — | Stable row identity resolver; defaults to the row index |
+| getRowId | (row: TData, index: number) => string \| number | — | Stable row identity resolver; defaults to row.id ?? row.key ?? the position in data |
 | pageSize | number | — | Rows per page for client-side pagination |
 | virtualized | boolean | false | Signals that the consumer renders a virtualized viewport |
 | filterDebounceMs | number | 250 | Debounce applied to the search filter before it reaches the rows |

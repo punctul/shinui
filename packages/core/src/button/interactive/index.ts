@@ -1,4 +1,4 @@
 export {
   ButtonInteractive,
   type ButtonInteractiveProps,
-} from "../ButtonInteractive";
+} from "./ButtonInteractive";

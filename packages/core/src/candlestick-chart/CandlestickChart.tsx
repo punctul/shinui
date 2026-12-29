@@ -12,22 +12,29 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { ChartGrid } from "../chart/ChartGrid";
-import { renderChartState } from "../chart/ChartState";
-import { ChartSurface } from "../chart/ChartSurface";
-import { ChartTooltip } from "../chart/ChartTooltip";
-import { clampChartPadding, getSampledIndices, toFiniteNumber } from "../chart/chart-utils";
+import { useChartPointerInteraction } from "../chart/hooks/use-chart-pointer-interaction";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { ChartGrid } from "../chart/parts/ChartGrid";
+import { renderChartState } from "../chart/parts/ChartState";
+import { ChartSurface } from "../chart/parts/ChartSurface";
+import { ChartTooltip } from "../chart/parts/ChartTooltip";
 import type {
   ChartFitProps,
   ChartPadding,
   ChartStateProps,
   ChartTooltipData,
 } from "../chart/types";
-import { useChartPointerInteraction } from "../chart/use-chart-pointer-interaction";
+import { clampChartPadding, getSampledIndices, toFiniteNumber } from "../chart/utils/chart-utils";
 import { CandleMarks } from "./CandleMarks";
 
-const TABLE_COLUMNS = ["Period", "Open", "High", "Low", "Close"] as const;
+/** Localizable field names used by the tooltip and the accessible data table. */
+export interface CandlestickLabels {
+  period?: string | undefined;
+  open?: string | undefined;
+  high?: string | undefined;
+  low?: string | undefined;
+  close?: string | undefined;
+}
 
 export interface CandlestickDataPoint {
   label: string | number;
@@ -57,6 +64,8 @@ export interface CandlestickChartProps
   maxPoints?: number | undefined;
   /** Value formatter for tooltip OHLC values and the accessible data table (default: String(value)). */
   formatValue?: ((value: number) => string) | undefined;
+  /** Field names for the tooltip and data table (default: "Period", "Open", "High", "Low", "Close"). */
+  labels?: CandlestickLabels | undefined;
   /** Enable hover tracking and tooltip (default: true) */
   interactive?: boolean;
   /** Outer padding offsets */
@@ -82,6 +91,7 @@ export function CandlestickChart({
   showGrid = true,
   maxPoints = 500,
   formatValue,
+  labels,
   interactive = true,
   padding: customPadding,
   ariaLabel,
@@ -96,6 +106,11 @@ export function CandlestickChart({
   ref,
   ...props
 }: CandlestickChartProps) {
+  const periodLabel = labels?.period ?? "Period";
+  const openLabel = labels?.open ?? "Open";
+  const highLabel = labels?.high ?? "High";
+  const lowLabel = labels?.low ?? "Low";
+  const closeLabel = labels?.close ?? "Close";
   const [tooltip, setTooltip] = useState<ChartTooltipData | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const mergedRef = useMergedRefs(ref, svgRef);
@@ -173,18 +188,29 @@ export function CandlestickChart({
         y: scaleY(high),
         title: String(d.label),
         items: [
-          { label: "Open", value: format(open) },
-          { label: "High", value: format(high) },
-          { label: "Low", value: format(low) },
+          { label: openLabel, value: format(open) },
+          { label: highLabel, value: format(high) },
+          { label: lowLabel, value: format(low) },
           {
-            label: "Close",
+            label: closeLabel,
             value: `${format(close)} (${Number(changePct) >= 0 ? "+" : ""}${changePct}%)`,
             color: isBull ? bullishColor : bearishColor,
           },
         ],
       });
     },
-    [chartData, getCenterX, scaleY, formatValue, bullishColor, bearishColor],
+    [
+      chartData,
+      getCenterX,
+      scaleY,
+      formatValue,
+      openLabel,
+      highLabel,
+      lowLabel,
+      closeLabel,
+      bullishColor,
+      bearishColor,
+    ],
   );
 
   const findClosestIndex = useCallback(
@@ -229,6 +255,12 @@ export function CandlestickChart({
     ]);
   }, [accessibleData, chartData, formatValue]);
 
+  // Stable identity keeps the memoized data table from re-rendering on hover.
+  const tableColumns = useMemo(
+    () => [periodLabel, openLabel, highLabel, lowLabel, closeLabel],
+    [periodLabel, openLabel, highLabel, lowLabel, closeLabel],
+  );
+
   const stateNode = renderChartState({
     loading,
     error,
@@ -252,7 +284,7 @@ export function CandlestickChart({
         accessibleData ? (
           <ChartDataTable
             visible={showDataTable}
-            columns={TABLE_COLUMNS}
+            columns={tableColumns}
             rows={tableRows}
             totalRows={data.length}
             caption={ariaLabel ?? "Candlestick chart"}

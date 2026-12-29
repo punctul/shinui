@@ -26,14 +26,10 @@ export interface ButtonProps extends ComponentProps<"button"> {
   /** Anchor-only props, forwarded when `href` is set (renders an `<a>`). */
   target?: string | undefined;
   rel?: string | undefined;
-  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  /** Logical inline-start slot. */
   startSlot?: ReactNode;
-  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  /** Logical inline-end slot. */
   endSlot?: ReactNode;
-  /** @deprecated Use `startSlot` instead. */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `endSlot` instead. */
-  rightSlot?: ReactNode;
   /**
    * When true, renders button as an equal width:height square aspect ratio (1:1)
    * optimized for standalone icons. An accessible `aria-label` or `aria-labelledby`
@@ -55,8 +51,6 @@ export function Button({
   href,
   startSlot,
   endSlot,
-  leftSlot,
-  rightSlot,
   iconOnly = false,
   style,
   children,
@@ -64,17 +58,15 @@ export function Button({
 }: ButtonProps) {
   const colorProps = getColorProps(color, style);
   const classes = cn("shin-button", className);
-  const leadingSlot = startSlot ?? leftSlot;
-  const trailingSlot = endSlot ?? rightSlot;
 
   const content = (
     <>
-      {leadingSlot && (
-        <span className="shin-slot shin-button-slot shin-button-slot-left">{leadingSlot}</span>
+      {startSlot && (
+        <span className="shin-slot shin-button-slot shin-button-slot-start">{startSlot}</span>
       )}
       {children}
-      {trailingSlot && (
-        <span className="shin-slot shin-button-slot shin-button-slot-right">{trailingSlot}</span>
+      {endSlot && (
+        <span className="shin-slot shin-button-slot shin-button-slot-end">{endSlot}</span>
       )}
     </>
   );

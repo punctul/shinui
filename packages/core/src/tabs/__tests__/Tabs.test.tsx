@@ -65,14 +65,14 @@ describe("Tabs (Accessible Navigation & Content Disclosure)", () => {
     }
   });
 
-  it("renders leftSlot and rightSlot on TabsTrigger", () => {
+  it("renders startSlot and endSlot on TabsTrigger", () => {
     const { container } = render(
       <Tabs defaultValue="t1">
         <TabsList>
           <TabsTrigger
             value="t1"
-            leftSlot={<span data-testid="tab-icon">📁</span>}
-            rightSlot={<span data-testid="tab-badge">3</span>}
+            startSlot={<span data-testid="tab-icon">📁</span>}
+            endSlot={<span data-testid="tab-badge">3</span>}
           >
             Projects
           </TabsTrigger>
@@ -82,50 +82,8 @@ describe("Tabs (Accessible Navigation & Content Disclosure)", () => {
 
     expect(screen.getByTestId("tab-icon")).toBeDefined();
     expect(screen.getByTestId("tab-badge")).toBeDefined();
-    expect(container.querySelector(".shin-tabs-slot-left")).not.toBeNull();
-    expect(container.querySelector(".shin-tabs-slot-right")).not.toBeNull();
-  });
-
-  it("supports startSlot/endSlot aliases on TabsTrigger with precedence over leftSlot/rightSlot", () => {
-    const { container, rerender } = render(
-      <Tabs defaultValue="t1">
-        <TabsList>
-          <TabsTrigger
-            value="t1"
-            startSlot={<span data-testid="tab-start">S</span>}
-            endSlot={<span data-testid="tab-end">E</span>}
-          >
-            Projects
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>,
-    );
-
-    expect(screen.getByTestId("tab-start")).toBeDefined();
-    expect(screen.getByTestId("tab-end")).toBeDefined();
-    expect(container.querySelector(".shin-tabs-slot-left")).not.toBeNull();
-    expect(container.querySelector(".shin-tabs-slot-right")).not.toBeNull();
-
-    rerender(
-      <Tabs defaultValue="t1">
-        <TabsList>
-          <TabsTrigger
-            value="t1"
-            startSlot={<span data-testid="tab-start">S</span>}
-            endSlot={<span data-testid="tab-end">E</span>}
-            leftSlot={<span data-testid="tab-legacy-left">L</span>}
-            rightSlot={<span data-testid="tab-legacy-right">R</span>}
-          >
-            Projects
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>,
-    );
-
-    expect(screen.getByTestId("tab-start")).toBeDefined();
-    expect(screen.getByTestId("tab-end")).toBeDefined();
-    expect(screen.queryByTestId("tab-legacy-left")).toBeNull();
-    expect(screen.queryByTestId("tab-legacy-right")).toBeNull();
+    expect(container.querySelector(".shin-tabs-slot-start")).not.toBeNull();
+    expect(container.querySelector(".shin-tabs-slot-end")).not.toBeNull();
   });
 
   it("supports color prop on Tabs root and TabsTrigger via Intent Channel", () => {

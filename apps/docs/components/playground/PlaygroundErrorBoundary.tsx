@@ -28,7 +28,7 @@ export class PlaygroundErrorBoundary extends Component<
   render() {
     if (this.state.error) {
       return (
-        <Alert color="danger" leftSlot={<TriangleAlert size={ICONS.md} />} className="mt-lg w-fit">
+        <Alert color="danger" startSlot={<TriangleAlert size={ICONS.md} />} className="mt-lg w-fit">
           <AlertTitle>Playground failed to render.</AlertTitle>
           <AlertDescription>{this.state.error.message}</AlertDescription>
           <Button

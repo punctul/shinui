@@ -39,10 +39,10 @@ export function HeroPreview() {
             </Text>
           </div>
           <div className="flex flex-wrap items-center gap-xs">
-            <Badge variant="soft" density="compact" leftSlot={<Layers size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Layers size={ICONS.xs} />}>
               RSC
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Gauge size={ICONS.xs} />}>
+            <Badge variant="outline" density="compact" startSlot={<Gauge size={ICONS.xs} />}>
               0 KB component JS
             </Badge>
           </div>

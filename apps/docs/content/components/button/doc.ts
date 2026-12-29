@@ -43,32 +43,14 @@ export const doc = {
       name: "startSlot",
       type: "ReactNode",
       defaultValue: "undefined",
-      description:
-        "Logical inline-start content or icon; preferred over the deprecated `leftSlot` alias",
+      description: "Logical inline-start content or icon",
     },
     {
       component: "Button",
       name: "endSlot",
       type: "ReactNode",
       defaultValue: "undefined",
-      description:
-        "Logical inline-end content or icon; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "Button",
-      name: "leftSlot",
-      type: "ReactNode",
-      defaultValue: "undefined",
-      description:
-        "Deprecated alias for `startSlot` (leading content or icon); `startSlot` takes precedence",
-    },
-    {
-      component: "Button",
-      name: "rightSlot",
-      type: "ReactNode",
-      defaultValue: "undefined",
-      description:
-        "Deprecated alias for `endSlot` (trailing content or icon); `endSlot` takes precedence",
+      description: "Logical inline-end content or icon",
     },
     {
       component: "Button",

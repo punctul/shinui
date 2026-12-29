@@ -2,7 +2,7 @@ import type { Placement, Strategy } from "@floating-ui/dom";
 import type { ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ComponentPropsWithRef, ReactNode } from "react";
 import type { CalendarCaptionLayout, CalendarDensity, DateRange } from "../calendar/types";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export type DatePickerMode = "single" | "range";
 
@@ -42,6 +42,10 @@ export interface DatePickerProps extends Omit<ComponentProps<"div">, "onSelect" 
   parseInput?: ((text: string) => Date | null) | undefined;
   /** Accessible label for the calendar toggle button in editable mode (default: "Open calendar"). */
   openCalendarLabel?: string | undefined;
+  /** Accessible label for the clear button (default: "Clear date"). */
+  clearLabel?: string | undefined;
+  /** Accessible label for the calendar popup (default: "Choose date"). */
+  dialogLabel?: string | undefined;
   minDate?: Date | undefined;
   maxDate?: Date | undefined;
   disabled?: boolean | ((date: Date) => boolean) | undefined;
@@ -89,6 +93,10 @@ export interface RangeDatePickerProps
   onValueChange?: ((range: DateRange | undefined) => void) | undefined;
   placeholder?: string | undefined;
   formatRange?: ((range: DateRange, locale?: string, calendar?: string) => string) | undefined;
+  /** Accessible label for the clear button (default: "Clear date range"). */
+  clearLabel?: string | undefined;
+  /** Accessible label for the calendar popup (default: "Choose date range"). */
+  dialogLabel?: string | undefined;
   minDate?: Date | undefined;
   maxDate?: Date | undefined;
   disabled?: boolean | ((date: Date) => boolean) | undefined;

@@ -50,26 +50,13 @@ export const doc = {
       name: "startSlot",
       type: "ReactNode",
       description:
-        "Logical inline-start slot rendered before the alert content; preferred over the deprecated `leftSlot` alias (used instead of a dedicated icon prop)",
+        "Logical inline-start slot rendered before the alert content (used instead of a dedicated icon prop)",
     },
     {
       component: "Alert",
       name: "endSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-end slot rendered after the alert content; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "Alert",
-      name: "leftSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
-    },
-    {
-      component: "Alert",
-      name: "rightSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
+      description: "Logical inline-end slot rendered after the alert content",
     },
     {
       component: "AlertTitle",

@@ -61,119 +61,86 @@
     visibility: hidden;
   }
 
-  /* Variants via data-variant */
+  /* Variants and colors only choose a palette; the paint rules below apply it once.
+     Uncolored buttons use the theme roles, `data-color` swaps in the Intent Channel. */
   .shin-button[data-variant="solid"] {
-    background-color: var(--shin-primary);
-    color: var(--shin-primary-fg);
-    border-color: transparent;
+    --shin-button-bg: var(--shin-primary);
+    --shin-button-fg: var(--shin-primary-fg);
+    --shin-button-border: transparent;
+    --shin-button-hover-bg: var(--shin-primary-hover);
+    --shin-button-active-bg: var(--shin-primary-active);
   }
 
   .shin-button[data-variant="soft"] {
-    background-color: var(--shin-secondary);
-    color: var(--shin-secondary-fg);
-    border-color: transparent;
+    --shin-button-bg: var(--shin-secondary);
+    --shin-button-fg: var(--shin-secondary-fg);
+    --shin-button-border: transparent;
+    --shin-button-hover-bg: var(--shin-secondary-hover);
   }
 
   .shin-button[data-variant="outline"] {
-    background-color: transparent;
-    color: var(--shin-fg);
-    border-color: var(--shin-border-control);
+    --shin-button-bg: transparent;
+    --shin-button-fg: var(--shin-fg);
+    --shin-button-border: var(--shin-border-control);
+    --shin-button-hover-bg: var(--shin-surface-secondary);
   }
 
   .shin-button[data-variant="ghost"] {
-    background-color: transparent;
-    color: var(--shin-fg);
-    border-color: transparent;
-  }
-
-  /* Intent Channel Color Bridge via data-color */
-  .shin-button[data-color] {
-    --shin-button-color: var(--shin-c);
-    --shin-button-fg: var(--shin-c-fg, var(--shin-primary-fg));
+    --shin-button-bg: transparent;
+    --shin-button-fg: var(--shin-fg);
+    --shin-button-border: transparent;
+    --shin-button-hover-bg: var(--shin-surface-secondary);
   }
 
   .shin-button[data-color]:focus-visible {
     outline-color: var(--shin-c-ink);
   }
 
-  /* Solid intent/custom color (variant="solid") */
   .shin-button[data-color][data-variant="solid"] {
-    background-color: var(--shin-button-color);
-    color: var(--shin-button-fg);
-    border-color: transparent;
+    --shin-button-bg: var(--shin-c);
+    --shin-button-fg: var(--shin-c-fg, var(--shin-primary-fg));
+    --shin-button-hover-bg: var(--shin-c-hover);
+    --shin-button-active-bg: var(--shin-c-active);
   }
 
-  /* Soft-tint intent/custom color (variant="soft") */
   .shin-button[data-color][data-variant="soft"] {
-    background-color: var(--shin-c-soft);
-    color: var(--shin-c-ink);
-    border-color: transparent;
+    --shin-button-bg: var(--shin-c-soft);
+    --shin-button-fg: var(--shin-c-ink);
+    --shin-button-hover-bg: var(--shin-c-soft-hover);
   }
 
-  /* Outline intent/custom color (variant="outline") */
   .shin-button[data-color][data-variant="outline"] {
-    background-color: transparent;
-    color: var(--shin-c-ink);
-    border-color: var(--shin-c-ink);
+    --shin-button-fg: var(--shin-c-ink);
+    --shin-button-border: var(--shin-c-ink);
+    --shin-button-hover-bg: var(--shin-c-tint);
   }
 
-  /* Ghost intent/custom color (variant="ghost") */
   .shin-button[data-color][data-variant="ghost"] {
-    background-color: transparent;
-    color: var(--shin-c-ink);
-    border-color: transparent;
+    --shin-button-fg: var(--shin-c-ink);
+    --shin-button-hover-bg: var(--shin-c-tint);
+  }
+
+  /* The `[data-color]` twins keep the specificity colored buttons had, so composing
+     stylesheets cascade the same way for both. */
+  .shin-button[data-variant],
+  .shin-button[data-color][data-variant] {
+    background-color: var(--shin-button-bg);
+    color: var(--shin-button-fg);
+    border-color: var(--shin-button-border);
   }
 
   /* Hover states are pointer-only so touch taps never leave a sticky hover. */
   @media (hover: hover) and (pointer: fine) {
-    .shin-button[data-variant="solid"]:hover:not(:disabled):not([aria-disabled="true"]) {
-      background-color: var(--shin-primary-hover);
-    }
-
-    .shin-button[data-variant="soft"]:hover:not(:disabled):not([aria-disabled="true"]) {
-      background-color: var(--shin-secondary-hover);
-    }
-
-    .shin-button[data-variant="outline"]:hover:not(:disabled):not([aria-disabled="true"]) {
-      background-color: var(--shin-surface-secondary);
-      border-color: var(--shin-border-control);
-    }
-
-    .shin-button[data-variant="ghost"]:hover:not(:disabled):not([aria-disabled="true"]) {
-      background-color: var(--shin-surface-secondary);
-    }
-
-    .shin-button[data-color][data-variant="solid"]:hover:not(:disabled):not(
-      [aria-disabled="true"]
-    ) {
-      background-color: var(--shin-c-hover);
-    }
-
-    .shin-button[data-color][data-variant="soft"]:hover:not(:disabled):not([aria-disabled="true"]) {
-      background-color: var(--shin-c-soft-hover);
-    }
-
-    .shin-button[data-color][data-variant="outline"]:hover:not(:disabled):not(
-      [aria-disabled="true"]
-    ) {
-      background-color: var(--shin-c-tint);
-      border-color: var(--shin-c-ink);
-    }
-
-    .shin-button[data-color][data-variant="ghost"]:hover:not(:disabled):not(
-      [aria-disabled="true"]
-    ) {
-      background-color: var(--shin-c-tint);
+    .shin-button[data-variant]:hover:not(:disabled):not([aria-disabled="true"]),
+    .shin-button[data-color][data-variant]:hover:not(:disabled):not([aria-disabled="true"]) {
+      background-color: var(--shin-button-hover-bg);
     }
   }
 
   /* Pressed state deepens the fill along the same accessible direction. */
-  .shin-button[data-variant="solid"]:active:not(:disabled):not([aria-disabled="true"]) {
-    background-color: var(--shin-primary-active);
-  }
-
+  .shin-button[data-variant="solid"]:active:not(:disabled):not([aria-disabled="true"]),
   .shin-button[data-color][data-variant="solid"]:active:not(:disabled):not([aria-disabled="true"]) {
-    background-color: var(--shin-c-active);
+    background-color: var(--shin-button-active-bg);
   }
 
   /* Interactive Ripple Effect */

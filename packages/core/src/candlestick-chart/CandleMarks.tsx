@@ -1,6 +1,6 @@
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import { memo } from "react";
-import { toFiniteNumber } from "../chart/chart-utils";
+import { toFiniteNumber } from "../chart/utils/chart-utils";
 
 interface CandleMarkPoint {
   label: string | number;

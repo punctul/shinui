@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { getStickyColumnOffsets } from "../sticky-offsets";
 import type { ColumnDef } from "../table-types";
+import { getStickyColumnOffsets } from "../utils/sticky-offsets";
 
 type Row = Record<string, unknown>;
 

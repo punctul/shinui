@@ -47,27 +47,13 @@ export const doc = {
       component: "Badge",
       name: "startSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-start status icon or indicator; preferred over the deprecated `leftSlot` alias",
+      description: "Logical inline-start status icon or indicator",
     },
     {
       component: "Badge",
       name: "endSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-end icon or close button; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "Badge",
-      name: "leftSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
-    },
-    {
-      component: "Badge",
-      name: "rightSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
+      description: "Logical inline-end icon or close button",
     },
   ],
 } satisfies DocItem;

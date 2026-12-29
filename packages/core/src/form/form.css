@@ -1,4 +1,19 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-form-gap: 1.25rem;
+  }
+
+  [data-density="compact"] {
+    --shin-form-gap: var(--shin-space-md);
+  }
+
+  [data-density="ultra"] {
+    --shin-form-gap: var(--shin-space-sm);
+  }
+
   /* ==========================================================================
    ShinUI Core Form Styles
    Web Platform First, Accessible Compound Forms & React 19 Actions

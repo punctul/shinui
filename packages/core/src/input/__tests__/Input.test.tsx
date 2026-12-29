@@ -9,7 +9,7 @@ describe("Input", () => {
       <Input
         label="Email Address"
         placeholder="you@example.com"
-        helperText="We'll never share your email."
+        description="We'll never share your email."
         onChange={handleChange}
       />,
     );
@@ -42,45 +42,15 @@ describe("Input", () => {
     const { container } = render(
       <Input
         label="Search"
-        leftSlot={<span data-testid="search-icon">🔍</span>}
-        rightSlot={<span data-testid="clear-icon">✖</span>}
+        startSlot={<span data-testid="search-icon">🔍</span>}
+        endSlot={<span data-testid="clear-icon">✖</span>}
       />,
     );
 
     expect(screen.getByTestId("search-icon")).toBeDefined();
     expect(screen.getByTestId("clear-icon")).toBeDefined();
-    expect(container.querySelector(".shin-input-slot-left")).not.toBeNull();
-    expect(container.querySelector(".shin-input-slot-right")).not.toBeNull();
-  });
-
-  test("supports startSlot/endSlot aliases and prefers them over leftSlot/rightSlot", () => {
-    const { container, rerender } = render(
-      <Input
-        label="Search"
-        startSlot={<span data-testid="start-icon">S</span>}
-        endSlot={<span data-testid="end-icon">E</span>}
-      />,
-    );
-
-    expect(screen.getByTestId("start-icon")).toBeDefined();
-    expect(screen.getByTestId("end-icon")).toBeDefined();
-    expect(container.querySelector(".shin-input-slot-left")).not.toBeNull();
-    expect(container.querySelector(".shin-input-slot-right")).not.toBeNull();
-
-    rerender(
-      <Input
-        label="Search"
-        startSlot={<span data-testid="start-icon">S</span>}
-        endSlot={<span data-testid="end-icon">E</span>}
-        leftSlot={<span data-testid="legacy-start">L</span>}
-        rightSlot={<span data-testid="legacy-end">R</span>}
-      />,
-    );
-
-    expect(screen.getByTestId("start-icon")).toBeDefined();
-    expect(screen.getByTestId("end-icon")).toBeDefined();
-    expect(screen.queryByTestId("legacy-start")).toBeNull();
-    expect(screen.queryByTestId("legacy-end")).toBeNull();
+    expect(container.querySelector(".shin-input-slot-start")).not.toBeNull();
+    expect(container.querySelector(".shin-input-slot-end")).not.toBeNull();
   });
 
   test("supports variants and density scales", () => {
@@ -97,25 +67,18 @@ describe("Input", () => {
     expect(containerEl?.getAttribute("data-density")).toBe("ultra");
   });
 
-  test("wires description to aria-describedby and keeps helperText as an alias", () => {
-    const { rerender } = render(<Input label="Email" description="Use your work address." />);
+  test("wires description to aria-describedby", () => {
+    render(<Input label="Email" description="Use your work address." />);
     const input = screen.getByLabelText("Email");
     const description = screen.getByText("Use your work address.");
     expect(input.getAttribute("aria-describedby")).toContain(description.id);
     expect(input.hasAttribute("description")).toBe(false);
-
-    rerender(<Input label="Email" helperText="Legacy hint" />);
-    const helper = screen.getByText("Legacy hint");
-    expect(input.getAttribute("aria-describedby")).toContain(helper.id);
   });
 
-  test("prefers description over helperText and error over description", () => {
-    const { rerender } = render(
-      <Input label="Email" description="Canonical hint" helperText="Deprecated hint" />,
-    );
+  test("prefers error over description", () => {
+    const { rerender } = render(<Input label="Email" description="Canonical hint" />);
     const input = screen.getByLabelText("Email");
     expect(screen.getByText("Canonical hint")).toBeDefined();
-    expect(screen.queryByText("Deprecated hint")).toBeNull();
     expect(input.getAttribute("aria-describedby")).toContain(screen.getByText("Canonical hint").id);
 
     rerender(<Input label="Email" description="Canonical hint" error="Invalid email" />);

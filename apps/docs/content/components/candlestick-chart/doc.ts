@@ -89,6 +89,13 @@ export const doc = {
     },
     {
       component: "CandlestickChart",
+      name: "labels",
+      type: "{ period?: string; open?: string; high?: string; low?: string; close?: string }",
+      description:
+        "Localized field names for the tooltip and the accessible data table; missing keys stay in English",
+    },
+    {
+      component: "CandlestickChart",
       name: "interactive",
       type: "boolean",
       defaultValue: "true",

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { render } from "@testing-library/react";
-import { ChartReferenceLines } from "../ChartReferenceLines";
+import { ChartReferenceLines } from "../parts/ChartReferenceLines";
 
 describe("ChartReferenceLines", () => {
   test("skips non-finite values so no NaN/Infinity coordinates are rendered", () => {

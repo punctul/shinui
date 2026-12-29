@@ -1,4 +1,22 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-slider-track-height: 0.375rem;
+    --shin-slider-thumb-size: 1.125rem;
+  }
+
+  [data-density="compact"] {
+    --shin-slider-track-height: 0.25rem;
+    --shin-slider-thumb-size: 0.875rem;
+  }
+
+  [data-density="ultra"] {
+    --shin-slider-track-height: 0.1875rem;
+    --shin-slider-thumb-size: 0.75rem;
+  }
+
   /**
    * ShinUI Slider Stylesheet
    */

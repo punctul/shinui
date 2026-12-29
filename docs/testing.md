@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @shinui/maintainers · **Last reviewed:** 2026-12-27
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** local and CI test commands, Bun version pinning, test timeouts, and hang diagnosis
 > **Related:** [Review Gates](./review-gates.md) · [Architecture](./architecture.md) · [Contributing](../CONTRIBUTING.md)
 

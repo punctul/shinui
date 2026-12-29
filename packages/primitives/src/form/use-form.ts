@@ -460,6 +460,7 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
           let collectedErrors: Record<string, string> = {};
           let firstInvalidName: string | undefined;
           let settled = false;
+          let output: TValues | undefined;
 
           for (let attempt = 0; attempt < MAX_SUBMIT_VALIDATION_ATTEMPTS; attempt += 1) {
             const result = await collectFormErrors({
@@ -480,6 +481,7 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
             if (sameFormValues(values, currentValues)) {
               collectedErrors = result.errors;
               firstInvalidName = result.firstInvalidName;
+              output = result.output as TValues | undefined;
               settled = true;
               break;
             }
@@ -515,7 +517,7 @@ export function useForm<TValues extends Record<string, unknown> = Record<string,
           setErrorsState({});
 
           if (onValid) {
-            await onValid(values, event);
+            await onValid(output ?? values, event);
           }
         } finally {
           // A reset invalidated this submission; its `finally` must not clear

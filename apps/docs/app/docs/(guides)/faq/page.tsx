@@ -44,7 +44,7 @@ export default function FaqPage() {
             <Badge
               variant="soft"
               density="compact"
-              leftSlot={<MessageCircleQuestion size={ICONS.xs} />}
+              startSlot={<MessageCircleQuestion size={ICONS.xs} />}
             >
               {FAQ_GROUPS.reduce((total, group) => total + group.items.length, 0)} answers
             </Badge>
@@ -74,7 +74,7 @@ export default function FaqPage() {
             <Button
               href="/docs/components"
               variant="solid"
-              rightSlot={<ArrowRight size={ICONS.sm} />}
+              endSlot={<ArrowRight size={ICONS.sm} />}
             >
               Component catalog
             </Button>

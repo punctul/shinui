@@ -26,7 +26,7 @@ import {
   useDatePickerPopup,
 } from "../date-picker/DatePickerPopup";
 import { Input } from "../input";
-import { renderHasOwnChildren } from "../utils/render";
+import { renderHasOwnChildren } from "../internal/render/render";
 import type { DateTimePickerProps } from "./types";
 
 const TIME_REFERENCE_DATE = new Date(2000, 0, 1);
@@ -96,6 +96,8 @@ export function DateTimePicker(props: DateTimePickerProps) {
     variant = "default",
     locale = "default",
     placeholder = "Select date and time...",
+    clearLabel = "Clear date and time",
+    dialogLabel = "Choose date and time",
     placement = "bottom-start",
     strategy = "absolute",
     minDate,
@@ -257,7 +259,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
       className={className}
       isInvalid={isInvalid}
       showClear={showClear}
-      clearLabel="Clear date and time"
+      clearLabel={clearLabel}
       onClear={handleClear}
       render={render}
       triggerId={id}
@@ -296,13 +298,14 @@ export function DateTimePicker(props: DateTimePickerProps) {
             name={name}
             disabled={isDisabled || undefined}
             value={validSelectedDate ? formatDateTimeInput(validSelectedDate, showSeconds) : ""}
+            data-shin-required={required || undefined}
           />
         ) : null
       }
       present={present}
       surfaceRef={surfaceRef}
       state={state}
-      dialogLabel="Choose date and time"
+      dialogLabel={dialogLabel}
     >
       <Calendar
         mode="single"

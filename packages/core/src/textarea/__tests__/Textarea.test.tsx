@@ -66,14 +66,12 @@ describe("Textarea (RSC Form Input Primitive)", () => {
     expect(textarea.getAttribute("aria-describedby")).toBe(`${description.id} ${count.id}`);
   });
 
-  it("keeps helperText as an alias, prefers description, and lets error win", () => {
-    const { rerender } = render(<Textarea label="Bio" helperText="Legacy hint" />);
+  it("wires description and lets error win", () => {
+    const { rerender } = render(<Textarea label="Bio" description="Canonical hint" />);
     const textarea = screen.getByLabelText("Bio");
-    expect(textarea.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
-
-    rerender(<Textarea label="Bio" description="Canonical hint" helperText="Legacy hint" />);
-    expect(screen.getByText("Canonical hint")).toBeDefined();
-    expect(screen.queryByText("Legacy hint")).toBeNull();
+    expect(textarea.getAttribute("aria-describedby")).toContain(
+      screen.getByText("Canonical hint").id,
+    );
 
     rerender(<Textarea label="Bio" description="Canonical hint" error="Too short" />);
     const error = screen.getByRole("alert");

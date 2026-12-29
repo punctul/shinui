@@ -1,5 +1,5 @@
 import { cn } from "@punctul/shared/style";
-import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../internal/components/field";
 import type { TextareaProps } from "./types";
 
 /**
@@ -14,7 +14,6 @@ export function Textarea({
   label,
   error,
   description,
-  helperText,
   autoResize = false,
   showCount = false,
   maxLength,
@@ -29,7 +28,6 @@ export function Textarea({
   ref,
   ...props
 }: TextareaProps) {
-  const effectiveHelper = description ?? helperText;
   const {
     fieldId: textareaId,
     errorId,
@@ -40,7 +38,7 @@ export function Textarea({
     id: providedId,
     prefix: "textarea",
     error,
-    helperText: effectiveHelper,
+    description,
     ariaInvalid,
     ariaDescribedBy,
   });
@@ -78,12 +76,12 @@ export function Textarea({
         />
       </div>
 
-      {(error || effectiveHelper || (showCount && maxLength !== undefined)) && (
+      {(error || description || (showCount && maxLength !== undefined)) && (
         <div className="shin-textarea-bottom-row">
           {error ? (
             <FieldError id={errorId}>{error}</FieldError>
-          ) : effectiveHelper ? (
-            <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>
+          ) : description ? (
+            <FieldHelper id={helperId}>{description}</FieldHelper>
           ) : (
             <span />
           )}

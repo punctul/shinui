@@ -41,7 +41,7 @@ export function TrustSection() {
             href="/docs/accessibility"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             Accessibility guide
           </Button>
@@ -79,7 +79,7 @@ export function TrustSection() {
             href="/docs/theming"
             variant="outline"
             density="compact"
-            rightSlot={<ArrowRight size={ICONS.sm} />}
+            endSlot={<ArrowRight size={ICONS.sm} />}
           >
             Theming &amp; tokens
           </Button>

@@ -2,10 +2,10 @@ import { clamp, degreesToRadians, getPolarCoordinates } from "@punctul/shared/ma
 import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, ReactNode, Ref } from "react";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { renderChartState } from "../chart/ChartState";
-import { toFiniteNumber } from "../chart/chart-utils";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { renderChartState } from "../chart/parts/ChartState";
 import type { ChartFitProps, ChartStateProps } from "../chart/types";
+import { toFiniteNumber } from "../chart/utils/chart-utils";
 
 export interface GaugeThreshold {
   value: number;

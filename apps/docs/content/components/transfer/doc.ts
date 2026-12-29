@@ -88,6 +88,21 @@ export const doc = {
     },
     {
       component: "Transfer",
+      name: "selectAllLabel",
+      type: "(title: string) => string",
+      defaultValue: '(title) => "Select all " + title',
+      description:
+        "Accessible label for each panel's select-all checkbox; receives the panel title",
+    },
+    {
+      component: "Transfer",
+      name: "filterLabel",
+      type: "(title: string) => string",
+      defaultValue: '(title) => "Filter " + title',
+      description: "Accessible label for each panel's filter input; receives the panel title",
+    },
+    {
+      component: "Transfer",
       name: "emptyLeftLabel",
       type: "string",
       defaultValue: "'No items available'",

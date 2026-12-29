@@ -75,7 +75,7 @@ export default function HooksCatalogPage() {
             <Button
               href="/docs/components"
               variant="outline"
-              rightSlot={<ArrowRight size={ICONS.md} />}
+              endSlot={<ArrowRight size={ICONS.md} />}
             >
               Browse components
             </Button>
@@ -86,7 +86,7 @@ export default function HooksCatalogPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Code2 size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Code2 size={ICONS.xs} />}>
               {SITE_STATS.hookCount} hooks
             </Badge>
             <Badge variant="outline" density="compact">

@@ -1,4 +1,22 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-dropzone-min-height: 10rem;
+    --shin-dropzone-icon-size: 2.25rem;
+  }
+
+  [data-density="compact"] {
+    --shin-dropzone-min-height: 6.875rem;
+    --shin-dropzone-icon-size: 1.75rem;
+  }
+
+  [data-density="ultra"] {
+    --shin-dropzone-min-height: 5rem;
+    --shin-dropzone-icon-size: 1.5rem;
+  }
+
   /* ShinUI Dropzone Styles - Modern Data-Attribute Hybrid Architecture */
 
   .shin-dropzone {

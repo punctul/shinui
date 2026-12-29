@@ -1,6 +1,6 @@
 "use client";
 
-import { getNodeText, mergeRefs } from "@punctul/shared/dom";
+import { composeEventHandlers, getNodeText, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { useEffect, useId, useMemo, useRef } from "react";
 import { useCommandContext } from "./CommandContext";
@@ -92,18 +92,19 @@ export function CommandItem({
       data-selected={isSelected ? "true" : undefined}
       data-disabled={disabled ? "true" : undefined}
       className={cn("shin-command-item", "shin-option-item", className)}
-      onMouseDown={(e) => {
+      onMouseDown={composeEventHandlers(onMouseDown, (e) => {
         e.preventDefault();
-        onMouseDown?.(e);
-      }}
-      onClick={(e) => {
-        if (disabled) return;
-        // Route clicks through the shared selection path so controlled value
-        // and closeOnSelect behave identically to keyboard selection.
-        selectItem(itemId);
-        onClick?.(e);
-      }}
-      onPointerMove={(e) => {
+      })}
+      onClick={
+        disabled
+          ? undefined
+          : composeEventHandlers(onClick, () => {
+              // Route clicks through the shared selection path so controlled value
+              // and closeOnSelect behave identically to keyboard selection.
+              selectItem(itemId);
+            })
+      }
+      onPointerMove={composeEventHandlers(onPointerMove, (e) => {
         if (disabled || currentIndexInOrdered === -1) return;
         const prev = lastPointerRef?.current;
         if (prev && prev.x === e.clientX && prev.y === e.clientY) return;
@@ -111,8 +112,7 @@ export function CommandItem({
           lastPointerRef.current = { x: e.clientX, y: e.clientY };
         }
         setActiveIndex(currentIndexInOrdered);
-        onPointerMove?.(e);
-      }}
+      })}
       ref={mergedRef}
     >
       {children}

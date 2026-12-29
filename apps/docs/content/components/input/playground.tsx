@@ -13,12 +13,11 @@ interface InputPlaygroundProps {
   clearable: boolean;
   revealPassword: boolean;
   type: "text" | "password";
-  leftSlot: string;
-  rightSlot: string;
+  startSlot: string;
+  endSlot: string;
   label: string;
   placeholder: string;
   description: string;
-  helperText: string;
 }
 
 export const Playground = definePlayground<InputPlaygroundProps>({
@@ -56,12 +55,12 @@ export const Playground = definePlayground<InputPlaygroundProps>({
       options: ["text", "password"],
       default: "text",
     },
-    leftSlot: {
+    startSlot: {
       kind: "slot",
       options: ["user", "settings", "check", "star", "none"],
       default: "user",
     },
-    rightSlot: {
+    endSlot: {
       kind: "slot",
       options: ["none", "check", "info", "search"],
       default: "none",
@@ -74,19 +73,13 @@ export const Playground = definePlayground<InputPlaygroundProps>({
       default: "you@example.com",
     },
     description: {
-      default: "",
-      description: "Canonical helper text; overrides the deprecated helperText alias when set",
-    },
-    helperText: {
       default: "We will never share your personal email.",
     },
   },
   snippet: (values) => {
     const component = values.interactive ? "InputInteractive" : "Input";
-    const rightSlotLine = values.rightSlot !== "none" ? `\n  rightSlot={<Check size={16} />}` : "";
-    const helperLine = values.description
-      ? `\n  description="${values.description}"`
-      : `\n  helperText="${values.helperText}"`;
+    const endSlotLine = values.endSlot !== "none" ? `\n  endSlot={<Check size={16} />}` : "";
+    const helperLine = values.description ? `\n  description="${values.description}"` : "";
     const typeLine = values.type === "password" ? `\n  type="password"` : "";
     const interactiveLines = values.interactive
       ? `${values.clearable ? "\n  clearable" : ""}${values.revealPassword ? "\n  revealPassword" : ""}`
@@ -99,7 +92,7 @@ export const Playground = definePlayground<InputPlaygroundProps>({
   placeholder="${values.placeholder}"${helperLine}${typeLine}${values.disabled ? "\n  disabled" : ""}${
     values.hasError ? '\n  error="Please provide a valid address"' : ""
   }${interactiveLines}
-  leftSlot={<User size={16} />}${rightSlotLine}
+  startSlot={<User size={16} />}${endSlotLine}
 />`;
   },
   render: (values, { slotIcon, getSlotIcon }) => {
@@ -110,12 +103,11 @@ export const Playground = definePlayground<InputPlaygroundProps>({
         density={values.density}
         disabled={values.disabled}
         type={values.type}
-        leftSlot={slotIcon}
-        rightSlot={values.rightSlot === "none" ? undefined : getSlotIcon(values.rightSlot)}
+        startSlot={slotIcon}
+        endSlot={values.endSlot === "none" ? undefined : getSlotIcon(values.endSlot)}
         label={values.label}
         placeholder={values.placeholder}
         description={values.description || undefined}
-        helperText={values.helperText}
         error={values.hasError ? "Please provide a valid address" : undefined}
         {...(values.interactive
           ? { clearable: values.clearable, revealPassword: values.revealPassword }

@@ -2,7 +2,7 @@
 
 > **Type:** Architecture · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-27
-> **Applies to:** v0.3.x
+> **Applies to:** v0.4.x
 > **Canonical for:** system architecture, package boundaries, RSC policy, platform strategy
 > **Related:** [Roadmap](./roadmap.md) · [Review gates](./review-gates.md) · [Component & Hook Guidelines](./component-hooks.md) · [Composition](./composition.md)
 
@@ -234,16 +234,7 @@ bun run lint
 bun run typecheck
 bun test
 bun run build
-bun run check:exports
-bun run check:deps
-bun run check:packages
-bun run check:spacing
-bun run check:motion
-bun run check:color
-bun run check:contrast
-bun run check:tokens
-bun run check:widths
-bun run check:docs
+bun run check
 ```
 
 Static server components are expected to add **0 KB client JavaScript**. This is verified by

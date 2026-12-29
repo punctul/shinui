@@ -1,9 +1,10 @@
 "use client";
 
 import { KEYS } from "@punctul/shared/constants";
-import { getNodeText, mergeRefs } from "@punctul/shared/dom";
+import { composeEventHandlers, getNodeText, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { useEffect, useId, useMemo, useRef } from "react";
+import { CheckIcon } from "../internal/components/icons";
 import { useSelectContext } from "./SelectContext";
 import type { SelectItemProps } from "./types";
 
@@ -18,8 +19,6 @@ export function SelectItem({
   disabled = false,
   startSlot,
   endSlot,
-  leftSlot,
-  rightSlot,
   onClick,
   onKeyDown,
   onFocus,
@@ -38,8 +37,6 @@ export function SelectItem({
   } = useSelectContext();
   const isSelected = value === itemValue;
   const isDisabled = groupDisabled || disabled;
-  const leadingSlot = startSlot ?? leftSlot;
-  const trailingSlot = endSlot ?? rightSlot;
 
   const id = useId();
   const nodeRef = useRef<HTMLDivElement | null>(null);
@@ -89,47 +86,28 @@ export function SelectItem({
       data-disabled={isDisabled ? "true" : undefined}
       tabIndex={rovingProps?.tabIndex ?? -1}
       className={cn("shin-select-item", "shin-option-item", className)}
-      onClick={(e) => {
-        handleSelect();
-        onClick?.(e);
-      }}
-      onKeyDown={(e) => {
-        rovingProps?.onKeyDown(e);
-        if (e.key === KEYS.Enter || e.key === KEYS.Space) {
-          e.preventDefault();
+      onClick={isDisabled ? undefined : composeEventHandlers(onClick, handleSelect)}
+      onKeyDown={composeEventHandlers(onKeyDown, (event) => {
+        rovingProps?.onKeyDown(event);
+        if (event.key === KEYS.Enter || event.key === KEYS.Space) {
+          event.preventDefault();
           handleSelect();
         }
-        onKeyDown?.(e);
-      }}
-      onFocus={(event) => {
-        rovingProps?.onFocus();
-        onFocus?.(event);
-      }}
+      })}
+      onFocus={composeEventHandlers(onFocus, () => rovingProps?.onFocus())}
     >
-      {leadingSlot && (
-        <span className="shin-slot shin-select-item-slot shin-select-item-slot-left">
-          {leadingSlot}
+      {startSlot && (
+        <span className="shin-slot shin-select-item-slot shin-select-item-slot-start">
+          {startSlot}
         </span>
       )}
       <span className="shin-select-item-text">{children}</span>
-      {trailingSlot && (
-        <span className="shin-slot shin-select-item-slot shin-select-item-slot-right">
-          {trailingSlot}
-        </span>
+      {endSlot && (
+        <span className="shin-slot shin-select-item-slot shin-select-item-slot-end">{endSlot}</span>
       )}
       {isSelected && (
         <span className="shin-select-item-check" aria-hidden="true">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+          <CheckIcon strokeWidth={2.5} />
         </span>
       )}
     </div>

@@ -48,10 +48,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@punctul/core/tabs";
 | value * | string | — | Unique value key identifying this tab |
 | color | ShinColorProp | — | Optional custom color override for this specific tab trigger |
 | disabled | boolean | false | Disables tab selection |
-| startSlot | ReactNode | — | Logical inline-start slot before the tab label; preferred over the deprecated `leftSlot` alias |
-| endSlot | ReactNode | — | Logical inline-end slot after the tab label; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
-| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
+| startSlot | ReactNode | — | Logical inline-start slot before the tab label |
+| endSlot | ReactNode | — | Logical inline-end slot after the tab label |
 
 ### TabsContent
 

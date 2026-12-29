@@ -25,14 +25,10 @@ export interface TabsListProps extends ComponentProps<"div"> {
 export interface TabsTriggerProps extends Omit<ComponentProps<"button">, "value"> {
   value: string;
   color?: ShinColorProp | undefined;
-  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  /** Logical inline-start slot. */
   startSlot?: ReactNode;
-  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  /** Logical inline-end slot. */
   endSlot?: ReactNode;
-  /** @deprecated Use `startSlot` instead. */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `endSlot` instead. */
-  rightSlot?: ReactNode;
   children?: ReactNode;
 }
 

@@ -1,7 +1,7 @@
 /**
  * Extracts base `--shin-*` custom properties from top-level `:root` /
- * `:root, [data-theme="light"]` blocks in `tokens.css`.
- * Dark theme, density overrides, `@media` blocks, and scoped
+ * `:root, [data-theme="light"]` / `:root, [data-density="default"]` blocks in
+ * `tokens.css`. Dark theme, compact/ultra density overrides, `@media` blocks, and scoped
  * `:where([data-color...])` channel bridges are intentionally excluded.
  */
 export function extractBaseTokens(css: string): Record<string, string> {
@@ -26,7 +26,8 @@ export function extractBaseTokens(css: string): Record<string, string> {
     const isBaseRoot =
       selector === ":root" ||
       selector === ':root, [data-theme="light"]' ||
-      selector === '[data-theme="light"], :root';
+      selector === '[data-theme="light"], :root' ||
+      selector === ':root, [data-density="default"]';
 
     if (isBaseRoot) {
       const body = stripped.slice(open + 1, cursor - 1);

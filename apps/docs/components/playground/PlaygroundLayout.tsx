@@ -112,7 +112,7 @@ export function PlaygroundLayout({
               variant="ghost"
               density="ultra"
               onClick={handleReset}
-              leftSlot={<RotateCcw size={ICONS.xs} />}
+              startSlot={<RotateCcw size={ICONS.xs} />}
             >
               Reset
             </Button>
@@ -198,7 +198,7 @@ export function PlaygroundLayout({
                       prev === "inherit" ? "dark" : prev === "dark" ? "light" : "inherit",
                     )
                   }
-                  leftSlot={
+                  startSlot={
                     previewTheme === "dark" ? (
                       <Moon size={ICONS.xs} aria-hidden="true" />
                     ) : (
@@ -220,7 +220,7 @@ export function PlaygroundLayout({
                   aria-label={`${direction.toUpperCase()} preview direction`}
                   title="Toggle right-to-left preview direction"
                   onClick={() => setDirection((prev) => (prev === "ltr" ? "rtl" : "ltr"))}
-                  leftSlot={<Languages size={ICONS.xs} aria-hidden="true" />}
+                  startSlot={<Languages size={ICONS.xs} aria-hidden="true" />}
                 >
                   {direction.toUpperCase()}
                 </Button>
@@ -232,7 +232,7 @@ export function PlaygroundLayout({
                   aria-label="Surface preview background"
                   title="Toggle subtle preview background"
                   onClick={() => setSurface((prev) => (prev === "default" ? "subtle" : "default"))}
-                  leftSlot={<Contrast size={ICONS.xs} aria-hidden="true" />}
+                  startSlot={<Contrast size={ICONS.xs} aria-hidden="true" />}
                 >
                   Surface
                 </Button>

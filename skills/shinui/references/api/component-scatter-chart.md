@@ -51,6 +51,7 @@ import { ScatterChart } from "@punctul/core/scatter-chart";
 | legend | boolean \| ChartLegendProps | false | Show or configure the series legend |
 | legendPosition | 'top' \| 'bottom' \| 'left' \| 'right' | 'top' | Default legend placement when `legend` is a boolean |
 | sizeLegend | boolean | false | Show the bubble size scale legend when z values are present |
+| sizeLegendLabel | string | 'Bubble size' | Title and accessible name of the size legend |
 | maxPoints | number | 500 | Evenly-spaced render cap for very large scatter datasets (keep at or below 500 to match the chart point budget) |
 | tooltipXLabel / tooltipYLabel / tooltipZLabel | string | 'X' / 'Y' / 'Z (Size)' | Custom labels for tooltip values |
 | pointLabelPrefix | string | 'Point' | Fallback tooltip title prefix when a point has no label |

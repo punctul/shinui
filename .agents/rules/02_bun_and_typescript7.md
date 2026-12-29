@@ -50,7 +50,7 @@ This document establishes the mandatory standards for package management, TypeSc
 - **Mandatory alternatives:**
   1. Use **String Literal Unions**:
      ```ts
-     export type Variant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
+     export type Variant = "solid" | "soft" | "outline" | "ghost";
      export type Density = "compact" | "default" | "ultra";
      ```
   2. Use **`as const` Object Maps** for lookup constants:

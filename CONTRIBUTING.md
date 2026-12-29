@@ -11,10 +11,7 @@ bun run test:unit
 bun run typecheck
 bun run lint
 bun run check:workflows
-bun run check:docs
-bun run check:widths
-bun run check:tokens
-bun run check:dogfood
+bun run check    # every repository gate; needs a build first
 ```
 
 While iterating on packages, `bun run dev` rebuilds changed packages (and their dependents) in
@@ -81,9 +78,8 @@ update the relevant page and run `bun run check:docs`.
 Checklist (also in AGENTS.md §3.4):
 
 - [ ] `packages/core/src/<component>/` with `index.ts`, `types.ts`, co-located CSS, and `__tests__/`
-- [ ] Register the subpath export in `packages/core/package.json`
-- [ ] Add the CSS import to `packages/core/src/styles/index.css`
-- [ ] Rebuild the CLI registry (`bun run --filter shinui build:registry`)
+- [ ] Run `bun run gen` (exports map, CSS manifest, registries, agent skill)
+- [ ] Export it from `src/index.ts`, or list it in `SUBPATH_ONLY` in `scripts/gen-core-manifests.ts`
 - [ ] Add colocated docs content `apps/docs/content/components/<slug>/{doc.ts,playground.tsx}`, register it in `content/nav.ts`, and run `bun run --filter @punctul/docs build:content-registry`
 - [ ] Add unit + keyboard/a11y tests
 - [ ] Update internal docs if architecture or commands changed, then run `bun run check:docs`

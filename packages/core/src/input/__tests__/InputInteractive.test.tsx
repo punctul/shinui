@@ -192,7 +192,7 @@ describe("InputInteractive (Client Component)", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  test("composes startSlot/endSlot precedence with action buttons in the right slot", () => {
+  test("composes startSlot/endSlot with action buttons in the end slot", () => {
     const { container } = render(
       <InputInteractive
         label="Password"
@@ -203,27 +203,23 @@ describe("InputInteractive (Client Component)", () => {
         revealPassword
         startSlot={<span data-testid="start-slot">S</span>}
         endSlot={<span data-testid="end-slot">E</span>}
-        leftSlot={<span data-testid="legacy-start">L</span>}
-        rightSlot={<span data-testid="legacy-end">R</span>}
       />,
     );
 
     expect(screen.getByTestId("start-slot")).toBeDefined();
     expect(screen.getByTestId("end-slot")).toBeDefined();
-    expect(screen.queryByTestId("legacy-start")).toBeNull();
-    expect(screen.queryByTestId("legacy-end")).toBeNull();
 
     const clear = screen.getByRole("button", { name: "Remove password" });
     const reveal = screen.getByRole("button", { name: "Show password" });
     expect(clear.getAttribute("type")).toBe("button");
     expect(reveal.getAttribute("type")).toBe("button");
 
-    const rightSlot = container.querySelector(".shin-input-slot-right");
-    const actions = rightSlot?.querySelector(".shin-input-actions");
-    expect(rightSlot).not.toBeNull();
+    const endSlot = container.querySelector(".shin-input-slot-end");
+    const actions = endSlot?.querySelector(".shin-input-actions");
+    expect(endSlot).not.toBeNull();
     expect(actions?.contains(clear)).toBe(true);
     expect(actions?.contains(reveal)).toBe(true);
-    expect(rightSlot?.contains(screen.getByTestId("end-slot"))).toBe(true);
+    expect(endSlot?.contains(screen.getByTestId("end-slot"))).toBe(true);
   });
 
   test("passes through the end slot without an actions wrapper when no actions are shown", () => {

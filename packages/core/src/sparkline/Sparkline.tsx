@@ -2,8 +2,8 @@ import { getLinearPath, getLinearScale, getMonotoneSplinePath } from "@punctul/s
 import { cn } from "@punctul/shared/style";
 import { getColorProps, resolveColor, type ShinColorProp } from "@punctul/tokens";
 import { type ComponentProps, type Ref, useId } from "react";
-import { normalizeData } from "../chart/chart-utils";
 import type { ChartDataPoint, ChartFitProps } from "../chart/types";
+import { normalizeData } from "../chart/utils/chart-utils";
 
 export interface SparklineProps extends ComponentProps<"svg">, ChartFitProps {
   /** Array of numeric values or data points */

@@ -60,7 +60,7 @@ export async function validateWithSchema<
 >(
   schema: SchemaOrValidator<TValues>,
   values: TValues,
-): Promise<{ isValid: boolean; errors: Record<string, string> }> {
+): Promise<{ isValid: boolean; errors: Record<string, string>; value?: TValues }> {
   if (isStandardSchema(schema)) {
     const result = await schema["~standard"].validate(values);
 
@@ -74,6 +74,8 @@ export async function validateWithSchema<
     return {
       isValid: true,
       errors: {},
+      // The schema's output: coercions, defaults and transforms applied.
+      ...("value" in result ? { value: result.value as TValues } : {}),
     };
   }
 

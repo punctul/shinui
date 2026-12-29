@@ -7,7 +7,7 @@ import { describedBy } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import { useId, useMemo, useRef } from "react";
-import { FieldError, FieldHelper } from "../utils/field";
+import { FieldShell } from "../internal/components/field";
 import { RadioGroupContext, useRadioGroupContext } from "./RadioGroupContext";
 import type { RadioGroupItemProps, RadioGroupProps } from "./types";
 
@@ -127,27 +127,19 @@ export function RadioGroup(props: RadioGroupProps) {
 
   return (
     <RadioGroupContext value={contextValue}>
-      <div
+      <FieldShell
         className={cn("shin-radio-group-field", className)}
-        data-invalid={isInvalid ? "true" : undefined}
+        id={labelId}
+        label={label}
+        required={required}
+        isInvalid={isInvalid}
+        error={error}
+        errorId={errorId}
+        description={description}
+        helperId={helperId}
       >
-        {label && (
-          <span id={labelId} className="shin-field-label">
-            {label}
-            {required && (
-              <span className="shin-field-required" aria-hidden="true">
-                *
-              </span>
-            )}
-          </span>
-        )}
         {radiogroup}
-        {error ? (
-          <FieldError id={errorId}>{error}</FieldError>
-        ) : description ? (
-          <FieldHelper id={helperId}>{description}</FieldHelper>
-        ) : null}
-      </div>
+      </FieldShell>
     </RadioGroupContext>
   );
 }

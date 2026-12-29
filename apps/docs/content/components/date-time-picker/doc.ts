@@ -61,6 +61,20 @@ export const doc = {
     },
     {
       component: "DateTimePicker",
+      name: "clearLabel",
+      type: "string",
+      defaultValue: "'Clear date and time'",
+      description: "Accessible label for the clear button",
+    },
+    {
+      component: "DateTimePicker",
+      name: "dialogLabel",
+      type: "string",
+      defaultValue: "'Choose date and time'",
+      description: "Accessible label for the calendar popup",
+    },
+    {
+      component: "DateTimePicker",
       name: "formatDateTime",
       type: "(date: Date, locale?: string, calendar?: string) => string",
       description: "Custom trigger formatting function",
@@ -90,7 +104,8 @@ export const doc = {
       name: "required",
       type: "boolean",
       defaultValue: "false",
-      description: "Forwards aria-required to the trigger button",
+      description:
+        "Forwards aria-required to the trigger button. With `name`, an empty value also blocks `Form` / `useForm` submission",
     },
     {
       component: "DateTimePicker",

@@ -66,6 +66,8 @@ export function useControllableState<T>({
   // stable across renders.
   const latestValueRef = useRef(value);
   latestValueRef.current = value;
+  const renderedValueRef = useRef(value);
+  renderedValueRef.current = value;
   const isControlledLatestRef = useRef(isControlled);
   isControlledLatestRef.current = isControlled;
 
@@ -74,15 +76,34 @@ export function useControllableState<T>({
 
   const setValue = useCallback((next: T | ((prev: T) => T)) => {
     const prev = latestValueRef.current;
-    const nextValue = typeof next === "function" ? (next as (prev: T) => T)(prev) : next;
+    const isUpdater = typeof next === "function";
+    const nextValue = isUpdater ? (next as (prev: T) => T)(prev) : next;
 
-    if (Object.is(prev, nextValue)) return;
+    // A functional updater returning `prev` is always a no-op. A direct value
+    // still waiting to render may be asked for again when the parent rejected it.
+    const unchanged = isUpdater
+      ? Object.is(prev, nextValue)
+      : Object.is(isControlledLatestRef.current ? renderedValueRef.current : prev, nextValue);
+    if (unchanged) return;
 
+    latestValueRef.current = nextValue;
     if (!isControlledLatestRef.current) {
-      latestValueRef.current = nextValue;
       setUncontrolledValue(nextValue);
+      onChangeRef.current?.(nextValue);
+      return;
     }
-    onChangeRef.current?.(nextValue);
+    try {
+      onChangeRef.current?.(nextValue);
+    } catch (error) {
+      latestValueRef.current = renderedValueRef.current;
+      throw error;
+    }
+    // The parent owns a controlled value and may reject the change without
+    // rendering: fall back to what was rendered once this tick (and React's own
+    // synchronous flush, queued by `onChange`) is over.
+    queueMicrotask(() => {
+      latestValueRef.current = renderedValueRef.current;
+    });
   }, []);
 
   return [value, setValue] as const;

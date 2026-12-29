@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-10-21
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** hook extraction decisions, package boundaries, structured-slice API design
 > **Related:** [Architecture](./architecture.md) · [Review Gates](./review-gates.md) · [CSS Naming](./css-naming.md)
 
@@ -82,7 +82,7 @@ A crucial architectural consideration: **"Where should an extracted hook live?"*
   - `@punctul/primitives/sensors`: `useMediaQuery`, `useLocalStorage`, `useColorMode`, `useScroll`, `useScrollSpy`, `useMounted`, `useReducedMotion`
   - `@punctul/primitives/form`: `useForm`
   - `@punctul/primitives/motion`: `usePresence`, `useAnimatedList`, `useAnimatedNumber`, `useFlipTransition`
-- **Shared utilities (not hooks):** `@punctul/shared/dom` (`mergeRefs`, `getNodeText`), `@punctul/shared/math`, `@punctul/shared/date`, `@punctul/shared/style`.
+- **Shared utilities (not hooks):** `@punctul/shared/dom` (`mergeRefs`, `getNodeText`), `@punctul/shared/math`, `@punctul/shared/date`, `@punctul/shared/style`, `@punctul/shared/text` (`normalizeSearchText`).
 
 ### 3.2. `@punctul/core` (Co-located Component Hooks)
 - **Characteristics:** Bound to component domain types (`ColumnDef`, `SortDescriptor`, `SelectionMode`, row IDs).
@@ -95,6 +95,22 @@ A crucial architectural consideration: **"Where should an extracted hook live?"*
   export { useDataTable, type UseDataTableOptions, type UseDataTableReturn } from "../use-data-table";
   ```
 - **Benefits:** Consumers import `import { DataTable, useDataTable } from "@punctul/core/table/data"`. This prevents circular dependencies and protects `@punctul/primitives` from domain bloat.
+
+### 3.3. Folder Layout Inside `packages/core/src`
+
+A component folder stays flat while it is small. Public entrypoints are the only folders that carry an
+`index.ts`: the build turns each of them into a subpath, so grouping folders must not have one.
+
+| Folder | Holds |
+| :--- | :--- |
+| `<component>/` | `index.ts`, the main component, `<component>.css`, shared types |
+| `<component>/interactive/` | Client entrypoint and the components that exist only for it |
+| `<component>/parts/`, `hooks/`, `utils/` | Internal groups for large families (`table`, `chart`) |
+| `internal/{components,render,hooks,menu}/` | Helpers shared across components, not public |
+
+`chart/interactive` and `table/data` are aggregating client entrypoints: they re-export from the
+component's internal folders. A new `internal/` module that the CLI must eject also needs an entry in
+`packages/cli/src/utils/core-utils-manifest.ts`.
 
 ---
 
@@ -135,7 +151,7 @@ table.rowExpansion.expandedKeys;
 ```
 
 The full `UseDataTableReturn` interface is exported from
-[`packages/core/src/table/use-data-table.ts`](../packages/core/src/table/use-data-table.ts) and
+[`packages/core/src/table/hooks/use-data-table.ts`](../packages/core/src/table/hooks/use-data-table.ts) and
 [`@punctul/core/table/data`](../packages/core/src/table/data/index.ts). Keep this example illustrative;
 do not copy the full type into docs.
 

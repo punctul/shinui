@@ -222,5 +222,11 @@ export const doc = {
       description:
         "Drag-to-select absolute source indices; a plain click clears the domain. Enables the brush overlay",
     },
+    {
+      component: "AreaChart",
+      name: "brushLabels",
+      type: "{ instructions?: string; visibleRange?: (from: number, to: number) => string }",
+      description: "Localized screen-reader instructions and range announcement for the brush",
+    },
   ],
 } satisfies DocItem;

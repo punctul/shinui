@@ -50,8 +50,8 @@ export default function DocsIntroductionPage() {
             <Button
               href="/docs/getting-started"
               variant="solid"
-              leftSlot={<Rocket size={ICONS.md} />}
-              rightSlot={<ArrowRight size={ICONS.md} />}
+              startSlot={<Rocket size={ICONS.md} />}
+              endSlot={<ArrowRight size={ICONS.md} />}
             >
               Get started
             </Button>
@@ -138,7 +138,7 @@ export default function DocsIntroductionPage() {
               href="/docs/principles"
               variant="outline"
               density="compact"
-              rightSlot={<ArrowRight size={ICONS.sm} />}
+              endSlot={<ArrowRight size={ICONS.sm} />}
             >
               Read the four design principles
             </Button>
@@ -203,7 +203,7 @@ export default function DocsIntroductionPage() {
             <Button
               href="/docs/getting-started"
               variant="solid"
-              rightSlot={<ArrowRight size={ICONS.sm} />}
+              endSlot={<ArrowRight size={ICONS.sm} />}
             >
               Full install guide
             </Button>
@@ -214,7 +214,7 @@ export default function DocsIntroductionPage() {
               href="/llms.txt"
               variant="ghost"
               density="compact"
-              leftSlot={<FileText size={ICONS.sm} />}
+              startSlot={<FileText size={ICONS.sm} />}
             >
               AI docs index (llms.txt)
             </Button>

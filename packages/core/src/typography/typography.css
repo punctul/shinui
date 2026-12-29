@@ -297,7 +297,7 @@
       color var(--shin-duration-fast) var(--shin-ease-smooth);
   }
 
-  @media (hover: none), (max-width: 48rem) {
+  @media (hover: none), (max-width: 47.999rem) {
     .shin-heading-anchor {
       position: static;
       display: inline-block;

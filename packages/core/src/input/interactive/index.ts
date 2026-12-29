@@ -1,1 +1,1 @@
-export { InputInteractive, type InputInteractiveProps } from "../InputInteractive";
+export { InputInteractive, type InputInteractiveProps } from "./InputInteractive";

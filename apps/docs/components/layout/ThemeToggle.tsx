@@ -98,21 +98,21 @@ export function ThemeToggle() {
         <DropdownMenuRadioGroup value={mode} onValueChange={selectMode}>
           <DropdownMenuRadioItem
             value="light"
-            leftSlot={<Sun size={ICONS.sm} aria-hidden="true" />}
+            startSlot={<Sun size={ICONS.sm} aria-hidden="true" />}
             closeOnSelect
           >
             Light
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem
             value="dark"
-            leftSlot={<Moon size={ICONS.sm} aria-hidden="true" />}
+            startSlot={<Moon size={ICONS.sm} aria-hidden="true" />}
             closeOnSelect
           >
             Dark
           </DropdownMenuRadioItem>
           <DropdownMenuRadioItem
             value="system"
-            leftSlot={<Monitor size={ICONS.sm} aria-hidden="true" />}
+            startSlot={<Monitor size={ICONS.sm} aria-hidden="true" />}
             closeOnSelect
           >
             System

@@ -40,6 +40,7 @@
      - **Mathematical & Chart algorithms:** Always import from `@punctul/shared/math`: `import { clamp, getLinearScale, downsampleLTTB, getMonotoneSplinePath, getPolarCoordinates, getSquarifiedTreemap } from "@punctul/shared/math";`. **NEVER** import from the root `@punctul/shared` barrel in components or primitives.
      - **Date & Calendar helpers:** Always import from `@punctul/shared/date`: `import { getCalendarGrid, formatMonthYear, isSameDay, isDateInRange } from "@punctul/shared/date";`.
      - **DOM & Ref utilities:** Always import from `@punctul/shared/dom`: `import { mergeRefs, isBrowser, getActiveElement } from "@punctul/shared/dom";`.
+     - **Search text:** Always fold both sides with `normalizeSearchText` from `@punctul/shared/text` in filters, so `da nang` matches `Đà Nẵng`.
      - **Zero State in `shared`:** `@punctul/shared` contains ONLY pure, stateless JavaScript/TypeScript functions, math, constants, and utilities. **NEVER** place React hooks with state in `@punctul/shared`.
    - **Mandatory inheritance from `@punctul/primitives`:**
      - **Dual state (controlled/uncontrolled):** Always use `useControllableState` (`@punctul/primitives/state`). Never write manual state synchronization effects.
@@ -69,16 +70,20 @@
 // packages/core/src/button/Button.tsx
 import { type ComponentProps } from "react";
 import { cn } from "@punctul/shared/style";
+import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 
 export interface ButtonProps extends ComponentProps<"button"> {
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "destructive";
+  variant?: "solid" | "soft" | "outline" | "ghost";
+  color?: ShinColorProp; // intent: primary, danger, success, …
   density?: "compact" | "default" | "ultra";
 }
 
 export function Button({
   className,
-  variant = "primary",
-  density = "default",
+  variant = "solid",
+  density,
+  color,
+  style,
   ...props
 }: ButtonProps) {
   return (
@@ -86,6 +91,7 @@ export function Button({
       className={cn("shin-button", className)}
       data-variant={variant}
       data-density={density}
+      {...getColorProps(color, style)}
       {...props}
     />
   );
@@ -182,11 +188,11 @@ export function Button(props) { ... }
      - Style-bearing packages (`@punctul/tokens`, `@punctul/core`): Declare CSS assets in array (e.g. `["**/*.css", "dist/styles.css"]`).
 2. **Dual ESM/CJS & TypeScript Types:**
    - Every subpath export must provide `"import"`, `"require"`, and `"types"`.
-3. **Mandatory 5-Step Checklist When Adding/Refactoring Any Component:**
+3. **Mandatory 6-Step Checklist When Adding/Refactoring Any Component:**
    Whenever a new component or chart is added, or a public component changes:
-   - [ ] **1. `package.json`**: Register the subpath export in `packages/core/package.json` (`./<component-name>`).
-   - [ ] **2. CSS Manifest**: Add `@import "../<component-name>/<component-name>.css";` to `packages/core/src/styles/index.css`.
-   - [ ] **3. CLI Registry**: Rebuild registry via `bun run --filter shinui build:registry` and test ejection.
+   - [ ] **1. Generate**: Run `bun run gen`. It rewrites the `exports` map in `packages/core/package.json` and `packages/core/src/styles/index.css` (never edit either by hand), then rebuilds the CLI and docs registries and the agent skill.
+   - [ ] **2. Root barrel**: Export the component from `packages/core/src/index.ts`, or list it in `SUBPATH_ONLY` in `scripts/gen-core-manifests.ts`.
+   - [ ] **3. CLI ejection**: Run `bun run test:unit:cli`.
    - [ ] **4. Docs Playground & Metadata**: Update the matching `apps/docs/content/<components|hooks>/<slug>/playground.tsx` and `doc.ts` in the same change for every public API, default, visual state, or behavior update. Create the docs entry if it does not exist. Run `bun run --cwd apps/docs build:content-registry` and `bun run check:docs`.
    - [ ] **5. Agent Skill**: Run `bun run build:skill` when a public `doc.ts` changes. `bun run check:skill` (part of `check:docs`) verifies the generated references in `skills/shinui/references/api`; see [docs/agent-skill.md](docs/agent-skill.md).
    - [ ] **6. Composition**: Follow [docs/composition.md](docs/composition.md) — every new visual region needs a `children`/subcomponent/`render*`/`*Slot` escape hatch, and `children` must never be accepted in types while being silently dropped.
@@ -218,7 +224,7 @@ export function Button(props) { ... }
      - Use `.shin-button` (NOT `.shin-btn`), `.shin-radio-group` (NOT `.shin-radiogroup`), `.shin-date-picker` (NOT `.shin-datepicker`).
      - Standardize all description slots to `.shin-*-description` (NOT `desc`).
    - **Variants, Density, Orientation & States via Attributes:**
-     - Visual Variants: `[data-variant="..."]` (e.g. `.shin-button[data-variant="primary"]`).
+     - Visual Variants: `[data-variant="..."]` (e.g. `.shin-button[data-variant="solid"]`; semantic intent goes through the `color` prop / `[data-color="..."]`, never a variant).
      - Density Scales: `[data-density="compact | default | ultra"]`.
      - Orientations: `[data-orientation="horizontal | vertical"]`.
      - Behavioral Flags: `[data-icon-only="true"]`, `[data-interactive="true"]`, `[data-sticky-header="true"]`.
@@ -253,7 +259,7 @@ Before considering any task or feature complete:
 
 1. **Type Check:** Run `bun run typecheck` with zero errors.
 2. **Unit Tests:** Run `bun run test:unit` and ensure 100% of tests pass.
-3. **Lint, Build & Rule Drift:** Run `bun run lint`, `bun run build`, and `bun run check:rules` cleanly.
+3. **Lint, Build & Gates:** Run `bun run lint`, `bun run build`, then `bun run check` (every repository gate) cleanly.
 4. **Docs:** If architecture, commands, package boundaries, or documented behavior changed, update `docs/` and run `bun run check:docs`.
 5. **Accessibility (a11y):**
    - All buttons, popovers, and dialogs provide correct `aria-*` attributes.

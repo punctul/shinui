@@ -1,4 +1,22 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-tab-height: 2.25rem;
+    --shin-tab-padding-x: var(--shin-space-lg);
+  }
+
+  [data-density="compact"] {
+    --shin-tab-height: 1.875rem;
+    --shin-tab-padding-x: var(--shin-space-md);
+  }
+
+  [data-density="ultra"] {
+    --shin-tab-height: 1.5rem;
+    --shin-tab-padding-x: var(--shin-space-sm);
+  }
+
   /**
    * ShinUI Tabs Stylesheet
    * Modern Data-Attribute Hybrid Architecture

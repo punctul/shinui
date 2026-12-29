@@ -1,5 +1,5 @@
-import { getConstraintErrorMessage } from "./constraint-validation";
-import { readFormValues } from "./read-form-values";
+import { DEFAULT_CONSTRAINT_MESSAGES, getConstraintErrorMessage } from "./constraint-validation";
+import { isDisabledControl, readFormValues } from "./read-form-values";
 import { validateWithSchema } from "./standard-schema";
 import type { ConstraintValidationMessages, RegisterOptions, SchemaOrValidator } from "./types";
 
@@ -35,6 +35,8 @@ export interface CollectFormErrorsResult {
   errors: Record<string, string>;
   /** Name of the first invalid field, for focus/scroll UX. */
   firstInvalidName: string | undefined;
+  /** The schema's output, when it validated successfully. */
+  output?: Record<string, unknown> | undefined;
 }
 
 export interface CollectConstraintErrorsOptions {
@@ -56,12 +58,7 @@ export function validateFieldConstraints(
 ): string | undefined {
   const el = field?.element;
   if (!field || !el) return undefined;
-  if (
-    (el as { disabled?: boolean }).disabled ||
-    (typeof el.matches === "function" && el.matches(":disabled"))
-  ) {
-    return undefined;
-  }
+  if (isDisabledControl(el)) return undefined;
 
   if (field.options?.validate) {
     const targetForm = form ?? el.form ?? null;
@@ -119,9 +116,18 @@ export function collectConstraintErrors({
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >;
     for (const el of elements) {
-      if ((el as { disabled?: boolean }).disabled) continue;
+      if (isDisabledControl(el)) continue;
+      // Hidden inputs are barred from native validation, so Select, DatePicker
+      // and friends mark a required one for us.
+      if (el.getAttribute("data-shin-required") !== null && el.value === "") {
+        const name = el.getAttribute("name") || el.getAttribute("data-shin-name") || "_form";
+        if (!Object.hasOwn(errors, name)) {
+          errors[name] = { ...DEFAULT_CONSTRAINT_MESSAGES, ...messages }.valueMissing;
+        }
+        continue;
+      }
       if ("checkValidity" in el && !el.checkValidity()) {
-        const name = el.getAttribute("name") || "_form";
+        const name = el.getAttribute("name") || el.getAttribute("data-shin-name") || "_form";
         if (!Object.hasOwn(errors, name)) {
           errors[name] = getConstraintErrorMessage(el, messages);
         }
@@ -146,10 +152,13 @@ export async function collectFormErrors<TValues extends Record<string, unknown>>
 }: CollectFormErrorsOptions<TValues>): Promise<CollectFormErrorsResult> {
   const errors: Record<string, string> = {};
 
+  let output: Record<string, unknown> | undefined;
+
   // 1. Standard Schema / custom validator
   if (schema) {
     try {
       const schemaResult = await validateWithSchema(schema, values);
+      output = schemaResult.value;
       if (!schemaResult.isValid) {
         Object.assign(errors, schemaResult.errors);
       }
@@ -164,5 +173,5 @@ export async function collectFormErrors<TValues extends Record<string, unknown>>
   const constraint = collectConstraintErrors({ fields, form, messages });
   Object.assign(errors, constraint.errors);
 
-  return { errors, firstInvalidName: Object.keys(errors)[0] };
+  return { errors, firstInvalidName: Object.keys(errors)[0], output };
 }

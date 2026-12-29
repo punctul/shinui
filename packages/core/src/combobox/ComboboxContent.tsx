@@ -4,9 +4,10 @@ import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { composeEventHandlers } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { positionMatchReferenceWidth } from "../utils/OptionGroup";
-import { Portal } from "../utils/Portal";
-import { useInheritedDensity } from "../utils/use-inherited-density";
+import { useEffect } from "react";
+import { positionMatchReferenceWidth } from "../internal/components/OptionGroup";
+import { Portal } from "../internal/components/Portal";
+import { useInheritedDensity } from "../internal/hooks/use-inherited-density";
 import { useComboboxContext } from "./ComboboxContext";
 import type { ComboboxContentProps } from "./types";
 
@@ -31,6 +32,9 @@ export function ComboboxContent({
     handleKeyDown,
     density,
     loading,
+    listId,
+    activeIndex,
+    filteredValues,
   } = useComboboxContext();
 
   const { present, surfaceRef, state } = useFloatingOverlay<HTMLDivElement>({
@@ -43,11 +47,28 @@ export function ComboboxContent({
     focusOut: true,
     placement,
     strategy,
-    offset: 6,
+    offset: 4,
     onPosition: positionMatchReferenceWidth(strategy),
   });
   const mergedSurfaceRef = useMergedRefs<HTMLDivElement>(forwardedRef, surfaceRef);
   const resolvedDensity = useInheritedDensity(density, triggerRef, open);
+
+  // Keep the active option visible by scrolling the list only: `scrollIntoView` would also
+  // scroll the page while the panel still sits at its pre-position location.
+  const activeValue = filteredValues[activeIndex];
+  useEffect(() => {
+    if (!open || activeValue === undefined) return;
+    const option = document.getElementById(`${listId}-option-${activeIndex}`);
+    const list = document.getElementById(listId);
+    if (!option || !list) return;
+    const top = option.offsetTop - (option.offsetParent === list ? 0 : list.offsetTop);
+    const bottom = top + option.offsetHeight;
+    if (top < list.scrollTop) {
+      list.scrollTop = top;
+    } else if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = bottom - list.clientHeight;
+    }
+  }, [open, listId, activeIndex, activeValue]);
 
   if (!present) return null;
 

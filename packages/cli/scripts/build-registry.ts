@@ -102,7 +102,7 @@ function classifyResolvedTarget(
   const owner = segs[0] ?? "";
   if (segs.length < 2 || owner === "" || owner.startsWith(".")) return { kind: "other" };
   if (owner === "styles") return { kind: "styles" };
-  if (owner === "utils") return { kind: "utils", file: segs[1] ?? "" };
+  if (owner === "internal") return { kind: "utils", file: segs.at(-1) ?? "" };
   if (componentNames.includes(owner)) return { kind: "component", name: owner };
   return { kind: "other" };
 }
@@ -260,6 +260,20 @@ registry.ansi = {
     { name: "ansi.ts", content: readFileSync(resolve(SHARED_SRC, "ansi/index.ts"), "utf-8") },
   ],
 };
+// Named "search-text" because the `Text` component already owns the "text" item.
+registry["search-text"] = {
+  name: "search-text",
+  type: "util",
+  description: "Case- and accent-insensitive text folding for search filters",
+  dependencies: [],
+  registryDependencies: [],
+  files: [
+    {
+      name: "search-text.ts",
+      content: readFileSync(resolve(SHARED_SRC, "text/index.ts"), "utf-8"),
+    },
+  ],
+};
 registry.diff = {
   name: "diff",
   type: "util",
@@ -271,7 +285,7 @@ registry.diff = {
   ],
 };
 
-// 7. Register internal helper utilities from packages/core/src/utils (single manifest)
+// 7. Register internal helper utilities from packages/core/src/internal (single manifest)
 const inlineCssByUtil = new Map<string, string>();
 for (const entry of CORE_UTILS_MANIFEST) {
   registry[entry.name] = {
@@ -282,13 +296,13 @@ for (const entry of CORE_UTILS_MANIFEST) {
     registryDependencies: [...entry.registryDependencies],
     files: entry.files.map((file) => ({
       name: file.targetFile,
-      content: readFileSync(resolve(CORE_SRC, "utils", file.sourceFile), "utf-8"),
+      content: readFileSync(resolve(CORE_SRC, "internal", file.sourceFile), "utf-8"),
     })),
   };
   if (entry.inlineCss) {
     inlineCssByUtil.set(
       entry.name,
-      readFileSync(resolve(CORE_SRC, "utils", entry.inlineCss), "utf-8"),
+      readFileSync(resolve(CORE_SRC, "internal", entry.inlineCss), "utf-8"),
     );
   }
 }
@@ -298,7 +312,7 @@ const componentDirs = readdirSync(CORE_SRC)
   .filter((dir) => {
     const full = resolve(CORE_SRC, dir);
     return (
-      statSync(full).isDirectory() && dir !== "styles" && dir !== "utils" && dir !== "__tests__"
+      statSync(full).isDirectory() && dir !== "styles" && dir !== "internal" && dir !== "__tests__"
     );
   })
   .toSorted();
@@ -319,21 +333,21 @@ for (const comp of componentDirs) {
     }
   }
 
-  // Nested entries (e.g. button/interactive/index.ts, codeblock/copy/index.ts)
-  // are part of the component and must be ejected alongside it.
-  for (const sub of readdirSync(dirPath).toSorted()) {
-    if (sub === "__tests__") continue;
-    const subDir = resolve(dirPath, sub);
-    if (!statSync(subDir).isDirectory()) continue;
-    if (!existsSync(resolve(subDir, "index.ts"))) continue;
-    for (const file of readdirSync(subDir).toSorted()) {
-      if ((file.endsWith(".tsx") || file.endsWith(".ts")) && !file.includes(".test.")) {
-        files.push({
-          name: `${sub}/${file}`,
-          content: readFileSync(resolve(subDir, file), "utf-8"),
-        });
+  // Subfolders, both nested entries (button/interactive) and internal groups
+  // (table/hooks), are part of the component and must be ejected alongside it.
+  const collectNested = (prefix: string): void => {
+    for (const entry of readdirSync(resolve(dirPath, prefix)).toSorted()) {
+      if (entry === "__tests__") continue;
+      const name = `${prefix}/${entry}`;
+      const full = resolve(dirPath, name);
+      if (statSync(full).isDirectory()) collectNested(name);
+      else if (/\.(tsx?|css)$/.test(entry) && !entry.includes(".test.")) {
+        files.push({ name, content: readFileSync(full, "utf-8") });
       }
     }
+  };
+  for (const sub of compFiles) {
+    if (sub !== "__tests__" && statSync(resolve(dirPath, sub)).isDirectory()) collectNested(sub);
   }
 
   // Determine dependencies from a real import scan: every import/export-from
@@ -375,6 +389,9 @@ for (const comp of componentDirs) {
   }
   if (hasSpecifier("@punctul/shared/ansi")) {
     regDeps.push("ansi");
+  }
+  if (hasSpecifier("@punctul/shared/text")) {
+    regDeps.push("search-text");
   }
   if (hasSpecifier("@punctul/shared/diff")) {
     regDeps.push("diff");

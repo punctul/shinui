@@ -43,6 +43,7 @@ import { CandlestickChart } from "@punctul/core/candlestick-chart";
 | padding | ChartPadding | { top: 20, right: 24, bottom: 32, left: 44 } | Chart boundary padding |
 | formatValue | (value: number) => string | — | Formats numeric OHLC values in tooltips and the accessible data table (default: String(value)); percentage change stays derived |
 | ariaLabel | string | — | Accessible label for the chart SVG |
+| labels | { period?: string; open?: string; high?: string; low?: string; close?: string } | — | Localized field names for the tooltip and the accessible data table; missing keys stay in English |
 | interactive | boolean | true | Enables hover tracking and the value tooltip |
 
 ## Source

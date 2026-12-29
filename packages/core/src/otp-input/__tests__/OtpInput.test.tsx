@@ -133,17 +133,11 @@ describe("OtpInput", () => {
     expect(input.value).toBe("12934");
   });
 
-  it("wires description and keeps helperText as an alias with error precedence", () => {
-    const { rerender } = render(
-      <OtpInput label="Code" description="Six digits" helperText="Legacy hint" length={6} />,
-    );
+  it("wires description with error precedence", () => {
+    const { rerender } = render(<OtpInput label="Code" description="Six digits" length={6} />);
     const input = screen.getByLabelText("Code");
     const description = screen.getByText("Six digits");
     expect(input.getAttribute("aria-describedby")).toContain(description.id);
-    expect(screen.queryByText("Legacy hint")).toBeNull();
-
-    rerender(<OtpInput label="Code" helperText="Legacy hint" length={6} />);
-    expect(input.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
 
     rerender(<OtpInput label="Code" description="Six digits" error="Invalid code" length={6} />);
     const error = screen.getByRole("alert");

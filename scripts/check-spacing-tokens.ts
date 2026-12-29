@@ -11,7 +11,9 @@ import { walkFiles } from "./lib/files";
  *    or `em`-relative optical values). Geometry properties are checked inside density blocks.
  * 2. Parses CSS blocks (multi-line selectors included) and fails when any `[data-density]`
  *    block contains a literal in a geometry property or custom-property declaration —
- *    density metrics must live in the Tier-2 tokens in tokens.css.
+ *    density metrics must live in the Tier-2 tokens in tokens.css. A component stylesheet
+ *    may declare literals only for the tokens it owns (see `OWNED_TOKENS`), and must then
+ *    declare the same set in all three tiers.
  * 3. Fails when a spacing/density token is referenced with a fallback (`var(--token, ...)`) —
  *    tokens are always defined and fallbacks silently break density scaling.
  */
@@ -20,22 +22,48 @@ const ROOT_DIR = resolve(import.meta.dirname, "..");
 const TARGET_DIRS = ["packages/core/src"];
 const TOKENS_CSS = resolve(ROOT_DIR, "packages/tokens/src/tokens.css");
 
+/** Density tokens read by a single component live next to it instead of in tokens.css. */
+const OWNED_TOKENS: Readonly<Record<string, string>> = {
+  "calendar/calendar.css": "calendar-",
+  "card/card.css": "card-title-",
+  "dropzone/dropzone.css": "dropzone-",
+  "form/form.css": "form-",
+  "slider/slider.css": "slider-",
+  "switch/switch.css": "switch-",
+  "tabs/tabs.css": "tab-",
+  "timeline/timeline.css": "timeline-",
+};
+const DENSITY_TIERS = ["compact", "default", "ultra"] as const;
+
 interface Declaration {
   property: string;
   value: string;
   line: number;
   inDensity: boolean;
+  selectors: readonly string[];
   rawLine: string;
 }
 
+const declaredNames = (file: string): string[] =>
+  [...readFileSync(file, "utf-8").matchAll(/--shin-([a-z0-9-]+)\s*:/g)].map(
+    (match) => match[1] ?? "",
+  );
+// Component stylesheets also declare private variables (--shin-switch-color), so only the
+// names a tier block declares count as tokens there.
+const ownedNames = Object.entries(OWNED_TOKENS).flatMap(([file, prefix]) => {
+  const css = readFileSync(resolve(ROOT_DIR, "packages/core/src", file), "utf-8");
+  return [...css.matchAll(/\[data-density="default"\]\s*\{([^}]*)\}/g)].flatMap((block) =>
+    [...(block[1] ?? "").matchAll(/--shin-([a-z0-9-]+)\s*:/g)]
+      .map((match) => match[1] ?? "")
+      .filter((name) => name.startsWith(prefix)),
+  );
+});
 const spacingDensityTokens = new Set(
-  [...readFileSync(TOKENS_CSS, "utf-8").matchAll(/--shin-([a-z0-9-]+)\s*:/g)]
-    .map((match) => match[1] ?? "")
-    .filter((name) =>
-      /^(space-|container-|control-|table-cell-|form-gap$|surface-padding$|panel-padding$|list-item-|chip-|tab-|switch-|card-title-font-size$|calendar-|touch-target$|choice-|slider-|dropzone-|timeline-marker-size$)/.test(
-        name,
-      ),
+  [...declaredNames(TOKENS_CSS), ...ownedNames].filter((name) =>
+    /^(space-|container-|control-|table-cell-|form-gap$|surface-padding$|panel-padding$|list-item-|chip-|tab-|switch-|card-title-font-size$|calendar-|touch-target$|choice-|slider-|dropzone-|timeline-marker-size$)/.test(
+      name,
     ),
+  ),
 );
 
 const SPACING_PROPERTY = /^(?:padding|margin|inset)(?:-[a-z-]+)?$|^(?:row-gap|column-gap|gap)$/;
@@ -59,6 +87,7 @@ function parseDeclarations(text: string): Declaration[] {
         value,
         line,
         inDensity: selectors.some((selector) => selector.includes("[data-density")),
+        selectors,
         rawLine: lines[line - 1] ?? "",
       });
     },
@@ -81,8 +110,30 @@ function literalsIn(value: string): Array<{ literal: string; px: number; unit: s
 for (const targetDir of TARGET_DIRS) {
   for (const file of walkFiles(resolve(ROOT_DIR, targetDir), { extensions: [".css"] })) {
     checkedFiles++;
-    const relativePath = relative(ROOT_DIR, file);
+    const relativePath = relative(ROOT_DIR, file).replaceAll("\\", "/");
     const declarations = parseDeclarations(readFileSync(file, "utf-8"));
+
+    const ownedPrefix = Object.entries(OWNED_TOKENS).find(([suffix]) =>
+      relativePath.endsWith(`/src/${suffix}`),
+    )?.[1];
+    const isOwned = (property: string): boolean =>
+      ownedPrefix !== undefined && property.startsWith(`--shin-${ownedPrefix}`);
+
+    if (ownedPrefix !== undefined) {
+      const byTier = DENSITY_TIERS.map((tier) =>
+        declarations
+          .filter((d) => isOwned(d.property))
+          .filter((d) => d.selectors.some((s) => s.includes(`[data-density="${tier}"]`)))
+          .map((d) => d.property)
+          .toSorted()
+          .join(", "),
+      );
+      if (byTier[0] === "" || new Set(byTier).size !== 1) {
+        violations.push(
+          `${relativePath}  owned --shin-${ownedPrefix}* tokens must be declared identically in ${DENSITY_TIERS.join("/")}`,
+        );
+      }
+    }
 
     for (const { property, value, line, inDensity, rawLine } of declarations) {
       const fallbackMatch = [...value.matchAll(TOKEN_FALLBACK)].find((match) =>
@@ -101,6 +152,7 @@ for (const targetDir of TARGET_DIRS) {
 
       const literals = literalsIn(value);
       if (literals.length === 0) continue;
+      if (isDensityCustomProperty && isOwned(property)) continue;
 
       if (isDensityCustomProperty) {
         violations.push(
@@ -146,7 +198,7 @@ const coreTypeScript = coreTypeScriptTexts.join("\n");
 //    declarations drift silently when a component stops consuming them.
 for (const targetDir of TARGET_DIRS) {
   for (const file of walkFiles(resolve(ROOT_DIR, targetDir), { extensions: [".css"] })) {
-    const relativePath = relative(ROOT_DIR, file);
+    const relativePath = relative(ROOT_DIR, file).replaceAll("\\", "/");
     for (const { property, line } of parseDeclarations(readFileSync(file, "utf-8"))) {
       if (!property.startsWith("--shin-")) continue;
       const read = new RegExp(`var\\(\\s*${property}(?![a-z0-9-])`);
@@ -163,7 +215,7 @@ for (const targetDir of TARGET_DIRS) {
 //    primitives TypeScript; otherwise the styled state is dead (or a missing set).
 for (const targetDir of TARGET_DIRS) {
   for (const file of walkFiles(resolve(ROOT_DIR, targetDir), { extensions: [".css"] })) {
-    const relativePath = relative(ROOT_DIR, file);
+    const relativePath = relative(ROOT_DIR, file).replaceAll("\\", "/");
     const cssText = readFileSync(file, "utf-8");
     const strippedCss = stripComments(cssText, { lineComments: false, preserveLines: true });
     for (const match of strippedCss.matchAll(/\[(data-[a-z0-9-]+)/g)) {

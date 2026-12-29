@@ -2,15 +2,15 @@ export {
   Combobox,
   ComboboxEmpty,
   ComboboxGroup,
-  ComboboxInput,
   ComboboxLabel,
   ComboboxList,
   ComboboxSeparator,
-  ComboboxTrigger,
 } from "./Combobox";
 export { ComboboxContent } from "./ComboboxContent";
 export { ComboboxContext, useComboboxContext } from "./ComboboxContext";
+export { ComboboxInput } from "./ComboboxInput";
 export { ComboboxItem } from "./ComboboxItem";
+export { ComboboxTrigger } from "./ComboboxTrigger";
 export type {
   ComboboxContentProps,
   ComboboxContextValue,

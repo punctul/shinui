@@ -375,8 +375,7 @@ export default function StatesPage() {
 
           <Text variant="muted" className="mt-sm">
             Fields share <InlineCode>label</InlineCode>, <InlineCode>description</InlineCode> (the
-            canonical helper prop; <InlineCode>helperText</InlineCode> is a deprecated alias),{" "}
-            <InlineCode>error</InlineCode>, and <InlineCode>density</InlineCode>.{" "}
+            helper prop), <InlineCode>error</InlineCode>, and <InlineCode>density</InlineCode>.{" "}
             <InlineCode>InputInteractive</InlineCode> from{" "}
             <InlineCode>@punctul/core/input/interactive</InlineCode> adds{" "}
             <InlineCode>clearable</InlineCode> and <InlineCode>revealPassword</InlineCode> actions

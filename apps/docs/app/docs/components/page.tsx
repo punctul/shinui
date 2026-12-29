@@ -61,7 +61,7 @@ export default function ComponentsCatalogPage() {
         }
         actions={
           <>
-            <Button href="/docs/hooks" variant="outline" rightSlot={<ArrowRight size={ICONS.md} />}>
+            <Button href="/docs/hooks" variant="outline" endSlot={<ArrowRight size={ICONS.md} />}>
               Browse hooks
             </Button>
             <Button href="/docs/benchmarks" variant="ghost">
@@ -71,7 +71,7 @@ export default function ComponentsCatalogPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Boxes size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Boxes size={ICONS.xs} />}>
               {SITE_STATS.componentCount} components
             </Badge>
             <Badge variant="outline" density="compact">

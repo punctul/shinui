@@ -2,14 +2,67 @@
 
 import { clamp, getLinearScale } from "@punctul/shared/math";
 import { useMemo } from "react";
+import type { ChartReferenceArea } from "../chart/parts/ChartReferenceAreas";
+import type { ChartDataPoint, ChartPadding, ChartSeries } from "../chart/types";
+import { DEFAULT_SERIES_COLORS } from "../chart/types";
 import {
   formatDefaultTick,
   getSampledIndices,
   normalizeData,
   toFiniteNumber,
-} from "../chart/chart-utils";
-import type { ChartDataPoint, ChartPadding, ChartSeries } from "../chart/types";
-import { DEFAULT_SERIES_COLORS } from "../chart/types";
+} from "../chart/utils/chart-utils";
+
+/** Fractional position of a source row among the sampled rows, clamped to the sampled range. */
+function sourceToSampledIndex(sourceIndices: readonly number[], sourceIndex: number): number {
+  const lastIdx = sourceIndices.length - 1;
+  if (sourceIndex <= sourceIndices[0]!) return 0;
+  if (sourceIndex >= sourceIndices[lastIdx]!) return lastIdx;
+  let lo = 0;
+  let hi = lastIdx;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sourceIndices[mid]! <= sourceIndex) lo = mid;
+    else hi = mid;
+  }
+  const lowVal = sourceIndices[lo]!;
+  const highVal = sourceIndices[hi]!;
+  return highVal === lowVal ? lo : lo + (sourceIndex - lowVal) / (highVal - lowVal);
+}
+
+/**
+ * Reference areas are authored against source rows. When the category axis is
+ * sampled, remap index-axis bands to sampled slots and drop the ones outside
+ * the visible window.
+ */
+export function mapReferenceAreasToSampled(
+  areas: readonly ChartReferenceArea[],
+  sourceIndices: readonly number[],
+  indexAxis: "x" | "y",
+  domainStart: number,
+): readonly ChartReferenceArea[] {
+  if (areas.length === 0 || sourceIndices.length === 0) return areas;
+  return areas.flatMap((area) => {
+    if (area.axis !== indexAxis || !Number.isFinite(area.from) || !Number.isFinite(area.to)) {
+      return [area];
+    }
+    const from = Math.min(area.from, area.to);
+    const to = Math.max(area.from, area.to);
+    if (
+      to - domainStart < sourceIndices[0]! ||
+      from - domainStart > sourceIndices[sourceIndices.length - 1]!
+    ) {
+      return [];
+    }
+    return [
+      {
+        ...area,
+        from: sourceToSampledIndex(sourceIndices, from - domainStart),
+        to: sourceToSampledIndex(sourceIndices, to - domainStart),
+        label: area.label ?? `${from}–${to}`,
+      },
+    ];
+  });
+}
 
 interface UseBarChartLayoutOptions {
   visibleData: readonly (number | ChartDataPoint | Record<string, unknown>)[];

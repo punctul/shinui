@@ -237,8 +237,6 @@ export function TabsTrigger({
   disabled,
   startSlot,
   endSlot,
-  leftSlot,
-  rightSlot,
   onClick,
   onFocus,
   ref: forwardedRef,
@@ -249,8 +247,6 @@ export function TabsTrigger({
 }: TabsTriggerProps) {
   const { value, setValue, activationMode, baseId, roving, color: contextColor } = useTabsContext();
   const isSelected = value === triggerValue;
-  const leadingSlot = startSlot ?? leftSlot;
-  const trailingSlot = endSlot ?? rightSlot;
   const tabId = `${baseId}-tab-${triggerValue}`;
   const panelId = `${baseId}-panel-${triggerValue}`;
 
@@ -315,13 +311,11 @@ export function TabsTrigger({
         onFocus?.(event);
       }}
     >
-      {leadingSlot && (
-        <span className="shin-slot shin-tabs-slot shin-tabs-slot-left">{leadingSlot}</span>
+      {startSlot && (
+        <span className="shin-slot shin-tabs-slot shin-tabs-slot-start">{startSlot}</span>
       )}
       {children}
-      {trailingSlot && (
-        <span className="shin-slot shin-tabs-slot shin-tabs-slot-right">{trailingSlot}</span>
-      )}
+      {endSlot && <span className="shin-slot shin-tabs-slot shin-tabs-slot-end">{endSlot}</span>}
     </button>
   );
 }

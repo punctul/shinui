@@ -48,10 +48,8 @@ import { InfiniteList, VirtualList, VirtualListItem } from "@punctul/core/virtua
 | interactive | boolean | false | Enables hover and focus-within affordances for clickable rows |
 | selected | boolean | false | Applies the selected row background; selection semantics stay with the consumer |
 | disabled | boolean | false | Dims the row and exposes aria-disabled |
-| startSlot | ReactNode | — | Logical inline-start content rendered before the main text, such as an icon or row identifier; preferred over the deprecated `leftSlot` alias |
-| endSlot | ReactNode | — | Logical inline-end content rendered after the main text, such as a badge or timestamp; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
-| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
+| startSlot | ReactNode | — | Logical inline-start content rendered before the main text, such as an icon or row identifier |
+| endSlot | ReactNode | — | Logical inline-end content rendered after the main text, such as a badge or timestamp |
 
 ### InfiniteList
 

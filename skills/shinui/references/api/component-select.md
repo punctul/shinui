@@ -36,11 +36,10 @@ import { NativeSelect } from "@punctul/core/select/native";
 | density | 'compact' \| 'default' \| 'ultra' | 'default' | Padding and height density scale |
 | variant | 'default' \| 'filled' \| 'flush' | 'default' | Visual skin of the trigger surface |
 | disabled | boolean | false | Disables interaction with select trigger |
-| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl and shows a required indicator on the label |
+| required | boolean | false | Forwards aria-required to the trigger button when used standalone or inside FormControl and shows a required indicator on the label. With `name`, an empty value also blocks `Form` / `useForm` submission |
 | label | ReactNode | — | Visible field label rendered above the trigger and wired via aria-labelledby |
 | description | ReactNode | — | Canonical helper text shown below the trigger when there is no error |
 | error | ReactNode | — | Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid |
-| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
 | clearable | boolean | false | Shows an accessible clear button next to the trigger when a value is selected |
 | clearLabel | string | 'Clear selection' | Accessible label for the clear button |
 | loading | boolean | false | Replaces dropdown items with a loading status row (role='status') and marks the trigger aria-busy |
@@ -78,10 +77,8 @@ import { NativeSelect } from "@punctul/core/select/native";
 | value * | string | — | Value represented by this option |
 | label | string | — | Display label for the trigger; required when children are not plain text (icons, rich JSX) |
 | disabled | boolean | false | Disables option from keyboard and mouse selection |
-| startSlot | ReactNode | — | Logical inline-start icon or avatar; preferred over the deprecated `leftSlot` alias |
-| endSlot | ReactNode | — | Logical inline-end icon or meta content slot; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
-| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
+| startSlot | ReactNode | — | Logical inline-start icon or avatar |
+| endSlot | ReactNode | — | Logical inline-end icon or meta content slot |
 
 ### SelectGroup
 
@@ -104,7 +101,6 @@ import { NativeSelect } from "@punctul/core/select/native";
 | label | ReactNode | — | Accessible top label |
 | description | ReactNode | — | Canonical helper text shown below the select when there is no error; rendered with aria-describedby |
 | error | ReactNode | — | Validation error rendered with role='alert'; takes precedence over description and sets aria-invalid |
-| helperText | ReactNode | — | Deprecated alias for `description`; `description` takes precedence |
 | placeholder | string | — | Renders a disabled hidden placeholder <option> when no value is selected |
 | hideChevron | boolean | false | Hides the custom SVG chevron |
 

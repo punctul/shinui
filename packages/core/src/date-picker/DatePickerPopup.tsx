@@ -20,12 +20,11 @@ import {
   useId,
   useRef,
 } from "react";
-import { FieldError, FieldHelper, useField } from "../utils/field";
-import { CloseIcon } from "../utils/icons";
-import { Portal } from "../utils/Portal";
-import type { TriggerRender } from "../utils/render";
-import { renderTrigger } from "../utils/renderTrigger";
-import { useInheritedDensity } from "../utils/use-inherited-density";
+import { FieldClearButton, FieldShell, useField } from "../internal/components/field";
+import { Portal } from "../internal/components/Portal";
+import { useInheritedDensity } from "../internal/hooks/use-inherited-density";
+import type { TriggerRender } from "../internal/render/render";
+import { renderTrigger } from "../internal/render/renderTrigger";
 import type { DatePickerTriggerRenderProps } from "./types";
 
 interface DatePickerPopupOptions {
@@ -254,6 +253,7 @@ interface DatePickerEditableControlProps {
   openCalendarLabel: string;
   contentId: string;
   required?: boolean | undefined;
+  name?: string | undefined;
   ariaLabel?: string | undefined;
   ariaLabelledBy?: string | undefined;
   ariaInvalid?: AriaAttributes["aria-invalid"] | undefined;
@@ -286,6 +286,7 @@ function DatePickerEditableControl({
   openCalendarLabel,
   contentId,
   required,
+  name,
   ariaLabel,
   ariaLabelledBy,
   ariaInvalid,
@@ -321,6 +322,7 @@ function DatePickerEditableControl({
         id={id}
         type="text"
         className="shin-date-picker-input"
+        data-shin-name={name}
         value={value}
         placeholder={placeholder}
         disabled={isDisabled || undefined}
@@ -350,25 +352,10 @@ function DatePickerEditableControl({
       >
         <DatePickerCalendarIcon />
       </button>
-      {showClear && <DatePickerClearButton label={clearLabel} onClear={onClear} />}
+      {showClear && (
+        <FieldClearButton className="shin-date-picker-clear" label={clearLabel} onClear={onClear} />
+      )}
     </div>
-  );
-}
-
-/**
- * Shared clear-selection button rendered as a sibling of the trigger button so
- * interactive controls are never nested.
- */
-function DatePickerClearButton({ label, onClear }: { label: string; onClear: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      className="shin-date-picker-clear shin-touch-target"
-      onClick={onClear}
-    >
-      <CloseIcon width={10} height={10} strokeWidth={2.5} />
-    </button>
   );
 }
 
@@ -401,6 +388,7 @@ interface DatePickerFieldShellProps extends Omit<HTMLAttributes<HTMLDivElement>,
   triggerContent: ReactNode;
   editable?:
     | {
+        name?: string | undefined;
         value: string;
         placeholder: string;
         openCalendarLabel: string;
@@ -473,7 +461,7 @@ export function DatePickerFieldShell({
     id: triggerId,
     prefix: "date-picker",
     error,
-    helperText: description,
+    description,
     ariaInvalid: ariaInvalid ?? (ariaIsInvalid ? "true" : undefined),
     ariaDescribedBy,
   });
@@ -508,6 +496,7 @@ export function DatePickerFieldShell({
           openCalendarLabel={editable.openCalendarLabel}
           contentId={contentId}
           required={required}
+          name={editable.name}
           ariaLabel={ariaLabel}
           ariaLabelledBy={resolvedAriaLabelledBy}
           ariaInvalid={fieldInvalid ? "true" : ariaInvalid}
@@ -543,7 +532,13 @@ export function DatePickerFieldShell({
             content={triggerContent}
           />
 
-          {showClear && <DatePickerClearButton label={clearLabel} onClear={onClear} />}
+          {showClear && (
+            <FieldClearButton
+              className="shin-date-picker-clear"
+              label={clearLabel}
+              onClear={onClear}
+            />
+          )}
         </>
       )}
 
@@ -593,23 +588,19 @@ export function DatePickerFieldShell({
   if (!hasField) return root;
 
   return (
-    <div className="shin-date-picker-field" data-invalid={fieldInvalid ? "true" : undefined}>
-      {label && (
-        <label id={labelId} htmlFor={fieldId} className="shin-field-label">
-          {label}
-          {required && (
-            <span className="shin-field-required" aria-hidden="true">
-              *
-            </span>
-          )}
-        </label>
-      )}
+    <FieldShell
+      className="shin-date-picker-field"
+      id={labelId}
+      htmlFor={fieldId}
+      label={label}
+      required={required}
+      isInvalid={fieldInvalid}
+      error={error}
+      errorId={errorId}
+      description={description}
+      helperId={helperId}
+    >
       {root}
-      {error ? (
-        <FieldError id={errorId}>{error}</FieldError>
-      ) : description ? (
-        <FieldHelper id={helperId}>{description}</FieldHelper>
-      ) : null}
-    </div>
+    </FieldShell>
   );
 }

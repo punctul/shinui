@@ -125,14 +125,14 @@ describe("DropdownMenu", () => {
     expect(handleSelect).not.toHaveBeenCalled();
   });
 
-  test("renders leftSlot and rightSlot on DropdownMenuItem", () => {
+  test("renders startSlot and endSlot on DropdownMenuItem", () => {
     render(
       <DropdownMenu defaultOpen={true}>
         <DropdownMenuTrigger>Trigger</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem
-            leftSlot={<span data-testid="item-icon">⚙️</span>}
-            rightSlot={<span data-testid="item-shortcut">⌘S</span>}
+            startSlot={<span data-testid="item-icon">⚙️</span>}
+            endSlot={<span data-testid="item-shortcut">⌘S</span>}
           >
             Settings
           </DropdownMenuItem>
@@ -143,34 +143,8 @@ describe("DropdownMenu", () => {
     expect(screen.getByTestId("item-icon")).toBeDefined();
     expect(screen.getByTestId("item-shortcut")).toBeDefined();
     const item = screen.getByRole("menuitem");
-    expect(item.querySelector(".shin-menu-item-slot-left")).not.toBeNull();
-    expect(item.querySelector(".shin-menu-item-slot-right")).not.toBeNull();
-  });
-
-  test("supports startSlot/endSlot on DropdownMenuItem with precedence over leftSlot/rightSlot", () => {
-    render(
-      <DropdownMenu defaultOpen={true}>
-        <DropdownMenuTrigger>Trigger</DropdownMenuTrigger>
-        <DropdownMenuContent>
-          <DropdownMenuItem
-            startSlot={<span data-testid="menu-start">S</span>}
-            endSlot={<span data-testid="menu-end">E</span>}
-            leftSlot={<span data-testid="menu-legacy-left">L</span>}
-            rightSlot={<span data-testid="menu-legacy-right">R</span>}
-          >
-            Settings
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>,
-    );
-
-    expect(screen.getByTestId("menu-start")).toBeDefined();
-    expect(screen.getByTestId("menu-end")).toBeDefined();
-    expect(screen.queryByTestId("menu-legacy-left")).toBeNull();
-    expect(screen.queryByTestId("menu-legacy-right")).toBeNull();
-    const item = screen.getByRole("menuitem");
-    expect(item.querySelector(".shin-menu-item-slot-left")).not.toBeNull();
-    expect(item.querySelector(".shin-menu-item-slot-right")).not.toBeNull();
+    expect(item.querySelector(".shin-menu-item-slot-start")).not.toBeNull();
+    expect(item.querySelector(".shin-menu-item-slot-end")).not.toBeNull();
   });
 
   test("render (element form) uses an arbitrary element as the trigger", () => {

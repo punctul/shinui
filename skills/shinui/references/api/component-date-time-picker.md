@@ -34,11 +34,13 @@ import { DateTimePicker } from "@punctul/core/date-time-picker";
 | description | ReactNode | — | Canonical helper text shown below the trigger when there is no error |
 | error | ReactNode | — | Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid |
 | placeholder | string | 'Select date and time...' | Trigger placeholder text |
+| clearLabel | string | 'Clear date and time' | Accessible label for the clear button |
+| dialogLabel | string | 'Choose date and time' | Accessible label for the calendar popup |
 | formatDateTime | (date: Date, locale?: string, calendar?: string) => string | — | Custom trigger formatting function |
 | minDate | Date | — | Earliest selectable date and time. The time portion constrains the boundary day. |
 | maxDate | Date | — | Latest selectable date and time. The time portion constrains the boundary day. |
 | disabled | boolean \| ((date: Date) => boolean) | false | Disables the trigger or individual calendar dates |
-| required | boolean | false | Forwards aria-required to the trigger button |
+| required | boolean | false | Forwards aria-required to the trigger button. With `name`, an empty value also blocks `Form` / `useForm` submission |
 | locale | string | 'default' | BCP 47 locale for trigger, calendar, and time labels |
 | calendar | string | 'gregory' | Calendar system identifier; 'auto' follows the locale |
 | captionLayout | 'label' \| 'dropdown' \| 'dropdown-months' \| 'dropdown-years' \| 'level' | 'label' | Calendar header layout |

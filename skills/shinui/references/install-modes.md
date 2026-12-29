@@ -104,6 +104,8 @@ In this mode:
 - Run `bunx shinui diff <name>` before taking an upstream update; then re-add with `--overwrite`
   only after reviewing the diff.
 - Do not eject a component the team does not intend to own and review.
+- Shared helpers are ejected into a `shinui/` folder beside the `utils` file. `--overwrite` never
+  replaces the `utils` file. `@/*` follows `paths` in `tsconfig.json` / `jsconfig.json`.
 
 ## 4. Which mode to recommend
 

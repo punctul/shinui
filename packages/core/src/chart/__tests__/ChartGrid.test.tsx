@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { render } from "@testing-library/react";
-import { ChartGrid } from "../ChartGrid";
+import { ChartGrid } from "../parts/ChartGrid";
 
 describe("<ChartGrid /> Micro-primitive", () => {
   const defaultPad = { top: 20, right: 20, bottom: 30, left: 40 };

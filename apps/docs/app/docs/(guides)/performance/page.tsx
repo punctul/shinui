@@ -75,8 +75,8 @@ export default function PerformancePage() {
             <Button
               href="/docs/benchmarks"
               variant="solid"
-              leftSlot={<Gauge size={ICONS.md} />}
-              rightSlot={<ArrowRight size={ICONS.md} />}
+              startSlot={<Gauge size={ICONS.md} />}
+              endSlot={<ArrowRight size={ICONS.md} />}
             >
               Run the live suite
             </Button>
@@ -291,7 +291,7 @@ export default function PerformancePage() {
             on your own hardware.
           </Text>
           <div className="mt-md flex flex-wrap gap-sm">
-            <Button href="/docs/benchmarks" variant="solid" leftSlot={<Gauge size={ICONS.sm} />}>
+            <Button href="/docs/benchmarks" variant="solid" startSlot={<Gauge size={ICONS.sm} />}>
               Open the stress suite
             </Button>
             <Button href="/docs/components/data-table" variant="outline">

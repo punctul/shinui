@@ -102,3 +102,11 @@ export const DEFAULT_SERIES_COLORS = [
 ] as const;
 
 export type ChartMarkerShape = "circle" | "square" | "diamond";
+
+/** Localizable screen-reader text for brush zoom (`onBrushChange`). */
+export interface ChartBrushLabels {
+  /** Pointer and keyboard instructions describing the brush. */
+  instructions?: string | undefined;
+  /** Announcement after a range is applied (default: "Visible range {from} to {to}"). */
+  visibleRange?: ((from: number, to: number) => string) | undefined;
+}

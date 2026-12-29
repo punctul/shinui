@@ -254,17 +254,14 @@ flowchart LR
 
 ## 6. Execution Protocol (Definition of Done per Item)
 
-Every component or hook pulled from this plan follows the mandatory 5-step checklist in
+Every component or hook pulled from this plan follows the mandatory checklist in
 [`AGENTS.md`](../AGENTS.md) §3.4 and the verification gates in [Review Gates](./review-gates.md):
 
-1. **Package manifest & exports:** register the subpath export (dual ESM/CJS + types) in
-   `packages/core/package.json` (or the target package manifest) and update bundle-budget guards
-   if applicable.
-2. **CSS manifest & contracts:** import component CSS from `packages/core/src/styles/index.css`
-   using [CSS Naming](./css-naming.md) and [Theme Tokens](./tokens.md) (`var(--shin-*)`, no raw
-   typography/color/layer literals, no `!important`).
-3. **CLI registry:** rebuild via `bun run --filter shinui build:registry` and verify ejection
-   smoke tests pass.
+1. **Manifests:** run `bun run gen` for the subpath export and CSS import, and update bundle-budget
+   guards if applicable.
+2. **CSS contracts:** follow [CSS Naming](./css-naming.md) and [Theme Tokens](./tokens.md)
+   (`var(--shin-*)`, no raw typography/color/layer literals, no `!important`).
+3. **CLI registry:** `bun run gen` rebuilds it; verify the ejection smoke tests pass.
 4. **Docs playground & metadata:** add `doc.ts` and `playground.tsx` under `apps/docs/content/`,
    register the slug in `apps/docs/content/nav.ts`, and run
    `bun run --cwd apps/docs build:content-registry`.

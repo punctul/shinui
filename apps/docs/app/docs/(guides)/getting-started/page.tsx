@@ -77,7 +77,7 @@ export default function GettingStartedPage() {
             <Button
               href="/docs/components"
               variant="outline"
-              rightSlot={<ArrowRight size={ICONS.md} />}
+              endSlot={<ArrowRight size={ICONS.md} />}
             >
               Browse components
             </Button>
@@ -252,13 +252,13 @@ export default function GettingStartedPage() {
         >
           <CodeBlock code={CLI_QUICKSTART} language="bash" variant="terminal" filename="terminal" />
           <div className="mt-md flex flex-wrap gap-sm">
-            <Button href="/docs/cli" variant="outline" leftSlot={<Terminal size={ICONS.sm} />}>
+            <Button href="/docs/cli" variant="outline" startSlot={<Terminal size={ICONS.sm} />}>
               CLI &amp; distribution guide
             </Button>
             <Button
               href="/docs/components/button"
               variant="ghost"
-              rightSlot={<ArrowRight size={ICONS.sm} />}
+              endSlot={<ArrowRight size={ICONS.sm} />}
             >
               Inspect Button
             </Button>

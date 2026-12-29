@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { act, renderHook } from "@testing-library/react";
 import { useCallback, useState } from "react";
-import { useRowExpandClose } from "../use-row-expand-close";
+import { useRowExpandClose } from "../hooks/use-row-expand-close";
 
 describe("useRowExpandClose", () => {
   test("keeps handleToggleExpand stable across expansion toggles", () => {

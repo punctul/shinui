@@ -45,25 +45,13 @@ export const doc = {
       component: "ContextMenuItem",
       name: "startSlot",
       type: "ReactNode",
-      description: "Logical inline-start slot; preferred over the deprecated `leftSlot` alias",
+      description: "Logical inline-start slot",
     },
     {
       component: "ContextMenuItem",
       name: "endSlot",
       type: "ReactNode",
-      description: "Logical inline-end slot; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "ContextMenuItem",
-      name: "leftSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
-    },
-    {
-      component: "ContextMenuItem",
-      name: "rightSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
+      description: "Logical inline-end slot",
     },
     {
       component: "ContextMenuItem",

@@ -9,7 +9,7 @@ const PRIMITIVES_IMPORT_RE =
 interface NormalizeAliases {
   /** Import alias for ejected hooks (e.g. "@/hooks/shinui"). */
   hooks: string;
-  /** Import alias prefix for shared lib helpers (e.g. "@/lib"). */
+  /** Import alias prefix for shared lib helpers (e.g. "@/lib/shinui"). */
   lib: string;
   /** Import alias for the cn/utils helper without extension (e.g. "@/lib/utils"). */
   utils?: string | undefined;
@@ -19,7 +19,7 @@ interface NormalizeAliases {
 
 const DEFAULT_ALIASES: NormalizeAliases = {
   hooks: "@/hooks/shinui",
-  lib: "@/lib",
+  lib: "@/lib/shinui",
   utils: "@/lib/utils",
   components: "@/components/shinui",
 };
@@ -84,7 +84,10 @@ export function normalizeImports(
     .replace(/from\s+["']\.\/Slot["']/g, 'from "./slot"');
 
   for (const { sourceStem, targetStem } of CORE_UTIL_IMPORT_REWRITES) {
-    const pattern = new RegExp(`from\\s+["'](?:\\.\\.\\/)+utils\\/${sourceStem}["']`, "g");
+    const pattern = new RegExp(
+      `from\\s+["'](?:\\.\\.\\/)+internal\\/(?:[a-z]+\\/)?${sourceStem}["']`,
+      "g",
+    );
     result = result.replace(pattern, `from "${lib}/${targetStem}"`);
   }
 
@@ -102,5 +105,6 @@ export function normalizeImports(
     .replace(/from\s+["']@punctul\/shared\/date["']/g, `from "${lib}/date"`)
     .replace(/from\s+["']@punctul\/shared\/ansi["']/g, `from "${lib}/ansi"`)
     .replace(/from\s+["']@punctul\/shared\/diff["']/g, `from "${lib}/diff"`)
+    .replace(/from\s+["']@punctul\/shared\/text["']/g, `from "${lib}/search-text"`)
     .replace(/from\s+["']@punctul\/tokens["']/g, `from "${lib}/tokens"`);
 }

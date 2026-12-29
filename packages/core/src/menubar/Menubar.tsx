@@ -3,19 +3,9 @@
 import { useRegisterRovingItem } from "@punctul/primitives/a11y";
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { getNodeText, isRtlElement, mergeRefs } from "@punctul/shared/dom";
+import { composeEventHandlers, getNodeText, isRtlElement, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-} from "react";
-import { Popover, PopoverContent } from "../popover/Popover";
-import { usePopoverContext } from "../popover/PopoverContext";
+import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef } from "react";
 import {
   MenuCoreProvider,
   MenuItemBase,
@@ -25,8 +15,10 @@ import {
   useMenuCore,
   useMenuFocusRestore,
   useMenuRoving,
-} from "../utils/menu-core";
-import { renderButtonTrigger } from "../utils/renderButtonTrigger";
+} from "../internal/menu/menu-core";
+import { renderButtonTrigger } from "../internal/render/renderButtonTrigger";
+import { Popover, PopoverContent } from "../popover/Popover";
+import { usePopoverContext } from "../popover/PopoverContext";
 import {
   MenubarContext,
   MenubarMenuContext,
@@ -284,7 +276,7 @@ export function MenubarTrigger({
     "aria-controls": popoverId,
     "data-state": open ? "open" : "closed",
     tabIndex: rovingProps?.tabIndex ?? 0,
-    onClick: (event: MouseEvent<HTMLButtonElement>) => {
+    onClick: composeEventHandlers(onClick, () => {
       if (menuCore.openFocusTargetRef) {
         menuCore.openFocusTargetRef.current = "first";
       }
@@ -294,15 +286,13 @@ export function MenubarTrigger({
         menubar.closeOthers(menu.id);
         setOpen(true);
       }
-      onClick?.(event);
-    },
-    onPointerEnter: (event) => {
+    }),
+    onPointerEnter: composeEventHandlers(onPointerEnter, (event) => {
       if (event.pointerType === "mouse") {
         menubar.openOnHover(menu.id);
       }
-      onPointerEnter?.(event);
-    },
-    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+    }),
+    onKeyDown: composeEventHandlers(onKeyDown, (event: KeyboardEvent<HTMLButtonElement>) => {
       if (
         event.key === KEYS.ArrowDown ||
         event.key === KEYS.ArrowUp ||
@@ -321,12 +311,8 @@ export function MenubarTrigger({
       } else {
         rovingProps?.onKeyDown(event);
       }
-      onKeyDown?.(event);
-    },
-    onFocus: (event) => {
-      rovingProps?.onFocus();
-      onFocus?.(event);
-    },
+    }),
+    onFocus: composeEventHandlers(onFocus, () => rovingProps?.onFocus()),
     className,
     children,
   };
@@ -352,7 +338,7 @@ export function MenubarContent({
       role="menu"
       {...props}
       className={cn("shin-menubar-content", "shin-floating-surface", className)}
-      onKeyDown={(event) => {
+      onKeyDown={composeEventHandlers(onKeyDown, (event) => {
         if (event.key === KEYS.Tab) {
           // APG: Tab closes the open menu and lets focus continue naturally.
           menu.setOpen(false);
@@ -363,8 +349,7 @@ export function MenubarContent({
             : event.key === KEYS.ArrowRight;
           menubar.openAdjacent(menu.id, forward ? 1 : -1);
         }
-        onKeyDown?.(event);
-      }}
+      })}
     >
       {children}
     </PopoverContent>

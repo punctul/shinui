@@ -168,9 +168,9 @@ export function AutoPlayground<T extends object>({
 
   const recordValues = values as Record<string, unknown>;
   const fallbackSlotKey = schemaEntries.find(([_, conf]) => conf.type === "slot")?.[0];
-  const activeSlotName = (recordValues.leftSlot ??
+  const activeSlotName = (recordValues.startSlot ??
     recordValues.slot ??
-    recordValues.rightSlot ??
+    recordValues.endSlot ??
     recordValues.icon ??
     (fallbackSlotKey ? recordValues[fallbackSlotKey] : undefined)) as string | undefined;
   const slotIcon = activeSlotName ? getPresetIcon(activeSlotName) : null;

@@ -1,7 +1,7 @@
 import { cn } from "@punctul/shared/style";
 import type { ShinDensity, ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
-import { FieldError, FieldHelper, FieldLabel, useField } from "../utils/field";
+import { FieldError, FieldHelper, FieldLabel, useField } from "../internal/components/field";
 
 export interface InputProps extends Omit<ComponentProps<"input">, "size"> {
   variant?: ShinFieldVariant;
@@ -10,16 +10,10 @@ export interface InputProps extends Omit<ComponentProps<"input">, "size"> {
   error?: ReactNode;
   /** Canonical helper text shown below the input when there is no error. */
   description?: ReactNode;
-  /** @deprecated Use `description` instead. */
-  helperText?: ReactNode;
-  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  /** Logical inline-start slot. */
   startSlot?: ReactNode;
-  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  /** Logical inline-end slot. */
   endSlot?: ReactNode;
-  /** @deprecated Use `startSlot` instead. */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `endSlot` instead. */
-  rightSlot?: ReactNode;
 }
 
 /**
@@ -33,11 +27,8 @@ export function Input({
   label,
   error,
   description,
-  helperText,
   startSlot,
   endSlot,
-  leftSlot,
-  rightSlot,
   id: providedId,
   disabled,
   required,
@@ -46,9 +37,6 @@ export function Input({
   ref,
   ...props
 }: InputProps) {
-  const effectiveHelper = description ?? helperText;
-  const leadingSlot = startSlot ?? leftSlot;
-  const trailingSlot = endSlot ?? rightSlot;
   const {
     fieldId: inputId,
     errorId,
@@ -59,7 +47,7 @@ export function Input({
     id: providedId,
     prefix: "input",
     error,
-    helperText: effectiveHelper,
+    description,
     ariaInvalid,
     ariaDescribedBy,
   });
@@ -78,8 +66,8 @@ export function Input({
         data-invalid={isInvalid ? "true" : undefined}
         data-disabled={disabled ? "true" : undefined}
       >
-        {leadingSlot && (
-          <span className="shin-slot shin-input-slot shin-input-slot-left">{leadingSlot}</span>
+        {startSlot && (
+          <span className="shin-slot shin-input-slot shin-input-slot-start">{startSlot}</span>
         )}
 
         <input
@@ -93,14 +81,14 @@ export function Input({
           {...props}
         />
 
-        {trailingSlot && (
-          <span className="shin-slot shin-input-slot shin-input-slot-right">{trailingSlot}</span>
+        {endSlot && (
+          <span className="shin-slot shin-input-slot shin-input-slot-end">{endSlot}</span>
         )}
       </div>
 
       {error && <FieldError id={errorId}>{error}</FieldError>}
 
-      {!error && effectiveHelper && <FieldHelper id={helperId}>{effectiveHelper}</FieldHelper>}
+      {!error && description && <FieldHelper id={helperId}>{description}</FieldHelper>}
     </div>
   );
 }

@@ -1,17 +1,17 @@
 import { getSquarifiedTreemap } from "@punctul/shared/math";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, CSSProperties, Ref } from "react";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { ChartRectPatternOverlay } from "../chart/ChartPattern";
-import { renderChartState } from "../chart/ChartState";
-import { ChartSurface } from "../chart/ChartSurface";
-import { defaultFormatValue, toFiniteNumber, truncateSvgLabel } from "../chart/chart-utils";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { ChartRectPatternOverlay } from "../chart/parts/ChartPattern";
+import { renderChartState } from "../chart/parts/ChartState";
+import { ChartSurface } from "../chart/parts/ChartSurface";
 import {
   type ChartFitProps,
   type ChartPattern,
   type ChartStateProps,
   DEFAULT_SERIES_COLORS,
 } from "../chart/types";
+import { defaultFormatValue, toFiniteNumber, truncateSvgLabel } from "../chart/utils/chart-utils";
 
 export interface TreemapDataItem {
   label: string;

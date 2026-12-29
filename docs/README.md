@@ -2,7 +2,7 @@
 
 > **Type:** Index · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-25
-> **Applies to:** v0.3.x
+> **Applies to:** v0.4.x
 > **Canonical for:** documentation navigation, document lifecycle, and writing conventions
 > **Related:** [Architecture](./architecture.md) · [Composition](./composition.md) · [Roadmap](./roadmap.md) · [Review Gates](./review-gates.md)
 
@@ -80,7 +80,7 @@ Every document must start with a metadata block:
 ```md
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** YYYY-MM-DD
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** the topics this document owns
 > **Related:** [..](./..) · [..](./..)
 ```

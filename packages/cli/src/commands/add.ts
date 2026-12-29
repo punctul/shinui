@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
   getRegistryItem,
@@ -84,6 +84,21 @@ export function resolveItemFileTarget(
   };
 }
 
+function exportsCn(source: string): boolean {
+  if (/export\s+(?:async\s+)?(?:function|const|let|var)\s+cn\b/.test(source)) return true;
+  for (const match of source.matchAll(/export\s*\{([^}]*)\}/g)) {
+    const specifiers = (match[1] ?? "").split(",");
+    for (const raw of specifiers) {
+      const specifier = raw.trim();
+      if (!specifier || /^type\s+/.test(specifier)) continue;
+      const parts = specifier.split(/\s+as\s+/);
+      const exportedName = (parts[1] ?? parts[0] ?? "").trim();
+      if (exportedName === "cn") return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Ejects registry items (and their transitive registry dependencies) into a
  * project directory. Shared by the `add` command and the ejection smoke test.
@@ -122,7 +137,14 @@ export function ejectItems(
         item,
         file.name,
       );
-      const shouldWrite = options.overwrite || !existsSync(targetPath);
+      // The utils file is shared with the project's own helpers: never replace it.
+      const exists = existsSync(targetPath);
+      const shouldWrite = !exists || (options.overwrite === true && item.name !== "cn");
+      if (exists && item.name === "cn" && !exportsCn(readFileSync(targetPath, "utf-8"))) {
+        logger.warn(
+          `${display} exists but does not export "cn". Add it yourself; components import it from there.`,
+        );
+      }
 
       if (!shouldWrite) {
         planned.push({

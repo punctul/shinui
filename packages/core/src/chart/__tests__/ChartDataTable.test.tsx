@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { render } from "@testing-library/react";
-import { ChartDataTable } from "../ChartDataTable";
+import { ChartDataTable } from "../parts/ChartDataTable";
 
 describe("<ChartDataTable /> accessible mirror", () => {
   test("caps large tables and records the sampled row count", () => {

@@ -72,9 +72,11 @@ export function initCommand(cwd = process.cwd(), options: InitOptions = {}): voi
   });
   for (const file of result.files) {
     if (file.status === "skipped") {
-      console.log(
-        logger.dim(`  Skipped ${file.file} (already exists, use --overwrite to replace)`),
-      );
+      const message =
+        file.item === "cn"
+          ? `  Skipped ${file.file} (already exists; never overwritten)`
+          : `  Skipped ${file.file} (already exists, use --overwrite to replace)`;
+      console.log(logger.dim(message));
       continue;
     }
     if (file.item === "cn") {

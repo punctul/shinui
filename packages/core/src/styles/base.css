@@ -59,6 +59,12 @@ html:has(dialog:modal) {
     outline-offset: var(--shin-focus-offset);
   }
 
+  /* Virtual-focus lists (Combobox, Command) never match :focus-visible. */
+  .shin-option-item[data-active="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
   :where(
     .shin-button,
     .shin-input-wrapper,

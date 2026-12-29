@@ -17,14 +17,10 @@ export function Badge({
   overflowCount = 99,
   startSlot,
   endSlot,
-  leftSlot,
-  rightSlot,
   style,
   children,
   ...props
 }: BadgeProps) {
-  const leadingSlot = startSlot ?? leftSlot;
-  const trailingSlot = endSlot ?? rightSlot;
   const isCountMode = count !== undefined;
   const safeCount =
     typeof count === "number" && Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
@@ -49,8 +45,8 @@ export function Badge({
       {...colorProps}
       {...props}
     >
-      {leadingSlot && (
-        <span className="shin-slot shin-badge-slot shin-badge-slot-left">{leadingSlot}</span>
+      {startSlot && (
+        <span className="shin-slot shin-badge-slot shin-badge-slot-start">{startSlot}</span>
       )}
       {dot && <span className="shin-badge-dot" aria-hidden="true" />}
       {isCountMode && !children ? (
@@ -69,9 +65,7 @@ export function Badge({
           )
         </span>
       )}
-      {trailingSlot && (
-        <span className="shin-slot shin-badge-slot shin-badge-slot-right">{trailingSlot}</span>
-      )}
+      {endSlot && <span className="shin-slot shin-badge-slot shin-badge-slot-end">{endSlot}</span>}
     </span>
   );
 }

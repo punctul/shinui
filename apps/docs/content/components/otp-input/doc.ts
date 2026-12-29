@@ -67,12 +67,6 @@ export const doc = {
     },
     {
       component: "OtpInput",
-      name: "helperText",
-      type: "ReactNode",
-      description: "Deprecated alias for `description`; `description` takes precedence",
-    },
-    {
-      component: "OtpInput",
       name: "density",
       type: "'compact' | 'default' | 'ultra'",
       defaultValue: "'default'",

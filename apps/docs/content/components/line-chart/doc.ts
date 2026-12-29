@@ -246,5 +246,11 @@ export const doc = {
       description:
         "Fired with the brushed absolute source-index range; a plain click clears it (null)",
     },
+    {
+      component: "LineChart",
+      name: "brushLabels",
+      type: "{ instructions?: string; visibleRange?: (from: number, to: number) => string }",
+      description: "Localized screen-reader instructions and range announcement for the brush",
+    },
   ],
 } satisfies DocItem;

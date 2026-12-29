@@ -1,5 +1,5 @@
 export interface CoreUtilFileSpec {
-  /** Filename inside `packages/core/src/utils/`. */
+  /** Path inside `packages/core/src/internal/`. */
   sourceFile: string;
   /** Emitted filename inside the consumer's `lib/` directory. */
   targetFile: string;
@@ -16,13 +16,13 @@ export interface CoreUtilManifestEntry {
   registryDependencies: readonly string[];
   /** Source -> ejected file mappings for this util item. */
   files: readonly CoreUtilFileSpec[];
-  /** Optional CSS file inside `packages/core/src/utils/` inlined into consuming components. */
+  /** Optional CSS path inside `packages/core/src/internal/` inlined into consuming components. */
   inlineCss?: string | undefined;
 }
 
 /**
  * Single source of truth for internal helper modules under
- * `packages/core/src/utils/` that ship as ejectable CLI `util` items.
+ * `packages/core/src/internal/` that ship as ejectable CLI `util` items.
  * Used by both `scripts/build-registry.ts` and `src/utils/normalize.ts`.
  */
 export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
@@ -30,22 +30,22 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     name: "slot",
     description: "Clone-free element merging engine for the render prop",
     registryDependencies: ["cn", "dom"],
-    files: [{ sourceFile: "Slot.tsx", targetFile: "slot.tsx", sourceStem: "Slot" }],
+    files: [{ sourceFile: "render/Slot.tsx", targetFile: "slot.tsx", sourceStem: "Slot" }],
   },
   {
     name: "render",
     description: "Types-only render prop helpers for trigger composition",
     registryDependencies: [],
-    files: [{ sourceFile: "render.ts", targetFile: "render.ts", sourceStem: "render" }],
+    files: [{ sourceFile: "render/render.ts", targetFile: "render.ts", sourceStem: "render" }],
   },
   {
     name: "portal",
     description: "SSR-safe portal that escapes ancestor overflow and stacking contexts",
     registryDependencies: [],
     files: [
-      { sourceFile: "Portal.tsx", targetFile: "portal.tsx", sourceStem: "Portal" },
+      { sourceFile: "components/Portal.tsx", targetFile: "portal.tsx", sourceStem: "Portal" },
       {
-        sourceFile: "portal-context.ts",
+        sourceFile: "components/portal-context.ts",
         targetFile: "portal-context.ts",
         sourceStem: "portal-context",
       },
@@ -57,7 +57,7 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     registryDependencies: ["cn", "slot", "render"],
     files: [
       {
-        sourceFile: "renderTrigger.tsx",
+        sourceFile: "render/renderTrigger.tsx",
         targetFile: "render-trigger.tsx",
         sourceStem: "renderTrigger",
       },
@@ -69,7 +69,7 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     registryDependencies: ["button", "slot", "render"],
     files: [
       {
-        sourceFile: "renderButtonTrigger.tsx",
+        sourceFile: "render/renderButtonTrigger.tsx",
         targetFile: "render-button-trigger.tsx",
         sourceStem: "renderButtonTrigger",
       },
@@ -79,8 +79,10 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     name: "menu-core",
     description: "Shared roving-focus menu item engine for DropdownMenu, Menubar and ContextMenu",
     registryDependencies: ["cn", "dom"],
-    files: [{ sourceFile: "menu-core.tsx", targetFile: "menu-core.tsx", sourceStem: "menu-core" }],
-    inlineCss: "menu.css",
+    files: [
+      { sourceFile: "menu/menu-core.tsx", targetFile: "menu-core.tsx", sourceStem: "menu-core" },
+    ],
+    inlineCss: "menu/menu.css",
   },
   {
     name: "use-delayed-close",
@@ -88,7 +90,7 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     registryDependencies: [],
     files: [
       {
-        sourceFile: "use-delayed-close.ts",
+        sourceFile: "hooks/use-delayed-close.ts",
         targetFile: "use-delayed-close.ts",
         sourceStem: "use-delayed-close",
       },
@@ -100,7 +102,7 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     registryDependencies: ["use-delayed-close"],
     files: [
       {
-        sourceFile: "use-hover-surface.ts",
+        sourceFile: "hooks/use-hover-surface.ts",
         targetFile: "use-hover-surface.ts",
         sourceStem: "use-hover-surface",
       },
@@ -112,7 +114,7 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     registryDependencies: [],
     files: [
       {
-        sourceFile: "use-swipe-dismiss.ts",
+        sourceFile: "hooks/use-swipe-dismiss.ts",
         targetFile: "use-swipe-dismiss.ts",
         sourceStem: "use-swipe-dismiss",
       },
@@ -124,7 +126,7 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     registryDependencies: [],
     files: [
       {
-        sourceFile: "use-inherited-density.ts",
+        sourceFile: "hooks/use-inherited-density.ts",
         targetFile: "use-inherited-density.ts",
         sourceStem: "use-inherited-density",
       },
@@ -136,7 +138,7 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
     registryDependencies: ["cn"],
     files: [
       {
-        sourceFile: "OptionGroup.tsx",
+        sourceFile: "components/OptionGroup.tsx",
         targetFile: "option-group.tsx",
         sourceStem: "OptionGroup",
       },
@@ -144,20 +146,20 @@ export const CORE_UTILS_MANIFEST: readonly CoreUtilManifestEntry[] = [
   },
   {
     name: "field",
-    description: "Shared field shell: IDs, ARIA wiring, label, error, and helper parts",
-    registryDependencies: ["dom"],
-    files: [{ sourceFile: "field.tsx", targetFile: "field.tsx", sourceStem: "field" }],
+    description: "Shared field shell: IDs, ARIA wiring, label, error, helper, and clear button",
+    registryDependencies: ["cn", "dom", "icons"],
+    files: [{ sourceFile: "components/field.tsx", targetFile: "field.tsx", sourceStem: "field" }],
   },
   {
     name: "icons",
-    description: "Shared internal SVG glyphs for chevron, close, check, and copy controls",
+    description: "Shared internal SVG glyphs for chevron, close, check, search, and copy controls",
     registryDependencies: [],
-    files: [{ sourceFile: "icons.tsx", targetFile: "icons.tsx", sourceStem: "icons" }],
+    files: [{ sourceFile: "components/icons.tsx", targetFile: "icons.tsx", sourceStem: "icons" }],
   },
 ];
 
 /**
- * Matches a resolved file name under `packages/core/src/utils/` to its
+ * Matches a resolved file name under `packages/core/src/internal/` to its
  * owning manifest entry. Sorted longest-stem first so `renderButtonTrigger`
  * wins over `renderTrigger` and `render`.
  */
@@ -177,7 +179,7 @@ export function findCoreUtilByFileName(fileName: string): string | null {
 }
 
 /**
- * Precomputed `../utils/<sourceStem>` -> `<targetStem>` rewrite pairs, ordered
+ * Precomputed `../internal/<group>/<sourceStem>` -> `<targetStem>` rewrite pairs, ordered
  * longest-first so prefixes never collide.
  */
 export const CORE_UTIL_IMPORT_REWRITES: readonly {

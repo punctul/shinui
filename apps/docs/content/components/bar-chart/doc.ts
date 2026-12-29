@@ -185,6 +185,12 @@ export const doc = {
     },
     {
       component: "BarChart",
+      name: "brushLabels",
+      type: "{ instructions?: string; visibleRange?: (from: number, to: number) => string }",
+      description: "Localized screen-reader instructions and range announcement for the brush",
+    },
+    {
+      component: "BarChart",
       name: "syncId",
       type: "string",
       description: "Shares the hover crosshair/index across charts with the same id",

@@ -16,14 +16,10 @@ export function Alert({
   animate = false,
   startSlot,
   endSlot,
-  leftSlot,
-  rightSlot,
   style,
   children,
   ...props
 }: AlertProps) {
-  const leadingSlot = startSlot ?? leftSlot;
-  const trailingSlot = endSlot ?? rightSlot;
   const isUrgent = color === "danger" || color === "warning";
   const role = live ? (isUrgent ? "alert" : "status") : undefined;
 
@@ -39,13 +35,11 @@ export function Alert({
       {...colorProps}
       {...props}
     >
-      {leadingSlot && (
-        <span className="shin-slot shin-alert-slot shin-alert-slot-left">{leadingSlot}</span>
+      {startSlot && (
+        <span className="shin-slot shin-alert-slot shin-alert-slot-start">{startSlot}</span>
       )}
       <div className="shin-alert-content">{children}</div>
-      {trailingSlot && (
-        <span className="shin-slot shin-alert-slot shin-alert-slot-right">{trailingSlot}</span>
-      )}
+      {endSlot && <span className="shin-slot shin-alert-slot shin-alert-slot-end">{endSlot}</span>}
     </div>
   );
 }

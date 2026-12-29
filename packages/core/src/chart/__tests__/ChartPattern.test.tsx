@@ -11,7 +11,7 @@ import {
   ChartSeriesPatternDefs,
   chartArcPaths,
   chartPatternInk,
-} from "../ChartPattern";
+} from "../parts/ChartPattern";
 
 const normalize = (value: string) => value.replace(/\s+/g, " ");
 

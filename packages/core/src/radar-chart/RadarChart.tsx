@@ -2,16 +2,16 @@ import { clamp, getPolarCoordinates } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { getColorProps, type ShinColorProp } from "@punctul/tokens";
 import type { ComponentProps, Ref } from "react";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { ChartPolygonPatternOverlay, resolveSeriesDash } from "../chart/ChartPattern";
-import { renderChartState } from "../chart/ChartState";
-import { toFiniteNumber } from "../chart/chart-utils";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { ChartPolygonPatternOverlay, resolveSeriesDash } from "../chart/parts/ChartPattern";
+import { renderChartState } from "../chart/parts/ChartState";
 import {
   type ChartFitProps,
   type ChartPattern,
   type ChartStateProps,
   DEFAULT_SERIES_COLORS,
 } from "../chart/types";
+import { toFiniteNumber } from "../chart/utils/chart-utils";
 
 export interface RadarPoint {
   label: string;

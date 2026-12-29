@@ -2,7 +2,7 @@
 
 > **Type:** Guide · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-27
-> **Applies to:** v0.1.x
+> **Applies to:** v0.4.x
 > **Canonical for:** token architecture, OKLCH palette, density scales, Tailwind bridge
 > **Related:** [CSS Naming](./css-naming.md) · [Architecture](./architecture.md) · [Review Gates](./review-gates.md)
 
@@ -116,6 +116,12 @@ Rules of engagement:
 
 #### B. Semantic Spacing (density-aware)
 ShinUI provides three density tiers passed via each component's `density?: "compact" | "default" | "ultra"` prop. Components read semantic tokens from `tokens.css`, which remaps them per tier. Default-density components omit `data-density` when `density` is omitted, so token values and component-specific density styles inherit from the nearest `[data-density]` ancestor wrapper (for example `<div data-density="compact">…</div>`) or fall back to the `:root` `default` tier. Passing `density` explicitly emits `data-density="<tier>"` on the component root and overrides any ancestor wrapper. Data components whose default tier is `compact` (`Table`, `DataTable`, `VirtualList`, `InfiniteList`, `TreeView`, `Command`, `CodeBlock`, `DescriptionList`, `Timeline`) keep emitting `data-density="compact"` unless you pass an explicit `density` prop — inside a density wrapper, set `density` on those components to override their compact default. Portalled overlays render under `document.body`, outside the wrapper DOM. When `density` is omitted, they resolve the nearest `[data-density]` ancestor of their trigger/reference element at open time and emit that tier on the portalled surface — covering `Popover`, `DropdownMenu`, `Menubar` menus, `Select`, `Combobox`, `ContextMenu`, `Tooltip`, `HoverCard`, and the `DatePicker`/`RangeDatePicker`/`DateTimePicker` popups; an explicit `density` prop still wins. Overlays opened without a trigger anchor (for example controlled overlays with no trigger element) fall back to the `:root` default. The opt-in `Toaster portal` surface has no trigger anchor or `density` prop, so it uses the `:root` defaults (an inline `Toaster` inherits normally). Native `<dialog>` modals (`Modal`, `AlertDialog`, `CommandDialog`) render in place and inherit ancestor density through the DOM directly.
+
+Tokens read by more than one component live in `tokens.css`. Tokens owned by a single component are
+declared in that component's stylesheet with the same three tiers: `form-gap`, `tab-*`, `switch-*`,
+`card-title-*`, `calendar-*`, `slider-*`, `dropzone-*`, and `timeline-*`. They exist only when that
+stylesheet is loaded, and unlayered app CSS overrides them as before. `bun run check:spacing` verifies
+that each owner declares the same set in every tier. The table lists both kinds.
 
 | Token Property | `density="compact"` | `density="default"` | `density="ultra"` |
 | :--- | :---: | :---: | :---: |

@@ -198,7 +198,7 @@ export interface ResolvedAliases {
   utilsAlias: string;
   /** Absolute path of the shared lib directory. */
   libDir: string;
-  /** Import alias used for shared lib helpers (e.g. "@/lib"). */
+  /** Import alias used for shared lib helpers (e.g. "@/lib/shinui"). */
   libAlias: string;
   /** Import alias used for ejected hooks (e.g. "@/hooks/shinui"). */
   hooksAlias: string;
@@ -206,9 +206,42 @@ export interface ResolvedAliases {
   componentsAlias: string;
 }
 
+/**
+ * Directory that `@/*` or `~/*` points to, from the project's tsconfig `paths`
+ * (e.g. "./src/*"). Falls back to the project root.
+ * shortcut: `extends` is not followed; follow it if a template needs it.
+ */
+function aliasBaseDir(prefix: string, cwd: string): string {
+  for (const name of ["tsconfig.json", "tsconfig.app.json", "jsconfig.json"]) {
+    const file = resolve(cwd, name);
+    if (!existsSync(file)) continue;
+    // tsconfig allows comments and trailing commas; strings are kept as they are
+    // because "@/*" looks like the start of a comment.
+    const text = readFileSync(file, "utf-8")
+      .replace(/^\uFEFF/, "")
+      .replace(/("(?:\\.|[^"\\])*")|\/\/.*|\/\*[\s\S]*?\*\//g, "$1")
+      .replace(/,(\s*[}\]])/g, "$1");
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      continue;
+    }
+    const options = isPlainRecord(parsed) ? parsed.compilerOptions : undefined;
+    if (!isPlainRecord(options) || !isPlainRecord(options.paths)) continue;
+    const targets = options.paths[`${prefix}/*`];
+    const target = Array.isArray(targets) ? targets[0] : undefined;
+    if (typeof target !== "string") continue;
+    const baseUrl = typeof options.baseUrl === "string" ? options.baseUrl : ".";
+    return join(baseUrl, target.replace(/\*$/, ""));
+  }
+  return ".";
+}
+
 function aliasToPath(alias: string, cwd = process.cwd()): string {
-  const rel = alias === "@" || alias === "~" ? "." : alias.replace(/^[@~]\//, "");
-  return resolveWithin(cwd, rel);
+  const match = /^([@~])(?:\/(.*))?$/.exec(alias);
+  if (!match) return resolveWithin(cwd, alias);
+  return resolveWithin(cwd, join(aliasBaseDir(match[1] ?? "@", cwd), match[2] ?? "."));
 }
 
 function deriveLibAlias(utilsAlias: string): string {
@@ -228,18 +261,21 @@ export function resolveAliases(config: ShinUIConfig, cwd = process.cwd()): Resol
     normalizeAlias(config.aliases.utils, DEFAULT_CONFIG.aliases.utils),
   );
   const utilsPath = aliasToPath(utilsAlias, root);
-  if (utilsPath === root) {
+  if (utilsPath === root || utilsAlias === "@" || utilsAlias === "~") {
     throw new Error(
       `Invalid aliases.utils "${config.aliases.utils}": must point to a file inside the project directory.`,
     );
   }
+  // Helpers get their own folder so they never collide with the project's own
+  // `lib/date.ts` and friends. Only `cn` lives at the configured utils path.
+  const libAlias = `${deriveLibAlias(utilsAlias)}/shinui`;
   return {
     componentsDir: aliasToPath(componentsAlias, root),
     hooksDir: aliasToPath(hooksAlias, root),
     utilsPath,
     utilsAlias,
-    libDir: dirname(utilsPath),
-    libAlias: deriveLibAlias(utilsAlias),
+    libDir: join(dirname(utilsPath), "shinui"),
+    libAlias,
     hooksAlias,
     componentsAlias,
   };

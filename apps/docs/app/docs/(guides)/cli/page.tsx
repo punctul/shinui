@@ -76,10 +76,10 @@ export default function CliPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Package size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Package size={ICONS.xs} />}>
               Subpath packages
             </Badge>
-            <Badge variant="outline" density="compact" leftSlot={<Terminal size={ICONS.xs} />}>
+            <Badge variant="outline" density="compact" startSlot={<Terminal size={ICONS.xs} />}>
               Source ejection
             </Badge>
           </>
@@ -201,7 +201,9 @@ export default function CliPage() {
               </Text>
               <Text variant="muted">
                 Because ejected code imports your local utilities, a diff is the safest way to
-                separate upstream changes from intentional local edits.
+                separate upstream changes from intentional local edits. Shared helpers go into{" "}
+                <InlineCode>lib/shinui/</InlineCode>, and your <InlineCode>utils</InlineCode> file
+                is never overwritten.
               </Text>
             </div>
           </div>
@@ -311,7 +313,7 @@ export default function CliPage() {
             <Button
               href="/docs/components"
               variant="outline"
-              rightSlot={<ArrowRight size={ICONS.sm} />}
+              endSlot={<ArrowRight size={ICONS.sm} />}
             >
               Browse the registry
             </Button>

@@ -2,16 +2,20 @@
 
 import type { ShinColorProp } from "@punctul/tokens";
 import { type ComponentProps, type Ref, useId, useState } from "react";
-import { CartesianAxes } from "../chart/CartesianAxes";
-import { ChartGrid } from "../chart/ChartGrid";
-import type { ChartLegendProps } from "../chart/ChartLegend";
-import { ChartSeriesPatternDefs } from "../chart/ChartPattern";
-import { type ChartReferenceArea, ChartReferenceAreas } from "../chart/ChartReferenceAreas";
-import { type ChartReferenceLine, ChartReferenceLines } from "../chart/ChartReferenceLines";
-import { renderChartState } from "../chart/ChartState";
-import { ChartSurface } from "../chart/ChartSurface";
-import { ChartTooltip } from "../chart/ChartTooltip";
+import { useCartesianChrome } from "../chart/hooks/use-cartesian-chrome";
+import { useChartInteraction } from "../chart/hooks/use-chart-interaction";
+import { useSeriesToggle } from "../chart/hooks/use-series-toggle";
+import { CartesianAxes } from "../chart/parts/CartesianAxes";
+import { ChartGrid } from "../chart/parts/ChartGrid";
+import type { ChartLegendProps } from "../chart/parts/ChartLegend";
+import { ChartSeriesPatternDefs } from "../chart/parts/ChartPattern";
+import { type ChartReferenceArea, ChartReferenceAreas } from "../chart/parts/ChartReferenceAreas";
+import { type ChartReferenceLine, ChartReferenceLines } from "../chart/parts/ChartReferenceLines";
+import { renderChartState } from "../chart/parts/ChartState";
+import { ChartSurface } from "../chart/parts/ChartSurface";
+import { ChartTooltip } from "../chart/parts/ChartTooltip";
 import type {
+  ChartBrushLabels,
   ChartDataPoint,
   ChartFitProps,
   ChartGridConfig,
@@ -20,11 +24,8 @@ import type {
   ChartStateProps,
 } from "../chart/types";
 import { DEFAULT_SERIES_COLORS } from "../chart/types";
-import { useCartesianChrome } from "../chart/use-cartesian-chrome";
-import { useChartInteraction } from "../chart/use-chart-interaction";
-import { useSeriesToggle } from "../chart/use-series-toggle";
 import { BarMarks } from "./BarMarks";
-import { useBarChartLayout } from "./use-bar-chart-layout";
+import { mapReferenceAreasToSampled, useBarChartLayout } from "./use-bar-chart-layout";
 
 export interface BarChartProps extends ComponentProps<"svg">, ChartFitProps, ChartStateProps {
   /** Array of single-series data points, numbers, or multi-series record objects */
@@ -84,6 +85,8 @@ export interface BarChartProps extends ComponentProps<"svg">, ChartFitProps, Cha
   xDomain?: readonly [number, number] | undefined;
   /** Called with the brushed absolute index range; a plain click clears it (null). */
   onBrushChange?: ((domain: [number, number] | null) => void) | undefined;
+  /** Localized brush instructions and range announcement. */
+  brushLabels?: ChartBrushLabels | undefined;
   /** Shares the hover highlight across charts with the same id. */
   syncId?: string | undefined;
   /** Additional container classes */
@@ -126,6 +129,7 @@ export function BarChart({
   referenceAreas = [],
   xDomain,
   onBrushChange,
+  brushLabels,
   syncId,
   animate = true,
   accessibleData = true,
@@ -238,50 +242,15 @@ export function BarChart({
     orientation: isHorizontal ? "y" : "x",
     xDomain,
     onBrushChange,
+    brushLabels,
     sampledSourceIndices: sampled ? sourceIndices : undefined,
     formatValue,
   });
 
   const indexAxis = isHorizontal ? "y" : "x";
-  const resolvedReferenceAreas: readonly ChartReferenceArea[] =
-    sampled && referenceAreas.length > 0 && sourceIndices.length > 0
-      ? referenceAreas.flatMap((area) => {
-          if (area.axis !== indexAxis || !Number.isFinite(area.from) || !Number.isFinite(area.to)) {
-            return [area];
-          }
-          const mapSourceToSampled = (sourceIndex: number): number => {
-            const first = sourceIndices[0]!;
-            const lastIdx = sourceIndices.length - 1;
-            const last = sourceIndices[lastIdx]!;
-            if (sourceIndex <= first) return 0;
-            if (sourceIndex >= last) return lastIdx;
-            let lo = 0;
-            let hi = lastIdx;
-            while (lo + 1 < hi) {
-              const mid = (lo + hi) >> 1;
-              if (sourceIndices[mid]! <= sourceIndex) lo = mid;
-              else hi = mid;
-            }
-            const lowVal = sourceIndices[lo]!;
-            const highVal = sourceIndices[hi]!;
-            return highVal === lowVal ? lo : lo + (sourceIndex - lowVal) / (highVal - lowVal);
-          };
-          const relFrom = Math.min(area.from, area.to) - domainStart;
-          const relTo = Math.max(area.from, area.to) - domainStart;
-          const minSource = sourceIndices[0]!;
-          const maxSource = sourceIndices[sourceIndices.length - 1]!;
-          if (relTo < minSource || relFrom > maxSource) return [];
-          return [
-            {
-              ...area,
-              from: mapSourceToSampled(relFrom),
-              to: mapSourceToSampled(relTo),
-              label:
-                area.label ?? `${Math.min(area.from, area.to)}–${Math.max(area.from, area.to)}`,
-            },
-          ];
-        })
-      : referenceAreas;
+  const resolvedReferenceAreas = sampled
+    ? mapReferenceAreasToSampled(referenceAreas, sourceIndices, indexAxis, domainStart)
+    : referenceAreas;
 
   const stateNode = renderChartState({
     loading,

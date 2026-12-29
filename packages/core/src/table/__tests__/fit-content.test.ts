@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { measureColumnFitWidth } from "../fit-content";
+import { measureColumnFitWidth } from "../utils/fit-content";
 
 const created: HTMLElement[] = [];
 

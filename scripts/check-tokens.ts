@@ -217,6 +217,9 @@ for (const name of Object.keys(SHIN_CONTAINERS)) {
 }
 
 const RAW_VALUE_ALLOW = /^(?:var|calc|clamp)\(/;
+/** `max()`/`min()` may only choose between tokens, so a raw literal inside still fails. */
+const TOKEN_COMPARISON_ALLOW =
+  /^(?:max|min)\(\s*var\(--shin-[\w-]+\)(?:\s*,\s*var\(--shin-[\w-]+\))+\s*\)$/;
 const KEYWORD_ALLOW = /^(?:inherit|initial|unset|revert|normal|auto|none)$/;
 const RELATIVE_SIZE_ALLOW = /^[0-9.]+(?:em|%)$/;
 const FONT_WEIGHT_KEYWORD_ALLOW = /^(?:normal|bold|bolder|lighter)$/;
@@ -239,6 +242,7 @@ for (const file of cssFiles) {
 
     const allowed =
       RAW_VALUE_ALLOW.test(value) ||
+      TOKEN_COMPARISON_ALLOW.test(value) ||
       KEYWORD_ALLOW.test(value) ||
       (property === "font-size" && RELATIVE_SIZE_ALLOW.test(value)) ||
       (property === "font-weight" && FONT_WEIGHT_KEYWORD_ALLOW.test(value));

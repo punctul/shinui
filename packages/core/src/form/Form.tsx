@@ -15,6 +15,7 @@ import { cn } from "@punctul/shared/style";
 import {
   type SubmitEvent,
   type SyntheticEvent,
+  startTransition,
   useCallback,
   useId,
   useMemo,
@@ -39,6 +40,34 @@ function normalizeServerErrors(
     }
   }
   return out;
+}
+
+type FormAction = (data: FormData) => unknown;
+
+/**
+ * The submit button's function `formAction`. React keeps it off the DOM and
+ * skips it once we `preventDefault`, so read it from the props React stored.
+ */
+function getSubmitterAction(submitter: Element | null): FormAction | undefined {
+  if (!submitter) return undefined;
+  const key = Object.keys(submitter).find((name) => name.startsWith("__reactProps$"));
+  if (!key) return undefined;
+  const props = (submitter as unknown as Record<string, { formAction?: unknown }>)[key];
+  return typeof props?.formAction === "function" ? (props.formAction as FormAction) : undefined;
+}
+
+/** Runs an action inside a transition so `useActionState` reports `isPending`. */
+function runFormAction(action: FormAction, data: FormData): Promise<void> {
+  return new Promise((resolve, reject) => {
+    startTransition(async () => {
+      try {
+        await action(data);
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
 }
 
 /**
@@ -73,6 +102,7 @@ export function Form({
   const reducedMotion = useReducedMotion();
   const [isPendingAction, setIsPendingAction] = useState(false);
   const isSubmittingRef = useRef(false);
+  const nativeSubmitRef = useRef(false);
 
   // A function `action` is a React 19 Action we invoke ourselves after client
   // validation; only a non-empty string action is a native navigation target.
@@ -124,9 +154,9 @@ export function Form({
       event.preventDefault();
 
       const target = event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-      if (target?.name) {
-        const errorMsg = getConstraintErrorMessage(target, messages);
-        setFieldError(target.name, errorMsg);
+      const name = target?.name || target?.getAttribute("data-shin-name");
+      if (name) {
+        setFieldError(name, getConstraintErrorMessage(target, messages));
       }
     },
     [messages, setFieldError],
@@ -135,7 +165,21 @@ export function Form({
   // Form submit handler with Standard Schema & HTML5 verification
   const handleSubmit = useCallback(
     async (event: SubmitEvent<HTMLFormElement>) => {
+      // Our own `requestSubmit` after async validation: let the browser navigate.
+      if (nativeSubmitRef.current) return;
+
       const formEl = internalRef.current;
+      if (!formEl) return;
+
+      // Read everything from the event before the first `await`: React clears
+      // `currentTarget`, and the values must match what the user submitted.
+      const submitter =
+        (event.nativeEvent as globalThis.SubmitEvent | undefined)?.submitter ?? null;
+      const submitterAction = getSubmitterAction(submitter);
+      const submitterNativeAction = !submitterAction ? submitter?.getAttribute("formaction") : null;
+      const runnable = submitterAction ?? (submitterNativeAction ? undefined : actionFn);
+      const skipValidation = Boolean(submitter?.hasAttribute("formnovalidate"));
+      const data = new FormData(formEl, submitter);
 
       // We own client-side submission whenever a schema or `onSubmit` handler is
       // present, or when there is no native `action` to navigate to. Preventing
@@ -143,91 +187,96 @@ export function Form({
       // too late and the browser would navigate away.
       // A function `action` is a React 19 Action and must run, so only a
       // non-empty string action is treated as a native navigation target.
-      const hasNativeAction = Boolean(nativeAction && nativeAction.length > 0);
-      const prevented = Boolean(schema || onSubmit || actionFn || !hasNativeAction || formInstance);
+      const hasNativeAction = !submitterAction && Boolean(submitterNativeAction || nativeAction);
+      const prevented = Boolean(schema || onSubmit || runnable || !hasNativeAction || formInstance);
       if (prevented) {
         event.preventDefault();
       }
 
-      if (isSubmittingRef.current) return;
+      if (isSubmittingRef.current) {
+        event.preventDefault();
+        return;
+      }
       isSubmittingRef.current = true;
 
       try {
         // A useForm instance owns its own engine; delegate instead of validating
         // twice and merging two error stores.
-        if (formInstance) {
+        if (formInstance && !skipValidation) {
           await formInstance.handleSubmit(async () => {
-            if (onSubmit) await onSubmit(event);
-            if (actionFn && formEl) await actionFn(new FormData(formEl));
+            if (onSubmit) await onSubmit(event, data);
+            if (runnable) await runFormAction(runnable, data);
           })(event);
           return;
         }
 
-        if (!formEl) {
-          if (onSubmit) {
-            setIsPendingAction(true);
-            try {
-              await onSubmit(event);
-            } finally {
-              setIsPendingAction(false);
-            }
-          }
-          return;
-        }
-
-        const values = readFormValues(formEl);
-
         // Stay synchronous when there is no async schema so the constraint path
         // (and error clearing) settles in the same tick.
-        const { errors, firstInvalidName } = schema
-          ? await collectFormErrors({
-              values,
-              fields: [],
-              form: formEl,
-              schema,
-              messages,
-            })
-          : collectConstraintErrors({ fields: [], form: formEl, messages });
+        if (!skipValidation) {
+          const { errors, firstInvalidName } = schema
+            ? await collectFormErrors({
+                values: readFormValues(formEl),
+                fields: [],
+                form: formEl,
+                schema,
+                messages,
+              })
+            : collectConstraintErrors({ fields: [], form: formEl, messages });
 
-        if (Object.keys(errors).length > 0) {
-          // Replace (not merge) so fixed fields stop showing stale errors.
-          errorStore.replaceLocal(errors);
+          if (Object.keys(errors).length > 0) {
+            // Without a schema this still runs inside the submit event, so it also
+            // stops a native navigation that was about to send invalid data.
+            event.preventDefault();
+            // Replace (not merge) so fixed fields stop showing stale errors.
+            errorStore.replaceLocal(errors);
 
-          if (scrollOnError && firstInvalidName) {
-            const targetEl = resolveFormControlElement(
-              formEl,
-              firstInvalidName,
-              `${formId}-${firstInvalidName}`,
-            );
-            if (targetEl) {
-              targetEl.focus();
-              targetEl.scrollIntoView?.({
-                behavior: reducedMotion ? "auto" : "smooth",
-                block: "center",
-              });
+            if (scrollOnError && firstInvalidName) {
+              const targetEl = resolveFormControlElement(
+                formEl,
+                firstInvalidName,
+                `${formId}-${firstInvalidName}`,
+              );
+              if (targetEl) {
+                targetEl.focus();
+                targetEl.scrollIntoView?.({
+                  behavior: reducedMotion ? "auto" : "smooth",
+                  block: "center",
+                });
+              }
             }
+            return;
           }
-          return;
         }
 
         // Validation passed: clear any previously captured local errors.
         errorStore.replaceLocal({});
 
-        if (onSubmit || actionFn) {
+        if (onSubmit || runnable) {
           setIsPendingAction(true);
           try {
             if (onSubmit) {
-              await onSubmit(event);
+              await onSubmit(event, data);
             }
             // Invoke a React 19 function action ourselves (it was preventDefault-ed).
-            if (actionFn && formEl) {
-              await actionFn(new FormData(formEl));
+            if (runnable) {
+              await runFormAction(runnable, data);
             }
           } finally {
             setIsPendingAction(false);
           }
-        } else if (hasNativeAction && formEl && prevented) {
-          formEl.submit();
+        } else if (hasNativeAction && prevented) {
+          if (!submitter) {
+            formEl.submit();
+          } else {
+            // Resubmit through the same button so its name, value and
+            // `formaction` are kept (`form.submit()` drops all three).
+            nativeSubmitRef.current = true;
+            try {
+              formEl.requestSubmit(submitter);
+            } finally {
+              nativeSubmitRef.current = false;
+            }
+          }
         }
       } finally {
         isSubmittingRef.current = false;

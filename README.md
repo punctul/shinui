@@ -92,7 +92,8 @@ The public docs app deploys to Vercel as a Next.js project.
 - **Build Command:** configured in `apps/docs/vercel.json` — builds the workspace packages first,
   then the docs app. Leave the dashboard override empty.
 - **Install Command:** default (`bun install`, auto-detected from the root `bun.lock`).
-- **Environment variables:** none.
+- **Environment variables:** `NEXT_PUBLIC_SITE_URL` (optional) — public origin for canonical URLs,
+  Open Graph, robots, and the sitemap. Defaults to `https://shinui.dev`.
 
 Workspace packages export `dist/` output, which is gitignored, so Vercel must run the root
 `bun run build` before `next build`.
@@ -106,11 +107,8 @@ bun run test:unit       # unit test suite
 bun run test:coverage     # unit tests + coverage gate
 bun run typecheck         # TypeScript 7 project-wide
 bun run lint              # Biome
-bun run check:docs        # docs links, metadata, naming, and hook API parity
-bun run check:tokens      # token / Tailwind parity
-bun run check:widths      # semantic max-width containers
-bun run check:dogfood     # consumer-app dogfooding + component-first styling
-bun run check:packages    # npm publish readiness
+bun run check             # every repository gate (after a build)
+bun run gen               # exports map, CSS manifest, registries, agent skill
 bun run dev:docs          # docs site
 
 # Targeted Playwright scope while iterating / before commit:

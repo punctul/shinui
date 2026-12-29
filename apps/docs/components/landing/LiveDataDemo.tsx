@@ -38,7 +38,7 @@ export function LiveDataDemo() {
     <Card className="overflow-hidden">
       <CardHeader>
         <div className="flex flex-wrap items-center gap-xs">
-          <Badge variant="soft" density="compact" leftSlot={<Zap size={ICONS.xs} />}>
+          <Badge variant="soft" density="compact" startSlot={<Zap size={ICONS.xs} />}>
             Client island
           </Badge>
           <Badge variant="outline" density="compact">
@@ -82,10 +82,10 @@ export function LiveDataDemo() {
             >
               {(row) => (
                 <VirtualListItem
-                  leftSlot={
+                  startSlot={
                     <code className="w-20 shrink-0">#{numberFormatter.format(row + 1)}</code>
                   }
-                  rightSlot={
+                  endSlot={
                     <span className="flex shrink-0 items-center gap-md">
                       <span className="hidden sm:inline">tenant-{row % 12}</span>
                       <Badge

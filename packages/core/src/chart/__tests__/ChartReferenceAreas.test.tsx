@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { render } from "@testing-library/react";
-import { ChartReferenceAreas } from "../ChartReferenceAreas";
+import { ChartReferenceAreas } from "../parts/ChartReferenceAreas";
 
 const pad = { top: 0, right: 0, bottom: 0, left: 0 };
 

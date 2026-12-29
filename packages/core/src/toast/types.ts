@@ -54,6 +54,8 @@ export interface ToastMessages<T> {
 }
 
 export interface ToasterProps extends ComponentProps<"section"> {
+  /** Accessible name of the toast region (default: "Notifications"). */
+  "aria-label"?: string | undefined;
   position?: ToastPosition;
   richColors?: boolean;
   expand?: boolean;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { normalizeData } from "..";
-import { formatDefaultTick } from "../chart-utils";
+import { formatDefaultTick } from "../utils/chart-utils";
 
 describe("Chart Primitives & Utilities", () => {
   test("normalizeData transforms number arrays into ChartDataPoint objects", () => {

@@ -63,8 +63,9 @@ export const doc = {
     {
       component: "Form",
       name: "onSubmit",
-      type: "(event: SubmitEvent<HTMLFormElement>) => void | Promise<void>",
-      description: "Client-side submit callback invoked after schema and HTML5 validation pass",
+      type: "(event: SubmitEvent<HTMLFormElement>, data: FormData) => void | Promise<void>",
+      description:
+        "Client-side submit callback invoked after schema and HTML5 validation pass. Read `data` rather than `event.currentTarget`, which is cleared after a schema runs",
     },
     {
       component: "FormField",

@@ -44,7 +44,7 @@ describe("ShinUI composition rules (React 19 idioms)", () => {
     for (const entry of readdirSync(SRC_DIR)) {
       const dir = resolve(SRC_DIR, entry);
       if (!statSync(dir).isDirectory()) continue;
-      if (entry === "__tests__" || entry === "styles" || entry === "utils") continue;
+      if (entry === "__tests__" || entry === "styles" || entry === "internal") continue;
       const hasTests = readdirSync(dir).includes("__tests__");
       if (!hasTests) missing.push(entry);
     }

@@ -3,11 +3,12 @@
 import { useFloatingOverlay } from "@punctul/primitives/overlay";
 import { useMergedRefs } from "@punctul/primitives/performance";
 import { KEYS } from "@punctul/shared/constants";
+import { composeEventHandlers } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { Children, useEffect, useRef } from "react";
-import { positionMatchReferenceWidth } from "../utils/OptionGroup";
-import { Portal } from "../utils/Portal";
-import { useInheritedDensity } from "../utils/use-inherited-density";
+import { positionMatchReferenceWidth } from "../internal/components/OptionGroup";
+import { Portal } from "../internal/components/Portal";
+import { useInheritedDensity } from "../internal/hooks/use-inherited-density";
 import { useSelectContext } from "./SelectContext";
 import type { SelectContentProps } from "./types";
 
@@ -123,9 +124,7 @@ export function SelectContent({
           "shin-floating-surface",
           className,
         )}
-        onKeyDown={(event) => {
-          onKeyDown?.(event);
-          if (event.defaultPrevented) return;
+        onKeyDown={composeEventHandlers(onKeyDown, (event) => {
           if (event.key === KEYS.Tab) {
             triggerRef.current?.focus();
             setOpen(false);
@@ -149,19 +148,24 @@ export function SelectContent({
             );
             options[nextIdx]?.focus();
           }
-        }}
+        })}
         {...props}
       >
         {loading ? (
-          <div className="shin-select-state" role="status" aria-live="polite" aria-busy="true">
+          <div
+            className="shin-option-state shin-select-state"
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+          >
             {loadingContent}
           </div>
         ) : hasError ? (
-          <div className="shin-select-state" role="alert">
+          <div className="shin-option-state shin-select-state" role="alert">
             {errorContent}
           </div>
         ) : showEmpty ? (
-          <div className="shin-select-state" role="status">
+          <div className="shin-option-state shin-select-state" role="status">
             {emptyContent}
           </div>
         ) : (

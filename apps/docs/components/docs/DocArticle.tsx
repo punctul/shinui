@@ -18,7 +18,7 @@ import type { TocItem } from "./toc-types";
 interface DocArticleProps {
   doc: DocItemView;
   kind: "component" | "hook";
-  /** TOC entries for content-rendered extra sections, inserted after the playground. */
+  /** TOC entries for content-rendered extra sections, inserted after the installation section. */
   extraToc?: readonly TocItem[] | undefined;
   children?: ReactNode;
 }
@@ -34,11 +34,11 @@ function buildToc(
   return [
     { id: "overview", label: "Overview" },
     { id: "playground", label: "Playground" },
+    { id: "installation", label: "Installation" },
     ...(extraToc ?? []),
     ...(doc.notes && doc.notes.length > 0 ? [{ id: "notes", label: "Usage notes" }] : []),
     { id: "props", label: isHook ? "Parameters" : "Props" },
     ...(hasReturns ? [{ id: "returns", label: "Returns" }] : []),
-    { id: "installation", label: "Installation" },
   ];
 }
 
@@ -88,6 +88,20 @@ export async function DocArticle({ doc, kind, extraToc, children }: DocArticlePr
             </PlaygroundCliProvider>
           </DocSection>
 
+          <DocSection id="installation" title="Installation">
+            <Text variant="muted">
+              {isHook ? (
+                <>
+                  Import from <InlineCode>@punctul/primitives</InlineCode>, or eject the hook source
+                  with the CLI.
+                </>
+              ) : (
+                <>Import from the package subpath, or eject the source with the CLI.</>
+              )}
+            </Text>
+            <InstallTabs cliEject={doc.cliEject} npmImport={doc.npmImport} />
+          </DocSection>
+
           {children}
 
           {doc.notes && doc.notes.length > 0 && (
@@ -126,20 +140,6 @@ export async function DocArticle({ doc, kind, extraToc, children }: DocArticlePr
               />
             </DocSection>
           )}
-
-          <DocSection id="installation" title="Installation">
-            <Text variant="muted">
-              {isHook ? (
-                <>
-                  Import from <InlineCode>@punctul/primitives</InlineCode>, or eject the hook source
-                  with the CLI.
-                </>
-              ) : (
-                <>Import from the package subpath, or eject the source with the CLI.</>
-              )}
-            </Text>
-            <InstallTabs cliEject={doc.cliEject} npmImport={doc.npmImport} />
-          </DocSection>
 
           <DocPager
             items={isHook ? HOOK_PAGER_ITEMS : COMPONENT_PAGER_ITEMS}

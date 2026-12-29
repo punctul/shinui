@@ -1,7 +1,7 @@
 import { cn } from "@punctul/shared/style";
 import type { ComponentProps, CSSProperties, RefObject } from "react";
-import { resolveTableAlign, type TableAlign } from "./table-constants";
 import type { TableDensity } from "./table-types";
+import { resolveTableAlign, type TableAlign } from "./utils/table-constants";
 
 export interface TableProps extends ComponentProps<"table"> {
   /** Visual row density scale (default: "compact") */

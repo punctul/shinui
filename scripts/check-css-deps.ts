@@ -21,7 +21,7 @@ const SHARED_CSS_FILES = [
   resolve(SRC_DIR, "styles/shared.css"),
   resolve(SRC_DIR, "styles/animations.css"),
 ];
-const MENU_CSS_FILE = resolve(SRC_DIR, "utils/menu.css");
+const MENU_CSS_FILE = resolve(SRC_DIR, "internal/menu/menu.css");
 
 const CLASS_PATTERN = /\bshin-[a-z0-9]+(?:-[a-z0-9]+)*\b/g;
 const SELECTOR_PATTERN = /\.(shin-[a-z0-9]+(?:-[a-z0-9]+)*)/g;
@@ -51,7 +51,7 @@ const components = readdirSync(SRC_DIR).filter((dir) => {
   return (
     statSync(full).isDirectory() &&
     dir !== "styles" &&
-    dir !== "utils" &&
+    dir !== "internal" &&
     existsSync(resolve(full, "index.ts")) &&
     existsSync(resolve(full, `${dir}.css`))
   );

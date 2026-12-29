@@ -46,17 +46,11 @@ jobs:
       - name: Run Linter (Biome)
         run: bun run lint
 
-      - name: Check Agent Rule Drift
-        run: bun run check:rules:strict
-
       - name: Run Typecheck
         run: bun run typecheck
 
       - name: Build Packages
         run: bun run build
-
-      - name: Check CSS Dependencies
-        run: bun run check:css-deps
 
       - name: Upload built packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -72,46 +66,14 @@ jobs:
       - name: Verify Docs Registry Freshness
         run: bun run --filter @punctul/docs build:content-registry && git diff --exit-code -- apps/docs/content/registry.ts apps/docs/content/catalog.ts apps/docs/components/playground/generated-playgrounds.ts
 
-      - name: Check Export Drift
-        run: bun run check:exports
-
-      - name: Check Package Readiness
-        run: bun run check:packages
-
-      - name: Check Circular Dependencies
-        run: bun run check:deps
-
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
-      - name: Check Node ESM/CJS Interop
-        run: bun run check:node-interop
-
-      - name: Check Spacing Tokens
-        run: bun run check:spacing
-
-      - name: Check Motion Contract
-        run: bun run check:motion
-
-      - name: Check Color Contract
-        run: bun run check:color
-
-      - name: Check Contrast Contract
-        run: bun run check:contrast
-
-      - name: Check Token Parity
-        run: bun run check:tokens
-
-      - name: Check Layout Widths
-        run: bun run check:widths
-
-      - name: Check Docs-App Dogfooding
-        run: bun run check:dogfood
-
-      - name: Check Documentation
-        run: bun run check:docs
+      # Gate list lives in scripts/check-all.ts; Node is needed for the interop gate.
+      - name: Run Repository Gates
+        run: bun run check
 
   coverage:
     name: Coverage

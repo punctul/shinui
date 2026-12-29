@@ -92,7 +92,7 @@ export const Playground = definePlayground<CardPlaygroundProps>({
     <Text>${values.content}</Text>
   </CardContent>${
     values.hasFooter
-      ? `\n  <CardFooter${values.footerAlign !== "start" ? ` align="${values.footerAlign}"` : ""}>\n    <Button variant="outline" density="compact" rightSlot={<ArrowRight size={14} />}>\n      View Metrics\n    </Button>\n    <Button variant="ghost" density="compact">Dismiss</Button>\n  </CardFooter>`
+      ? `\n  <CardFooter${values.footerAlign !== "start" ? ` align="${values.footerAlign}"` : ""}>\n    <Button variant="outline" density="compact" endSlot={<ArrowRight size={14} />}>\n      View Metrics\n    </Button>\n    <Button variant="ghost" density="compact">Dismiss</Button>\n  </CardFooter>`
       : ""
   }
 </Card>`,
@@ -123,7 +123,7 @@ export const Playground = definePlayground<CardPlaygroundProps>({
         </CardContent>
         {values.hasFooter && (
           <CardFooter align={values.footerAlign}>
-            <Button variant="outline" density="compact" rightSlot={<ArrowRight size={ICONS.sm} />}>
+            <Button variant="outline" density="compact" endSlot={<ArrowRight size={ICONS.sm} />}>
               View Metrics
             </Button>
             <Button variant="ghost" density="compact">

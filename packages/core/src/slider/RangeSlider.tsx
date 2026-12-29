@@ -8,7 +8,7 @@ import { clamp } from "@punctul/shared/math";
 import { cn } from "@punctul/shared/style";
 import { getColorProps } from "@punctul/tokens";
 import { type CSSProperties, type MouseEvent, useId, useRef, useState } from "react";
-import { FieldError, FieldHelper } from "../utils/field";
+import { FieldError, FieldHelper } from "../internal/components/field";
 import type { RangeSliderProps } from "./types";
 
 /**

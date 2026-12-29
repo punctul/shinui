@@ -63,6 +63,7 @@ import { AreaChart } from "@punctul/core/area-chart";
 | syncId | string | — | Shares the hover crosshair/index across charts with the same id |
 | xDomain | readonly [number, number] | — | Controlled absolute source-index range (brush zoom) |
 | onBrushChange | (domain: [number, number] \| null) => void | — | Drag-to-select absolute source indices; a plain click clears the domain. Enables the brush overlay |
+| brushLabels | { instructions?: string; visibleRange?: (from: number, to: number) => string } | — | Localized screen-reader instructions and range announcement for the brush |
 
 ## Source
 

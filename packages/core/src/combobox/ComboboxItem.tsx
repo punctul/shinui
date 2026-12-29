@@ -1,8 +1,9 @@
 "use client";
 
-import { getNodeText, mergeRefs } from "@punctul/shared/dom";
+import { composeEventHandlers, getNodeText, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
 import { useEffect, useMemo, useRef } from "react";
+import { CheckIcon } from "../internal/components/icons";
 import { useComboboxContext } from "./ComboboxContext";
 import type { ComboboxItemProps } from "./types";
 
@@ -17,6 +18,7 @@ export function ComboboxItem({
   className,
   children,
   onClick,
+  onPointerEnter,
   ref: forwardedRef,
   ...props
 }: ComboboxItemProps) {
@@ -74,34 +76,17 @@ export function ComboboxItem({
       aria-disabled={itemDisabled || undefined}
       data-active={isActive ? "true" : undefined}
       className={cn("shin-combobox-item", "shin-option-item", className)}
-      onClick={(e) => {
-        if (itemDisabled) return;
-        toggleValue(itemValue);
-        onClick?.(e);
-      }}
-      onPointerEnter={(event) => {
+      onClick={
+        itemDisabled ? undefined : composeEventHandlers(onClick, () => toggleValue(itemValue))
+      }
+      onPointerEnter={composeEventHandlers(onPointerEnter, (event) => {
         // Touch taps should select, not silently move the keyboard cursor.
-        if (event.pointerType !== "mouse") return;
-        if (!itemDisabled && currentIndex !== -1) {
-          setActiveIndex(currentIndex);
-        }
-      }}
+        if (event.pointerType !== "mouse" || itemDisabled) return;
+        setActiveIndex(currentIndex);
+      })}
     >
       <span className="shin-combobox-item-text">{children ?? itemText}</span>
-      {isSelected && (
-        <svg
-          className="shin-combobox-check-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      )}
+      {isSelected && <CheckIcon className="shin-combobox-check-icon" />}
     </div>
   );
 }

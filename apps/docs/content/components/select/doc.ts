@@ -73,7 +73,7 @@ export const doc = {
       type: "boolean",
       defaultValue: "false",
       description:
-        "Forwards aria-required to the trigger button when used standalone or inside FormControl and shows a required indicator on the label",
+        "Forwards aria-required to the trigger button when used standalone or inside FormControl and shows a required indicator on the label. With `name`, an empty value also blocks `Form` / `useForm` submission",
     },
     {
       component: "Select",
@@ -93,12 +93,6 @@ export const doc = {
       type: "ReactNode",
       description:
         "Validation error rendered with role='alert' and wired via aria-describedby; takes precedence over description and sets aria-invalid",
-    },
-    {
-      component: "Select",
-      name: "helperText",
-      type: "ReactNode",
-      description: "Deprecated alias for `description`; `description` takes precedence",
     },
     {
       component: "Select",
@@ -222,27 +216,13 @@ export const doc = {
       component: "SelectItem",
       name: "startSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-start icon or avatar; preferred over the deprecated `leftSlot` alias",
+      description: "Logical inline-start icon or avatar",
     },
     {
       component: "SelectItem",
       name: "endSlot",
       type: "ReactNode",
-      description:
-        "Logical inline-end icon or meta content slot; preferred over the deprecated `rightSlot` alias",
-    },
-    {
-      component: "SelectItem",
-      name: "leftSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `startSlot`; `startSlot` takes precedence",
-    },
-    {
-      component: "SelectItem",
-      name: "rightSlot",
-      type: "ReactNode",
-      description: "Deprecated alias for `endSlot`; `endSlot` takes precedence",
+      description: "Logical inline-end icon or meta content slot",
     },
     {
       component: "SelectGroup",
@@ -289,12 +269,6 @@ export const doc = {
       type: "ReactNode",
       description:
         "Validation error rendered with role='alert'; takes precedence over description and sets aria-invalid",
-    },
-    {
-      component: "NativeSelect",
-      name: "helperText",
-      type: "ReactNode",
-      description: "Deprecated alias for `description`; `description` takes precedence",
     },
     {
       component: "NativeSelect",

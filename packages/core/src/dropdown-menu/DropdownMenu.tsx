@@ -2,11 +2,9 @@
 
 import { useControllableState } from "@punctul/primitives/state";
 import { KEYS } from "@punctul/shared/constants";
-import { mergeRefs } from "@punctul/shared/dom";
+import { composeEventHandlers, mergeRefs } from "@punctul/shared/dom";
 import { cn } from "@punctul/shared/style";
-import { type KeyboardEvent, type MouseEvent, useCallback, useMemo, useRef } from "react";
-import { Popover, PopoverContent } from "../popover/Popover";
-import { usePopoverContext } from "../popover/PopoverContext";
+import { type KeyboardEvent, useCallback, useMemo, useRef } from "react";
 import {
   MenuCheckboxItem,
   MenuCoreProvider,
@@ -19,8 +17,10 @@ import {
   useMenuCore,
   useMenuFocusRestore,
   useMenuRoving,
-} from "../utils/menu-core";
-import { renderButtonTrigger } from "../utils/renderButtonTrigger";
+} from "../internal/menu/menu-core";
+import { renderButtonTrigger } from "../internal/render/renderButtonTrigger";
+import { Popover, PopoverContent } from "../popover/Popover";
+import { usePopoverContext } from "../popover/PopoverContext";
 import type {
   DropdownMenuContentProps,
   DropdownMenuProps,
@@ -74,12 +74,11 @@ export function DropdownMenuTrigger({
   const menuCore = useMenuCore();
   useMenuFocusRestore(open, triggerRef, contentRef);
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleClick = () => {
     if (menuCore.openFocusTargetRef) {
       menuCore.openFocusTargetRef.current = "first";
     }
     setOpen((prev) => !prev);
-    onClick?.(event);
   };
 
   const setTriggerRef = useCallback(
@@ -103,8 +102,8 @@ export function DropdownMenuTrigger({
     "aria-expanded": open,
     "aria-controls": popoverId,
     "data-state": open ? "open" : "closed",
-    onClick: handleClick,
-    onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => {
+    onClick: composeEventHandlers(onClick, handleClick),
+    onKeyDown: composeEventHandlers(onKeyDown, (event: KeyboardEvent<HTMLButtonElement>) => {
       // APG menu-button: ArrowDown/ArrowUp open the menu at first/last item.
       if (event.key === KEYS.ArrowDown || event.key === KEYS.ArrowUp) {
         event.preventDefault();
@@ -113,8 +112,7 @@ export function DropdownMenuTrigger({
         }
         setOpen(true);
       }
-      onKeyDown?.(event);
-    },
+    }),
     className,
     children,
   };

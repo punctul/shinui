@@ -46,26 +46,18 @@ describe("NativeSelect (RSC Form Dropdown Primitive)", () => {
     );
   });
 
-  it("wires description as canonical helper text and keeps helperText as a deprecated alias", () => {
+  it("wires description and lets error win", () => {
     const { rerender } = render(
-      <NativeSelect label="Country" description="Canonical hint" helperText="Legacy hint">
+      <NativeSelect label="Country" description="Canonical hint">
         <option value="vn">Vietnam</option>
       </NativeSelect>,
     );
     const select = screen.getByRole("combobox") as HTMLSelectElement;
     expect(screen.getByText("Canonical hint")).toBeDefined();
-    expect(screen.queryByText("Legacy hint")).toBeNull();
     expect(select.getAttribute("aria-describedby")).toContain(
       screen.getByText("Canonical hint").id,
     );
     expect(select.hasAttribute("description")).toBe(false);
-
-    rerender(
-      <NativeSelect label="Country" helperText="Legacy hint">
-        <option value="vn">Vietnam</option>
-      </NativeSelect>,
-    );
-    expect(select.getAttribute("aria-describedby")).toContain(screen.getByText("Legacy hint").id);
 
     rerender(
       <NativeSelect label="Country" description="Canonical hint" error="Required">

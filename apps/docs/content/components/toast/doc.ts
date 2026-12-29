@@ -96,6 +96,13 @@ export const doc = {
         "Localized close-button label prefix. Defaults to 'Close notification', with string toast titles appended (`\"<label>: <title>\"`)",
     },
     {
+      component: "Toaster",
+      name: "aria-label",
+      type: "string",
+      defaultValue: "'Notifications'",
+      description: "Accessible name of the toast region",
+    },
+    {
       component: "toast()",
       name: "title",
       type: "ReactNode",

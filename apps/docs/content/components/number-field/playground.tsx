@@ -55,8 +55,9 @@ function NumberFieldPreview({ values }: { values: NumberFieldPlaygroundProps }) 
         mixed={values.mixed}
         mixedLabel="Mixed"
         error={values.hasError ? "Value must stay within the configured bounds" : undefined}
-        description={values.hasError ? undefined : values.description || undefined}
-        helperText={values.hasError ? undefined : `Current value: ${value ?? "empty"}`}
+        description={
+          values.hasError ? undefined : values.description || `Current value: ${value ?? "empty"}`
+        }
       />
       <Text variant="muted">
         Arrow keys and the stepper clamp at {min} and {max}.

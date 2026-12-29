@@ -20,6 +20,11 @@ function getFormField(result: Record<string, unknown>, name: string): unknown {
   return Object.hasOwn(result, name) ? result[name] : undefined;
 }
 
+/** True for `disabled` controls, including ones inside `<fieldset disabled>`. */
+export function isDisabledControl(el: Element): boolean {
+  return Boolean((el as { disabled?: boolean }).disabled || el.matches?.(":disabled"));
+}
+
 function readControlElement(
   el: Element,
   name: string,
@@ -27,7 +32,7 @@ function readControlElement(
   arrayNames: Set<string>,
   result: Record<string, unknown>,
 ): void {
-  if ((el as { disabled?: boolean }).disabled) return;
+  if (isDisabledControl(el)) return;
   const tag = el.tagName;
   if (tag === "BUTTON") return;
 
@@ -115,7 +120,7 @@ export function readFormValues(
   // inputs so repeated names stay an array even with a single selection.
   const arrayNames = new Set<string>();
   for (const el of elements) {
-    if ((el as { disabled?: boolean }).disabled) continue;
+    if (isDisabledControl(el)) continue;
     if (el.getAttribute?.("data-shin-value-type") === "array") {
       const markerName = (el as { name?: unknown }).name;
       if (typeof markerName === "string" && markerName.length > 0) arrayNames.add(markerName);
@@ -138,8 +143,7 @@ export function readFormValues(
     // Only read elements not already visited via `form.elements` so native
     // multi-selects, files, radios, and checkbox groups are never clobbered.
     const extraEntries = Array.from(overlay).filter(
-      ({ element }) =>
-        element !== null && !seen.has(element) && !(element as { disabled?: boolean }).disabled,
+      ({ element }) => element !== null && !seen.has(element) && !isDisabledControl(element),
     );
 
     const overlayCheckboxCounts = new Map<string, number>();

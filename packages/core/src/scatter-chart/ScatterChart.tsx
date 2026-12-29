@@ -11,14 +11,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChartDataTable } from "../chart/ChartDataTable";
-import { ChartGrid } from "../chart/ChartGrid";
-import { ChartLegend, type ChartLegendProps } from "../chart/ChartLegend";
-import { ChartSeriesPatternDefs, chartSeriesHatchUrl } from "../chart/ChartPattern";
-import { renderChartState } from "../chart/ChartState";
-import { ChartSurface } from "../chart/ChartSurface";
-import { ChartTooltip } from "../chart/ChartTooltip";
-import { formatDefaultTick, toFiniteNumber } from "../chart/chart-utils";
+import { useChartPointerInteraction } from "../chart/hooks/use-chart-pointer-interaction";
+import { ChartDataTable } from "../chart/parts/ChartDataTable";
+import { ChartGrid } from "../chart/parts/ChartGrid";
+import { ChartLegend, type ChartLegendProps } from "../chart/parts/ChartLegend";
+import { ChartSeriesPatternDefs, chartSeriesHatchUrl } from "../chart/parts/ChartPattern";
+import { renderChartState } from "../chart/parts/ChartState";
+import { ChartSurface } from "../chart/parts/ChartSurface";
+import { ChartTooltip } from "../chart/parts/ChartTooltip";
 import type {
   ChartFitProps,
   ChartGridConfig,
@@ -27,7 +27,7 @@ import type {
   ChartStateProps,
   ChartTooltipData,
 } from "../chart/types";
-import { useChartPointerInteraction } from "../chart/use-chart-pointer-interaction";
+import { formatDefaultTick, toFiniteNumber } from "../chart/utils/chart-utils";
 import { ScatterMarks } from "./ScatterMarks";
 import {
   resolveBubbleRadius,
@@ -88,6 +88,8 @@ export interface ScatterChartProps extends ComponentProps<"svg">, ChartFitProps,
   legendPosition?: "top" | "bottom" | "left" | "right";
   /** Bubble size scale legend (only meaningful when data has z values). */
   sizeLegend?: boolean;
+  /** Title and accessible name of the size legend (default: "Bubble size"). */
+  sizeLegendLabel?: string | undefined;
   /** Maximum rendered points before evenly-spaced sampling (default: 500). */
   maxPoints?: number;
   /** Enable hover tracking and tooltip (default: true) */
@@ -137,6 +139,7 @@ export function ScatterChart({
   legend = false,
   legendPosition: legendPositionProp = "top",
   sizeLegend = false,
+  sizeLegendLabel,
   maxPoints = 500,
   interactive = true,
   padding: customPadding,
@@ -342,8 +345,11 @@ export function ScatterChart({
   const sizeValues = hasZ ? Array.from(new Set([minZ, minZ + (maxZ - minZ) / 2, maxZ])) : [];
   const sizeLegendElement =
     sizeLegend && sizeValues.length > 0 ? (
-      <ul className="shin-scatter-chart-size-legend" aria-label="Bubble size legend">
-        <li className="shin-scatter-chart-size-legend-title">Bubble size</li>
+      <ul
+        className="shin-scatter-chart-size-legend"
+        aria-label={sizeLegendLabel ?? "Bubble size legend"}
+      >
+        <li className="shin-scatter-chart-size-legend-title">{sizeLegendLabel ?? "Bubble size"}</li>
         {sizeValues.map((value) => {
           const radius = resolveBubbleRadius(
             value,

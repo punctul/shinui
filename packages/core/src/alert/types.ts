@@ -13,14 +13,10 @@ export interface AlertProps extends ComponentProps<"div"> {
   live?: boolean;
   /** Play slide-in entrance animation (opt-in so SSR banners mount calmly). */
   animate?: boolean;
-  /** Logical inline-start slot; preferred over the deprecated `leftSlot` alias. */
+  /** Logical inline-start slot. */
   startSlot?: ReactNode;
-  /** Logical inline-end slot; preferred over the deprecated `rightSlot` alias. */
+  /** Logical inline-end slot. */
   endSlot?: ReactNode;
-  /** @deprecated Use `startSlot` instead. */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `endSlot` instead. */
-  rightSlot?: ReactNode;
   children?: ReactNode;
 }
 

@@ -29,7 +29,7 @@ export interface UseDataTableOptions<TData extends Record<string, unknown>> {
   defaultSelectedKeys?: Set<string | number> | undefined;
   /** Callback fired on selection change */
   onSelectionChange?: ((keys: Set<string | number>) => void) | undefined;
-  /** Unique key extractor per row (default uses row.id ?? row.key ?? index) */
+  /** Unique key extractor per row (default uses row.id ?? row.key ?? the position in `data`) */
   getRowId?: ((row: TData, index: number) => string | number) | undefined;
   /** Enable row pagination with specific page size */
   pageSize?: number | undefined;

@@ -46,7 +46,7 @@ export default function ComparisonPage() {
         }
         badges={
           <>
-            <Badge variant="soft" density="compact" leftSlot={<Scale size={ICONS.xs} />}>
+            <Badge variant="soft" density="compact" startSlot={<Scale size={ICONS.xs} />}>
               decision guide
             </Badge>
             <Badge variant="outline" density="compact">

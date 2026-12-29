@@ -45,7 +45,7 @@
     border-block-start: 1px solid var(--shin-border);
   }
 
-  @media (max-width: 40rem) {
+  @media (max-width: 39.999rem) {
     .shin-description-list[data-orientation="horizontal"] .shin-description-list-item {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--shin-space-3xs);

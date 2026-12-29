@@ -1,6 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ChartLegend } from "../ChartLegend";
+import { ChartLegend } from "../parts/ChartLegend";
 
 describe("<ChartLegend /> Component", () => {
   const mockItems = [

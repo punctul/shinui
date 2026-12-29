@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 import { Button } from "../button";
-import { useSwipeDismiss } from "../utils/use-swipe-dismiss";
+import { useSwipeDismiss } from "../internal/hooks/use-swipe-dismiss";
 import type { ToastItem } from "./types";
 
 /** Pointer travel (px) past which a swipe flings the card out. */

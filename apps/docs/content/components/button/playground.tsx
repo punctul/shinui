@@ -13,8 +13,8 @@ interface ButtonPlaygroundProps {
   interactive: boolean;
   loading: boolean;
   href: string;
-  leftSlot: string;
-  rightSlot: string;
+  startSlot: string;
+  endSlot: string;
   children: string;
 }
 
@@ -63,12 +63,12 @@ export const Playground = definePlayground<ButtonPlaygroundProps>({
       default: "",
       description: "Render the button as an anchor when provided",
     },
-    leftSlot: {
+    startSlot: {
       kind: "slot",
       options: ["rocket", "star", "arrow", "plus", "sparkles", "none"],
       default: "rocket",
     },
-    rightSlot: {
+    endSlot: {
       kind: "slot",
       options: ["none", "arrow", "check", "star"],
       default: "none",
@@ -86,15 +86,15 @@ export const Playground = definePlayground<ButtonPlaygroundProps>({
   density="${values.density}"${values.disabled ? "\n  disabled" : ""}${values.iconOnly ? "\n  iconOnly" : ""}${
     safeHref ? `\n  href="${safeHref}"` : ""
   }${values.interactive && values.loading ? "\n  loading" : ""}${
-    values.leftSlot !== "none" && !values.iconOnly ? `\n  leftSlot={<Rocket size={16} />}` : ""
-  }${values.rightSlot !== "none" ? `\n  rightSlot={<ArrowRight size={16} />}` : ""}
+    values.startSlot !== "none" && !values.iconOnly ? `\n  startSlot={<Rocket size={16} />}` : ""
+  }${values.endSlot !== "none" ? `\n  endSlot={<ArrowRight size={16} />}` : ""}
 >
   ${values.iconOnly ? "<Rocket size={16} />" : values.children}
 </${component}>`;
   },
   render: (values, { slotIcon, getSlotIcon }) => {
     const Comp = values.interactive ? ButtonInteractive : Button;
-    const rightSlotIcon = values.rightSlot === "none" ? undefined : getSlotIcon(values.rightSlot);
+    const endSlotIcon = values.endSlot === "none" ? undefined : getSlotIcon(values.endSlot);
     const safeHref = sanitizePlaygroundHref(values.href);
 
     return (
@@ -106,8 +106,8 @@ export const Playground = definePlayground<ButtonPlaygroundProps>({
         iconOnly={values.iconOnly}
         {...(safeHref ? { href: safeHref } : {})}
         {...(values.interactive ? { loading: values.loading } : {})}
-        leftSlot={!values.iconOnly ? slotIcon : undefined}
-        rightSlot={!values.iconOnly ? rightSlotIcon : undefined}
+        startSlot={!values.iconOnly ? slotIcon : undefined}
+        endSlot={!values.iconOnly ? endSlotIcon : undefined}
         aria-label={values.iconOnly ? values.children : undefined}
       >
         {values.iconOnly ? slotIcon : values.children}

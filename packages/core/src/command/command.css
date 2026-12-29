@@ -75,6 +75,13 @@
     color: var(--shin-fg-muted);
   }
 
+  /* iOS Safari zooms the page when a focused text field is smaller than 16px. */
+  @media (pointer: coarse) {
+    .shin-command-input {
+      font-size: max(var(--shin-text-xl), var(--shin-control-font-size));
+    }
+  }
+
   .shin-command-clear-button {
     display: flex;
     align-items: center;
@@ -194,6 +201,11 @@
   .shin-command-item[data-active="true"]:active:not([data-disabled="true"]) {
     background-color: var(--shin-primary);
     color: var(--shin-primary-fg);
+  }
+
+  /* The solid fill already marks the active command. */
+  .shin-command-item[data-active="true"]:not(:hover) {
+    outline: none;
   }
 
   .shin-command-item:active:not([data-disabled="true"]):not([data-active="true"]) {

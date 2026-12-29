@@ -38,12 +38,12 @@
     height: 1.25rem;
   }
 
-  .shin-alert-slot-left {
+  .shin-alert-slot-start {
     width: 1.25rem;
     height: 1.25rem;
   }
 
-  .shin-alert-slot-right {
+  .shin-alert-slot-end {
     margin-inline-start: auto;
   }
 
@@ -82,7 +82,7 @@
     border-color: var(--shin-c-outline);
     color: var(--shin-fg);
   }
-  .shin-alert[data-variant="soft"] .shin-alert-slot-left {
+  .shin-alert[data-variant="soft"] .shin-alert-slot-start {
     color: var(--shin-c-ink);
   }
 
@@ -92,7 +92,7 @@
     border-color: transparent;
     color: var(--shin-alert-fg);
   }
-  .shin-alert[data-variant="solid"] .shin-alert-slot-left {
+  .shin-alert[data-variant="solid"] .shin-alert-slot-start {
     color: var(--shin-alert-fg);
   }
 
@@ -102,7 +102,7 @@
     border-color: var(--shin-alert-color);
     color: var(--shin-fg);
   }
-  .shin-alert[data-variant="outline"] .shin-alert-slot-left {
+  .shin-alert[data-variant="outline"] .shin-alert-slot-start {
     color: var(--shin-c-ink);
   }
 }

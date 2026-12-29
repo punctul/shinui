@@ -2,7 +2,7 @@
 
 > **Type:** Plan · **Status:** Active
 > **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-24
-> **Applies to:** v0.3.x
+> **Applies to:** v0.4.x
 > **Canonical for:** delivery status, current priorities, candidate next work
 > **Related:** [Architecture](./architecture.md) · [Expansion Plan](./expansion-plan.md) · [Review gates](./review-gates.md) · [Reports](./reports/)
 
@@ -16,7 +16,7 @@ Release notes and the authoritative change history live in each package's `CHANG
 
 | Item | Status |
 | :--- | :--- |
-| Latest release | `v0.3.0` (pre-1.0 release line across `@punctul/core`, `@punctul/primitives`, `@punctul/shared`, `@punctul/tokens`, and `shinui`; see package changelogs) |
+| Latest release | `v0.4.0` (pre-1.0 release line across `@punctul/core`, `@punctul/primitives`, `@punctul/shared`, `@punctul/tokens`, and `shinui`; see package changelogs) |
 | Packages | `@punctul/core`, `@punctul/primitives`, `@punctul/shared`, `@punctul/tokens`, `shinui` CLI |
 | Documentation app | Next.js 16 App Router (`apps/docs`) with guides, catalogs, playgrounds, benchmarks, and e2e/a11y/perf tests |
 | Component inventory | Generated in `apps/docs/content/registry.ts` and `packages/cli/src/registry/components.json` |

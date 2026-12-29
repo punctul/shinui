@@ -231,7 +231,7 @@ describe("ShinUI Form Component Suite", () => {
         <FormField name="email">
           <FormLabel>Email</FormLabel>
           <FormControl>
-            <Input required helperText="We never share it." placeholder="merged" />
+            <Input required description="We never share it." placeholder="merged" />
           </FormControl>
           <FormMessage />
         </FormField>

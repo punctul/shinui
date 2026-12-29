@@ -2,12 +2,12 @@ import { describe, expect, mock, test } from "bun:test";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { BarChart } from "../../bar-chart";
 import { LineChart } from "../../line-chart";
-import { ChartTooltip } from "../ChartTooltip";
-import { getSyncPosition, publishSyncPosition } from "../chart-sync";
-import { getSampledIndices } from "../chart-utils";
-import { useChartBrush } from "../use-chart-brush";
-import { useChartInteraction } from "../use-chart-interaction";
-import { useChartLayout } from "../use-chart-layout";
+import { useChartBrush } from "../hooks/use-chart-brush";
+import { useChartInteraction } from "../hooks/use-chart-interaction";
+import { useChartLayout } from "../hooks/use-chart-layout";
+import { ChartTooltip } from "../parts/ChartTooltip";
+import { getSyncPosition, publishSyncPosition } from "../utils/chart-sync";
+import { getSampledIndices } from "../utils/chart-utils";
 
 const flush = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 

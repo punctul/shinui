@@ -47,10 +47,8 @@ import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem } fro
 | Property | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | onSelect / disabled | () => void / boolean | — | Menu entry with slot layout and close-on-select |
-| startSlot | ReactNode | — | Logical inline-start slot; preferred over the deprecated `leftSlot` alias |
-| endSlot | ReactNode | — | Logical inline-end slot; preferred over the deprecated `rightSlot` alias |
-| leftSlot | ReactNode | — | Deprecated alias for `startSlot`; `startSlot` takes precedence |
-| rightSlot | ReactNode | — | Deprecated alias for `endSlot`; `endSlot` takes precedence |
+| startSlot | ReactNode | — | Logical inline-start slot |
+| endSlot | ReactNode | — | Logical inline-end slot |
 | closeOnSelect | boolean | true | Close the menu after selection (set false to keep it open) |
 
 ### MenubarLabel

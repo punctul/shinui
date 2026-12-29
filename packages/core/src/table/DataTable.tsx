@@ -5,23 +5,23 @@ import { cn } from "@punctul/shared/style";
 import { SHIN_TABLE_ROW_HEIGHTS } from "@punctul/tokens";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Skeleton } from "../skeleton";
-import { DataTableColumnToggle } from "./DataTableColumnToggle";
-import { DataTableHeader } from "./DataTableHeader";
+import type { DataTableProps } from "./data-table-types";
+import { useDataTable } from "./hooks/use-data-table";
+import { useRowExpandClose } from "./hooks/use-row-expand-close";
+import { useSortAnnouncement } from "./hooks/use-sort-announcement";
+import { useSortFlip } from "./hooks/use-sort-flip";
+import { DataTableColumnToggle } from "./parts/DataTableColumnToggle";
+import { DataTableHeader } from "./parts/DataTableHeader";
 import {
   DataTablePagination,
   isPositivePageSize,
   normalizePageSizeOptions,
-} from "./DataTablePagination";
-import { DataTableRow } from "./DataTableRow";
-import { DataTableToolbar } from "./DataTableToolbar";
-import type { DataTableProps } from "./data-table-types";
-import { getStickyColumnOffsets } from "./sticky-offsets";
+} from "./parts/DataTablePagination";
+import { DataTableRow } from "./parts/DataTableRow";
+import { DataTableToolbar } from "./parts/DataTableToolbar";
+import { VirtualizedTableBody } from "./parts/VirtualizedTableBody";
 import { Table, TableBody, TableCaption, TableCell, TableRow } from "./Table";
-import { useDataTable } from "./use-data-table";
-import { useRowExpandClose } from "./use-row-expand-close";
-import { useSortAnnouncement } from "./use-sort-announcement";
-import { useSortFlip } from "./use-sort-flip";
-import { VirtualizedTableBody } from "./VirtualizedTableBody";
+import { getStickyColumnOffsets } from "./utils/sticky-offsets";
 
 /** Exit window for the expanded detail row: grid-rows transition + buffer. */
 const EXPAND_CLOSE_WINDOW_MS = 400;

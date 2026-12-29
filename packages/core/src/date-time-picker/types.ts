@@ -4,7 +4,7 @@ import type { ShinFieldVariant } from "@punctul/tokens";
 import type { ComponentProps, ReactNode } from "react";
 import type { CalendarCaptionLayout, CalendarDensity } from "../calendar/types";
 import type { DatePickerTriggerRenderProps } from "../date-picker/types";
-import type { TriggerRender } from "../utils/render";
+import type { TriggerRender } from "../internal/render/render";
 
 export interface DateTimePickerProps
   extends Omit<ComponentProps<"div">, "onSelect" | "defaultValue"> {
@@ -21,6 +21,10 @@ export interface DateTimePickerProps
   onValueChange?: ((date: Date | undefined) => void) | undefined;
   placeholder?: string | undefined;
   formatDateTime?: ((date: Date, locale?: string, calendar?: string) => string) | undefined;
+  /** Accessible label for the clear button (default: "Clear date and time"). */
+  clearLabel?: string | undefined;
+  /** Accessible label for the calendar popup (default: "Choose date and time"). */
+  dialogLabel?: string | undefined;
   minDate?: Date | undefined;
   maxDate?: Date | undefined;
   disabled?: boolean | ((date: Date) => boolean) | undefined;

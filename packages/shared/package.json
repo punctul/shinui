@@ -65,6 +65,11 @@
       "types": "./dist/style/index.d.ts",
       "import": "./dist/style/index.js",
       "require": "./dist/cjs/style/index.cjs"
+    },
+    "./text": {
+      "types": "./dist/text/index.d.ts",
+      "import": "./dist/text/index.js",
+      "require": "./dist/cjs/text/index.cjs"
     }
   },
   "files": [

@@ -1,4 +1,19 @@
 @layer components {
+  /* Density tiers. Default doubles as the :root fallback and stays above compact/ultra:
+     the selectors tie on specificity, so a later tier has to win on <html>. */
+  :root,
+  [data-density="default"] {
+    --shin-card-title-font-size: 1.125rem;
+  }
+
+  [data-density="compact"] {
+    --shin-card-title-font-size: 1rem;
+  }
+
+  [data-density="ultra"] {
+    --shin-card-title-font-size: 0.875rem;
+  }
+
   /**
    * ShinUI Card Stylesheet
    * Modern Data-Attribute Hybrid Architecture
