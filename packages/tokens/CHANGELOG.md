@@ -1,5 +1,42 @@
 # @punctul/tokens
 
+## 0.5.0
+
+### Minor Changes
+
+- 1fe3585: **Breaking:** density tokens used by a single component moved from `@punctul/tokens` to that
+  component's stylesheet in `@punctul/core`: `--shin-form-gap`, `--shin-tab-*`, `--shin-switch-*`,
+  `--shin-card-title-font-size`, `--shin-calendar-*`, `--shin-slider-*`, `--shin-dropzone-*`, and
+  `--shin-timeline-marker-size`. With the component styles loaded, values and overrides behave as
+  before. Apps that load only `tokens.css`, or read the DTCG export, no longer see these tokens.
+  
+  **Breaking:** Button's internal `--shin-button-color` custom property is now `--shin-button-bg`.
+  Button variants and colors share one set of paint rules; rendering is unchanged.
+  
+  **Upgrading ejected (CLI) projects:** `shinui add --overwrite` and `shinui init --overwrite` replace
+  `styles/tokens.css`, which every item depends on, with a copy that no longer declares these tokens.
+  Stylesheets ejected earlier do not declare them either, so re-add `calendar`, `card`, `dropzone`,
+  `form`, `slider`, `switch`, `tabs`, and `timeline` with `--overwrite` if your project has them.
+  `--overwrite` replaces local edits, so commit or back up first.
+
+### Patch Changes
+
+- 1fe3585: **Breaking:** slot class names are now logical. `shin-*-slot-left` / `shin-*-slot-right` are renamed
+  to `shin-*-slot-start` / `shin-*-slot-end` on Alert, Badge, Button, Input, menu items
+  (DropdownMenu, ContextMenu, Menubar), SelectItem, Tabs, and VirtualListItem. Update any CSS or test
+  selector that targets the old names. The matching prop
+  aliases are removed in the same release.
+  
+  Viewport breakpoints in Table, DescriptionList, and Typography now follow the shared
+  `39.999rem` / `47.999rem` max-width steps.
+  
+  The default density values are declared once in `tokens.css`, as `:root, [data-density="default"]`.
+  Token values are unchanged.
+  
+  **Upgrading ejected (CLI) projects:** menu components share `lib/shinui/menu-core.tsx`. Overwriting one of
+  `dropdown-menu`, `context-menu`, or `menubar` renames the classes that file renders, so re-add every
+  menu component you ejected with `--overwrite` to keep their stylesheets in step.
+
 ## 0.4.0
 
 ### Minor Changes

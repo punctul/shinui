@@ -1,5 +1,99 @@
 # @punctul/core
 
+## 0.5.0
+
+### Minor Changes
+
+- 1fe3585: Text that was fixed in English can now be translated. Defaults are unchanged.
+  
+  - `DatePicker`, `RangeDatePicker`, `DateTimePicker`: `clearLabel`, `dialogLabel`
+  - `Combobox`: `removeHint`
+  - `Transfer`: `selectAllLabel`, `filterLabel`
+  - `LineChart`, `AreaChart`, `BarChart`: `brushLabels`
+  - `CandlestickChart`: `labels`
+  - `ScatterChart`: `sizeLegendLabel`
+  
+  The default filters of Combobox, Command, and Transfer ignore Latin diacritics, so `da nang` finds
+  `Đà Nẵng`. The helper behind them is public as `normalizeSearchText` in `@punctul/shared/text`.
+- 1fe3585: **Breaking:** density tokens used by a single component moved from `@punctul/tokens` to that
+  component's stylesheet in `@punctul/core`: `--shin-form-gap`, `--shin-tab-*`, `--shin-switch-*`,
+  `--shin-card-title-font-size`, `--shin-calendar-*`, `--shin-slider-*`, `--shin-dropzone-*`, and
+  `--shin-timeline-marker-size`. With the component styles loaded, values and overrides behave as
+  before. Apps that load only `tokens.css`, or read the DTCG export, no longer see these tokens.
+  
+  **Breaking:** Button's internal `--shin-button-color` custom property is now `--shin-button-bg`.
+  Button variants and colors share one set of paint rules; rendering is unchanged.
+  
+  **Upgrading ejected (CLI) projects:** `shinui add --overwrite` and `shinui init --overwrite` replace
+  `styles/tokens.css`, which every item depends on, with a copy that no longer declares these tokens.
+  Stylesheets ejected earlier do not declare them either, so re-add `calendar`, `card`, `dropzone`,
+  `form`, `slider`, `switch`, `tabs`, and `timeline` with `--overwrite` if your project has them.
+  `--overwrite` replaces local edits, so commit or back up first.
+- 1fe3585: **Breaking:** the deprecated prop aliases are removed. Rename them; behavior is otherwise unchanged.
+  
+  | Removed | Use instead | Components |
+  | :--- | :--- | :--- |
+  | `leftSlot` | `startSlot` | Alert, Badge, Button, ButtonInteractive, Input, InputInteractive, SelectItem, TabsTrigger, VirtualListItem, and every DropdownMenu, ContextMenu, and Menubar item |
+  | `rightSlot` | `endSlot` | Same as above |
+  | `helperText` | `description` | Combobox, Input, InputInteractive, NativeSelect, NumberField, OtpInput, Select, Textarea |
+  
+  **Breaking:** event handlers you pass to Select, Combobox, DropdownMenu, ContextMenu, Menubar,
+  Popover, and Modal triggers, items, and panels now run **before** the built-in behavior, and calling
+  `event.preventDefault()` in them cancels it. Some of these handlers previously ran afterwards and
+  could not cancel anything. If a handler calls `preventDefault()` for another reason, the menu,
+  popup, or selection it sits on no longer reacts to that event.
+  
+  Select and Combobox popups now share one look: elevation 3, 18rem maximum height, a 4px offset, and
+  medium weight for the selected option.
+- 1fe3585: **Breaking:** slot class names are now logical. `shin-*-slot-left` / `shin-*-slot-right` are renamed
+  to `shin-*-slot-start` / `shin-*-slot-end` on Alert, Badge, Button, Input, menu items
+  (DropdownMenu, ContextMenu, Menubar), SelectItem, Tabs, and VirtualListItem. Update any CSS or test
+  selector that targets the old names. The matching prop
+  aliases are removed in the same release.
+  
+  Viewport breakpoints in Table, DescriptionList, and Typography now follow the shared
+  `39.999rem` / `47.999rem` max-width steps.
+  
+  The default density values are declared once in `tokens.css`, as `:root, [data-density="default"]`.
+  Token values are unchanged.
+  
+  **Upgrading ejected (CLI) projects:** menu components share `lib/shinui/menu-core.tsx`. Overwriting one of
+  `dropdown-menu`, `context-menu`, or `menubar` renames the classes that file renders, so re-add every
+  menu component you ejected with `--overwrite` to keep their stylesheets in step.
+- 1fe3585: Data fixes in forms and tables.
+  
+  - `NumberField` shows the runtime locale's decimal separator, so focus + blur no longer turns `1.5`
+    into `15`. With `name`, it now submits the raw number through a hidden input, not formatted text.
+  - `Form` runs the pressed button's `formAction`, keeps its `name`/`value`, runs actions inside a
+    transition (`useActionState`'s `isPending` works) and passes `FormData` as `onSubmit`'s second
+    argument. Use it instead of `event.currentTarget`, which is cleared after a `schema` runs.
+  - `useForm` passes the schema's output (coercions, defaults, stripped keys) to the valid handler.
+  - `required` on `Select`, `Combobox`, `DatePicker` and `DateTimePicker` with a `name` now blocks
+    `Form` / `useForm` submission while empty.
+  - Controls inside `<fieldset disabled>` are no longer read or validated.
+  - `useControllableState` composes same-tick functional updates in controlled mode too.
+  - `DataTable` without row ids keeps selection and expansion on the same row after sorting or
+    filtering; its search ignores diacritics.
+
+### Patch Changes
+
+- 1fe3585: Fix keyboard and touch problems in option lists and text fields.
+  
+  - Select and Combobox show a focus ring on the active option, including when it is also selected.
+  - Combobox and Command show the active option in Windows High Contrast (forced colors).
+  - Combobox opens on the selected option instead of the first one, and ArrowUp on a closed trigger
+    opens on the last option.
+  - `ComboboxEmpty` is announced to screen readers, and the list no longer has the `listbox` role while
+    it is empty.
+  - Text inputs are at least 16px on touch devices, so iOS Safari no longer zooms in on focus.
+- Updated dependencies [1fe3585]
+- Updated dependencies [1fe3585]
+- Updated dependencies [1fe3585]
+- Updated dependencies [1fe3585]
+  - @punctul/shared@0.5.0
+  - @punctul/tokens@0.5.0
+  - @punctul/primitives@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes

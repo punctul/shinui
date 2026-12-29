@@ -1,5 +1,21 @@
 # @punctul/shared
 
+## 0.5.0
+
+### Minor Changes
+
+- 1fe3585: Text that was fixed in English can now be translated. Defaults are unchanged.
+  
+  - `DatePicker`, `RangeDatePicker`, `DateTimePicker`: `clearLabel`, `dialogLabel`
+  - `Combobox`: `removeHint`
+  - `Transfer`: `selectAllLabel`, `filterLabel`
+  - `LineChart`, `AreaChart`, `BarChart`: `brushLabels`
+  - `CandlestickChart`: `labels`
+  - `ScatterChart`: `sizeLegendLabel`
+  
+  The default filters of Combobox, Command, and Transfer ignore Latin diacritics, so `da nang` finds
+  `Đà Nẵng`. The helper behind them is public as `normalizeSearchText` in `@punctul/shared/text`.
+
 ## 0.4.0
 
 ### Minor Changes
