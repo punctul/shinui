@@ -7,6 +7,8 @@ Read only the component reference you need. Do not load every file in this direc
 ## Performance data UI
 
 - [Data Table](component-data-table.md) — Data table with multi-column sorting, debounced filtering, column resizing and visibility controls, and optional row virtualization.
+- [DiffViewer](component-diff-viewer.md) — Server-rendered line diff with unified or split view, word-level highlights, and collapsible unchanged lines.
+- [LogViewer](component-log-viewer.md) — Virtualized log console with ANSI colors, level filter, search, copy, and follow-the-tail scrolling.
 - [VirtualGrid](component-virtual-grid.md) — Row-virtualized responsive grid for large datasets (galleries, card grids, dashboards).
 - [VirtualList & InfiniteList](component-virtual-list.md) — Virtualized list for 100,000+ items with GPU transforms, dynamic height measurement, and token-driven rows through VirtualListItem.
 

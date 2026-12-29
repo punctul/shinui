@@ -628,6 +628,76 @@ test.describe("overlay interactions", () => {
     await expect(page.getByRole("columnheader", { name: "Status" })).toBeVisible();
   });
 
+  test("data table server mode pages through rows it does not hold", async ({ page }) => {
+    await page.goto("/docs/components/data-table", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+
+    const pagination = page.getByRole("navigation", { name: "Table pagination" });
+    await expect(page.getByText("Page 1 of 200 (1000 results)")).toBeVisible();
+    await pagination.getByRole("button", { name: "Next page" }).click();
+    await expect(page.getByText("Page 2 of 200 (1000 results)")).toBeVisible();
+    const demo = page.locator(".shin-data-table-wrapper").filter({ has: pagination });
+    await expect(demo.getByRole("cell", { name: "Search Node", exact: true })).toBeVisible();
+  });
+
+  test("server grid keeps sort, search, and page in the URL", async ({ page }) => {
+    await page.goto("/docs/recipes/server-grid", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+    const orders = page.getByRole("table").first();
+    const rows = orders.locator("tbody tr");
+    const header = orders.getByRole("columnheader", { name: /Amount/ });
+
+    await page.getByRole("button", { name: "Sort by Amount" }).click();
+    await expect(page).toHaveURL(/\?sort=amount$/);
+    await page.getByRole("button", { name: "Next page" }).click();
+    await expect(page).toHaveURL(/page=2&sort=amount$/);
+
+    await page.reload();
+    await waitForHydration(page);
+    await expect(header).toHaveAttribute("aria-sort", "ascending");
+    await expect(page.getByText("Page 2 of 100 (1000 results)")).toBeVisible();
+    await expect(rows).toHaveCount(10);
+
+    await page.goBack();
+    await expect(page.getByText("Page 1 of 100 (1000 results)")).toBeVisible();
+
+    await page.getByRole("searchbox", { name: "Search orders" }).fill("da nang");
+    await expect(page).toHaveURL(/sort=amount&q=da\+nang$/);
+    await expect(rows.first()).toContainText("Đà Nẵng Foods");
+  });
+
+  test("data table groups collapse from the keyboard", async ({ page }) => {
+    await page.goto("/docs/components/data-table", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+
+    const group = page.getByRole("button", { name: "Team: Platform (2)" });
+    await expect(page.getByRole("cell", { name: "Build farm" })).toBeVisible();
+    await group.press("Enter");
+    await expect(group).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("cell", { name: "Build farm" })).toHaveCount(0);
+  });
+
+  test("server grid reports a failed load and recovers on retry", async ({ page }) => {
+    await page.goto("/docs/recipes/server-grid", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+
+    await page.getByRole("button", { name: "Simulate a failure" }).click();
+    const alert = page.getByRole("alert").filter({ hasText: "did not respond" });
+    await expect(alert).toBeVisible();
+    await alert.getByRole("button", { name: "Retry" }).click();
+    await expect(alert).toHaveCount(0);
+  });
+
+  test("deployment row opens its log and configuration diff", async ({ page }) => {
+    await page.goto("/docs/recipes/deployments?q=failed", { waitUntil: "domcontentloaded" });
+    await waitForHydration(page);
+
+    await page.getByRole("button", { name: "Expand row" }).first().click();
+    await expect(page.getByRole("list", { name: "Log output" })).toContainText("failed after");
+    const diff = page.getByRole("region", { name: "File changes" });
+    await expect(diff).toContainText("replicas: 4");
+  });
+
   test("benchmark list reports live DOM rows and exposes the item-count state", async ({
     page,
   }) => {

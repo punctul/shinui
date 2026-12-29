@@ -31,7 +31,7 @@ import { Toaster, toast } from "@punctul/core/toast";
 | closeButton | boolean | true | Renders close button on each toast card |
 | expand | boolean | false | Expands stacked toasts by default into a vertical list. When false, toasts stack and fan out on hover. |
 | swipeToDismiss | boolean | false | Opt-in horizontal swipe-to-dismiss. Ignored for toasts created with dismissible: false. |
-| limit | number | 6 | Maximum number of toasts kept alive; the oldest are trimmed |
+| limit | number | 6 | Maximum number of toasts kept alive; the oldest are trimmed. Loading toasts and the newest one are kept, even over the limit |
 | offset | number \| string | '1rem' | Viewport inset of the stack. Numbers are treated as pixels |
 | gap | number \| string | — | Gap between expanded cards. Numbers are treated as pixels |
 | progress | boolean | false | Shows an auto-dismiss countdown bar on each card |

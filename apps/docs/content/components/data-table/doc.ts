@@ -8,6 +8,13 @@ export const doc = {
   rsc: false,
   npmImport:
     'import { Table } from "@punctul/core/table";\nimport { DataTable } from "@punctul/core/table/data";',
+  notes: [
+    "Grouping covers all filtered rows, so it turns pagination and row expansion off (use virtualized for large sets). It is ignored in server mode. Named aggregates skip empty and non-numeric cells.",
+    "Server mode (rowCount): load data from onSortChange, onFilterChange, and onPageChange. onFilterChange fires on every keystroke, so debounce the request, or use useTableQuery.",
+    "URL state: parseTableQuery and serializeTableQuery from @punctul/core/table/query are server-safe; useTableQuery from @punctul/core/table/data returns the props that bind DataTable to them. See the Server grid recipe.",
+    "Server mode: pass getRowId (or id on every row) when rows are selectable or expandable; position-based ids do not survive a server-side sort.",
+    "Server mode with virtualized: rowCount sets the scroll length, data holds any loaded window, and select all is hidden. Very large counts can exceed the browser's maximum element height.",
+  ],
   props: [
     {
       component: "DataTable",
@@ -30,6 +37,54 @@ export const doc = {
       type: "string | number",
       description:
         "Change when an accessor function captures new values (e.g. the field it reads) so sorting/filtering reruns",
+    },
+    {
+      component: "DataTable",
+      name: "rowCount",
+      type: "number",
+      description:
+        "Total rows on the server. Switches to server mode: data is the current page, already sorted and filtered; pair with pageSize or pageSizeOptions",
+    },
+    {
+      component: "DataTable",
+      name: "dataOffset",
+      type: "number",
+      defaultValue: "0",
+      description:
+        "Virtualized server mode: position of data[0] in the server result. Rows outside data show placeholders",
+    },
+    {
+      component: "DataTable",
+      name: "onVisibleRangeChange",
+      type: "(range: { start: number; end: number }) => void",
+      description:
+        "Virtualized mode: fired when the rendered rows change (end is exclusive, overscan included); load that range",
+    },
+    {
+      component: "DataTable",
+      name: "groupBy",
+      type: "readonly string[]",
+      description:
+        "Column ids to group rows by, outermost first. Set ColumnDef.aggregate ('sum' | 'avg' | 'min' | 'max' | 'count' | (values, rows) => ReactNode) for totals in group rows",
+    },
+    {
+      component: "DataTable",
+      name: "collapsedGroups / defaultCollapsedGroups / onCollapsedGroupsChange",
+      type: "ReadonlySet<string> / ReadonlySet<string> / (collapsed) => void",
+      description:
+        "Controlled and uncontrolled collapsed groups; a key is the JSON array of grouped values",
+    },
+    {
+      component: "DataTable",
+      name: "error",
+      type: "ReactNode",
+      description: "Alert shown above the table; replaces skeletons and the empty message",
+    },
+    {
+      component: "DataTable",
+      name: "onRetry",
+      type: "() => void",
+      description: "Adds a retry button to the error alert",
     },
     {
       component: "DataTable",
@@ -145,7 +200,7 @@ export const doc = {
       type: "number | ((row, index) => number)",
       defaultValue: "compact 32 / default 44 / ultra 24",
       description:
-        "Fixed row height or a per-row resolver for dynamic heights. Dynamic rows are measured through the shared ResizeObserver and contribute to the virtual total.",
+        "Minimum row height (the rendered height is measured and used), or a per-row resolver when rows differ from each other. Virtualized cells never wrap: long text is truncated, and the table scrolls sideways once columns reach their minWidth (default 120).",
     },
     {
       component: "DataTable",
@@ -195,7 +250,7 @@ export const doc = {
       name: "labels",
       type: "DataTableLabels",
       description:
-        "Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, rowsPerPage, pageNumber(page), pageStatus(page,total,count), sortStatus(descriptors), results(count), columns, loading",
+        "Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, rowsPerPage, pageNumber(page), pageStatus(page,total,count), sortStatus(descriptors), results(count), columns, loading, group(column,value,count), retry",
     },
     {
       component: "DataTable",
@@ -271,7 +326,7 @@ export const doc = {
       component: "DataTable",
       name: "page",
       type: "number",
-      description: "Controlled page number (1-based) for client-side pagination",
+      description: "Controlled page number (1-based)",
     },
     {
       component: "DataTable",

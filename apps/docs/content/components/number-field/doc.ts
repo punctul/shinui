@@ -4,7 +4,7 @@ export const doc = {
   slug: "number-field",
   title: "Number Field",
   description:
-    "Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping. The stepper hides on coarse pointers; native FormData receives the formatted display string, so parse it via schema or onValueChange.",
+    "Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping. While focused it shows the plain number, without grouping, currency or compact suffix. The stepper hides on coarse pointers; native FormData receives the formatted display string, so parse it via schema or onValueChange.",
   rsc: false,
   npmImport: 'import { NumberField } from "@punctul/core/number-field";',
   props: [

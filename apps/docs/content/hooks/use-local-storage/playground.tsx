@@ -12,8 +12,18 @@ interface UseLocalStoragePlaygroundProps {
   defaultValue: string;
 }
 
+// The key comes from the URL: keep the demo away from real site keys and non-string values.
+function parseDemoString(raw: string): string {
+  const parsed: unknown = JSON.parse(raw);
+  if (typeof parsed !== "string") throw new Error("Expected string");
+  return parsed;
+}
+
 function LocalStorageDemo({ keyName, defaultValue }: UseLocalStoragePlaygroundProps) {
-  const [value, setValue] = useLocalStorage<string>(keyName, defaultValue);
+  const safeKey = keyName.startsWith("shinui-demo-") ? keyName : `shinui-demo-${keyName}`;
+  const [value, setValue] = useLocalStorage<string>(safeKey, defaultValue, {
+    deserializer: parseDemoString,
+  });
 
   return (
     <>

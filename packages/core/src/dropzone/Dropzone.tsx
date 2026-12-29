@@ -161,8 +161,8 @@ export function Dropzone({
         }
       }
       onDrop?.(accepted, event);
-    } else if (name && inputRef.current) {
-      // Do not leave a rejected file selected for native form submission.
+    } else if (!event && name && inputRef.current) {
+      // Browsing put the rejected files in the input; a drop did not, so it keeps earlier ones.
       inputRef.current.value = "";
     }
     if (rejections.length > 0) {

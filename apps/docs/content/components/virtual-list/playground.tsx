@@ -2,7 +2,7 @@
 
 import { Badge } from "@punctul/core/badge";
 import { InfiniteList, VirtualList, VirtualListItem } from "@punctul/core/virtual-list";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface VirtualListPlaygroundProps {
@@ -27,15 +27,18 @@ type Status = keyof typeof STATUS_COLOR;
 function InfiniteListDemo() {
   const [count, setCount] = useState(30);
   const [loading, setLoading] = useState(false);
-  const items = Array.from({ length: count }, (_, i) => ({
-    id: i + 1,
-    name: `Infinite Record #${i + 1}`,
-  }));
+  const items = useMemo(
+    () =>
+      Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Infinite Record #${i + 1}` })),
+    [count],
+  );
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const loadMore = () => {
     if (loading) return;
     setLoading(true);
-    setTimeout(() => {
+    timer.current = setTimeout(() => {
       setCount((current) => Math.min(120, current + 30));
       setLoading(false);
     }, 80);
@@ -58,6 +61,43 @@ function InfiniteListDemo() {
         {(item) => <VirtualListItem>{item.name}</VirtualListItem>}
       </InfiniteList>
     </div>
+  );
+}
+
+function VirtualListDemo(values: VirtualListPlaygroundProps) {
+  const items = useMemo(
+    () =>
+      Array.from({ length: values.itemCount }, (_, i) => {
+        const status: Status = i % 3 === 0 ? "Active" : i % 3 === 1 ? "Pending" : "Idle";
+        return { id: i + 1, name: `Virtual Record #${i + 1}`, status };
+      }),
+    [values.itemCount],
+  );
+
+  return (
+    <VirtualList
+      data={items}
+      itemHeight={values.horizontal ? values.itemHeight * 4 : values.itemHeight}
+      overscan={values.overscan}
+      horizontal={values.horizontal}
+      density={values.density}
+      initialScrollOffset={values.initialScrollOffset}
+      defaultViewportSize={values.defaultViewportSize}
+      className={values.horizontal ? "w-full h-30" : "w-full h-60"}
+    >
+      {(item) => (
+        <VirtualListItem
+          separator={values.separator}
+          endSlot={
+            <Badge variant="soft" density="ultra" color={STATUS_COLOR[item.status]}>
+              {item.status}
+            </Badge>
+          }
+        >
+          <span className="truncate">{item.name}</span>
+        </VirtualListItem>
+      )}
+    </VirtualList>
   );
 }
 
@@ -135,42 +175,7 @@ const VirtualListPlayground = definePlayground<VirtualListPlaygroundProps>({
     </VirtualListItem>
   )}
 </VirtualList>`,
-  render: (values) => {
-    const items = Array.from({ length: values.itemCount }, (_, i) => {
-      const status: Status = i % 3 === 0 ? "Active" : i % 3 === 1 ? "Pending" : "Idle";
-      return {
-        id: i + 1,
-        name: `Virtual Record #${i + 1}`,
-        status,
-      };
-    });
-
-    return (
-      <VirtualList
-        data={items}
-        itemHeight={values.horizontal ? values.itemHeight * 4 : values.itemHeight}
-        overscan={values.overscan}
-        horizontal={values.horizontal}
-        density={values.density}
-        initialScrollOffset={values.initialScrollOffset}
-        defaultViewportSize={values.defaultViewportSize}
-        className={values.horizontal ? "w-full h-30" : "w-full h-60"}
-      >
-        {(item) => (
-          <VirtualListItem
-            separator={values.separator}
-            endSlot={
-              <Badge variant="soft" density="ultra" color={STATUS_COLOR[item.status]}>
-                {item.status}
-              </Badge>
-            }
-          >
-            <span className="truncate">{item.name}</span>
-          </VirtualListItem>
-        )}
-      </VirtualList>
-    );
-  },
+  render: (values) => <VirtualListDemo {...values} />,
 });
 
 export function Playground() {
@@ -181,3 +186,6 @@ export function Playground() {
     </>
   );
 }
+
+// The registry validator reads controls off the exported component.
+Playground.controls = VirtualListPlayground.controls;

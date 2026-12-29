@@ -3,6 +3,14 @@ import { defineConfig, devices } from "@playwright/test";
 const isCI = !!process.env.CI;
 const port = isCI ? 3210 : 3000;
 const runVisual = process.env.VISUAL === "1";
+// Opt-in: needs `bunx playwright install firefox webkit`, which CI does not do.
+const otherBrowsers =
+  process.env.ALL_BROWSERS === "1"
+    ? [
+        { name: "desktop-firefox", use: { ...devices["Desktop Firefox"] } },
+        { name: "desktop-webkit", use: { ...devices["Desktop Safari"] } },
+      ]
+    : [];
 
 export default defineConfig({
   testDir: "./e2e",
@@ -35,6 +43,7 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
       testMatch: /smoke\.spec\.ts/,
     },
+    ...otherBrowsers,
   ],
   webServer: {
     command: isCI ? "bun run start" : "bun run dev",

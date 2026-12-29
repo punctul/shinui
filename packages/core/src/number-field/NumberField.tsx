@@ -131,7 +131,7 @@ export function NumberField({
     () => {
       if (!isControlled) {
         setValue(defaultValue ?? null);
-        setDraft(formatValue(defaultValue ?? null));
+        setDraft(editValue(defaultValue ?? null));
       }
     },
     !isControlled,
@@ -157,6 +157,18 @@ export function NumberField({
     // Without a formatter, show the decimal separator that `parseValue` reads:
     // "1.5" parsed with a comma-decimal locale would turn into 15.
     return String(next).replace(".", getNumberSyntax(effectiveLocale).decimal);
+  };
+
+  // The text while editing: every digit, no compact suffix or currency/unit symbol, so it
+  // can be read back. A percent field still shows 25 for 0.25.
+  const editValue = (next: number | null): string => {
+    if (next === null) return "";
+    const shown = format?.style === "percent" ? Number((next * 100).toPrecision(15)) : next;
+    const plain = createFormatter(effectiveLocale, {
+      useGrouping: false,
+      maximumFractionDigits: 20,
+    });
+    return plain ? plain.format(shown) : String(shown);
   };
 
   const parseValue = (raw: string): number | null => {
@@ -194,7 +206,7 @@ export function NumberField({
   if (!Object.is(prevValue, value)) {
     setPrevValue(value);
     if (focused && !isMixed && !Object.is(parseValue(draft), value)) {
-      setDraft(formatValue(value));
+      setDraft(editValue(value));
     }
   }
 
@@ -202,8 +214,17 @@ export function NumberField({
   const upperBound = max !== undefined && Number.isFinite(max) ? max : Infinity;
   const clampToBounds = (next: number): number => clamp(next, lowerBound, upperBound);
 
-  const requestedStep = step ?? 1;
-  const safeStep = Number.isFinite(requestedStep) && requestedStep > 0 ? requestedStep : 1;
+  // Blur or Enter on untouched text keeps the exact value.
+  const commitDraft = (raw: string): void => {
+    const parsed = raw === editValue(value) ? value : parseValue(raw);
+    const next = parsed === null ? null : clampOnBlur ? clampToBounds(parsed) : parsed;
+    setValue(next);
+    setDraft(editValue(next));
+  };
+
+  // A percent field stores 0.25 for "25%", so one step is one percentage point.
+  const defaultStep = format?.style === "percent" ? 0.01 : 1;
+  const safeStep = step !== undefined && Number.isFinite(step) && step > 0 ? step : defaultStep;
 
   const isReadOnly = Boolean(props.readOnly);
 
@@ -215,7 +236,7 @@ export function NumberField({
     // real input, without touching integer steps.
     const next = Number.isInteger(stepped) ? stepped : Number.parseFloat(stepped.toPrecision(15));
     setValue(next);
-    if (focused) setDraft(formatValue(next));
+    if (focused) setDraft(editValue(next));
   };
 
   const atMin = value !== null && min !== undefined && value <= min;
@@ -292,7 +313,7 @@ export function NumberField({
         }
       }}
       onFocus={(event) => {
-        setDraft(isMixed ? "" : formatValue(value));
+        setDraft(isMixed ? "" : editValue(value));
         setFocused(true);
         onFocus?.(event);
       }}
@@ -303,10 +324,7 @@ export function NumberField({
           onBlur?.(event);
           return;
         }
-        const parsed = parseValue(event.target.value);
-        const next = parsed === null ? null : clampOnBlur ? clampToBounds(parsed) : parsed;
-        setValue(next);
-        setDraft(formatValue(next));
+        commitDraft(event.target.value);
         setFocused(false);
         onBlur?.(event);
       }}
@@ -316,10 +334,7 @@ export function NumberField({
 
         if (event.key === KEYS.Enter) {
           if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-          const parsed = parseValue(event.currentTarget.value);
-          const next = parsed === null ? null : clampOnBlur ? clampToBounds(parsed) : parsed;
-          setValue(next);
-          setDraft(formatValue(next));
+          commitDraft(event.currentTarget.value);
           return;
         }
 
@@ -336,7 +351,7 @@ export function NumberField({
         ) {
           event.preventDefault();
           setValue(min);
-          if (focused) setDraft(formatValue(min));
+          if (focused) setDraft(editValue(min));
         } else if (
           event.key === KEYS.End &&
           max !== undefined &&
@@ -344,7 +359,7 @@ export function NumberField({
         ) {
           event.preventDefault();
           setValue(max);
-          if (focused) setDraft(formatValue(max));
+          if (focused) setDraft(editValue(max));
         }
       }}
       disabled={disabled}

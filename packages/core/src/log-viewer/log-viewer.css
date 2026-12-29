@@ -1,0 +1,102 @@
+@layer components {
+  .shin-log-viewer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shin-space-xs);
+    min-width: 0;
+  }
+
+  .shin-log-viewer-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--shin-space-xs);
+  }
+
+  .shin-log-viewer-search {
+    flex: 1 1 12rem;
+  }
+
+  .shin-log-viewer-count {
+    color: var(--shin-fg-muted);
+    font-size: var(--shin-text-sm);
+    margin-inline-end: auto;
+  }
+
+  /* Two classes: virtual-list.css loads later and sets a transparent background. */
+  .shin-log-viewer > .shin-log-viewer-output {
+    border: 1px solid var(--shin-border);
+    border-radius: var(--shin-radius-md);
+    background-color: var(--shin-bg);
+    color: var(--shin-fg);
+    font-family: var(--shin-font-mono);
+    font-size: var(--shin-text-sm);
+    line-height: var(--shin-leading-normal);
+  }
+
+  .shin-log-viewer-line {
+    display: flex;
+    gap: var(--shin-space-sm);
+    padding-inline: var(--shin-space-sm);
+  }
+
+  .shin-log-viewer-time {
+    flex: none;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-log-viewer-level {
+    flex: none;
+    width: 3.5rem;
+    text-transform: uppercase;
+    color: var(--shin-fg-muted);
+  }
+
+  .shin-log-viewer-line[data-level="info"] .shin-log-viewer-level {
+    color: var(--shin-info-text);
+  }
+
+  .shin-log-viewer-line[data-level="warn"] .shin-log-viewer-level {
+    color: var(--shin-warning-text);
+  }
+
+  .shin-log-viewer-line[data-level="error"] .shin-log-viewer-level {
+    color: var(--shin-danger-text);
+  }
+
+  .shin-log-viewer-message {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .shin-log-viewer-message span {
+    color: var(--shin-log-ansi, inherit);
+  }
+
+  /* Stock ANSI colors are too dim for text on a dark ground, so lighten them. */
+  .shin-log-viewer-message span[data-tint] {
+    color: color-mix(in oklch, var(--shin-log-ansi) 65%, var(--shin-fg));
+  }
+
+  .shin-log-viewer-message [data-bold] {
+    font-weight: var(--shin-weight-bold);
+  }
+
+  .shin-log-viewer-message [data-dim] {
+    opacity: 0.7;
+  }
+
+  .shin-log-viewer-message [data-italic] {
+    font-style: italic;
+  }
+
+  .shin-log-viewer-message [data-underline] {
+    text-decoration: underline;
+  }
+
+  .shin-log-viewer-mark {
+    background-color: color-mix(in oklch, var(--shin-warning) 45%, transparent);
+    color: inherit;
+  }
+}

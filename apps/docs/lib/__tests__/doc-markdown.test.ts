@@ -55,6 +55,13 @@ describe("docToMarkdown", () => {
     expect(markdown).not.toContain("## Usage notes");
   });
 
+  test("heads a returns table even without a returnType", () => {
+    const { returnType: _returnType, ...untyped } = doc;
+    const markdown = docToMarkdown(untyped, "component");
+    expect(markdown).toContain("## Return value\n\n");
+    expect(markdown.indexOf("## Return value")).toBeLessThan(markdown.indexOf("| value |"));
+  });
+
   test("renders usage notes as a bullet list before the source section", () => {
     const markdown = docToMarkdown({ ...doc, notes: ["First note.", "Second note."] }, "component");
     expect(markdown).toContain("## Usage notes\n\n- First note.\n- Second note.");

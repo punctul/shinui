@@ -1,7 +1,7 @@
 # ShinUI Component & Strategic Expansion Plan
 
 > **Type:** Plan · **Status:** Active
-> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-24
+> **Owner:** @punctul/maintainers · **Last reviewed:** 2026-12-29
 > **Applies to:** current release line
 > **Canonical for:** component expansion backlog, industry trend evaluation, strategic positioning, and phased execution sequence
 > **Related:** [Architecture](./architecture.md) · [Roadmap](./roadmap.md) · [Component & Hook Guidelines](./component-hooks.md) · [Agent Skill](./agent-skill.md) · [Review Gates](./review-gates.md)
@@ -132,6 +132,12 @@ purpose-built engineering UI components that most mainstream UI kits omit.
 
 ### 3.3 Track C — AI & Agentic UI Suite (SDK-Agnostic)
 
+> [!NOTE]
+> **Closed on 2026-12-29:** `PromptComposer`, `Conversation`/`Message`, `ToolCall`/`ApprovalCard`,
+> and `Citation`/`SourceList` will not be built, because the shadcn ecosystem now covers them. The
+> current priority is the server-first data grid ([Roadmap](./roadmap.md) §3). The text below is
+> kept as the record of the earlier evaluation.
+
 > [!IMPORTANT]
 > **Pre-Implementation Architecture Gate (ADR Required):** Before writing any Track C component,
 > author an ADR deciding whether AI components ship as `@punctul/core/*` subpaths or inside a
@@ -209,7 +215,7 @@ only when they are domain-agnostic and serve multiple consumers:
 | Track | Status | Delivered in this working tree | Deferred |
 | :--- | :--- | :--- | :--- |
 | **Track A — SaaS core** | Partial | `RangeSlider`; `FilterBar`/`FacetedFilter`, `SplitButton`, `Banner`/`BannerDismiss`, `Collapsible`, and `SegmentedControl` closed | `ActionBar`, `TagInput`, `ButtonGroup`, `Rating` |
-| **Track B — DevTools** | Partial | `useStickToBottom`, `useSelection` (DataTable shares it), `@punctul/shared/ansi`, `@punctul/shared/diff` | `LogViewer`, `DiffViewer`, `JsonViewer`, `SortableList` |
+| **Track B — DevTools** | Partial (`LogViewer`, `DiffViewer` added 2026-12-29) | `useStickToBottom`, `useSelection` (DataTable shares it), `@punctul/shared/ansi`, `@punctul/shared/diff` | `LogViewer`, `DiffViewer`, `JsonViewer`, `SortableList` |
 | **Track C — AI UI** | Deferred | `ReasoningPanel` closed | `PromptComposer`, `Conversation`/`Message`, `Prose`, `ToolCall`/`ApprovalCard`, `Citation`/`SourceList` |
 | **Track D — Primitives & ecosystem** | Partial | OKLCH Theme Studio, W3C DTCG export, Agent Skill evaluation suite | CLI blocks; well-known discovery, MCP retrieval, slim catalog manifest ([Agent Skill](./agent-skill.md) §6) |
 

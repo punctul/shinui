@@ -124,3 +124,15 @@ describe("validatePlaygroundControls", () => {
     expect(validatePlaygroundControls("components", "select", docProps, controls)).toEqual([]);
   });
 });
+
+describe("validatePlaygroundControls name collisions", () => {
+  test("validates against the first (root) prop", () => {
+    const errors = validatePlaygroundControls(
+      "components",
+      "sample",
+      [prop({ name: "mode", defaultValue: "'a'" }), prop({ name: "mode", defaultValue: "'b'" })],
+      { mode: { default: "b" } },
+    );
+    expect(errors).toHaveLength(1);
+  });
+});

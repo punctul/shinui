@@ -6,6 +6,8 @@ import { useMemo } from "react";
 
 interface UseTablePaginationOptions<TData> {
   rows: readonly TData[];
+  /** Server total; `rows` is then already the current page. */
+  rowCount: number | undefined;
   pageSize: number | undefined;
   virtualized: boolean;
   page: number | undefined;
@@ -16,6 +18,7 @@ interface UseTablePaginationOptions<TData> {
 /** Pagination state and the page slice for `useDataTable`. */
 export function useTablePagination<TData>({
   rows,
+  rowCount,
   pageSize,
   virtualized,
   page: controlledPage,
@@ -29,7 +32,8 @@ export function useTablePagination<TData>({
   });
 
   // Pagination is disabled when virtualized: the caller windows the full set.
-  const totalPages = pageSize && !virtualized ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+  const totalPages =
+    pageSize && !virtualized ? Math.max(1, Math.ceil((rowCount ?? rows.length) / pageSize)) : 1;
   // Clamp so a shrinking dataset or out-of-range page can never strand the user on an empty page.
   const safePage = clamp(currentPage, 1, totalPages);
 
@@ -38,10 +42,10 @@ export function useTablePagination<TData>({
   const rowIndexBase = pageSize && !virtualized ? (safePage - 1) * pageSize : 0;
 
   const pageRows = useMemo(() => {
-    if (!pageSize || virtualized) return rows;
+    if (!pageSize || virtualized || rowCount !== undefined) return rows;
     const startIndex = (safePage - 1) * pageSize;
     return rows.slice(startIndex, startIndex + pageSize);
-  }, [rows, pageSize, safePage, virtualized]);
+  }, [rows, rowCount, pageSize, safePage, virtualized]);
 
   return { currentPage: safePage, setCurrentPage, totalPages, pageSize, rowIndexBase, pageRows };
 }

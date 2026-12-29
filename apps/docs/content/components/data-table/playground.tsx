@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import type { ColumnDef, TableDensity } from "@punctul/core/table/data";
 import { DataTable } from "@punctul/core/table/data";
 import { Text } from "@punctul/core/typography";
+import { type ComponentProps, useMemo, useState } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 type ServiceRow = Record<string, unknown> & {
@@ -89,6 +90,49 @@ function buildServiceRows(count: number): ServiceRow[] {
   });
 }
 
+// Stands in for a database: the table only ever receives one page of it.
+const SERVER_ROWS = buildServiceRows(1000);
+const SERVER_PAGE_SIZE = 5;
+
+function ServerModeDemo() {
+  const [page, setPage] = useState(1);
+  const start = (page - 1) * SERVER_PAGE_SIZE;
+
+  return (
+    <DataTable<ServiceRow>
+      data={SERVER_ROWS.slice(start, start + SERVER_PAGE_SIZE)}
+      rowCount={SERVER_ROWS.length}
+      pageSize={SERVER_PAGE_SIZE}
+      page={page}
+      onPageChange={setPage}
+      columns={serviceColumns.slice(0, 3)}
+      enableSorting={false}
+    />
+  );
+}
+
+type SpendRow = { id: number; team: string; project: string; cost: number };
+
+const spendRows: SpendRow[] = [
+  { id: 1, team: "Platform", project: "Edge cache", cost: 1240 },
+  { id: 2, team: "Growth", project: "Onboarding", cost: 380 },
+  { id: 3, team: "Platform", project: "Build farm", cost: 2210 },
+  { id: 4, team: "Growth", project: "Referrals", cost: 540 },
+];
+
+const spendColumns: ColumnDef<SpendRow>[] = [
+  { id: "team", header: "Team", accessorKey: "team" },
+  { id: "project", header: "Project", accessorKey: "project", aggregate: "count" },
+  {
+    id: "cost",
+    header: "Cost ($)",
+    accessorKey: "cost",
+    align: "end",
+    numeric: true,
+    aggregate: "sum",
+  },
+];
+
 interface DataTablePlaygroundProps {
   density: TableDensity;
   rowCount: number;
@@ -104,6 +148,19 @@ interface DataTablePlaygroundProps {
   filterPlaceholder: string;
   animateSort: boolean;
   loading: boolean;
+}
+
+// Memoized so toggling an unrelated control does not rebuild the dataset.
+function ServiceTable({
+  rowCount,
+  loading,
+  ...props
+}: { rowCount: number; loading: boolean } & Omit<
+  ComponentProps<typeof DataTable<ServiceRow>>,
+  "data" | "loading" | "rowCount"
+>) {
+  const data = useMemo(() => (loading ? [] : buildServiceRows(rowCount)), [rowCount, loading]);
+  return <DataTable<ServiceRow> {...props} data={data} loading={loading} />;
 }
 
 export const Playground = definePlayground<DataTablePlaygroundProps>({
@@ -192,13 +249,11 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
   filterPlaceholder="${values.filterPlaceholder}"${values.animateSort ? "\n  animateSort" : ""}${values.loading ? "\n  loading" : ""}
 />`,
   render: (values) => {
-    const data = values.loading ? [] : buildServiceRows(values.rowCount);
-
     return (
       <>
-        <DataTable<ServiceRow>
+        <ServiceTable
           key={values.pageSize}
-          data={data}
+          rowCount={values.rowCount}
           loading={values.loading}
           columns={serviceColumns}
           density={values.density}
@@ -218,6 +273,18 @@ export const Playground = definePlayground<DataTablePlaygroundProps>({
             : {})}
           animateSort={values.animateSort}
         />
+        <div className="mt-lg space-y-sm">
+          <Text as="p" variant="caption">
+            Grouping — groupBy with a count and a sum per team
+          </Text>
+          <DataTable<SpendRow> data={spendRows} columns={spendColumns} groupBy={["team"]} />
+        </div>
+        <div className="mt-lg space-y-sm">
+          <Text as="p" variant="caption">
+            Server mode — rowCount with one page of data at a time
+          </Text>
+          <ServerModeDemo />
+        </div>
         <div className="mt-lg space-y-sm">
           <Text as="p" variant="caption">
             Static table primitives — TableCell tone variants

@@ -25,6 +25,7 @@ const GATES = [
   "check:widths",
   "check:dogfood",
   "check:docs",
+  "check:size",
 ] as const;
 
 const failed: string[] = [];

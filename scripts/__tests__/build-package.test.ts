@@ -5,8 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import {
   buildEsmEntry,
   fixDeclarationImports,
-  prependUseClientWithSourcemap,
-  reexecWithoutSideEffectsIfNeeded,
+  prependUseClient,
   rewriteDeclarationSpecifiers,
   toCjsOutdir,
 } from "../lib/build-package";
@@ -55,37 +54,25 @@ describe("toCjsOutdir", () => {
   });
 });
 
-describe("prependUseClientWithSourcemap", () => {
-  test("prepends directive and shifts sourcemap mappings by one line", () => {
+describe("prependUseClient", () => {
+  test("prepends directive when missing", () => {
     const dir = makeTempDir();
     const outPath = join(dir, "index.js");
-    const mapPath = `${outPath}.map`;
     writeFileSync(outPath, "export const x = 1;\n", "utf-8");
-    writeFileSync(mapPath, JSON.stringify({ version: 3, mappings: "AAAA" }), "utf-8");
 
-    prependUseClientWithSourcemap(outPath);
+    prependUseClient(outPath);
 
     expect(readFileSync(outPath, "utf-8")).toBe('"use client";\nexport const x = 1;\n');
-    expect(JSON.parse(readFileSync(mapPath, "utf-8"))).toEqual({
-      version: 3,
-      mappings: ";AAAA",
-    });
   });
 
   test("is idempotent when directive is already present", () => {
     const dir = makeTempDir();
     const outPath = join(dir, "index.js");
-    const mapPath = `${outPath}.map`;
     writeFileSync(outPath, '"use client";\nexport const x = 1;\n', "utf-8");
-    writeFileSync(mapPath, JSON.stringify({ version: 3, mappings: ";AAAA" }), "utf-8");
 
-    prependUseClientWithSourcemap(outPath);
+    prependUseClient(outPath);
 
     expect(readFileSync(outPath, "utf-8")).toBe('"use client";\nexport const x = 1;\n');
-    expect(JSON.parse(readFileSync(mapPath, "utf-8"))).toEqual({
-      version: 3,
-      mappings: ";AAAA",
-    });
   });
 });
 
@@ -93,8 +80,12 @@ describe("declaration specifier rewriting", () => {
   test("adds .js only to extensionless relative imports and exports", () => {
     const input = [
       'export * from "./dtcg";',
+      'export * from "..";',
+      'export * from ".";',
       'import type { X } from "../types";',
       'export declare const image: import("./nested").Image;',
+      'export declare const pattern: import("..").ChartPattern;',
+      'import "./foo.types";',
       'import "./side-effect";',
       'export * from "./styles.css";',
       'export * from "./data.json";',
@@ -106,8 +97,12 @@ describe("declaration specifier rewriting", () => {
     const output = rewriteDeclarationSpecifiers(input);
 
     expect(output).toContain('export * from "./dtcg.js";');
+    expect(output).toContain('export * from "../index.js";');
+    expect(output).toContain('export * from "./index.js";');
     expect(output).toContain('import type { X } from "../types.js";');
     expect(output).toContain('import("./nested.js").Image');
+    expect(output).toContain('import("../index.js").ChartPattern');
+    expect(output).toContain('import "./foo.types.js";');
     expect(output).toContain('import "./side-effect.js";');
     expect(output).toContain('export * from "./styles.css";');
     expect(output).toContain('export * from "./data.json";');
@@ -169,6 +164,55 @@ describe("declaration specifier rewriting", () => {
     fixDeclarationImports(join(pkgDir, "dist"));
     expect(await runTsc(dir)).toBe(0);
   });
+
+  test("fixDeclarationImports rewrites bare parent imports for NodeNext", async () => {
+    const dir = makeTempDir();
+    const pkgDir = join(dir, "node_modules/fixture-pkg");
+    writeFile(join(dir, "package.json"), '{"name":"consumer","type":"module"}\n');
+    writeFile(
+      join(dir, "tsconfig.json"),
+      JSON.stringify({
+        compilerOptions: {
+          target: "ES2023",
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+        },
+        include: ["index.ts"],
+      }),
+    );
+    writeFile(
+      join(dir, "index.ts"),
+      'import { value, thing } from "fixture-pkg/sub";\nexport const out = { value, thing };\n',
+    );
+    writeFile(
+      join(pkgDir, "package.json"),
+      JSON.stringify({
+        name: "fixture-pkg",
+        type: "module",
+        exports: {
+          "./sub": { types: "./dist/sub/index.d.ts", import: "./dist/sub/index.js" },
+        },
+      }),
+    );
+    writeFile(
+      join(pkgDir, "dist/index.d.ts"),
+      "export declare const value: number;\nexport interface Thing { id: string; }\n",
+    );
+    writeFile(
+      join(pkgDir, "dist/sub/index.d.ts"),
+      'export * from "..";\nexport declare const thing: import("..").Thing;\n',
+    );
+
+    expect(await runTsc(dir)).not.toBe(0);
+    fixDeclarationImports(join(pkgDir, "dist"));
+    expect(readFileSync(join(pkgDir, "dist/sub/index.d.ts"), "utf-8")).toBe(
+      'export * from "../index.js";\nexport declare const thing: import("../index.js").Thing;\n',
+    );
+    expect(await runTsc(dir)).toBe(0);
+  });
 });
 
 describe("buildEsmEntry", () => {
@@ -183,72 +227,5 @@ describe("buildEsmEntry", () => {
     expect(existsSync(join(outdir, "index.js"))).toBe(true);
     expect(existsSync(join(outdir, "index.js.map"))).toBe(false);
     expect(readFileSync(join(outdir, "index.js"), "utf-8")).not.toContain("sourceMappingURL");
-  });
-});
-
-describe("reexecWithoutSideEffectsIfNeeded", () => {
-  test("is a no-op on Bun >= 1.4.1", () => {
-    const rawManifest = '{\n  "name": "fixture",\n  "sideEffects": false\n}\n';
-    const markerPath = join(tmpdir(), `shinui-marker-${Date.now()}.txt`);
-    const dir = makeTempDir();
-    const manifestPath = join(dir, "package.json");
-    const scriptPath = join(dir, "build.ts");
-    writeFileSync(manifestPath, rawManifest, "utf-8");
-    writeFileSync(
-      scriptPath,
-      `import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(markerPath)}, "ran");`,
-      "utf-8",
-    );
-
-    const reexeced = reexecWithoutSideEffectsIfNeeded(dir, scriptPath, "1.4.5");
-    expect(reexeced).toBe(false);
-    expect(readFileSync(manifestPath, "utf-8")).toBe(rawManifest);
-  });
-
-  test("re-execs without sideEffects on Bun 1.3.14 and restores exact manifest bytes", () => {
-    const rawManifest =
-      '{\n  "name": "fixture",\n  "version": "1.0.0",\n  "sideEffects": [\n    "**/*.css"\n  ]\n}\n';
-    const observedPath = join(tmpdir(), `shinui-observed-${Date.now()}.json`);
-    const dir = makeTempDir();
-    const manifestPath = join(dir, "package.json");
-    const scriptPath = join(dir, "build.ts");
-    writeFileSync(manifestPath, rawManifest, "utf-8");
-    writeFileSync(
-      scriptPath,
-      [
-        'import { readFileSync, writeFileSync } from "node:fs";',
-        'const pkg = JSON.parse(readFileSync("package.json", "utf-8")) as Record<string, unknown>;',
-        `writeFileSync(${JSON.stringify(observedPath)}, JSON.stringify({ hasSideEffects: "sideEffects" in pkg, env: process.env.SHINUI_SKIP_SIDE_EFFECTS_WORKAROUND }));`,
-      ].join("\n"),
-      "utf-8",
-    );
-
-    try {
-      const reexeced = reexecWithoutSideEffectsIfNeeded(dir, scriptPath, "1.3.14");
-      expect(reexeced).toBe(true);
-      expect(readFileSync(manifestPath, "utf-8")).toBe(rawManifest);
-
-      const observed = JSON.parse(readFileSync(observedPath, "utf-8")) as {
-        hasSideEffects: boolean;
-        env: string;
-      };
-      expect(observed).toEqual({ hasSideEffects: false, env: "1" });
-    } finally {
-      rmSync(observedPath, { force: true });
-    }
-  });
-
-  test("restores exact manifest bytes even when child exits non-zero", () => {
-    const rawManifest = '{\n  "name": "fixture",\n  "sideEffects": false\n}\n';
-    const dir = makeTempDir();
-    const manifestPath = join(dir, "package.json");
-    const scriptPath = join(dir, "build.ts");
-    writeFileSync(manifestPath, rawManifest, "utf-8");
-    writeFileSync(scriptPath, "process.exit(2);", "utf-8");
-
-    expect(() => reexecWithoutSideEffectsIfNeeded(dir, scriptPath, "1.3.14")).toThrow(
-      /exit code 2/,
-    );
-    expect(readFileSync(manifestPath, "utf-8")).toBe(rawManifest);
   });
 });

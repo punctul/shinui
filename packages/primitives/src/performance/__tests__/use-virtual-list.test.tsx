@@ -539,4 +539,96 @@ describe("useVirtualList", () => {
       (globalThis as { Float64Array: unknown }).Float64Array = OriginalFloat64Array;
     }
   });
+
+  test("updates dynamic item offsets in O(log N) without re-calling itemHeight for every row", () => {
+    const container = document.createElement("div");
+    Object.defineProperty(container, "clientHeight", { value: 200, configurable: true });
+    let heightCalls = 0;
+    const itemHeight = () => {
+      heightCalls += 1;
+      return 40;
+    };
+
+    const { result } = renderHook(() =>
+      useVirtualList({
+        itemCount: 500,
+        itemHeight,
+        containerRef: { current: container },
+      }),
+    );
+
+    const callsAfterMount = heightCalls;
+    expect(result.current.totalSize).toBe(20_000);
+
+    const mockNode = document.createElement("div");
+    mockNode.setAttribute("data-index", "0");
+    mockNode.getBoundingClientRect = () =>
+      ({ width: 200, height: 110, top: 0, bottom: 110, left: 0, right: 200 }) as DOMRect;
+
+    act(() => {
+      result.current.measureElement(mockNode);
+    });
+
+    expect(result.current.totalSize).toBe(20_070);
+    expect(result.current.virtualItems[1]?.start).toBe(110);
+    // Only the single measured row's estimate is checked; the 499 other rows are not re-queried.
+    expect(heightCalls - callsAfterMount).toBe(1);
+  });
+
+  test("defers initialScrollOffset until items exist", () => {
+    const container = document.createElement("div");
+    Object.defineProperty(container, "clientHeight", { value: 100, configurable: true });
+    const containerRef = { current: container };
+
+    const { result, rerender } = renderHook(
+      ({ count }: { count: number }) =>
+        useVirtualList({
+          itemCount: count,
+          itemHeight: 40,
+          initialScrollOffset: 200,
+          containerRef,
+        }),
+      { initialProps: { count: 0 } },
+    );
+
+    expect(container.scrollTop).toBe(0);
+
+    rerender({ count: 50 });
+    expect(container.scrollTop).toBe(200);
+    expect(result.current.scrollOffset).toBe(200);
+  });
+
+  test("reads live scrollTop for back-to-back scrollToIndex auto calls", () => {
+    const container = document.createElement("div");
+    let scrollTop = 0;
+    Object.defineProperty(container, "clientHeight", { value: 200, configurable: true });
+    Object.defineProperty(container, "scrollTop", {
+      get: () => scrollTop,
+      set: (value: number) => {
+        scrollTop = value;
+      },
+      configurable: true,
+    });
+    const scrollTo = mock((opts: { top: number }) => {
+      scrollTop = opts.top;
+    });
+    Object.defineProperty(container, "scrollTo", { value: scrollTo, configurable: true });
+
+    const { result } = renderHook(() =>
+      useVirtualList({
+        itemCount: 100,
+        itemHeight: 50,
+        containerRef: { current: container },
+      }),
+    );
+
+    act(() => {
+      result.current.scrollToIndex(50, { align: "start" });
+      result.current.scrollToIndex(52, { align: "auto" });
+    });
+
+    // Item 50 starts at 2500, item 52 spans [2600, 2650] — already inside [2500, 2700].
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2500, behavior: "auto" });
+  });
 });

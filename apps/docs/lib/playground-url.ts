@@ -135,3 +135,20 @@ export function buildPlaygroundUrl<T extends object>(
   url.search = encodePlaygroundSearch(schema, values, url.search);
   return url.toString();
 }
+
+/**
+ * Keeps only same-origin paths and anchors from a URL-supplied href. Control characters are
+ * rejected because browsers strip tabs/newlines before resolving (`/\t/evil.com`).
+ */
+export function sanitizePlaygroundHref(href: string): string | undefined {
+  const trimmed = href.trim();
+  if (!trimmed || trimmed.includes("\\")) return undefined;
+  for (let i = 0; i < trimmed.length; i++) {
+    const code = trimmed.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return undefined;
+  }
+  if (trimmed.startsWith("#")) return trimmed;
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return undefined;
+  const base = "https://shinui.invalid";
+  return new URL(trimmed, base).origin === base ? trimmed : undefined;
+}

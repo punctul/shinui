@@ -66,17 +66,18 @@ function resolveRealTarget(targetPath: string): string {
   while (!existsSync(cursor)) {
     // existsSync follows symlinks, so a dangling link looks missing; follow it explicitly.
     let linkTarget: string | null = null;
-    if (symlinkHops < 40) {
-      try {
-        if (lstatSync(cursor).isSymbolicLink()) {
-          linkTarget = readlinkSync(cursor);
-        }
-      } catch {
-        linkTarget = null;
+    try {
+      if (lstatSync(cursor).isSymbolicLink()) {
+        linkTarget = readlinkSync(cursor);
       }
+    } catch {
+      linkTarget = null;
     }
     if (linkTarget !== null) {
-      cursor = resolve(dirname(cursor), linkTarget);
+      if (symlinkHops >= 40) {
+        throw new Error(`Too many symbolic link levels resolving "${targetPath}".`);
+      }
+      cursor = resolve(realpathSync(dirname(cursor)), linkTarget);
       symlinkHops++;
       continue;
     }
@@ -122,8 +123,12 @@ function normalizeAlias(value: unknown, fallback: string): string {
   return trimmed || fallback;
 }
 
+export function resolveConfigPath(cwd = process.cwd()): string {
+  return resolveWithin(cwd, CONFIG_FILE);
+}
+
 export function loadConfig(cwd = process.cwd()): ShinUIConfig | null {
-  const filePath = resolve(cwd, CONFIG_FILE);
+  const filePath = resolveConfigPath(cwd);
   if (!existsSync(filePath)) {
     return null;
   }
@@ -171,13 +176,13 @@ export function loadConfig(cwd = process.cwd()): ShinUIConfig | null {
 }
 
 export function saveConfig(config: ShinUIConfig, cwd = process.cwd()): void {
-  const filePath = resolve(cwd, CONFIG_FILE);
+  const filePath = resolveConfigPath(cwd);
   writeFileSync(filePath, JSON.stringify(config, null, 2), "utf-8");
 }
 
 /** Updates only `tailwind.css` in an existing shinui.json, preserving unknown fields. */
 export function saveTailwindCss(css: string, cwd = process.cwd()): void {
-  const filePath = resolve(cwd, CONFIG_FILE);
+  const filePath = resolveConfigPath(cwd);
   const parsed: unknown = JSON.parse(readFileSync(filePath, "utf-8"));
   if (!isPlainRecord(parsed)) {
     throw new Error(`Invalid ${CONFIG_FILE}: root value must be a JSON object.`);
@@ -274,7 +279,7 @@ export function resolveAliases(config: ShinUIConfig, cwd = process.cwd()): Resol
     hooksDir: aliasToPath(hooksAlias, root),
     utilsPath,
     utilsAlias,
-    libDir: join(dirname(utilsPath), "shinui"),
+    libDir: resolveWithin(root, join(dirname(utilsPath), "shinui")),
     libAlias,
     hooksAlias,
     componentsAlias,

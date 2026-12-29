@@ -31,7 +31,8 @@ export const doc = {
       name: "options.deserializer",
       type: "(value: string) => T",
       defaultValue: "JSON.parse",
-      description: "Custom deserialization parser",
+      description:
+        "Custom deserialization parser; define it outside render (or memoize) to avoid re-parsing each time",
     },
   ],
   returns: [

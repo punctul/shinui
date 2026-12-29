@@ -4,6 +4,7 @@ import {
   DEFAULT_CONFIG,
   loadConfig,
   resolveAliases,
+  resolveConfigPath,
   resolveWithin,
   saveConfig,
   saveTailwindCss,
@@ -39,7 +40,7 @@ function collectStylesheetImports(content: string, entryDir: string): Set<string
 /** True only when `shinui.json` explicitly configures a non-empty `tailwind.css`. */
 function hasExplicitTailwindCss(cwd: string): boolean {
   try {
-    const parsed: unknown = JSON.parse(readFileSync(resolve(cwd, "shinui.json"), "utf-8"));
+    const parsed: unknown = JSON.parse(readFileSync(resolveConfigPath(cwd), "utf-8"));
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return false;
     const tailwind = (parsed as Record<string, unknown>).tailwind;
     if (typeof tailwind !== "object" || tailwind === null || Array.isArray(tailwind)) return false;

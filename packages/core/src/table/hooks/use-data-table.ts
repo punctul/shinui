@@ -19,6 +19,8 @@ export function useDataTable<TData extends Record<string, unknown>>({
   data,
   columns,
   columnsKey,
+  rowCount,
+  dataOffset = 0,
   enableSorting = true,
   enableFiltering = false,
   selectionMode = "none",
@@ -84,6 +86,8 @@ export function useDataTable<TData extends Record<string, unknown>>({
     return columnsKey === undefined ? base : `${columnsKey}\u0002${base}`;
   }, [columns, columnsKey]);
 
+  const serverMode = rowCount !== undefined;
+
   // Fallback ids come from the row's place in `data`, not on screen, so selection
   // and expansion stay on the same row after sorting or filtering. Built lazily:
   // rows with an `id`/`key` never pay for it.
@@ -101,21 +105,6 @@ export function useDataTable<TData extends Record<string, unknown>>({
     };
   }, [data]);
 
-  // Helper to extract row key
-  const extractRowId = useCallback(
-    (row: TData, index: number): string | number => {
-      if (getRowId) return getRowId(row, index);
-      if ("id" in row && (typeof row.id === "string" || typeof row.id === "number")) {
-        return row.id;
-      }
-      if ("key" in row && (typeof row.key === "string" || typeof row.key === "number")) {
-        return row.key;
-      }
-      return getSourceIndex(row) ?? index;
-    },
-    [getRowId, getSourceIndex],
-  );
-
   // Extract cell value helper
   const getCellValue = useCallback((row: TData, column: ColumnDef<TData>): unknown => {
     if (column.accessorFn) return column.accessorFn(row);
@@ -125,7 +114,6 @@ export function useDataTable<TData extends Record<string, unknown>>({
 
   const columnVisibility = useTableColumnVisibility({
     columns,
-    columnsSignature,
     hiddenColumns: controlledHiddenColumns,
     defaultHiddenColumns,
     onHiddenColumnsChange,
@@ -137,7 +125,7 @@ export function useDataTable<TData extends Record<string, unknown>>({
     columnsSignature,
     hiddenColumns: columnVisibility.hiddenColumns,
     getCellValue,
-    enableFiltering,
+    enableFiltering: enableFiltering && !serverMode,
     filterDebounceMs,
     filterText: controlledFilterText,
     onFilterChange,
@@ -152,16 +140,37 @@ export function useDataTable<TData extends Record<string, unknown>>({
     onSortChange,
     getCellValue,
     enableSorting,
+    manual: serverMode,
   });
 
   const pagination = useTablePagination({
     rows: sorting.sortedData,
+    rowCount,
     pageSize,
     virtualized,
     page: controlledPage,
     defaultPage,
     onPageChange,
   });
+
+  // In server mode `data` starts mid-set, so positions are shifted to stay unique per page.
+  const sourceOffset = serverMode ? (virtualized ? dataOffset : pagination.rowIndexBase) : 0;
+
+  // Helper to extract row key
+  const extractRowId = useCallback(
+    (row: TData, index: number): string | number => {
+      if (getRowId) return getRowId(row, index);
+      if ("id" in row && (typeof row.id === "string" || typeof row.id === "number")) {
+        return row.id;
+      }
+      if ("key" in row && (typeof row.key === "string" || typeof row.key === "number")) {
+        return row.key;
+      }
+      const sourceIndex = getSourceIndex(row);
+      return sourceIndex === undefined ? index : sourceIndex + sourceOffset;
+    },
+    [getRowId, getSourceIndex, sourceOffset],
+  );
 
   const selection = useTableSelection({
     selectionMode,
@@ -193,7 +202,7 @@ export function useDataTable<TData extends Record<string, unknown>>({
   return {
     rows: pagination.pageRows,
     rawRows: sorting.sortedData,
-    totalRows: filtering.filteredData.length,
+    totalRows: rowCount ?? filtering.filteredData.length,
     columns,
     selection: {
       selectedKeys: selection.selectedKeys,

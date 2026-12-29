@@ -248,6 +248,30 @@ describe("<Combobox /> Component", () => {
     expect(onValueChange).toHaveBeenLastCalledWith([]);
   });
 
+  it("keeps focus on ComboboxInput when clicking an item in multiple mode", () => {
+    render(
+      <Combobox multiple defaultOpen>
+        <ComboboxInput aria-label="Search tags" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="frontend">Frontend</ComboboxItem>
+            <ComboboxItem value="backend">Backend</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const input = screen.getByRole("combobox", { name: "Search tags" });
+    input.focus();
+    const item = screen.getByRole("option", { name: "Frontend" });
+    const mouseDownEvent = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    item.dispatchEvent(mouseDownEvent);
+    fireEvent.click(item);
+
+    expect(mouseDownEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(input);
+  });
+
   it("handles keyboard navigation with Enter selection", () => {
     const onValueChange = mock(() => {});
 

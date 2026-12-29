@@ -51,6 +51,12 @@ export const doc = {
       description: "Fallback viewport dimension used during SSR",
     },
     {
+      name: "getItemKey",
+      type: "(index) => string | number",
+      description:
+        "Item id used for row keys and cached measurements; pass a new function when items change",
+    },
+    {
       name: "resetKey",
       type: "unknown",
       description:

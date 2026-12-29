@@ -1,12 +1,11 @@
 "use client";
 
 import { useControllableState } from "@punctul/primitives/state";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import type { ColumnDef } from "../table-types";
 
 interface UseTableColumnVisibilityOptions<TData> {
   columns: ColumnDef<TData>[];
-  columnsSignature: string;
   hiddenColumns: Set<string> | undefined;
   defaultHiddenColumns: Set<string> | undefined;
   onHiddenColumnsChange: ((hidden: Set<string>) => void) | undefined;
@@ -15,13 +14,10 @@ interface UseTableColumnVisibilityOptions<TData> {
 /** Column visibility state and helpers for `useDataTable`. */
 export function useTableColumnVisibility<TData>({
   columns,
-  columnsSignature,
   hiddenColumns: controlledHiddenColumns,
   defaultHiddenColumns,
   onHiddenColumnsChange,
 }: UseTableColumnVisibilityOptions<TData>) {
-  const columnsRef = useRef(columns);
-  columnsRef.current = columns;
   const [hiddenColumns, setHiddenColumns] = useControllableState<Set<string>>({
     value: controlledHiddenColumns,
     defaultValue: defaultHiddenColumns ?? new Set(),
@@ -48,18 +44,11 @@ export function useTableColumnVisibility<TData>({
     [setHiddenColumns],
   );
 
-  const hasDynamicHeader = columns.some(
-    (column) =>
-      column.header !== undefined &&
-      typeof column.header !== "string" &&
-      typeof column.header !== "function",
+  // Keyed on `columns` itself: `cell` and `header` closures change without changing their source.
+  const visibleColumns = useMemo(
+    () => columns.filter((column) => !hiddenColumns.has(column.id)),
+    [columns, hiddenColumns],
   );
-  const dynamicHeaderToken = hasDynamicHeader ? columns : null;
-  const visibleColumns = useMemo(() => {
-    void columnsSignature;
-    const source = dynamicHeaderToken ?? columnsRef.current;
-    return source.filter((column) => !hiddenColumns.has(column.id));
-  }, [columnsSignature, hiddenColumns, dynamicHeaderToken]);
 
   return { hiddenColumns, setHiddenColumns, visibleColumns, isColumnVisible, toggleColumn };
 }

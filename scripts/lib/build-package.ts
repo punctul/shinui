@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, extname, relative, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import type { BuildConfig } from "bun";
 import { walkFiles } from "./files";
 
@@ -30,47 +30,6 @@ export const SAFE_MINIFY = {
 export const SAFE_JSX = {
   development: false,
 } as const;
-
-// Bun 1.3.10–1.4.0 applies a package's own `package.json` "sideEffects" field
-// to pure re-export entrypoints and drops their declarations (oven-sh/bun#27709,
-// #40578), even with `ignoreDCEAnnotations: true`. Because Bun caches
-// `package.json` at process startup, re-exec the build script in a fresh child
-// process while temporarily omitting `"sideEffects"`, then restore the exact
-// original manifest bytes in `finally`.
-const SIDE_EFFECTS_WORKAROUND_ENV = "SHINUI_SKIP_SIDE_EFFECTS_WORKAROUND";
-
-export function reexecWithoutSideEffectsIfNeeded(
-  pkgDir: string,
-  scriptPath: string,
-  bunVersion: string = Bun.version,
-): boolean {
-  if (process.env[SIDE_EFFECTS_WORKAROUND_ENV] === "1") return false;
-  if (!Bun.semver.satisfies(bunVersion, ">=1.3.10 <1.4.1")) return false;
-
-  const manifestPath = resolve(pkgDir, "package.json");
-  const original = readFileSync(manifestPath, "utf-8");
-  const parsed = JSON.parse(original) as Record<string, unknown>;
-  if (!("sideEffects" in parsed)) return false;
-
-  delete parsed.sideEffects;
-  writeFileSync(manifestPath, `${JSON.stringify(parsed, null, 2)}\n`, "utf-8");
-  let exitCode = 0;
-  try {
-    const result = Bun.spawnSync([process.execPath, "run", scriptPath], {
-      cwd: pkgDir,
-      env: { ...process.env, [SIDE_EFFECTS_WORKAROUND_ENV]: "1" },
-      stdio: ["inherit", "inherit", "inherit"],
-    });
-    exitCode = result.exitCode ?? 1;
-  } finally {
-    writeFileSync(manifestPath, original, "utf-8");
-  }
-
-  if (exitCode !== 0) {
-    throw new Error(`Build subprocess failed with exit code ${exitCode} (${scriptPath})`);
-  }
-  return true;
-}
 
 function assertBuildSuccess(result: Awaited<ReturnType<typeof Bun.build>>, label: string): void {
   if (!result.success) {
@@ -130,14 +89,17 @@ export async function buildCjsEntry({
   assertBuildSuccess(result, `${entry} (cjs)`);
 }
 
-const RELATIVE_SPECIFIER_RE = /(\b(?:from|import)\s*(?:\(\s*)?)(["'])(\.\.?\/[^"']+)\2/g;
+const RELATIVE_SPECIFIER_RE = /(\b(?:from|import)\s*(?:\(\s*)?)(["'])(\.\.?(?:\/[^"']*)?)\2/g;
 
 /** Adds `.js` (or `/index.js` for directory imports) to extensionless relative specifiers. */
 export function rewriteDeclarationSpecifiers(content: string, fileDir?: string): string {
   return content.replace(
     RELATIVE_SPECIFIER_RE,
     (match, prefix: string, quote: string, specifier: string) => {
-      if (/\.(?:css|json)$/i.test(specifier) || extname(specifier) !== "") return match;
+      if (/\.(?:[cm]?js|css|json)$/i.test(specifier)) return match;
+      if (specifier === "." || specifier === "..") {
+        return `${prefix}${quote}${specifier}/index.js${quote}`;
+      }
       if (fileDir !== undefined) {
         const target = resolve(fileDir, specifier);
         if (existsSync(target) && statSync(target).isDirectory()) {
@@ -182,28 +144,11 @@ if (import.meta.main) {
   }
 }
 
-/**
- * Prepends `"use client";\n` to a built JS bundle if not already present, and
- * shifts its sibling `.map` file's `mappings` by one line (`";"`) so debugger
- * and stack-trace line mappings stay accurate.
- */
-export function prependUseClientWithSourcemap(outPath: string): void {
+/** Prepends `"use client";\n` to a built JS bundle if not already present. */
+export function prependUseClient(outPath: string): void {
   const code = readFileSync(outPath, "utf-8");
   if (code.startsWith('"use client"') || code.startsWith("'use client'")) return;
   writeFileSync(outPath, `"use client";\n${code}`, "utf-8");
-
-  const mapPath = `${outPath}.map`;
-  if (!existsSync(mapPath)) return;
-  const rawMap = readFileSync(mapPath, "utf-8");
-  try {
-    const parsed = JSON.parse(rawMap) as { mappings?: unknown };
-    if (typeof parsed.mappings === "string") {
-      parsed.mappings = `;${parsed.mappings}`;
-      writeFileSync(mapPath, JSON.stringify(parsed), "utf-8");
-    }
-  } catch {
-    // Ignore malformed map files
-  }
 }
 
 export async function runWithConcurrency<T>(
@@ -239,7 +184,7 @@ export async function buildSubpathPackage({
   pkgDir,
   external,
   skipUnderscoreDirs = false,
-  prependUseClient = false,
+  prependUseClient: prependUseClientDirective = false,
   extraSubpaths = [],
 }: SubpathPackageBuildOptions): Promise<number> {
   const srcDir = resolve(pkgDir, "src");
@@ -267,9 +212,9 @@ export async function buildSubpathPackage({
       buildEsmEntry({ entry, outdir, external }),
       buildCjsEntry({ entry, outdir: cjsOutdir, external }),
     ]);
-    if (prependUseClient) {
-      prependUseClientWithSourcemap(resolve(outdir, "index.js"));
-      prependUseClientWithSourcemap(resolve(cjsOutdir, "index.cjs"));
+    if (prependUseClientDirective) {
+      prependUseClient(resolve(outdir, "index.js"));
+      prependUseClient(resolve(cjsOutdir, "index.cjs"));
     }
   });
 

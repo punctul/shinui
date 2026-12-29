@@ -202,6 +202,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     rsc: true,
   },
   {
+    slug: "diff-viewer",
+    title: "DiffViewer",
+    description:
+      "Server-rendered line diff with unified or split view, word-level highlights, and collapsible unchanged lines.",
+    cliEject: "npx shinui add diff-viewer",
+    rsc: true,
+  },
+  {
     slug: "donut-chart",
     title: "Donut & Ring Chart",
     description:
@@ -313,6 +321,14 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     rsc: true,
   },
   {
+    slug: "log-viewer",
+    title: "LogViewer",
+    description:
+      "Virtualized log console with ANSI colors, level filter, search, copy, and follow-the-tail scrolling.",
+    cliEject: "npx shinui add log-viewer",
+    rsc: false,
+  },
+  {
     slug: "menubar",
     title: "Menubar",
     description:
@@ -348,7 +364,7 @@ export const COMPONENT_REGISTRY: RegistryEntry[] = [
     slug: "number-field",
     title: "Number Field",
     description:
-      "Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping. The stepper hides on coarse pointers; native FormData receives the formatted display string, so parse it via schema or onValueChange.",
+      "Locale-aware numeric input with Intl formatting, optional stepper controls, and min/max clamping. While focused it shows the plain number, without grouping, currency or compact suffix. The stepper hides on coarse pointers; native FormData receives the formatted display string, so parse it via schema or onValueChange.",
     cliEject: "npx shinui add number-field",
     rsc: false,
   },

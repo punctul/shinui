@@ -4,11 +4,13 @@
 export { DataTable } from "../DataTable";
 export type { DataTableLabels, DataTableProps } from "../data-table-types";
 export { useDataTable } from "../hooks/use-data-table";
+export { type UseTableQueryOptions, useTableQuery } from "../hooks/use-table-query";
 export {
   DataTableColumnToggle,
   type DataTableColumnToggleProps,
 } from "../parts/DataTableColumnToggle";
 export type {
+  Aggregate,
   CellContext,
   ColumnDef,
   HeaderContext,
@@ -16,6 +18,7 @@ export type {
   SortDescriptor,
   SortDirection,
   TableDensity,
+  TableRange,
 } from "../table-types";
 export type { UseDataTableOptions, UseDataTableReturn } from "../use-data-table-types";
 export {

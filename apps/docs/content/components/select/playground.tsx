@@ -51,6 +51,7 @@ export const Playground = definePlayground<SelectPlaygroundProps>({
       default: "tok",
     },
     placeholder: {
+      demo: true,
       default: "Select deployment region...",
     },
     label: {

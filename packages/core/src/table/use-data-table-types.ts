@@ -13,6 +13,13 @@ export interface UseDataTableOptions<TData extends Record<string, unknown>> {
   /** Column definitions */
   columns: ColumnDef<TData>[];
   /**
+   * Total rows on the server. Passing it switches to server mode: `data` is the
+   * current page, already sorted and filtered, and the table does neither itself.
+   */
+  rowCount?: number | undefined;
+  /** Position of `data[0]` in the server's result when `virtualized` (default: 0). */
+  dataOffset?: number | undefined;
+  /**
    * Change this when a column's accessor captures new values (e.g. the field it
    * reads). Column source text alone cannot detect closure changes.
    */

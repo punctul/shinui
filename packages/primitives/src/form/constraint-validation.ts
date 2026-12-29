@@ -80,24 +80,3 @@ export function getConstraintErrorMessage(
   // Fallback to browser's native localized message if no specific match
   return element.validationMessage || messages.customError;
 }
-
-/**
- * Finds the first invalid form control element in a form.
- */
-export function findFirstInvalidElement(
-  form: HTMLFormElement,
-): (HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) | null {
-  const elements = Array.from(form.elements) as (
-    | HTMLInputElement
-    | HTMLTextAreaElement
-    | HTMLSelectElement
-  )[];
-
-  for (const el of elements) {
-    if ("checkValidity" in el && !el.checkValidity()) {
-      return el;
-    }
-  }
-
-  return null;
-}

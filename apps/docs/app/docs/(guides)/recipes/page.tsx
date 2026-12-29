@@ -24,6 +24,21 @@ const RECIPES_TOC: readonly TocItem[] = [
 
 const RECIPES = [
   {
+    slug: "server-grid",
+    href: "/docs/recipes/server-grid",
+    title: "Server grid",
+    description:
+      "A Server Component grid over 1,000 orders where the URL holds sorting, search, and pagination.",
+    components: ["DataTable"],
+  },
+  {
+    slug: "deployments",
+    href: "/docs/recipes/deployments",
+    title: "Deployments console",
+    description: "A server-paginated table where each row opens its log and configuration diff.",
+    components: ["DataTable", "LogViewer", "DiffViewer"],
+  },
+  {
     slug: "dashboard",
     href: "/docs/recipes/dashboard",
     title: "Data dashboard",
@@ -75,7 +90,7 @@ export default function RecipesPage() {
         badges={
           <>
             <Badge variant="soft" density="compact">
-              4 recipes
+              6 recipes
             </Badge>
             <Badge variant="outline" density="compact">
               Server page + client island

@@ -13,11 +13,6 @@ export interface HoverCardContextValue {
   contentId: string;
   placement: Placement;
   strategy: Strategy;
-  delayDuration: number;
-  /** Closes the card after a short grace period (keeps it hoverable/persistent). */
-  scheduleClose: () => void;
-  /** Cancels a pending graceful close. */
-  cancelClose: () => void;
   getTriggerHandlers: <T extends HTMLElement>(
     overrides?: HoverTriggerHandlers<T>,
   ) => HoverTriggerHandlers<T>;

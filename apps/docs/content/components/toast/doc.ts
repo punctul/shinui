@@ -51,7 +51,8 @@ export const doc = {
       name: "limit",
       type: "number",
       defaultValue: "6",
-      description: "Maximum number of toasts kept alive; the oldest are trimmed",
+      description:
+        "Maximum number of toasts kept alive; the oldest are trimmed. Loading toasts and the newest one are kept, even over the limit",
     },
     {
       component: "Toaster",

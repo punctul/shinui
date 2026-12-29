@@ -1,11 +1,8 @@
 import { chmodSync } from "node:fs";
 import { resolve } from "node:path";
-import { reexecWithoutSideEffectsIfNeeded, SAFE_MINIFY } from "../../../scripts/lib/build-package";
+import { SAFE_MINIFY } from "../../../scripts/lib/build-package";
 
 const PKG_DIR = resolve(import.meta.dirname, "..");
-if (reexecWithoutSideEffectsIfNeeded(PKG_DIR, resolve(import.meta.dirname, "build.ts"))) {
-  process.exit(0);
-}
 const SRC_INDEX = resolve(PKG_DIR, "src/index.ts");
 const SRC_BIN = resolve(PKG_DIR, "src/bin.ts");
 const OUT_DIR = resolve(PKG_DIR, "dist");

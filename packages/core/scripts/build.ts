@@ -1,8 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import {
-  prependUseClientWithSourcemap,
-  reexecWithoutSideEffectsIfNeeded,
+  prependUseClient,
   runWithConcurrency,
   SAFE_JSX,
   SAFE_MINIFY,
@@ -12,9 +11,6 @@ import { walkFiles } from "../../../scripts/lib/files";
 import { collectReachableFiles } from "../../../scripts/lib/module-graph";
 
 const PKG_DIR = resolve(import.meta.dirname, "..");
-if (reexecWithoutSideEffectsIfNeeded(PKG_DIR, resolve(import.meta.dirname, "build.ts"))) {
-  process.exit(0);
-}
 const SRC_DIR = resolve(PKG_DIR, "src");
 
 const USE_CLIENT_DIRECTIVE_RE = /^(?:\s*\/\*[\s\S]*?\*\/|\s*\/\/[^\n]*)*\s*["']use client["']\s*;?/;
@@ -53,6 +49,8 @@ const EXTERNALS = [
   "@punctul/shared/style",
   "@punctul/shared/date",
   "@punctul/shared/text",
+  "@punctul/shared/ansi",
+  "@punctul/shared/diff",
   "@punctul/tokens",
   "@floating-ui/dom",
   "clsx",
@@ -207,8 +205,8 @@ await runWithConcurrency(nonRootSubpaths, 8, async ({ entry, outdir }) => {
   );
 
   if (hasUseClient) {
-    prependUseClientWithSourcemap(resolve(outdir, "index.js"));
-    prependUseClientWithSourcemap(resolve(cjsOutdir, "index.cjs"));
+    prependUseClient(resolve(outdir, "index.js"));
+    prependUseClient(resolve(cjsOutdir, "index.cjs"));
   }
 });
 

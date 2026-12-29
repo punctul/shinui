@@ -258,4 +258,53 @@ describe("useSlidingIndicator", () => {
       container.remove();
     }
   });
+
+  test("restores CSS transition if cleanup cancels the first-placement frame", () => {
+    const container = document.createElement("div");
+    const indicator = document.createElement("span");
+    const first = document.createElement("button");
+    const second = document.createElement("button");
+    container.append(indicator, first, second);
+    document.body.append(container);
+
+    stubRect(container, { left: 0, top: 0, width: 200, height: 40 });
+    stubRect(first, { left: 0, top: 0, width: 80, height: 40 });
+    stubRect(second, { left: 80, top: 0, width: 120, height: 40 });
+
+    const originalRaf = globalThis.requestAnimationFrame;
+    const originalCancelRaf = globalThis.cancelAnimationFrame;
+    const queued = new Map<number, FrameRequestCallback>();
+    let nextId = 1;
+    globalThis.requestAnimationFrame = (cb) => {
+      const id = nextId++;
+      queued.set(id, cb);
+      return id;
+    };
+    globalThis.cancelAnimationFrame = (id) => {
+      queued.delete(id);
+    };
+
+    try {
+      const { rerender } = renderHook(
+        ({ active }: { active: "first" | "second" }) => {
+          const hook = useSlidingIndicator<HTMLDivElement>({
+            resolveTarget: () => (active === "first" ? first : second),
+            updateKey: active,
+          });
+          hook.containerRef.current = container;
+          hook.indicatorRef.current = indicator;
+          return hook;
+        },
+        { initialProps: { active: "first" } },
+      );
+
+      expect(indicator.style.transition).toBe("none");
+      rerender({ active: "second" });
+      expect(indicator.style.transition).toBe("");
+    } finally {
+      globalThis.requestAnimationFrame = originalRaf;
+      globalThis.cancelAnimationFrame = originalCancelRaf;
+      container.remove();
+    }
+  });
 });

@@ -31,6 +31,17 @@ interface RegisteredToaster {
   limit: number;
 }
 
+/**
+ * Over the limit, evicts the oldest first. Loading toasts and the newest one stay, so a
+ * result is never lost; `limit` 0 still removes everything.
+ */
+function trimToLimit(toasts: ToastItem[], limit: number) {
+  const evictable = limit === 0 ? toasts : toasts.slice(1).filter((item) => !item.loading);
+  const excess = Math.max(0, toasts.length - limit);
+  const overflow = evictable.toReversed().slice(0, excess);
+  return { kept: toasts.filter((item) => !overflow.includes(item)), overflow };
+}
+
 class ToastStore {
   private toasts: ToastItem[] = [];
   private listeners = new Set<Listener>();
@@ -101,10 +112,10 @@ class ToastStore {
     if (safeLimit === this.limit) return;
     this.limit = safeLimit;
     if (this.toasts.length > safeLimit) {
-      const removed = this.toasts.slice(safeLimit);
-      this.toasts = this.toasts.slice(0, safeLimit);
+      const { kept, overflow } = trimToLimit(this.toasts, safeLimit);
+      this.toasts = kept;
       this.notify();
-      for (const item of removed) {
+      for (const item of overflow) {
         item.onDismiss?.(item.id);
       }
     }
@@ -139,8 +150,8 @@ class ToastStore {
       // Re-read after callbacks: they may have added or dismissed other toasts.
       const current = this.toasts.filter((t) => t.id !== id);
       const next = [newToast, ...current];
-      const overflow = next.slice(this.limit);
-      this.toasts = next.slice(0, this.limit);
+      const { kept, overflow } = trimToLimit(next, this.limit);
+      this.toasts = kept;
       this.notify();
 
       // Trimmed cards must still fire their dismissal callback.

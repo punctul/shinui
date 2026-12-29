@@ -94,6 +94,7 @@ Object.assign(globalThis, {
   HTMLElement: window.HTMLElement,
   Element: window.Element,
   Node: window.Node,
+  HTMLInputElement: window.HTMLInputElement,
   Event: window.Event,
   CustomEvent: window.CustomEvent,
   KeyboardEvent: window.KeyboardEvent,

@@ -49,7 +49,7 @@ bun run check                # every repository gate below; run after the build
 
 `bun run check` runs the gates listed in [`scripts/check-all.ts`](../scripts/check-all.ts): generated
 manifests, agent rules, exports, packages, circular dependencies, Node interop, CSS dependencies,
-the token, color, contrast, motion, spacing and width contracts, dogfooding, and docs. CI and the
+the token, color, contrast, motion, spacing and width contracts, dogfooding, docs, and gzip size budgets. CI and the
 pre-push hook call the same command. Run one gate with `bun run check:<name>`.
 
 For docs-app changes, also run:

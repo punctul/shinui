@@ -51,41 +51,33 @@ export function Tooltip({
 
   const forceCloseRef = useRef<{ close: () => void }>({ close: () => {} });
 
-  const {
-    open,
-    setOpen,
-    triggerRef,
-    contentRef,
-    scheduleClose,
-    cancelClose,
-    getTriggerHandlers,
-    getContentHandlers,
-  } = useHoverSurface({
-    open: controlledOpen,
-    defaultOpen,
-    onOpenChange: (next) => {
-      if (next) {
-        if (closeActiveTooltip && closeActiveTooltip !== forceCloseRef.current) {
-          closeActiveTooltip.close();
+  const { open, setOpen, triggerRef, contentRef, getTriggerHandlers, getContentHandlers } =
+    useHoverSurface({
+      open: controlledOpen,
+      defaultOpen,
+      onOpenChange: (next) => {
+        if (next) {
+          if (closeActiveTooltip && closeActiveTooltip !== forceCloseRef.current) {
+            closeActiveTooltip.close();
+          }
+          closeActiveTooltip = forceCloseRef.current;
+        } else if (closeActiveTooltip === forceCloseRef.current) {
+          closeActiveTooltip = null;
         }
-        closeActiveTooltip = forceCloseRef.current;
-      } else if (closeActiveTooltip === forceCloseRef.current) {
-        closeActiveTooltip = null;
-      }
-      onOpenChange?.(next);
-    },
-    delayDuration,
-    closeDelay: CLOSE_DELAY,
-    keepOpenWhileFocused: true,
-    enterRequiresMouse: true,
-    shouldSkipDelay,
-    onClose: () => {
-      if (closeActiveTooltip === forceCloseRef.current) {
-        closeActiveTooltip = null;
-      }
-      handleClose();
-    },
-  });
+        onOpenChange?.(next);
+      },
+      delayDuration,
+      closeDelay: CLOSE_DELAY,
+      keepOpenWhileFocused: true,
+      enterRequiresMouse: true,
+      shouldSkipDelay,
+      onClose: () => {
+        if (closeActiveTooltip === forceCloseRef.current) {
+          closeActiveTooltip = null;
+        }
+        handleClose();
+      },
+    });
   forceCloseRef.current.close = () => setOpen(false);
 
   useEffect(() => {
@@ -112,9 +104,6 @@ export function Tooltip({
       tooltipId,
       placement,
       strategy,
-      delayDuration,
-      scheduleClose,
-      cancelClose,
       getTriggerHandlers,
       getContentHandlers,
     }),
@@ -126,9 +115,6 @@ export function Tooltip({
       tooltipId,
       placement,
       strategy,
-      delayDuration,
-      scheduleClose,
-      cancelClose,
       getTriggerHandlers,
       getContentHandlers,
     ],

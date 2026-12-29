@@ -14,6 +14,28 @@ function effectiveWidth<TData>(
   return columnWidths.get(column.id) ?? column.width ?? DEFAULT_COLUMN_WIDTH;
 }
 
+/** Floor for a column that declares no width, before a virtualized table scrolls sideways. */
+const MIN_FLUID_COLUMN_WIDTH = 120;
+
+/** Narrowest a fixed-layout table may get before its columns are unreadable. */
+export function getTableMinWidth<TData>(
+  columns: readonly ColumnDef<TData>[],
+  columnWidths: ReadonlyMap<string, number>,
+  extraWidth = 0,
+): number {
+  return columns.reduce(
+    (total, column) =>
+      total +
+      (column.sticky
+        ? effectiveWidth(column, columnWidths)
+        : (columnWidths.get(column.id) ??
+          column.width ??
+          column.minWidth ??
+          MIN_FLUID_COLUMN_WIDTH)),
+    extraWidth,
+  );
+}
+
 /**
  * Cumulative `inset-inline-start` / `inset-inline-end` offsets for frozen
  * columns. Multiple sticky columns at the same edge must not stack on top of

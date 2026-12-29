@@ -95,6 +95,16 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
           "Complete compositions that combine ShinUI components into real data-dense screens.",
       },
       {
+        href: "/docs/recipes/server-grid",
+        label: "Server grid",
+        description: "Sorting, search, and pagination held in the URL and run on the server.",
+      },
+      {
+        href: "/docs/recipes/deployments",
+        label: "Deployments console",
+        description: "A server-paginated table whose rows open a log and a config diff.",
+      },
+      {
         href: "/docs/recipes/dashboard",
         label: "Data dashboard",
         description: "Stats, a chart, and a selectable DataTable with search and filters.",
@@ -167,6 +177,21 @@ export const OVERVIEW_GROUPS: readonly OverviewNavGroup[] = [
         description: "Release status, shipped milestones, and candidate next work.",
       },
       {
+        href: "/docs/articles/url-state",
+        label: "Note: URL state",
+        description: "Putting a data grid's state in the URL with Server Components.",
+      },
+      {
+        href: "/docs/articles/scrolling-250k",
+        label: "Note: 250,000 rows",
+        description: "Range loading, request blocks, and the browser's element height limit.",
+      },
+      {
+        href: "/docs/articles/measuring-the-grid",
+        label: "Note: measuring the grid",
+        description: "Bundle size and timings, with commands and limits.",
+      },
+      {
         href: "/docs/changelog",
         label: "Changelog",
         description:
@@ -229,7 +254,15 @@ const FOOTER_GROUP_DEFINITIONS = [
   {
     id: "project",
     title: "Project",
-    hrefs: ["/docs/comparison", "/docs/roadmap", "/docs/changelog", "/docs/motion"],
+    hrefs: [
+      "/docs/comparison",
+      "/docs/roadmap",
+      "/docs/articles/url-state",
+      "/docs/articles/scrolling-250k",
+      "/docs/articles/measuring-the-grid",
+      "/docs/changelog",
+      "/docs/motion",
+    ],
   },
 ] as const;
 
@@ -278,7 +311,7 @@ export const NAV_GROUPS: NavGroup[] = [
     description:
       "Lists, grids, and tables optimized for large datasets. Each entry links to its live playground.",
     badge: "none",
-    slugs: ["data-table", "virtual-grid", "virtual-list"],
+    slugs: ["data-table", "diff-viewer", "log-viewer", "virtual-grid", "virtual-list"],
   },
   {
     id: "charts",

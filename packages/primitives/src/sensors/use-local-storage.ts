@@ -41,13 +41,11 @@ export function useLocalStorage<T>(
     raw: string | null;
     deserializer: (value: string) => T;
     parsed: T;
-    persisted: boolean;
   }>({
     key,
     raw: null,
     deserializer,
     parsed: initialValue,
-    persisted: true,
   });
 
   const subscribe = useCallback(
@@ -61,17 +59,12 @@ export function useLocalStorage<T>(
           if (event.storageArea && event.storageArea !== getLocalStorage()) return;
           // `storage.clear()` emits a StorageEvent with `key === null`.
           if (event.key === key || event.key === null) {
-            cacheRef.current.persisted = true;
             if (event.key === null) memoryFallback.clear();
             else memoryFallback.delete(key);
             callback();
           }
         } else if ("detail" in event) {
           if (event.detail?.key === key) {
-            const detailPersisted = (event.detail as { persisted?: boolean } | null)?.persisted;
-            if (detailPersisted !== false) {
-              cacheRef.current.persisted = true;
-            }
             callback();
           }
         }
@@ -96,14 +89,12 @@ export function useLocalStorage<T>(
     try {
       const storage = getLocalStorage();
       let item: string | null;
-      if (!storage) {
-        // Storage unavailable (e.g. blocked access): keep in-memory writes
-        // shared and observable across sibling hooks on the same key.
-        if (!memoryFallback.has(key)) return getFallback();
+      if (memoryFallback.has(key)) {
+        // Keep failed/blocked writes in-memory as the single source of truth
+        // across sibling hooks and re-renders until a real write succeeds.
         item = memoryFallback.get(key) ?? null;
-      } else if (cacheRef.current.key === key && cacheRef.current.persisted === false) {
-        if (!memoryFallback.has(key)) return cacheRef.current.parsed;
-        item = memoryFallback.get(key) ?? null;
+      } else if (!storage) {
+        return getFallback();
       } else {
         item = storage.getItem(key);
       }
@@ -117,13 +108,22 @@ export function useLocalStorage<T>(
       ) {
         return cacheRef.current.parsed;
       }
-      const parsed = deserializer(item);
-      cacheRef.current = { key, raw: item, deserializer, parsed, persisted: true };
+      let parsed = deserializer(item);
+      // An inline deserializer is new on every render: keep the old object when nothing differs.
+      const cached = cacheRef.current;
+      if (
+        cached.key === key &&
+        cached.raw === item &&
+        serializer(parsed) === serializer(cached.parsed)
+      ) {
+        parsed = cached.parsed;
+      }
+      cacheRef.current = { key, raw: item, deserializer, parsed };
       return parsed;
     } catch {
       return getFallback();
     }
-  }, [key, deserializer, getFallback]);
+  }, [key, serializer, deserializer, getFallback]);
 
   const getServerSnapshot = useCallback((): T => getFallback(), [getFallback]);
 
@@ -172,9 +172,8 @@ export function useLocalStorage<T>(
         raw: serialized === undefined ? null : serialized,
         deserializer,
         parsed: nextParsed,
-        persisted,
       };
-      window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key, persisted } }));
+      window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key } }));
     },
     [key, getSnapshot, serializer, deserializer],
   );
@@ -201,9 +200,8 @@ export function useLocalStorage<T>(
       raw: null,
       deserializer,
       parsed: fallbackRef.current,
-      persisted,
     };
-    window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key, persisted } }));
+    window.dispatchEvent(new CustomEvent(SHIN_STORAGE_EVENT, { detail: { key } }));
   }, [key, deserializer]);
 
   return [value, setValue, removeValue];

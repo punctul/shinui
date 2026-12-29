@@ -18,6 +18,7 @@ export function ComboboxItem({
   className,
   children,
   onClick,
+  onMouseDown,
   onPointerEnter,
   ref: forwardedRef,
   ...props
@@ -79,6 +80,10 @@ export function ComboboxItem({
       onClick={
         itemDisabled ? undefined : composeEventHandlers(onClick, () => toggleValue(itemValue))
       }
+      onMouseDown={composeEventHandlers(onMouseDown, (event) => {
+        // Keep focus on ComboboxInput/ComboboxTrigger when selecting with the mouse.
+        event.preventDefault();
+      })}
       onPointerEnter={composeEventHandlers(onPointerEnter, (event) => {
         // Touch taps should select, not silently move the keyboard cursor.
         if (event.pointerType !== "mouse" || itemDisabled) return;

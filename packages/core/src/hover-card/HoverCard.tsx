@@ -34,23 +34,15 @@ export function HoverCard({
   const baseId = useId();
   const contentId = providedContentId ?? `shin-hover-card-${baseId}`;
 
-  const {
-    open,
-    setOpen,
-    triggerRef,
-    contentRef,
-    scheduleClose,
-    cancelClose,
-    getTriggerHandlers,
-    getContentHandlers,
-  } = useHoverSurface({
-    open: controlledOpen,
-    defaultOpen,
-    onOpenChange,
-    delayDuration,
-    closeDelay: CLOSE_DELAY,
-    keepOpenWhileFocused: true,
-  });
+  const { open, setOpen, triggerRef, contentRef, getTriggerHandlers, getContentHandlers } =
+    useHoverSurface({
+      open: controlledOpen,
+      defaultOpen,
+      onOpenChange,
+      delayDuration,
+      closeDelay: CLOSE_DELAY,
+      keepOpenWhileFocused: true,
+    });
 
   const contextValue = useMemo(
     () => ({
@@ -61,9 +53,6 @@ export function HoverCard({
       contentId,
       placement,
       strategy,
-      delayDuration,
-      scheduleClose,
-      cancelClose,
       getTriggerHandlers,
       getContentHandlers,
     }),
@@ -75,9 +64,6 @@ export function HoverCard({
       contentId,
       placement,
       strategy,
-      delayDuration,
-      scheduleClose,
-      cancelClose,
       getTriggerHandlers,
       getContentHandlers,
     ],

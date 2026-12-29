@@ -234,6 +234,14 @@ function DatePickerBase(props: AnyDatePickerProps) {
         : "";
   const showClear =
     !children && !isDisabled && Boolean(isRange ? validRange?.from : validSelectedDate);
+  const syncEditableValidity = (invalid: boolean) => {
+    if (triggerRef.current instanceof HTMLInputElement) {
+      triggerRef.current.setCustomValidity(invalid ? "Enter a valid date" : "");
+    }
+  };
+  useEffect(() => {
+    if (isEditable) syncEditableValidity(activeInputInvalid);
+  });
   const isParsedDateAllowed = (date: Date): boolean => {
     if (isDisabled) return false;
     if (minDate && isDateBefore(date, minDate) && !isSameDay(date, minDate)) return false;
@@ -245,6 +253,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
     const draft = activeDraft;
     if (!isEditable || draft === undefined) return;
     if (draft === "") {
+      syncEditableValidity(false);
       setSelection(undefined);
       setDraftState(undefined);
       return;
@@ -255,9 +264,11 @@ function DatePickerBase(props: AnyDatePickerProps) {
       Number.isNaN(parsed.getTime()) ||
       !isParsedDateAllowed(parsed)
     ) {
+      syncEditableValidity(true);
       setDraftState((prev) => (prev ? { ...prev, invalid: true } : prev));
       return;
     }
+    syncEditableValidity(false);
     setSelection(parsed);
     setDraftState(undefined);
   };
@@ -273,6 +284,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
       if (activeDraft === undefined && !activeInputInvalid && !open) return;
       event.preventDefault();
       event.stopPropagation();
+      syncEditableValidity(false);
       setDraftState(undefined);
       if (open) setOpen(false);
       return;
@@ -287,11 +299,12 @@ function DatePickerBase(props: AnyDatePickerProps) {
     commitDraft();
   };
   const handleEditableChange = (value: string) => {
+    syncEditableValidity(false);
     setDraftState((prev) =>
       prev &&
       prev.baseTime === committedInputTime &&
       prev.baseValue === (controlledValue as DatePickerSelection)
-        ? { ...prev, text: value }
+        ? { ...prev, text: value, invalid: false }
         : {
             text: value,
             baseTime: committedInputTime,
@@ -323,6 +336,7 @@ function DatePickerBase(props: AnyDatePickerProps) {
       showClear={showClear}
       clearLabel={clearLabel}
       onClear={() => {
+        syncEditableValidity(false);
         setSelection(undefined);
         setDraftState(undefined);
         triggerRef.current?.focus();

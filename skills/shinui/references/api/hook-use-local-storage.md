@@ -27,7 +27,7 @@ import { useLocalStorage } from "@punctul/primitives/sensors";
 | key * | string | — | Unique storage key in browser localStorage |
 | initialValue * | T | — | Fallback default value used during SSR and before storage initializes |
 | options.serializer | (value: T) => string | JSON.stringify | Custom serialization function |
-| options.deserializer | (value: string) => T | JSON.parse | Custom deserialization parser |
+| options.deserializer | (value: string) => T | JSON.parse | Custom deserialization parser; define it outside render (or memoize) to avoid re-parsing each time |
 
 ## Return value
 

@@ -30,6 +30,13 @@ import { DataTable } from "@punctul/core/table/data";
 | data * | readonly TData[] | — | Dataset array to render in table rows |
 | columns * | ColumnDef<TData>[] | — | Column definitions with header, accessor key, cell renderer, and sorting options |
 | columnsKey | string \| number | — | Change when an accessor function captures new values (e.g. the field it reads) so sorting/filtering reruns |
+| rowCount | number | — | Total rows on the server. Switches to server mode: data is the current page, already sorted and filtered; pair with pageSize or pageSizeOptions |
+| dataOffset | number | 0 | Virtualized server mode: position of data[0] in the server result. Rows outside data show placeholders |
+| onVisibleRangeChange | (range: { start: number; end: number }) => void | — | Virtualized mode: fired when the rendered rows change (end is exclusive, overscan included); load that range |
+| groupBy | readonly string[] | — | Column ids to group rows by, outermost first. Set ColumnDef.aggregate ('sum' \| 'avg' \| 'min' \| 'max' \| 'count' \| (values, rows) => ReactNode) for totals in group rows |
+| collapsedGroups / defaultCollapsedGroups / onCollapsedGroupsChange | ReadonlySet<string> / ReadonlySet<string> / (collapsed) => void | — | Controlled and uncontrolled collapsed groups; a key is the JSON array of grouped values |
+| error | ReactNode | — | Alert shown above the table; replaces skeletons and the empty message |
+| onRetry | () => void | — | Adds a retry button to the error alert |
 | density | 'compact' \| 'default' \| 'ultra' | 'compact' | Cell padding and row height density |
 | stickyHeader | boolean | false | Locks the table header row at the top during vertical scrolling |
 | enableSorting | boolean | true | Enables interactive multi-state column sorting (asc, desc, none) |
@@ -46,14 +53,14 @@ import { DataTable } from "@punctul/core/table/data";
 | pageSizeOptions | readonly number[] | — | Rows-per-page choices; renders the built-in selector and enables pagination when pageSize is omitted (uncontrolled page size) |
 | onPageSizeChange | (pageSize: number) => void | — | Fired when the user picks a new page size (the table resets to page 1) |
 | virtualized | boolean | false | Enables DOM virtualization for large datasets (10,000+ rows) |
-| virtualRowHeight | number \| ((row, index) => number) | compact 32 / default 44 / ultra 24 | Fixed row height or a per-row resolver for dynamic heights. Dynamic rows are measured through the shared ResizeObserver and contribute to the virtual total. |
+| virtualRowHeight | number \| ((row, index) => number) | compact 32 / default 44 / ultra 24 | Minimum row height (the rendered height is measured and used), or a per-row resolver when rows differ from each other. Virtualized cells never wrap: long text is truncated, and the table scrolls sideways once columns reach their minWidth (default 120). |
 | virtualHeight | number \| string | 400 | Table scroll container height in pixels when virtualized is enabled |
 | animateSort | boolean | false | Animates row reordering after sorting or filtering (cell-level FLIP transforms; only sort/filter changes animate, while page changes, data refreshes and row expansion re-baseline silently). Ignored when virtualized |
 | emptyContent | ReactNode | 'No data available' | Custom placeholder view rendered when table has no data |
 | loading | boolean | false | Shows skeleton rows while the first page of data is loading |
 | filterPlaceholder | string | 'Filter records...' | Placeholder text for the search filter input |
 | filterLabel | string | 'Filter table' | Accessible name for the search filter input |
-| labels | DataTableLabels | — | Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, rowsPerPage, pageNumber(page), pageStatus(page,total,count), sortStatus(descriptors), results(count), columns, loading |
+| labels | DataTableLabels | — | Override built-in English labels/announcements: filter, scrollableTable, rowDetails, selectAll, selectAllOnPage, selectRow(id), sortBy(label), resizeColumn(id), expandRow, collapseRow, tablePagination, previousPage, nextPage, rowsPerPage, pageNumber(page), pageStatus(page,total,count), sortStatus(descriptors), results(count), columns, loading, group(column,value,count), retry |
 | hiddenColumns / defaultHiddenColumns / onHiddenColumnsChange | Set<string> / Set<string> / (hidden: Set<string>) => void | — | Controlled and uncontrolled column visibility state |
 | enableColumnVisibility | boolean | false | Render the built-in Columns popover in the toolbar so users can hide and restore columns |
 | toolbarActions | ReactNode | — | Extra toolbar controls such as an export button; renders the toolbar even when filtering is disabled |
@@ -65,7 +72,7 @@ import { DataTable } from "@punctul/core/table/data";
 | onSortChange | (descriptors: SortDescriptor[]) => void | — | Fired when the user changes sorting |
 | filterText | string | — | Controlled search filter value (pair with `onFilterChange`) |
 | onFilterChange | (text: string) => void | — | Fired when the search filter changes |
-| page | number | — | Controlled page number (1-based) for client-side pagination |
+| page | number | — | Controlled page number (1-based) |
 | defaultPage | number | 1 | Initial page for uncontrolled pagination |
 | onPageChange | (page: number) => void | — | Fired when the page changes |
 | filterDebounceMs | number | 250 | Filter debounce delay in milliseconds |
@@ -161,6 +168,8 @@ import { DataTable } from "@punctul/core/table/data";
 | :--- | :--- | :--- | :--- |
 | …native props | ComponentProps<'thead' \| 'tbody' \| 'tfoot' \| 'caption'> | — | Semantic table section primitives (shin-table-header/-body/-footer/-caption) that forward every native HTML attribute |
 
+## Return value
+
 ### useDataTable
 
 | Return key | Type | Description |
@@ -177,6 +186,14 @@ import { DataTable } from "@punctul/core/table/data";
 | rowExpansion | RowExpansionSlice | { expandedKeys, setExpandedKeys, isExpanded, toggleRowExpanded, getRowCanExpand } |
 | extractRowId | (row: TData, index: number) => string \| number | Resolves the stable key of a row |
 | getCellValue | (row: TData, column: ColumnDef<TData>) => unknown | Reads a single cell value for custom renderers |
+
+## Usage notes
+
+- Grouping covers all filtered rows, so it turns pagination and row expansion off (use virtualized for large sets). It is ignored in server mode. Named aggregates skip empty and non-numeric cells.
+- Server mode (rowCount): load data from onSortChange, onFilterChange, and onPageChange. onFilterChange fires on every keystroke, so debounce the request, or use useTableQuery.
+- URL state: parseTableQuery and serializeTableQuery from @punctul/core/table/query are server-safe; useTableQuery from @punctul/core/table/data returns the props that bind DataTable to them. See the Server grid recipe.
+- Server mode: pass getRowId (or id on every row) when rows are selectable or expandable; position-based ids do not survive a server-side sort.
+- Server mode with virtualized: rowCount sets the scroll length, data holds any loaded window, and select all is hidden. Very large counts can exceed the browser's maximum element height.
 
 ## Source
 

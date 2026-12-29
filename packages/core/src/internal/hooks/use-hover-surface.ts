@@ -233,8 +233,6 @@ export function useHoverSurface({
     setOpen,
     triggerRef,
     contentRef,
-    scheduleClose,
-    cancelClose,
     getTriggerHandlers,
     getContentHandlers,
   };

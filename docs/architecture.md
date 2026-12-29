@@ -84,6 +84,7 @@ client bundle:
 | `@punctul/core/list` | Server-safe | Semantic content lists (`List` / `ListItem`). |
 | `@punctul/core/modal` | Client | Native `<dialog>` shell with centered dialog and edge drawer skins. |
 | `@punctul/core/virtual-list` | Client | `VirtualList`, `InfiniteList`, `VirtualGrid`, and `VirtualListItem` row chrome. |
+| `@punctul/core/table/query` | Server-safe | Parse and serialize the URL state of a server-mode grid ([ADR 0002](./adr/0002-server-grid-boundary.md)). |
 | `@punctul/core/table/data` | Client | Sorting, filtering, selection, pagination, virtualization. |
 | `@punctul/core/chart` | Server-safe | Chart primitives and layout engine. |
 | `@punctul/core/chart/interactive` | Client | Hover, crosshair, tooltip, brush, and legend interaction. |

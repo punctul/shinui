@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { collectFormErrors } from "../collect-form-errors";
-import { findFirstInvalidElement, getConstraintErrorMessage } from "../constraint-validation";
+import { getConstraintErrorMessage } from "../constraint-validation";
 import { readFormValues } from "../read-form-values";
 
 type ValidityFlags = Partial<
@@ -107,28 +107,6 @@ describe("getConstraintErrorMessage", () => {
   test("returns an empty message for a valid control", () => {
     const valid = withValidity(document.createElement("input"), { valid: true });
     expect(getConstraintErrorMessage(valid)).toBe("");
-  });
-});
-
-describe("findFirstInvalidElement", () => {
-  test("returns the first invalid control", () => {
-    const form = document.createElement("form");
-    const valid = document.createElement("input");
-    valid.value = "ok";
-    const invalid = document.createElement("input");
-    invalid.required = true;
-    form.append(valid, invalid);
-
-    expect(findFirstInvalidElement(form)).toBe(invalid);
-  });
-
-  test("returns null when every control is valid", () => {
-    const form = document.createElement("form");
-    const valid = document.createElement("input");
-    valid.value = "ok";
-    form.append(valid);
-
-    expect(findFirstInvalidElement(form)).toBeNull();
   });
 });
 

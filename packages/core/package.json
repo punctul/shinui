@@ -187,6 +187,11 @@
       "import": "./dist/description-list/index.js",
       "require": "./dist/cjs/description-list/index.cjs"
     },
+    "./diff-viewer": {
+      "types": "./dist/diff-viewer/index.d.ts",
+      "import": "./dist/diff-viewer/index.js",
+      "require": "./dist/cjs/diff-viewer/index.cjs"
+    },
     "./donut-chart": {
       "types": "./dist/donut-chart/index.d.ts",
       "import": "./dist/donut-chart/index.js",
@@ -266,6 +271,11 @@
       "types": "./dist/list/index.d.ts",
       "import": "./dist/list/index.js",
       "require": "./dist/cjs/list/index.cjs"
+    },
+    "./log-viewer": {
+      "types": "./dist/log-viewer/index.d.ts",
+      "import": "./dist/log-viewer/index.js",
+      "require": "./dist/cjs/log-viewer/index.cjs"
     },
     "./menubar": {
       "types": "./dist/menubar/index.d.ts",
@@ -421,6 +431,11 @@
       "types": "./dist/table/data/index.d.ts",
       "import": "./dist/table/data/index.js",
       "require": "./dist/cjs/table/data/index.cjs"
+    },
+    "./table/query": {
+      "types": "./dist/table/query/index.d.ts",
+      "import": "./dist/table/query/index.js",
+      "require": "./dist/cjs/table/query/index.cjs"
     },
     "./tabs": {
       "types": "./dist/tabs/index.d.ts",

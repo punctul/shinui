@@ -2,6 +2,7 @@
 
 import { Card, CardDescription, CardHeader, CardTitle } from "@punctul/core/card";
 import { VirtualGrid } from "@punctul/core/virtual-list";
+import { useMemo } from "react";
 import { definePlayground } from "@/components/playground/define-playground";
 
 interface VirtualGridPlaygroundProps {
@@ -11,6 +12,41 @@ interface VirtualGridPlaygroundProps {
   rowHeight: number;
   gap: number;
   overscan: number;
+}
+
+function GridDemo(values: VirtualGridPlaygroundProps) {
+  const servers = useMemo(
+    () =>
+      Array.from({ length: values.itemCount }, (_, index) => ({
+        id: index + 1,
+        name: `edge-${String(index + 1).padStart(3, "0")}`,
+        load: Math.round(10 + ((index * 13) % 85)),
+      })),
+    [values.itemCount],
+  );
+
+  return (
+    <VirtualGrid
+      data={servers}
+      minItemWidth={values.minItemWidth}
+      {...(values.maxColumns > 0 ? { maxColumns: values.maxColumns } : {})}
+      rowHeight={values.rowHeight}
+      gap={values.gap}
+      overscan={values.overscan}
+      className="h-75 w-full"
+    >
+      {(server) => (
+        <Card density="ultra" className="h-full">
+          <CardHeader>
+            <CardTitle>{server.name}</CardTitle>
+            <CardDescription>
+              Load {server.load}% | <strong>{server.id}</strong>
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
+    </VirtualGrid>
+  );
 }
 
 export const Playground = definePlayground<VirtualGridPlaygroundProps>({
@@ -74,34 +110,5 @@ export const Playground = definePlayground<VirtualGridPlaygroundProps>({
     </div>
   )}
 </VirtualGrid>`,
-  render: (values) => {
-    const servers = Array.from({ length: values.itemCount }, (_, index) => ({
-      id: index + 1,
-      name: `edge-${String(index + 1).padStart(3, "0")}`,
-      load: Math.round(10 + ((index * 13) % 85)),
-    }));
-
-    return (
-      <VirtualGrid
-        data={servers}
-        minItemWidth={values.minItemWidth}
-        {...(values.maxColumns > 0 ? { maxColumns: values.maxColumns } : {})}
-        rowHeight={values.rowHeight}
-        gap={values.gap}
-        overscan={values.overscan}
-        className="h-75 w-full"
-      >
-        {(server) => (
-          <Card density="ultra" className="h-full">
-            <CardHeader>
-              <CardTitle>{server.name}</CardTitle>
-              <CardDescription>
-                Load {server.load}% | <strong>{server.id}</strong>
-              </CardDescription>
-            </CardHeader>
-          </Card>
-        )}
-      </VirtualGrid>
-    );
-  },
+  render: (values) => <GridDemo {...values} />,
 });

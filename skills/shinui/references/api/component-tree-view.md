@@ -70,6 +70,8 @@ import { TreeView, type TreeNode } from "@punctul/core/tree-view";
 | expandedKeys * | Set<string> | — | Only children of expanded keys are emitted (level starts at 1) |
 | options | FlattenTreeOptions<TData> | — | Optional getChildren/isExpandable overrides (used internally for lazily loaded children and hasChildren hints) |
 
+## Return value
+
 ### flattenTree
 
 | Return key | Type | Description |

@@ -2,7 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildPublishEnv, getMissingDistEntrypoints, resolvePublishTag } from "../publish-packages";
+import {
+  buildPublishEnv,
+  filterCliChangesetEvents,
+  getMissingDistEntrypoints,
+  resolvePublishTag,
+} from "../publish-packages";
 
 describe("publish-packages helpers", () => {
   test("resolvePublishTag returns latest outside pre mode and validates pre tags", () => {
@@ -53,5 +58,14 @@ describe("publish-packages helpers", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("filterCliChangesetEvents", () => {
+  test("drops only the CLI events and blank lines", () => {
+    const scoped = '{"packageName":"@punctul/core","tag":"@punctul/core@1.0.0"}';
+    const raw = `{"packageName":"shinui"}\n\n${scoped}\nnot json\n`;
+    expect(filterCliChangesetEvents(raw)).toBe(`${scoped}\nnot json\n`);
+    expect(filterCliChangesetEvents('{"packageName":"shinui"}\n')).toBe("");
   });
 });
